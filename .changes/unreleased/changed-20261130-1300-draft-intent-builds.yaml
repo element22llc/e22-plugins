@@ -12,7 +12,9 @@ body: |-
     workflow lets a feature reach `ready-for-dev`, `in-progress` and `validate`
     on a `draft`. The PR says so by ticking *PO acceptance -> Not yet* and
     naming the intent, and the PO approves before the merge with `/steer:spec
-    approve` or on the PR. `validate -> done` now requires an `approved` intent,
+    approve` or on the PR; in solo-trunk, where the closing trunk commit is the
+    merge, `finish` offers the approval once before it and otherwise commits
+    with `Refs #N`, leaving the issue at `validate`. `validate -> done` now requires an `approved` intent,
     so a `done` feature on a `draft` intent is drift. Unchanged: the
     blocking-question gate, `/steer:spec approve` as the only writer of
     `draft -> approved`, and the approval prompt at the end of `/steer:spec` and

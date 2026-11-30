@@ -162,9 +162,9 @@ Sort every PR into a bucket and print them in this order, one line per PR
 
 | Bucket | Holds | Batch-approvable |
 |---|---|---|
-| **Ready** | CI green, Trivial or Behavioral, tests + contract in place, no findings, no drift flag | yes |
+| **Ready** | CI green, Trivial or Behavioral, tests + contract in place, no findings, no drift flag, *PO acceptance* not ticked *Not yet* | yes |
 | **Changes** | findings a reviewer would block on | no - post as a review |
-| **Look** | High-risk, or any checked drift flag | no - line-by-line review |
+| **Look** | High-risk, any checked drift flag, or *PO acceptance* ticked *Not yet* (the feature's intent is still `draft`: its PO approves first) | no - line-by-line review |
 | **Reviewed** | your own `APPROVED` or `CHANGES_REQUESTED` review is already posted at the current head | no - shown with that verdict, tagged `re-requested` when your login is in `reviewRequests` (your review was requested again since) |
 | **Blocked** | draft, red CI, conflicting | no - the author's move |
 

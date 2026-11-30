@@ -239,8 +239,9 @@ polyrepo member (`spec/PRODUCT.md` present) skip them - `vision.md`, `users.md`,
    authoritative for visual behavior; the spec for what the system does. Flag
    conflicts in the relevant feature's `intent.md` -> `## Open questions`.
 4. Build under `/apps` and `/packages`, writing `contract.md` as you go. A
-   `draft` intent is enough to build on; the PO approves it before the PR
-   merges.
+   `draft` intent is enough for a dev to build on, the PO approving it before
+   the PR merges; `/steer:build` keeps the approval in front of the build,
+   since its PO validates each intent in the session and never reads a PR.
 
 A non-technical PO drives this same flow via `/steer:build`, which adapts each
 step to plain language and Claude-driven tooling.

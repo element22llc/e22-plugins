@@ -237,7 +237,8 @@ value to keep in step.
 `Status:` therefore changes at exactly **two** human events - `/steer:spec
 approve`, and the release - and at no delivery event. **Approval gates the
 merge, not the build** (rule `30-spec`): a feature is built on a `draft` intent
-as readily as on an `approved` one, and its PO approves before the PR merges. A merge, a close, a reopen,
+as readily as on an `approved` one, and its PO approves before the PR merges
+(in solo-trunk, before the trunk commit that closes the issue). A merge, a close, a reopen,
 or a reverted PR cannot leave it stale, because none of them touch it.
 
 It applies to the **feature path only** - `bug`, `task`, `finding`, and
