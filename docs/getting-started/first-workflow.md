@@ -16,13 +16,14 @@ links to its full reference.
 flowchart LR
     A[Idea] -->|/steer:work issues capture| B[Issue]
     B -->|/steer:spec| C[Draft spec]
-    C -->|/steer:spec approve| D[Approved spec]
-    D -->|"/steer:work issues decompose #N"| E[Work items]
+    C -->|/steer:spec approve, any time before the merge| D[Approved spec]
+    C -->|"/steer:work issues decompose #N"| E[Work items]
     E -->|/steer:work start| F[Implementation]
     F -->|/steer:work finish| G[Draft PR]
     F -->|/steer:work finish, clean review| H
     F -->|/steer:work finish, you answer its notes| H
     G -->|you mark it ready| H[CI + review]
+    D -->|required before the merge| H
 ```
 
 ## 1. Set up the repo
@@ -73,9 +74,9 @@ evidence. *Expected:* an `intent.md` you review, with its `Status:` flipped to
 ```
 
 Breaks the spec into tracked work items, as sub-issues of the feature's
-issue. It runs once the intent is written - a `draft` is enough, since approval
-gates the merge and not the build - and its contract is ready - a
+issue. It runs once the intent is written and its contract is ready: a
 populated `contract.md` with no blocking question gated at contract approval.
+A `draft` intent is enough, since approval gates the merge and not the build.
 *Expected:* one issue per work item, each printed with its issue number (e.g. `#123`) - that number is what you
 pass to `/steer:work` in the next step.
 

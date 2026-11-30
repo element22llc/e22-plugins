@@ -299,7 +299,8 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   the new `issue/<n>` branch sets the upstream - `git push -u origin <branch>` -
   or it fails with `no upstream branch`; later pushes are a plain `git push`. **In solo-trunk,
   there is no PR: commit straight to `main` with a `Closes #N` trailer (see
-  Closing ref if the tracker lives elsewhere) and watch
+  Closing ref if the tracker lives elsewhere; `Refs #N` while the feature's
+  intent is still `draft`, above) and watch
   CI on the trunk push** (`gh run watch`) the same way - the closed issue, not a
   merged PR, is the terminal evidence. On a red build - a ready PR's run, picked
   up by `resume #N`, or the trunk push -

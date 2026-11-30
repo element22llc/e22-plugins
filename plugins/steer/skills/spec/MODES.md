@@ -179,7 +179,7 @@ to run this operation; the PO never has to know or type the slash command.
 `ready-for-dev` row of the Status<->state crosswalk (`ISSUE-WORKFLOW.md`): the issue
 is the single lifecycle store, and `Status:` records only the PO's scope approval -
 which is exactly what this mode writes. Approving here is the gate that lets the
-issue advance to `ready-for-dev`.
+feature's PR merge and its issue reach `done`; the build does not wait for it.
 
 - Refuse on `live`: approval never downgrades or rewrites a released feature -
   report the current state and stop, appending nothing.
