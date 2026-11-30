@@ -108,7 +108,7 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
-### [Unreleased] - `ci-iac.sh` formats and lints only git's non-ignored files
+### v7.30.0 - `ci-iac.sh` formats and lints only git's non-ignored files
 
 - **What & why:** `tofu fmt -check -recursive` and `yamllint .` walked
   git-ignored dirs, so a vendored third-party dir (`vendor/`, an installed
@@ -145,7 +145,7 @@ Name the file and say what to carry forward.
 
   **No history entry is earned.**
 
-### [Unreleased] - `ci:security` skips git-ignored dirs in Trivy and counts Semgrep errors
+### v7.30.0 - `ci:security` skips git-ignored dirs in Trivy and counts Semgrep errors
 
 - **What & why:** `trivy fs .` scanned git-ignored dirs, so a manifest inside
   a vendored third-party dir failed the stage as the repo's own dependency.
