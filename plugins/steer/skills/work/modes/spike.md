@@ -37,6 +37,10 @@ either, ask which one before writing code.
    - **Never relaxed:** real secrets or credentials, `/infra`, deploys, real
      third-party calls (rule `60-high-risk` -> Pre-production relaxation).
      Sandbox accounts and local Compose services are fine.
+   - **High-risk areas stay local and synthetic.** A spike into auth,
+     payments, migrations or deletion runs against local services and
+     generated data only, never a deployed environment or a copy of real
+     data, whether or not the product is in production.
    - **One direction only:** spike code may import product code and use the
      repo's local services; product code never imports from `spikes/`.
    - Log each probe in `SPIKE.md` as you go. When the time-box runs out, stop
@@ -51,12 +55,16 @@ either, ask which one before writing code.
      ratification stays `/steer:spec adr accept`;
    - a hard constraint the build must respect (a rate limit, an API shape) ->
      the owning `contract.md`.
-   These are ordinary `/spec` edits and ship the normal way (rule 45). Never
+   These are ordinary `/spec` edits and ship the normal way (rule 45): in
+   pr-flow, on the open branch of the issue the question belongs to, else a
+   new branch off the default branch named by rule 45, with its own PR; in
+   solo-trunk, a trunk commit. A `/spec`-only change needs no issue. Never
    cite the `spikes/` path from the spine - nobody else has it.
 5. **Close.** Building the answer for real is `/steer:work start`, with tests:
    **rewrite, never copy files across** - a spike skipped exactly what the
-   Definition of Done requires. Delete `spikes/<slug>/` once its findings have
-   landed; stop any service or watcher the spike started.
+   Definition of Done requires. Stop any service or watcher the spike
+   started. Once the findings have landed, offer to delete `spikes/<slug>/`
+   and delete it only on the dev's yes - it is the only copy of the evidence.
 
 ## Gotchas
 

@@ -276,20 +276,22 @@ and disposable. Its product is the finding, never the code:
 1. **Name the question** - a `Q-NNN` that settles with a prototype, or a
    `Proposed` ADR's options. No question, no spike.
 2. **Frame it** in `spikes/<slug>/SPIKE.md`: the question, what result settles
-   it, the options, a time-box. `spikes/` is git-ignored by the scaffold
-   `.gitignore`; a repo without that line gets it from `/steer:setup sync`
-   first.
+   it, the options, a time-box. The root `spikes/` is git-ignored by the
+   scaffold `.gitignore` (`/spikes/`); a repo without that line gets it from
+   `/steer:setup sync` first.
 3. **Build the smallest thing that answers it**, in `spikes/<slug>/` only.
    Tests, lint and the Definition of Done are relaxed; real secrets, `/infra`,
-   deploys and real third-party calls are not. Product code never imports
-   from `spikes/`.
+   deploys and real third-party calls are not, and a spike into a High-risk
+   area uses local services and generated data only. Product code never
+   imports from `spikes/`.
 4. **Land the findings in the spine** - the `Q-NNN` block, the ADR, or the
    `contract.md` - as evidence and a recommendation. The decider still
-   decides.
+   decides. Those `/spec` edits ship as usual, on a branch and PR in PR flow.
 5. **Close** - building the answer is `/steer:work start`, rewritten with
-   tests; the spike directory is deleted.
+   tests; the spike directory is deleted on the dev's yes.
 
-A spike needs no issue, branch or PR, because none of its code is committed.
+The spike itself needs no issue, branch or PR, because none of its code is
+committed. The write-path nudges stay silent inside the root `spikes/`.
 Code meant to grow into the product is a prototype, not a spike: bootstrap and
 issue-first apply to it unchanged.
 

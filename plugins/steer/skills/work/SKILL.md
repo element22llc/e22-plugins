@@ -8,8 +8,8 @@ when_to_use: >-
   costly changes; `--hotfix` only for a real production incident ("prod is
   down"), never ordinary urgent work. `debug` finds a bug's root cause before any fix
   ("why is this failing?"), diagnosis only when no fix is asked. `spike`
-  answers a question with throwaway local code ("spike it", "is X feasible?"),
-  findings only, no issue. `qa` clicks
+  answers a question with throwaway local code, only when the ask says
+  "spike" ("spike it"), findings only, no issue. `qa` clicks
   through a UI change's flows in a real browser. Modes that take no issue:
   `promote` (ship main to production), `review` (clear the PR review queue,
   "review my PRs", or one PR: "review PR #12", "review #12"), `drive`

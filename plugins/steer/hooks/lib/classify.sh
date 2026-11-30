@@ -13,6 +13,8 @@
 # class to its own policy (exempt / nudge); the classification itself lives here.
 #
 # Classes:
+#   spike          - throwaway code under the root spikes/ (/steer:work spike);
+#                    git-ignored, never shipped, so no write nudge applies
 #   spec           - the /spec spine or .claude/ config (bootstrapping the spine)
 #   documentation  - prose: md/mdx/txt/rst, LICENSE, docs/
 #   implementation - application source code
@@ -27,6 +29,12 @@
 # classes are tested first.
 steer_classify_path() {
 	_p="$1"
+	case "${_p}" in
+	spikes/*)
+		printf 'spike'
+		return
+		;;
+	esac
 	case "${_p}" in
 	*/spec/* | spec/* | */.claude/* | .claude/*)
 		printf 'spec'

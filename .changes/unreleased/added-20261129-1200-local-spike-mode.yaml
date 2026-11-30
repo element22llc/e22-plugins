@@ -12,7 +12,8 @@ body: |
     no issue, branch or PR, and its code never ships: building the answer is
     `/steer:work start`, rewritten with tests. Tests, lint and the Definition
     of Done are relaxed inside a spike; real secrets, `/infra`, deploys and
-    real third-party calls are not. The scaffold `.gitignore` gains `spikes/`
-    (`/steer:setup sync` adds it to existing repos), rule `36-issue-first`
+    real third-party calls are not. The scaffold `.gitignore` gains the
+    root-anchored `/spikes/` (`/steer:setup sync` adds it to existing repos),
+    the write-path nudges stay silent on writes there, rule `36-issue-first`
     says a spike is not a prototype, and `QUESTION-ROUNDS.md` points a
     question that would change the build at a spike.

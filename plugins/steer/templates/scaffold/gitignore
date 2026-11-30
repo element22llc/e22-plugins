@@ -53,7 +53,7 @@ yarn-debug.log*
 yarn-error.log*
 
 # Local spikes - throwaway code, never committed (/steer:work spike)
-spikes/
+/spikes/
 
 # Test output
 coverage/

@@ -217,4 +217,14 @@ printf 'system: github\n' >"${WN_NAT}/spec/tracker.md"
 out="$(run_hook check-write-nudges.sh "$(json_write "${WN_NAT}" wnnat1 src/app.ts 'x')")"
 oq_grep "nudge: native repo's issue-first text names spec/tracker.md" 'spec/tracker.md' "${out}"
 
+# /steer:work spike writes throwaway code under the root spikes/ with no issue:
+# no scaffold, spine or issue-first nudge may pull it off that mode.
+WN_SPK="$(new_repo wn_spk)"
+mkdir -p "${WN_SPK}/spec"
+printf 'system: github\n' >"${WN_SPK}/spec/tracker.md"
+out="$(run_hook check-write-nudges.sh "$(json_write "${WN_SPK}" wnspk1 "${WN_SPK}/spikes/stream/probe.ts" 'x')")"
+assert_empty "nudge: a spikes/ write is silent" "${out}"
+out="$(run_hook check-write-nudges.sh "$(json_write "${WN_SPK}" wnspk1 "${WN_SPK}/src/spikes/probe.ts" 'x')")"
+assert_ctx "nudge: a nested spikes/ dir is product code and nudges" "${out}"
+
 finish
