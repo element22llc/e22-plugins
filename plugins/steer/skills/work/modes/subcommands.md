@@ -257,8 +257,10 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   `ARCHITECTURE.md` cites that `HEAD` lacks) and `map unmapped <dir>` (a
   top-level, `apps/*` or `packages/*` directory it never names), only for what
   this branch introduced. Update `ARCHITECTURE.md` on the branch - a fix like
-  any other - and tick *Architecture/stack drift*. `clean`, `unchecked` or no
-  helper: carry on; a `map` line never stops the push.
+  any other - and tick *Architecture/stack drift*, which opens the PR as a
+  draft like any `ARCHITECTURE.md` change. A line that is a URL route, not a
+  path, is left and named under *Notes for the reviewer*. `clean`,
+  `unchecked` or no helper: carry on; a `map` line never stops the push.
   Then update progress (`update-state` on the managed block + `comment`);
   commit, push, and open-or-update the PR (autonomous - Commit
   autonomy; merge is not yours), writing its **Spec delta** when the branch

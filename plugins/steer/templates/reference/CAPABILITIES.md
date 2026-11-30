@@ -117,18 +117,6 @@ and **Repair**.
   run-once interview, and `sync` carries the spine forward without re-asking. This
   is the one place a later sync can surface the choice.
 
-
-### codebase-map-pointer - sessions read ARCHITECTURE.md before exploring
-- **Files:** `CLAUDE.md`
-- **Conditional:** a root `ARCHITECTURE.md` and a `CLAUDE.md` both exist.
-- **Wired-when:** `CLAUDE.md` has a `## Codebase map` heading. Without it nothing
-  sends a session, or the explore subagents it briefs, to `ARCHITECTURE.md`
-  before it starts searching the code.
-- **Verbatim:** no
-- **Repair:** splice the `## Codebase map` section from
-  `templates/scaffold/CLAUDE.template.md`, additive only - never edit an existing
-  section that already points at `ARCHITECTURE.md` under another heading; report
-  it instead.
 ### agents-md-imported - Claude Code still reads the team's AGENTS.md
 - **Files:** `AGENTS.md`, `CLAUDE.md`
 - **Conditional:** both files exist and `AGENTS.md` has content outside steer's
@@ -151,6 +139,17 @@ and **Repair**.
   exists (its default `claude-md-or-agents-md` setting). A team that ran on
   `AGENTS.md` loses those instructions the moment adoption creates `CLAUDE.md`,
   silently.
+
+### codebase-map-pointer - sessions read ARCHITECTURE.md before exploring
+- **Files:** `CLAUDE.md`
+- **Conditional:** a root `ARCHITECTURE.md` and a `CLAUDE.md` both exist.
+- **Wired-when:** `CLAUDE.md` has a `## Codebase map` heading. Without it nothing
+  sends a session, or the explore subagents it briefs, to `ARCHITECTURE.md`
+  before it starts searching the code.
+- **Verbatim:** no
+- **Repair:** splice the `## Codebase map` section from
+  `templates/scaffold/CLAUDE.template.md`, additive only; a pointer elsewhere in `CLAUDE.md` stays as
+  it is.
 
 ### app-knowledge-docs - the app guide (how to use/operate the product)
 - **Files:** `spec/app/README.md`

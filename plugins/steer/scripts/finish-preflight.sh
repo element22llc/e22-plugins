@@ -66,8 +66,8 @@
 #   and a merged parent's last head, into remote-tracking refs, pins a
 #   squash-merged parent's squash under refs/remotes/<remote>/pull/<n>/, writes
 #   objects (unreferenced merge commits for a multi-step prediction). `numbers`
-#   fetches the default branch the same way. Never
-#   prompts: git and gh credential prompts are off.
+#   fetches the default branch the same way, and `map` the base `drift` reads.
+#   Never prompts: git and gh credential prompts are off.
 #
 # OUTPUT (stdout) - one TAB-separated line per finding:  <check>\t<status>\t<detail>
 #   drift  unticked  <box>\t<first path>\t<number of paths>   (the diff implies it)

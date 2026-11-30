@@ -68,7 +68,22 @@ put "${R}" ARCHITECTURE.md '`apps/web` builds into `apps/web/dist/` and reads `a
 `packages/core`, [e2e](./e2e), `/tools/` and `spec/`.'
 am "${R}"
 assert_eq "architecture-map: a git-ignored cited path is not missing" "${out}" ""
-am "${R}" HEAD~3
+put "${R}" packages/core/src/db.ts x
+put "${R}" ARCHITECTURE.md 'Layout, with `apps/...` placeholders and the `packages/core/src/db` import:
+
+```text
+|-- apps/
+|   `-- web/
+|-- tools
+`-- packages
+```
+
+**packages/core**, [e2e](./e2e), `spec/`.'
+am "${R}"
+assert_eq "architecture-map: fenced trees, bold paths, ... placeholders and extensionless imports" "${out}" ""
+out="$(cd "${R}/apps/web" && sh "${AM}" 2>/dev/null)"
+assert_eq "architecture-map: from a subdirectory, the same answer as from the root" "${out}" ""
+am "${R}" HEAD~5
 assert_has "architecture-map: reads the commit it is given" "${out}" "missing${T}apps/README.md"
 am "${R}" nope
 assert_rc "architecture-map: unknown commit -> 4" "${rc}" 4
@@ -105,6 +120,8 @@ assert_eq "finish-preflight-map: fixed on the branch -> clean" "${out}" "map${T}
 git -C "${R}" rm -q -r tools && git -C "${R}" commit -q -m rm
 fp map
 assert_eq "finish-preflight-map: a cited path the branch removed" "${out}" "map${T}missing${T}tools"
+out="$(cd "${R}/apps/web" && sh "${FP}" map 2>/dev/null)"
+assert_eq "finish-preflight-map: from a subdirectory, the same finding" "${out}" "map${T}missing${T}tools"
 fp
 assert_has "finish-preflight-map: no check named runs map too" "${out}" "^map${T}missing${T}tools"
 fp --remote nope map

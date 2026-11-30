@@ -384,13 +384,16 @@ The same pre-flight runs `scripts/architecture-map.sh` on the branch and on its
 merge base, and reports only what the branch introduced: a path the root
 `ARCHITECTURE.md` cites that no longer exists, or a top-level, `apps/*` or
 `packages/*` directory the file never names. `finish` updates `ARCHITECTURE.md`
-on the branch and ticks *Architecture/stack drift*; a finding never stops the
+on the branch and ticks *Architecture/stack drift*, so, like any
+`ARCHITECTURE.md` change, the PR opens as a draft; a finding never stops the
 push. Gaps that predate the branch are `/steer:audit code`'s, whose DX & docs
 dimension runs the same helper over the whole tree. A cited path counts only when
 its first segment is a top-level entry, so a module specifier or a runtime path
 (`nitro/vite`, `uploads/...`) is not checked, and a directory counts as named
-only when it appears as a path, not as a bare word - so a backticked URL route
-such as `/plans` also names a top-level `plans/`. A cited path the work tree's
+only when it appears as a path or as an entry of a fenced tree, not as a bare
+word. A backticked URL route under a top-level directory name (`/plans`,
+`/api/health` beside `api/`) reads as a path, so it can name that directory or
+read as missing. A cited path the work tree's
 `.gitignore` covers (build output, `.env.local`) is not missing.
 
 ## Closing refs across repositories
