@@ -100,7 +100,8 @@ Because `Status:` moves only at `/steer:spec approve` and the release, a merge,
 close, or reopen cannot leave it stale - the drift class disappears rather than
 being caught. A feature reading `approved` while its issue reads `done` is the
 **intended** pairing, and so is a `draft` one while its issue is being built: its
-PR carries *PO acceptance -> Not yet* until the owner approves. The mismatches
+PR ticks *PO acceptance -> Not yet* and names the intent, whose `Status:` then
+says when the owner has approved. The mismatches
 that remain are real and human-resolved: an `approved` feature with no tracker
 ref, a `draft` intent whose issue reached `done` (the merge went ahead of the
 approval), and a `live` intent whose issue never reached a terminal state.
