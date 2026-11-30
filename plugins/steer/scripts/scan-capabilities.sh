@@ -171,6 +171,20 @@ else
 	emit "agents-md-imported" "mis-wired" "$ai_files"
 fi
 
+# --- codebase-map-pointer - sessions read ARCHITECTURE.md before exploring ---
+# The `## Codebase map` section of the product CLAUDE.md is what sends a session
+# (and the explore subagents it briefs) to ARCHITECTURE.md; additive template
+# reconciliation does not walk CLAUDE.md, so this row is its backfill path.
+# n/a without a root ARCHITECTURE.md or a CLAUDE.md to splice into.
+F="CLAUDE.md"
+if ! exists "$F" || ! exists "ARCHITECTURE.md"; then
+	emit "codebase-map-pointer" "n/a" "$F"
+elif grep -q '^## Codebase map' "$ROOT/$F" 2>/dev/null; then
+	emit "codebase-map-pointer" "present-wired" "$F"
+else
+	emit "codebase-map-pointer" "mis-wired" "$F"
+fi
+
 # --- app-knowledge-docs - the app guide (how to use/operate the product) ---
 # The layout reference (CONVENTIONS.md), `rules/30-spec.md` -> Living documentation,
 # `50-done.md`, the PR

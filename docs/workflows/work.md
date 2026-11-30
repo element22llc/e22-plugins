@@ -383,6 +383,24 @@ and never decides drift - that stays with the reviewer (rule `50-done` -> Drift
 gates). Which paths map to which box:
 [known limitations](../reference/known-limitations.md#drift-flags-which-paths-imply-a-box).
 
+## Architecture map before the push
+
+The same pre-flight runs `scripts/architecture-map.sh` on the branch and on its
+merge base, and reports only what the branch introduced: a path the root
+`ARCHITECTURE.md` cites that no longer exists, or a top-level, `apps/*` or
+`packages/*` directory the file never names. `finish` updates `ARCHITECTURE.md`
+on the branch and ticks *Architecture/stack drift*, so, like any
+`ARCHITECTURE.md` change, the PR opens as a draft; a finding never stops the
+push. Gaps that predate the branch are `/steer:audit code`'s, whose DX & docs
+dimension runs the same helper over the whole tree. A cited path counts only when
+its first segment is a top-level entry, so a module specifier or a runtime path
+(`nitro/vite`, `uploads/...`) is not checked, and a directory counts as named
+only when it appears as a path or as an entry of a fenced tree, not as a bare
+word. A backticked URL route under a top-level directory name (`/plans`,
+`/api/health` beside `api/`) reads as a path, so it can name that directory or
+read as missing. A cited path the work tree's
+`.gitignore` covers (build output, `.env.local`) is not missing.
+
 ## Closing refs across repositories
 
 A bare `Closes #N` names an issue in the PR's own repository. If

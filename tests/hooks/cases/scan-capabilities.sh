@@ -283,6 +283,16 @@ printf '<!-- steer:delivery-mode=solo-trunk -->\n' >>"${CR8}/CLAUDE.md"
 capscan "${CR8}"
 assert_eq "cap: CLAUDE.md with marker -> present-wired" "$(capstatus "${out}" delivery-mode-declared)" "present-wired"
 
+# codebase-map-pointer: n/a without ARCHITECTURE.md; mis-wired until CLAUDE.md
+# carries the `## Codebase map` section.
+assert_eq "cap: no ARCHITECTURE.md -> codebase-map n/a" "$(capstatus "${out}" codebase-map-pointer)" "n/a"
+printf '# Architecture\n' >"${CR8}/ARCHITECTURE.md"
+capscan "${CR8}"
+assert_eq "cap: CLAUDE.md without the section -> codebase-map mis-wired" "$(capstatus "${out}" codebase-map-pointer)" "mis-wired"
+printf '\n## Codebase map\n\nRead ARCHITECTURE.md.\n' >>"${CR8}/CLAUDE.md"
+capscan "${CR8}"
+assert_eq "cap: CLAUDE.md with the section -> codebase-map present-wired" "$(capstatus "${out}" codebase-map-pointer)" "present-wired"
+
 # app-knowledge-docs: the app guide is instantiated from a spec template, so
 # additive reconciliation can never create it - the capability is its backfill
 # path. Absent when spec/app/README.md is missing; present-wired once it exists.

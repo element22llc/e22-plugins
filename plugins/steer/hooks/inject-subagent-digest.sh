@@ -16,8 +16,9 @@
 #   requiring the parted delivery inject-standards.sh needs for the 10k
 #   per-command cap. The digest is one part, well under the cap, and carries only
 #   what governs an agent doing a bounded piece of work: stay in scope, report what
-#   you find, follow local patterns, test what you change, keep shell commands on
-#   the auto-mode allowlist, no secrets, never merge or deploy. Anything more
+#   you find, read ARCHITECTURE.md first, follow local patterns, test what you
+#   change, keep shell commands on the auto-mode allowlist, no secrets, never
+#   merge or deploy. Anything more
 #   specific it can read from rules/ - which the digest says.
 #
 #   MATCHERS ARE THE SAFETY BOUNDARY, and they live in hooks.json: only

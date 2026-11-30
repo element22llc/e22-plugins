@@ -31,7 +31,7 @@ step with those, don't hand-maintain a second copy.
 | Runtime | [e.g., Node] | [from mise.toml] | |
 | Language | [e.g., TypeScript] | [from package.json] | |
 | Frontend | [e.g., Next.js + Tailwind] | | |
-| Backend | [e.g., in-Next route handlers] | | [standalone `apps/api`? note the ADR] |
+| Backend | [e.g., in-Next route handlers] | | [a standalone API app? note the ADR] |
 | Database | [e.g., PostgreSQL] | | |
 | ORM / data access | [e.g., Drizzle] | | |
 | Auth | [e.g., Better Auth] | | high-risk - ADR-NNNN |
@@ -44,16 +44,23 @@ Deviations from the org-wide stack defaults are recorded as ADRs and noted in
 
 ## Monorepo map
 
-What each deployable app and shared package owns - the system-wide view the
-per-directory READMEs don't give.
+What each deployable app, shared package and top-level directory owns - the
+system-wide view the per-directory READMEs don't give. One row per top-level
+directory and per `apps/*` / `packages/*` entry; delete the rows this repo has no
+directory for. `/steer:audit code` reports a cited path that does not exist and
+a directory this file never names.
 
 | Path | Kind | Responsibility |
 | --- | --- | --- |
 | `apps/[web]` | app (deployable) | [one line] |
 | `packages/[core]` | package (shared) | [one line] |
+| `configs/` | shared config | Base `tsconfig` and shared tooling config. |
+| `scripts/` | tooling | The CI stages and helpers `mise.toml` and CI call. |
+| `policy/` | policy data | Delivery, branch protection, version floors and the org pack. |
+| `spec/` | spec spine | Product intent, contracts, ADRs and the app guide. |
 
-See [`apps/README.md`](./apps/README.md) and
-[`packages/README.md`](./packages/README.md) for what belongs where.
+[Where this repo has `apps/README.md` and `packages/README.md` (app, service and
+Node profiles), link them here for what belongs where; else delete this line.]
 
 ## How it fits together
 
@@ -68,7 +75,7 @@ link it here, don't inline it.]
 One line each, linking the owning ADR or contract:
 
 - **Auth & tenancy** - [model; ADR-NNNN]
-- **Persistence & migrations** - [strategy; expand/contract; ADR-NNNN, see `/spec/reference/`]
+- **Persistence & migrations** - [strategy; expand/contract; ADR-NNNN; link the migration runbook if there is one]
 - **Config & secrets** - [where they live: SSM Parameter Store `SecureString` by default / Secrets Manager when warranted; never committed]
 - **Deployment & environments** - [non-prod auto on `main`, running the release branch while a Release PR is open; prod auto on the `prod` branch behind a `release/*` Release PR approved by a PO and a dev; review app per feature PR; see `/infra/README.md`]
 - **Observability** - [logs store; metrics + alarms; error tracking (e.g. Sentry); health-check endpoint; **where alerts go** (on-call/channel)]

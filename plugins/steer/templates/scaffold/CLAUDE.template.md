@@ -39,6 +39,12 @@ user-facing pages, release notes and `spec/glossary.md`.
 Everything else in the repo is English (`/steer:reference conventions` ->
 "English is the repo language").
 
+## Codebase map
+
+Read [`ARCHITECTURE.md`](./ARCHITECTURE.md) before exploring the code, and name
+it in the brief of any subagent you send to explore - it maps the stack, the
+apps, packages and directories, and the request path.
+
 ## Delivery mode
 
 <!-- steer:delivery-mode=pr-flow -->

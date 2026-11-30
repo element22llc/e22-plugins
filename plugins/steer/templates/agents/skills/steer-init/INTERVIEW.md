@@ -47,7 +47,8 @@ guardrails.
    **`/steer-adopt`**, which only *observes* existing code and so always
    authors `Proposed` ADRs.) Now that the stack is decided, **fill
    `ARCHITECTURE.md`** - the stack table from `package.json` / `mise.toml` /
-   `compose.yaml`, the apps/packages map from the scaffold layout, and the
+   `compose.yaml`, the map from the
+   scaffold layout (every top-level directory and `apps/*` / `packages/*` entry), and the
    cross-cutting concerns from the ADRs just authored. Don't leave the
    placeholders; a stub `ARCHITECTURE.md` is the same drift the app guide
    suffers when it's left unfilled.
