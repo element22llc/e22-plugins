@@ -245,7 +245,9 @@ matched; in review, a diff holding a quoted path is not checked at all.
 only moves version pins: every changed file is a lockfile, or each removed line
 pairs with an added line that differs only in a ref. A ref is a full SHA or
 dotted version after `@` or `ref=`, a digest after `sha256:`, a `# v1.2.3` note
-after a SHA, an image tag (`node:22.11.0`), or a version after `~>`. Anything
+after a SHA, an image tag (`node:22.11.0`) on a `FROM` or `image` line, or a
+version after `~>`. A pin may move down as well as up, and a `~>` constraint
+may loosen; the check sees only that a ref moved. Anything
 else is not a pin: a quoted manifest version (`"next": "^15.0.3"`), a
 comparison literal, a bare number or hex string, a major-only tag (`@v4`,
 `postgres:17`), a date, a short SHA, a pre-release suffix that changes, an IP

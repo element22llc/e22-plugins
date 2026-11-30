@@ -33,6 +33,7 @@ base() { # every file at its starting content, committed
 	put auth/check.py 'if risk >= 0.7 and level == 2.0:
     allow()'
 	put auth/secret.env "KEY=${DIG1}"
+	put auth/limits.js 'const c = {threshold:0.7}'
 	put package.json '{ "dependencies": { "next": "^15.0.3" } }'
 	put Dockerfile 'FROM node:22.11.0'
 	put pnpm-lock.yaml 'lock: 1'
@@ -67,6 +68,8 @@ edit auth/secret.env "s/${DIG1}/${DIG2}/"
 pins "a bare 64-hex value (a key) is not a pin -> no" "pins${T}no${T}auth/secret.env"
 edit package.json 's/15.0.3/15.1.0/'
 pins "a quoted manifest version is not a ref -> no" "pins${T}no${T}package.json"
+edit auth/limits.js 's/0.7/0.1/'
+pins "name:number off an image line is not a tag -> no" "pins${T}no${T}auth/limits.js"
 git -C "${R}" mv Dockerfile Dockerfile.lock
 pins "a rename into a lockfile name is judged at its old path -> no" "pins${T}no${T}Dockerfile"
 git -C "${R}" update-index --add --cacheinfo "160000,${SHA1},vendor/sub"

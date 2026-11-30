@@ -35,7 +35,8 @@
 #         or changes nothing but version pins: each removed line pairs with an
 #         added one that differs only in a ref - a full SHA or dotted version
 #         after `@` or `ref=`, a digest after `sha256:`, a `# v1.2.3` note
-#         after a SHA, an image tag `name:1.2`, or a version after `~>`. A new,
+#         after a SHA, an image tag `name:1.2` on a `FROM` or `image` line, or
+#         a version after `~>`. A new,
 #         deleted, renamed, binary or mode-changed file, a submodule, or an
 #         unpaired line is `no`; a rename is judged at both paths.
 #   base  Predicts, with `git merge-tree`, the merges that bring the freshly
@@ -235,7 +236,7 @@ diff_scan() { # stdin: a unified diff -> `ns\t<A|M|D>\t<path>`, `pin\t<yes|no>\t
 		s = mref(s, "(@|ref=)", H64 "|" H40 "|" VER)
 		s = mref(s, "sha256:", H64)
 		s = mref(s, "\001[ ]*#[ ]*", VER)
-		s = mref(s, "[A-Za-z0-9_.-]:", VER)
+		if (s ~ /(^|[^A-Za-z0-9_])(FROM[ \t]|image[ \t]*[:=])/) s = mref(s, "[A-Za-z0-9_.-]:", VER)
 		return mref(s, "~>[ ]*", VER)
 	}
 	function flush(   i) {
