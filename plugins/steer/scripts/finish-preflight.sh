@@ -2,13 +2,17 @@
 # finish-preflight.sh - the deterministic checks /steer:work finish runs on the
 # committed HEAD before the push, so a defect a script can see never costs a
 # review round (issue #1025). /steer:spec adr runs `numbers` alone; that check
-# reads uncommitted files too.
+# reads uncommitted files too. /steer:work review runs `pins` and `drift` on
+# another author's PR diff, to keep a PR out of its Look bucket (issue #1028).
 #
 # USAGE
-#   sh "${CLAUDE_PLUGIN_ROOT}/scripts/finish-preflight.sh" [--remote <name>] [--base <branch>] [--body <file>] [<check>...]
+#   sh "${CLAUDE_PLUGIN_ROOT}/scripts/finish-preflight.sh" [--remote <name>] [--base <branch>] [--body <file>] [--diff <file>] [<check>...]
 #   No <check> runs them all. --base names the base the PR targets (a stack
 #   parent, batch/<slug>, prod); without it an open PR's base is read, else
 #   the default branch. --body is the PR body finish is about to push.
+#   --diff is a PR's full unified diff (`gh pr diff`), for /steer:work review:
+#   `drift` reads the changed paths from it instead of this branch, and `pins`
+#   reads it.
 #
 # CHECKS
 #   drift  Runs only with --body. Derives, from the paths this branch changes
@@ -22,7 +26,19 @@
 #         a Dockerfile, *.tf, terragrunt.hcl), Local setup / deployment changed
 #         (mise.toml, a compose file, .env.example), App docs invalidated
 #         (spec/app/, openspec/steer/app/), Architecture/stack drift
-#         (ARCHITECTURE.md). It reports; it never edits the body.
+#         (ARCHITECTURE.md). It reports; it never edits the body. With --diff
+#         it also reports each ticked box no path can imply (Intent drift,
+#         Undocumented behavior change, Security-sensitive,
+#         Compliance-impacting) as `manual`, so `clean` there means every
+#         ticked drift box is one the paths prove.
+#   pins  Runs only with --diff. `only` when every changed file is a lockfile
+#         or changes nothing but version pins: each removed line pairs with an
+#         added one that differs only in a ref - a full SHA or dotted version
+#         after `@` or `ref=`, a digest after `sha256:`, a `# v1.2.3` note
+#         after a SHA, an image tag `name:1.2` on a `FROM` or `image` line, or
+#         a version after `~>`. A new,
+#         deleted, renamed, binary or mode-changed file, a submodule, or an
+#         unpaired line is `no`; a rename is judged at both paths.
 #   base  Predicts, with `git merge-tree`, the merges that bring the freshly
 #         fetched base into HEAD, and prints them as `merge` lines. A stack
 #         parent whose PR merged is replaced by the base it merged into; after
@@ -67,8 +83,12 @@
 # OUTPUT (stdout) - one TAB-separated line per finding:  <check>\t<status>\t<detail>
 #   drift  unticked  <box>\t<first path>\t<number of paths>   (the diff implies it)
 #   drift  confirm   <box>                     (ticked, but no path implies it)
+#   drift  manual    <box>                     (--diff only: ticked, no path can imply it)
 #   drift  clean
 #   drift  unchecked <reason>
+#   pins  only
+#   pins  no         <first path that is not>
+#   pins  unchecked  <reason>                  (unreadable or empty diff, a quoted path)
 #   base  parent-merged  <branch> #<pr>
 #   base  parent-closed  <branch> #<pr>
 #   base  against        <remote>/<branch>          (the base HEAD was checked against)
@@ -96,7 +116,9 @@ GIT_TERMINAL_PROMPT=0
 GH_PROMPT_DISABLED=1
 export GIT_TERMINAL_PROMPT GH_PROMPT_DISABLED
 
-CHECKS="base numbers drift"
+CHECKS="base numbers drift pins"
+# shellcheck source=../hooks/lib/classify.sh
+. "$(dirname -- "$0")/../hooks/lib/classify.sh"
 
 die() { # <rc> <message>
 	printf 'finish-preflight: %s\n' "$2" >&2
@@ -107,12 +129,13 @@ emit() { printf '%s\t%s\t%s\n' "$1" "$2" "${3:-}"; }
 REMOTE=origin
 BASE=""
 BODY=""
+DIFF=""
 while [ $# -gt 0 ]; do
 	case "$1" in
-	--body)
+	--body | --diff)
 		[ $# -ge 2 ] || die 2 "$1 needs a value"
 		case "$2" in -*) die 2 "not a file name: $2" ;; esac
-		BODY="$2"
+		[ "$1" = --body ] && BODY="$2" || DIFF="$2"
 		shift 2
 		;;
 	--remote | --base)
@@ -187,6 +210,106 @@ d_boxes() { # stdin: a PR body -> <x| >\t<label> per bold checklist line
 		}'
 }
 
+diff_scan() { # stdin: a unified diff -> `ns\t<A|M|D>\t<path>`, `pin\t<yes|no>\t<path>`, `quoted\t<line>`
+	awk -v Q="'" '
+	BEGIN {
+		h = "[0-9a-f]"; H40 = ""
+		for (i = 0; i < 40; i++) H40 = H40 h
+		H64 = H40
+		for (i = 0; i < 24; i++) H64 = H64 h
+		VER = "v?[0-9]+[.][0-9]+([.][0-9]+)?"
+	}
+	# Masks the value after delimiter d, kept, only in a ref context: a bare
+	# number or hex string (a threshold, a key) is never a pin. A value running
+	# on into more digits or letters is a longer token (an IP), so it stays.
+	function mref(s, d, v,   out, t, r, n) {
+		out = ""
+		while (match(s, d "(" v ")")) {
+			t = substr(s, RSTART, RLENGTH); r = substr(s, RSTART + RLENGTH); n = RSTART
+			if (r ~ /^([.]?[0-9]|[A-Za-z_])/) out = out substr(s, 1, n - 1) t
+			else { match(t, "^" d); out = out substr(s, 1, n - 1) substr(t, 1, RLENGTH) "\001" }
+			s = r
+		}
+		return out s
+	}
+	function mask(s) {
+		s = mref(s, "(@|ref=)", H64 "|" H40 "|" VER)
+		s = mref(s, "sha256:", H64)
+		s = mref(s, "\001[ ]*#[ ]*", VER)
+		if (s ~ /(^|[^A-Za-z0-9_])(FROM[ \t]|image[ \t]*[:=])/) s = mref(s, "[A-Za-z0-9_.-]:", VER)
+		return mref(s, "~>[ ]*", VER)
+	}
+	function flush(   i) {
+		if (nm != np) ok = 0
+		for (i = 1; i <= nm && ok; i++) if (mask(m[i]) != mask(p[i])) ok = 0
+		nm = np = 0
+	}
+	function endfile() {
+		if (path == "") return
+		flush()
+		if (rf != "") print "ns\tD\t" rf "\nns\tA\t" path
+		else print "ns\t" st "\t" path
+		print "pin\t" (ok ? "yes" : "no") "\t" path
+		if (rf != "") print "pin\tno\t" rf
+		path = ""
+	}
+	/^diff --git / {
+		endfile()
+		st = "M"; ok = 1; rf = ""; inh = 0; nm = np = 0
+		if ($0 ~ /^diff --git "/ || index($0, " \"b/")) { print "quoted\t" $0; next }
+		path = $0; sub(/.* b\//, "", path)
+		next
+	}
+	!inh && /^new file mode/ { st = "A"; ok = 0; next }
+	!inh && /^deleted file mode/ { st = "D"; ok = 0; next }
+	!inh && /^rename from / { rf = substr($0, 13); ok = 0; next }
+	!inh && /^rename to / { path = substr($0, 11); next }
+	!inh && /^copy to / { path = substr($0, 9); st = "A"; ok = 0; next }
+	!inh && /^(old mode|new mode|Binary files|GIT binary patch)/ { ok = 0; next }
+	!inh && /^\+\+\+ b\// { path = substr($0, 7); next }
+	/^@@/ { inh = 1; flush(); next }
+	inh && /^-/ { if (np) flush(); m[++nm] = substr($0, 2); next }
+	inh && /^\+/ { p[++np] = substr($0, 2); next }
+	inh && /^ / { flush(); next }
+	END { endfile() }'
+}
+
+SCANNED=""
+scan() { # sets SCAN from --diff once; returns 1 with the reason in SCAN
+	if [ -z "${SCANNED}" ]; then
+		SCANNED=1
+		if [ ! -f "${DIFF}" ] || [ ! -r "${DIFF}" ]; then
+			SCAN_ERR="diff not readable: ${DIFF}"
+		else
+			SCAN="$(diff_scan <"${DIFF}")"
+			if printf '%s\n' "${SCAN}" | grep -q '^quoted	'; then
+				SCAN_ERR="a quoted path in the diff"
+			elif ! printf '%s\n' "${SCAN}" | grep -q '^pin	'; then
+				SCAN_ERR="no file in the diff"
+			else
+				SCAN_ERR=""
+			fi
+		fi
+	fi
+	[ -z "${SCAN_ERR}" ]
+}
+
+check_pins() {
+	[ -n "${DIFF}" ] || return 0
+	scan || {
+		emit pins unchecked "${SCAN_ERR}"
+		return
+	}
+	p_no="$(printf '%s\n' "${SCAN}" | sed -n 's/^pin	no	//p' | while IFS= read -r p; do
+		[ "$(steer_classify_path "${p}")" = lockfile ] || printf '%s\n' "${p}"
+	done | sed -n 1p)"
+	if [ -z "${p_no}" ]; then
+		emit pins only
+	else
+		emit pins no "${p_no}"
+	fi
+}
+
 check_drift() {
 	[ -n "${BODY}" ] || return 0
 	[ -f "${BODY}" ] && [ -r "${BODY}" ] || {
@@ -194,26 +317,34 @@ check_drift() {
 		return
 	}
 	d_box="$(d_boxes <"${BODY}")"
-	git remote get-url -- "${REMOTE}" >/dev/null 2>&1 || {
-		emit drift unchecked "no remote named ${REMOTE}"
-		return
-	}
-	d_target="${BASE:-$(git ls-remote --symref "${REMOTE}" HEAD 2>/dev/null |
-		sed -n 's|^ref: refs/heads/\([^	]*\)	HEAD$|\1|p')}"
-	[ -n "${d_target}" ] || {
-		emit drift unchecked "${REMOTE} unreachable or has no default branch"
-		return
-	}
-	d_ref="refs/remotes/${REMOTE}/${d_target}"
-	{ fetch "${d_target}" && git rev-parse -q --verify "${d_ref}^{commit}" >/dev/null; } || {
-		emit drift unchecked "fetch of ${REMOTE}/${d_target} failed"
-		return
-	}
-	d_mb="$(git merge-base HEAD "${d_ref}" 2>/dev/null)" || {
-		emit drift unchecked "no merge base with ${REMOTE}/${d_target}"
-		return
-	}
-	d_hits="$(git -c core.quotePath=false diff --name-status --no-renames "${d_mb}" HEAD | d_classify)"
+	if [ -n "${DIFF}" ]; then
+		scan || {
+			emit drift unchecked "${SCAN_ERR}"
+			return
+		}
+		d_hits="$(printf '%s\n' "${SCAN}" | sed -n 's/^ns	//p' | d_classify)"
+	else
+		git remote get-url -- "${REMOTE}" >/dev/null 2>&1 || {
+			emit drift unchecked "no remote named ${REMOTE}"
+			return
+		}
+		d_target="${BASE:-$(git ls-remote --symref "${REMOTE}" HEAD 2>/dev/null |
+			sed -n 's|^ref: refs/heads/\([^	]*\)	HEAD$|\1|p')}"
+		[ -n "${d_target}" ] || {
+			emit drift unchecked "${REMOTE} unreachable or has no default branch"
+			return
+		}
+		d_ref="refs/remotes/${REMOTE}/${d_target}"
+		{ fetch "${d_target}" && git rev-parse -q --verify "${d_ref}^{commit}" >/dev/null; } || {
+			emit drift unchecked "fetch of ${REMOTE}/${d_target} failed"
+			return
+		}
+		d_mb="$(git merge-base HEAD "${d_ref}" 2>/dev/null)" || {
+			emit drift unchecked "no merge base with ${REMOTE}/${d_target}"
+			return
+		}
+		d_hits="$(git -c core.quotePath=false diff --name-status --no-renames "${d_mb}" HEAD | d_classify)"
+	fi
 	d_out=""
 	d_known=""
 	while IFS= read -r d_label; do
@@ -237,6 +368,19 @@ Local setup / deployment changed
 App docs invalidated
 Architecture/stack drift
 EOF
+	if [ -n "${DIFF}" ]; then
+		while IFS= read -r d_label; do
+			d_state="$(printf '%s\n' "${d_box}" | awk -F '\t' -v l="${d_label}" '$2 == l { print $1; exit }')"
+			[ -z "${d_state}" ] || d_known=1
+			[ "${d_state}" != x ] || d_out="${d_out}$(emit drift manual "${d_label}")
+"
+		done <<EOF
+Intent drift
+Undocumented behavior change
+Security-sensitive
+Compliance-impacting
+EOF
+	fi
 	if [ -z "${d_known}" ]; then
 		emit drift unchecked "no drift checklist in the PR body"
 	elif [ -z "${d_out}" ]; then

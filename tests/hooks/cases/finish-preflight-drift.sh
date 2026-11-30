@@ -156,4 +156,40 @@ assert_rc "finish-preflight-drift: --body needs a value" "${rc}" 2
 fp --body --base main drift
 assert_rc "finish-preflight-drift: option-shaped body refused" "${rc}" 2
 
+D="${WORK}/pr.diff"
+git -C "${R}" diff main...issue/2-all >"${D}"
+cp "${TPL}" "${B}"
+for l in "Contract drift" "Operational" "Local setup / deployment changed" \
+	"App docs invalidated" "Architecture/stack drift"; do
+	tick "${l}" <"${B}" >"${B}.t" && mv "${B}.t" "${B}"
+done
+fp --remote nope --diff "${D}" --body "${B}" drift
+assert_eq "finish-preflight-drift: --diff reads the paths from the diff, no remote needed" "${out}" "drift${T}clean${T}"
+tick "Security-sensitive" <"${B}" | tick "Intent drift" >"${B}.t"
+fp --diff "${D}" --body "${B}.t" drift
+assert_eq "finish-preflight-drift: --diff names each ticked box no path can imply" "${out}" \
+	"drift${T}manual${T}Intent drift
+drift${T}manual${T}Security-sensitive"
+cp "${TPL}" "${B}"
+fp --diff "${D}" --body "${B}" drift
+assert_has "finish-preflight-drift: --diff reports unticked implied boxes" "${out}" \
+	"^drift${T}unticked${T}Contract drift${T}openspec/specs/auth/spec.md${T}3"
+git -C "${R}" mv spec/app/usage.md spec/app/moved.md && git -C "${R}" commit -q -m mv
+git -C "${R}" diff -M HEAD~1 HEAD >"${D}"
+fp --diff "${D}" --body "${B}" drift
+assert_eq "finish-preflight-drift: a renamed file counts at both paths" "${out}" \
+	"drift${T}unticked${T}App docs invalidated${T}spec/app/usage.md${T}2"
+fp --diff "${WORK}/missing.diff" --body "${B}" drift
+assert_eq "finish-preflight-drift: unreadable --diff -> unchecked" "${out}" \
+	"drift${T}unchecked${T}diff not readable: ${WORK}/missing.diff"
+: >"${D}"
+fp --diff "${D}" --body "${B}" drift
+assert_eq "finish-preflight-drift: an empty diff -> unchecked" "${out}" "drift${T}unchecked${T}no file in the diff"
+printf 'diff --git "a/spec/app/\\303\\251.md" "b/spec/app/\\303\\251.md"\n' >"${D}"
+fp --diff "${D}" --body "${B}" drift
+assert_eq "finish-preflight-drift: a quoted path -> unchecked" "${out}" \
+	"drift${T}unchecked${T}a quoted path in the diff"
+fp --diff
+assert_rc "finish-preflight-drift: --diff needs a value" "${rc}" 2
+
 finish

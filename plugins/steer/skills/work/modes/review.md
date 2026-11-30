@@ -163,21 +163,50 @@ finding you cannot reproduce from the diff or the checkout.
 
 ## Step 4 - one decision, then one command
 
+**First, the two Look exemptions**, for every PR that would be `Ready` but for
+being High-risk or having a checked drift box. The script decides them, never
+the card, and fresh every run from the full PR diff and the live body, like PO
+approval pending: a delta diff or a recalled card is not the whole PR. Write
+both files to the Step 3 directory in one command:
+
+```sh
+for n in 12 15; do gh pr diff "$n" >"<dir>/pr-$n.full.diff"; gh pr view "$n" --json body -q .body >"<dir>/pr-$n.body"; done
+```
+
+Then per PR, from the repository root, naming only the checks it needs -
+`pins` when High-risk, `drift` when a drift box is checked:
+`sh "${CLAUDE_PLUGIN_ROOT}/scripts/finish-preflight.sh" --diff <dir>/pr-<n>.full.diff --body <dir>/pr-<n>.body pins drift`.
+
+- **`pins only`** - every changed line only moves a version pin or a full
+  SHA, or the file is a lockfile. High-risk no longer forces `Look`; the class
+  stays High-risk on the printed line.
+- **`drift clean`** - every ticked drift box is one the changed paths prove,
+  and every box they imply is ticked. Those flags no longer force `Look`.
+
+Anything else - `pins no`, `unchecked`, `unticked`, `confirm`, `manual`, no
+output, a nonzero exit, or a card naming a box the PR should have checked -
+keeps the PR in `Look`.
+
 Sort every PR into a bucket and print them in this order, one line per PR
-(`#n title - class - one-line reason`, plus `stacked on #m` where it is):
+(`#n title - class - one-line reason`, plus `stacked on #m` where it is). An
+exempted PR's reason names the exemption: `pins only`, or `derived drift:
+<box>, ...`.
 
 | Bucket | Holds | Batch-approvable |
 |---|---|---|
-| **Ready** | CI green, Trivial or Behavioral, tests + contract in place, no findings, no drift flag, no PO approval pending | yes |
+| **Ready** | CI green, Trivial or Behavioral (or High-risk with `pins only`), tests + contract in place, no findings, no drift flag (or only derived ones, `drift clean`), no PO approval pending | yes |
 | **Changes** | findings a reviewer would block on | no - post as a review |
-| **Look** | High-risk, any checked drift flag, or PO approval pending (Step 2: its PO approves the intent first) | no - line-by-line review |
+| **Look** | High-risk without `pins only`, a checked drift flag without `drift clean`, or PO approval pending (Step 2: its PO approves the intent first) | no - line-by-line review |
 | **Reviewed** | your own `APPROVED` or `CHANGES_REQUESTED` review is already posted at the current head | no - shown with that verdict, tagged `re-requested` when your login is in `reviewRequests` (your review was requested again since) |
 | **Blocked** | draft, red CI, conflicting | no - the author's move |
 
 **`Look` never batch-approves.** A High-risk change or a flagged drift class
 needs line-by-line review and an explicit resolution (rule `50-done` -> Drift
 gates), and a pending PO approval needs the PO's `/steer:spec approve` before
-the merge; after the batch, offer to go through each one.
+the merge; after the batch, offer to go through each one. The exemptions keep
+that rule: a pins-only diff has no logic for a line-by-line read to find, and
+its card's reviewer still read it; a derived flag is printed on its `Ready`
+line, so picking that number is the explicit resolution.
 
 Ask **once**, in plain text - a picker caps out at four options: reply
 with the `Ready` numbers to approve, `ready` for every one listed, and the
