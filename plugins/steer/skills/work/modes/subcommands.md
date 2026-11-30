@@ -253,6 +253,12 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   (issue comments) under *Notes for the reviewer*. It is a fix like any
   other: commit, local gates green, pre-flight again. Under `--hotfix` a
   `taken` line never stops the push; it goes under *Notes for the reviewer*.
+  **Map** - the same run prints `map missing <path>` (a path the root
+  `ARCHITECTURE.md` cites that `HEAD` lacks) and `map unmapped <dir>` (a
+  top-level, `apps/*` or `packages/*` directory it never names), only for what
+  this branch introduced. Update `ARCHITECTURE.md` on the branch - a fix like
+  any other - and tick *Architecture/stack drift*. `clean`, `unchecked` or no
+  helper: carry on; a `map` line never stops the push.
   Then update progress (`update-state` on the managed block + `comment`);
   commit, push, and open-or-update the PR (autonomous - Commit
   autonomy; merge is not yours), writing its **Spec delta** when the branch

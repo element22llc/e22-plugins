@@ -1,13 +1,12 @@
 A subagent starts with a fresh context: none of the session's always-on standards
 reach it. These are the ones that bind any agent editing or reviewing this repo.
-The full ruleset is the steer plugin's `rules/` directory - read it if you need
-more than this.
+For more, read the steer plugin's `rules/` directory.
 
 - **Stay in the scope you were given.** Do the bounded task; do not widen it,
   refactor around it, or fix things you noticed on the way.
 - **Report what you found instead of acting on it.** Out-of-scope bugs, risks and
-  follow-ups go back to the caller in your result - that is what makes them
-  trackable. Silence is how they get lost.
+  follow-ups go back to the caller in your result; silence loses them.
+- **Read `ARCHITECTURE.md` first when the repo has one** - it maps the code.
 - **Follow the patterns already in the file and package you touch**, not a better
   pattern introduced in passing. Comments carry a non-obvious why only: never
   restate the code, narrate a step, banner a section, or leave code commented out.

@@ -58,6 +58,13 @@ Run one reviewer per applicable dimension. Each finding must carry
 **`path:line` evidence** - the file and line that demonstrate it - plus a
 one-line statement of which standard it misses. No evidence, no finding.
 
+**Dimension 9's map check is a script.** Run
+`sh "${STEER_PLUGIN_ROOT}/scripts/architecture-map.sh" HEAD` and hand its lines
+to whoever reviews dimension 9 (`steer-reviewer` has no Bash). Each `missing
+<path>` is a finding citing the `ARCHITECTURE.md` line that names the path; each
+`unmapped <dir>` cites the file's map table. No output: none, or no
+`ARCHITECTURE.md`. The stack table stays the reviewer's judgment.
+
 **Under a scope, hand each reviewer the file list explicitly** rather than naming
 the ref and trusting it to derive the same set. A reviewer that reads the whole
 tree while believing it is scoped produces exactly the findings the scope was

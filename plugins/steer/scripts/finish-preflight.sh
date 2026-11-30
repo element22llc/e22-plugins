@@ -55,6 +55,11 @@
 #         Not covered: Alembic hash revisions, Flyway `V1__`, Prisma's
 #         timestamped directories, Django `_squashed_` migrations, a file at
 #         the very path this branch adds, and paths holding a TAB, `"` or `\`.
+#   map   Runs architecture-map.sh on HEAD and on its merge base with the
+#         fetched --base (else the default branch), and prints only the
+#         findings this branch introduced: a path the root ARCHITECTURE.md
+#         cites that HEAD lacks, a directory it never names. Silent when HEAD
+#         has no ARCHITECTURE.md. The whole-repo sweep is /steer:audit code's.
 #
 # WHETHER IT MODIFIES ANYTHING
 #   Never HEAD, a branch, the index or the working tree. It fetches the base,
@@ -83,6 +88,10 @@
 #                        (the TABs are inside the detail; one line per pair)
 #   numbers  clean
 #   numbers  unchecked   <reason>
+#   map   missing    <path>
+#   map   unmapped   <dir>
+#   map   clean
+#   map   unchecked  <reason>
 #   Anything it cannot determine (no remote, offline, no gh, git < 2.38) is
 #   `unchecked`, never a conflict. A finding is never a nonzero exit.
 #
@@ -96,7 +105,7 @@ GIT_TERMINAL_PROMPT=0
 GH_PROMPT_DISABLED=1
 export GIT_TERMINAL_PROMPT GH_PROMPT_DISABLED
 
-CHECKS="base numbers drift"
+CHECKS="base numbers drift map"
 
 die() { # <rc> <message>
 	printf 'finish-preflight: %s\n' "$2" >&2
@@ -187,6 +196,28 @@ d_boxes() { # stdin: a PR body -> <x| >\t<label> per bold checklist line
 		}'
 }
 
+target_mb() { # <check> - sets T_MB: HEAD's merge base with the fetched --base, else the default branch
+	git remote get-url -- "${REMOTE}" >/dev/null 2>&1 || {
+		emit "$1" unchecked "no remote named ${REMOTE}"
+		return 1
+	}
+	t_target="${BASE:-$(git ls-remote --symref "${REMOTE}" HEAD 2>/dev/null |
+		sed -n 's|^ref: refs/heads/\([^	]*\)	HEAD$|\1|p')}"
+	[ -n "${t_target}" ] || {
+		emit "$1" unchecked "${REMOTE} unreachable or has no default branch"
+		return 1
+	}
+	t_ref="refs/remotes/${REMOTE}/${t_target}"
+	{ fetch "${t_target}" && git rev-parse -q --verify "${t_ref}^{commit}" >/dev/null; } || {
+		emit "$1" unchecked "fetch of ${REMOTE}/${t_target} failed"
+		return 1
+	}
+	T_MB="$(git merge-base HEAD "${t_ref}" 2>/dev/null)" || {
+		emit "$1" unchecked "no merge base with ${REMOTE}/${t_target}"
+		return 1
+	}
+}
+
 check_drift() {
 	[ -n "${BODY}" ] || return 0
 	[ -f "${BODY}" ] && [ -r "${BODY}" ] || {
@@ -194,26 +225,8 @@ check_drift() {
 		return
 	}
 	d_box="$(d_boxes <"${BODY}")"
-	git remote get-url -- "${REMOTE}" >/dev/null 2>&1 || {
-		emit drift unchecked "no remote named ${REMOTE}"
-		return
-	}
-	d_target="${BASE:-$(git ls-remote --symref "${REMOTE}" HEAD 2>/dev/null |
-		sed -n 's|^ref: refs/heads/\([^	]*\)	HEAD$|\1|p')}"
-	[ -n "${d_target}" ] || {
-		emit drift unchecked "${REMOTE} unreachable or has no default branch"
-		return
-	}
-	d_ref="refs/remotes/${REMOTE}/${d_target}"
-	{ fetch "${d_target}" && git rev-parse -q --verify "${d_ref}^{commit}" >/dev/null; } || {
-		emit drift unchecked "fetch of ${REMOTE}/${d_target} failed"
-		return
-	}
-	d_mb="$(git merge-base HEAD "${d_ref}" 2>/dev/null)" || {
-		emit drift unchecked "no merge base with ${REMOTE}/${d_target}"
-		return
-	}
-	d_hits="$(git -c core.quotePath=false diff --name-status --no-renames "${d_mb}" HEAD | d_classify)"
+	target_mb drift || return 0
+	d_hits="$(git -c core.quotePath=false diff --name-status --no-renames "${T_MB}" HEAD | d_classify)"
 	d_out=""
 	d_known=""
 	while IFS= read -r d_label; do
@@ -581,6 +594,32 @@ check_numbers() {
 ${n_hits}
 EOF
 	[ -n "${n_found}" ] || emit numbers clean
+}
+
+check_map() {
+	git cat-file -e HEAD:ARCHITECTURE.md 2>/dev/null || return 0
+	m_sh="$(dirname -- "$0")/architecture-map.sh"
+	[ -f "${m_sh}" ] || {
+		emit map unchecked "helper missing: ${m_sh}"
+		return
+	}
+	target_mb map || return 0
+	m_now="$(sh "${m_sh}" HEAD "${T_MB}")" || {
+		emit map unchecked "architecture-map.sh failed on HEAD"
+		return
+	}
+	m_was="$(sh "${m_sh}" "${T_MB}")" || {
+		emit map unchecked "architecture-map.sh failed on the merge base"
+		return
+	}
+	m_new="$(printf '%s\n' "${m_now}" | M_WAS="${m_was}" awk '
+		BEGIN { n = split(ENVIRON["M_WAS"], w, "\n"); for (i = 1; i <= n; i++) old[w[i]] = 1 }
+		$0 != "" && !($0 in old)')"
+	if [ -z "${m_new}" ]; then
+		emit map clean
+	else
+		printf '%s\n' "${m_new}" | while IFS='	' read -r m_kind m_path; do emit map "${m_kind}" "${m_path}"; done
+	fi
 }
 
 for c in "$@"; do

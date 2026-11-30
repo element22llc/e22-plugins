@@ -7,6 +7,7 @@ when_to_use: >-
 argument-hint: "[code | spec | all] [--since <ref>]"
 allowed-tools:
   - Bash(sh "${CLAUDE_PLUGIN_ROOT}/scripts/scan-spine-state.sh" *)
+  - Bash(sh "${CLAUDE_PLUGIN_ROOT}/scripts/architecture-map.sh" *)
   - Bash(git status *)
   - Bash(git diff *)
   - Bash(git log *)
@@ -30,6 +31,12 @@ disallowed-tools: Edit, NotebookEdit, EnterWorktree
 ---
 
 <!-- steer:modes code,spec,all -->
+
+**Helper calls outside this file.** In any other steer file this skill has you
+read (its own files, another skill's, a reference doc), a helper call spells
+the plugin root as the CLAUDE_PLUGIN_ROOT variable, and a command that still
+holds it is refused. Replace every occurrence in the command with
+`${CLAUDE_PLUGIN_ROOT}`, keep the double quotes, and keep the call on one line.
 
 # Audit a repo - code health and spec conformance (read-only)
 

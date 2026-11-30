@@ -49,8 +49,9 @@ so in the report.
    (the `DESIGN.md` 3+ rule).
 9. **DX & docs** - README quickstart that no longer matches reality;
    `ARCHITECTURE.md` stale vs the code - stack table diverged from
-   `package.json` / `mise.toml`, or the apps/packages map missing/naming a
-   directory that doesn't match `apps/*`+`packages/*`; `mise.toml` missing the
+   `package.json` / `mise.toml`, or the map naming a path that does not exist or
+   missing a top-level, `apps/*` or `packages/*` directory (that half is
+   `scripts/architecture-map.sh`'s output, not a judgment call); `mise.toml` missing the
    entry points a contributor needs **for its profile** - the core scaffold's are
    `dev:setup` (idempotent env bootstrap) plus the `docker:*` / `db:*` pairs, an
    **infra** repo's are `infra:fmt`/`validate`/`plan`, and a **workspace** repo holds
