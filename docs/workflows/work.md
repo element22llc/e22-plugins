@@ -230,7 +230,12 @@ given - `/steer:work review #12` for one PR) and does the reviewer's legwork in 
    stored and your posted reviews are the only memory.
 4. **Five buckets** - *Ready*, *Changes*, *Look* (High-risk, drift-flagged, or
    built on an intent its PO has not approved yet: never batch-approved), *Reviewed* (your review is already posted at this
-   head) and *Blocked*.
+   head) and *Blocked*. Two exemptions keep a PR out of *Look*, decided by
+   a script on the full PR diff, not by the reviewer:
+   a High-risk PR whose diff only moves version pins or lockfiles, and drift
+   flags that are exactly the boxes the changed paths imply
+   ([which paths imply a box](../reference/known-limitations.md#drift-flags-which-paths-imply-a-box)).
+   Its *Ready* line names the exemption.
 5. **One question, one command.** You reply with the *Ready* PRs to approve
    (or `ready` for all of them); the approvals post in a single command, and a
    PR pushed to since its card was built is skipped. The command runs the same

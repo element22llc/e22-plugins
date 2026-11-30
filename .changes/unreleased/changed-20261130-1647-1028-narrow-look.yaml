@@ -1,0 +1,17 @@
+kind: Changed
+time: 2026-11-30T16:47:00.000000000-05:00
+custom:
+  Slug: 1028-narrow-look
+body: |-
+  - **Changed: `/steer:work review` keeps two kinds of PR out of `Look`, so
+    they batch-approve with the `Ready` ones.** The first is a High-risk PR
+    whose whole diff only moves version pins in a ref context (a SHA or
+    version after `@` or `ref=`, a digest, an image tag, a `~>` constraint)
+    or lockfiles. The
+    second is a PR whose checked drift boxes are exactly the ones its changed
+    paths imply. A script decides both from the full PR diff and the live body
+    on every run, never the reviewer card. The new `--diff` input and `pins`
+    check of `finish-preflight.sh` serve review. Anything the script cannot
+    settle keeps the PR in `Look`: a ticked intent, undocumented-behavior,
+    security or compliance box, an unreadable diff, or a quoted path. The
+    printed class stays High-risk, and the `Ready` line names the exemption.

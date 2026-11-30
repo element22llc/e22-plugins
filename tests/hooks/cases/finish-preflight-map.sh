@@ -143,6 +143,9 @@ out="$(cd "${R}/apps/web" && sh "${FP}" map 2>/dev/null)"
 assert_eq "finish-preflight-map: from a subdirectory, the same finding" "${out}" "map${T}missing${T}tools"
 fp
 assert_has "finish-preflight-map: no check named runs map too" "${out}" "^map${T}missing${T}tools"
+printf 'diff --git a/x b/x\n' >"${WORK}/pr.diff"
+fp --diff "${WORK}/pr.diff" map
+assert_eq "finish-preflight-map: --diff (another author's PR) -> silent" "${out}" ""
 fp --remote nope map
 assert_eq "finish-preflight-map: no remote -> unchecked" "${out}" "map${T}unchecked${T}no remote named nope"
 
