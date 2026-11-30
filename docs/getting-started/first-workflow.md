@@ -72,8 +72,9 @@ evidence. *Expected:* an `intent.md` you review, with its `Status:` flipped to
 /steer:work issues decompose #<feature-issue>
 ```
 
-Breaks the approved spec into tracked work items, as sub-issues of the feature's
-issue. It runs only once the intent is `approved` and its contract is ready - a
+Breaks the spec into tracked work items, as sub-issues of the feature's
+issue. It runs once the intent is written - a `draft` is enough, since approval
+gates the merge and not the build - and its contract is ready - a
 populated `contract.md` with no blocking question gated at contract approval.
 *Expected:* one issue per work item, each printed with its issue number (e.g. `#123`) - that number is what you
 pass to `/steer:work` in the next step.

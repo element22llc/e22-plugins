@@ -90,7 +90,8 @@ into the spec, so there is no derived value to keep in step.
 
 The plugin still publishes a single authoritative **Status<->state crosswalk** - the
 table lives in the bundled `ISSUE-WORKFLOW.md` reference - but it now reads as a
-statement of *independence*: `ready-for-dev => approved`, a released `done => live`,
+statement of *independence*: `done => approved` (approval gates the merge, not the
+build, so a feature is built on a `draft` intent), a released `done => live`,
 and every delivery state (`in-progress`, `validate`, `done`) leaves `Status:`
 **unchanged**. A `check_standards.py` guard fails the build if a state or status
 token is ever added without a matching crosswalk row.
@@ -98,9 +99,11 @@ token is ever added without a matching crosswalk row.
 Because `Status:` moves only at `/steer:spec approve` and the release, a merge,
 close, or reopen cannot leave it stale - the drift class disappears rather than
 being caught. A feature reading `approved` while its issue reads `done` is the
-**intended** pairing. The two mismatches that remain are real and human-resolved: an
-`approved` feature with no tracker ref, and a `live` intent whose issue never
-reached a terminal state.
+**intended** pairing, and so is a `draft` one while its issue is being built: its
+PR carries *PO acceptance -> Not yet* until the owner approves. The mismatches
+that remain are real and human-resolved: an `approved` feature with no tracker
+ref, a `draft` intent whose issue reached `done` (the merge went ahead of the
+approval), and a `live` intent whose issue never reached a terminal state.
 
 This replaces an earlier model in which the spec also carried `implemented` and
 `validated`, mirroring the issue's `validate`/`done`. Those were a derived value

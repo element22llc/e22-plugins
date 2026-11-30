@@ -208,8 +208,8 @@ commit the bootstrap directly to `main` and skip the bootstrap PR; see step 7.)
    swap staged as a versioned change.
 6. **Proceed spec-first.** From here, every user-facing feature gets its
    `/spec/features/[id]/intent.md` + `contract.md` via **`/steer:spec-scaffold`**
-   *before or alongside* its code - not after. Get PO approval on intent before
-   broad implementation. Behavior changes update the owning `contract.md` in the
+   *before or alongside* its code - not after. A `draft` intent is enough to
+   build on; PO approval gates the merge. Behavior changes update the owning `contract.md` in the
    same PR, plus the app guide and an action-history entry (Living
    documentation rule).
 7. **Hand off.** Seed the first `/spec/history/` entry - one file,

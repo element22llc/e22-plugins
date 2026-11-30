@@ -8,7 +8,8 @@ coupling rules, and the `## Recommended next actions` contract stay in
 
 Create implementation sub-issues from a parent feature.
 
-**Preconditions:** the feature's `intent.md` exists, `Status: approved`, and
+**Preconditions:** the feature's `intent.md` exists - `Status: draft` is
+enough, approval gates the merge (rule `30-spec`) - and
 its **contract readiness is `ready`** - the mechanically-derived signal in
 `SPEC-FRAMEWORK.md` (Contract readiness), which already folds in "a populated
 `contract.md` exists" and "no unresolved blocking question

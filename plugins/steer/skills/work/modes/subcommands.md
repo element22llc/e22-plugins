@@ -37,7 +37,9 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   `drive` worker or an unattended run, report it on the card instead;
   prune the markers of closed issues (`WORK-MARKER.md` -> Removal); under
   Orca, link the issue to the workspace (Orca workspace links, below); load
-  linked specs (`steer:spec-path`, acceptance criteria); **pick up the
+  linked specs (`steer:spec-path`, acceptance criteria) - a `draft` intent is
+  enough to build on, so never stop to ask for its approval (rule `30-spec`);
+  **pick up the
   questions this slice settles** - each open `impact: non-blocking` question in
   the feature's `## Open questions` gated at `required_before: implementation`
   is a decision the build makes: build the option it names (else the simplest)
@@ -241,7 +243,10 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   Then update progress (`update-state` on the managed block + `comment`);
   commit, push, and open-or-update the PR (autonomous - Commit
   autonomy; merge is not yours), writing its **Spec delta** when the branch
-  changes a `contract.md` (below), and listing each question `start` picked up
+  changes a `contract.md` (below), ticking *PO acceptance -> Not yet* and
+  naming the intent there when the feature's intent is still `draft` (the PO
+  approves before the merge - `/steer:spec approve <id>`, or on the PR - and
+  it holds neither the build nor the PR's ready state), and listing each question `start` picked up
   as settled by this change, for its owner to confirm on the running change. A
   dependent branch's PR opens with `--base <parent>` (the `against` branch
   if the parent merged first), then is linked into a native stack
