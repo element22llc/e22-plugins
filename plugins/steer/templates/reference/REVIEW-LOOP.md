@@ -25,7 +25,8 @@ catch.
 
 The **plan gate is opt-in** (`--reviewed`): reach for it on work where a wrong
 approach is costly to unwind. High-risk work gets it without asking - `start`
-turns it on, and its sign-off is the dev scoping rule `60-high-risk` requires. The **code gate runs by default** - `finish` runs
+turns it on, and asks the human sign-off only where rule `60-high-risk` keeps
+it: a plan that is hard to reverse. The **code gate runs by default** - `finish` runs
 it on every Behavioral or High-risk change, Trivial work skips it. It is one
 general reviewer, plus a specialist only where the diff enters its domain, and
 its findings cost less before the push than from the human reviewer after it.
@@ -112,7 +113,9 @@ Give the reviewer four things, every time:
 
   It returns severity-ranked findings with `path:line`, and **design questions**
   apart: choices a reasonable reviewer would challenge, which the author answers
-  in the PR rather than necessarily changing. `/steer:work review` hands its
+  in the PR rather than necessarily changing. `finish` asks the author only the
+  hard-to-reverse ones and records each other as `Default taken: <what>,
+  because <why>` (`GATES.md` section 7). `/steer:work review` hands its
   reviewers this same rubric, lenses and refute pass included, so the author's
   gate runs the review the human's agent will run. For standards-sensitive
   repos, `steer-reviewer` may also check the changed files against the

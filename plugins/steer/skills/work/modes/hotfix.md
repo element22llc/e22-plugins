@@ -64,7 +64,7 @@ What changes versus the normal flow:
 - **Expedited review, same approvers.** The PR goes to the front of the review
   queue, but its base decides who approves - into `prod`, a PO team member
   **and** a dev team member (the `prod` ruleset, `/steer:setup protect`). It
-  relaxes the high-risk scoping ceremony of rules 60 and 80, never who approves
+  relaxes the high-risk plan ceremony of rules 60 and 80, never who approves
   or the PR/merge human gate. No self-merge.
 - **Cause before fix, faster.** [`debug.md`](debug.md) still governs the fix:
   the incident gets a stated causal chain, never a guess shipped under pressure.

@@ -31,7 +31,7 @@ flowchart LR
 | **0, Bootstrap** | [`/steer:setup`](../workflows/index.md) -> `init` (greenfield) / [`adopt`](../workflows/adopt.md) (brownfield) / `sync` (steady-state); `doctor` for prerequisites | `/spec` spine + bundled scaffold (mise, compose, CI, PR template, policy) + pinned toolchain | - (enablement, not a gate) |
 | **1, Shape** | [`/steer:spec`](../workflows/spec.md) (with its `questions`, `adr`, `intake` and `roadmap` modes) | `intent.md`, `contract.md`, ADRs, a release timeline | `/steer:spec approve` - blocked while a **blocking** question gated at intent-approval is unresolved (later-gated questions block their own gate). It gates the **merge**, not the build: a dev builds on a `draft` intent and the PO approves before the PR merges (in solo-trunk, before the trunk commit that closes the issue); `/steer:build` keeps it in front of the build |
 | **2, Plan** | [`/steer:work issues`](../workflows/issues.md) | A triaged, decomposed backlog of issues | Issue-first: [High-risk](#change-classification) work and the six value cases have an issue **before** the first change; a Trivial change, an untracked fix, `/spec` edits, docs, generated output, lockfiles and `/steer:setup sync` let the PR be the record |
-| **3, Build** | [`/steer:work`](../workflows/work.md) (and `work --reviewed`) | A branch, the implementation, tests, progress on the issue, a PR (ready on a clean code gate, else a draft) | Commit autonomy + change classification + high-risk scoping; an independent code gate on every non-Trivial change before the push, and a plan gate before any code on High-risk work (or with `--reviewed`); **merge/deploy never implied** |
+| **3, Build** | [`/steer:work`](../workflows/work.md) (and `work --reviewed`) | A branch, the implementation, tests, progress on the issue, a PR (ready on a clean code gate, else a draft) | Commit autonomy + change classification + high-risk handling; an independent code gate on every non-Trivial change before the push, and a plan gate before any code on High-risk work (or with `--reviewed`); **merge/deploy never implied** |
 | **4, Verify** | Definition of Done + [drift gates](#drift-gates) | A reviewed, drift-flagged PR with CI green | A **human dev approves the PR** - "review *is* productionization" |
 | **5, Deliver** | merge -> [deploy](deployment.md); [`/steer:work promote`](../workflows/work.md) cuts a `release/vX.Y.Z` snapshot and opens the Release PR into `prod` (approved by a PO and a dev); [`/steer:setup protect`](../reference/skills.md) | A deployed change; an enforced branch-protection gate | Branch protection + (at graduation) the PR flow |
 | **6, Maintain** | [`/steer:audit`](../reference/skills.md) (`code`/`spec`), `next`, `sync`, `work tidy`, `work drive`, `report` | Findings routed back into the backlog; plugin kept current | - (re-enters Plan) |
@@ -62,8 +62,8 @@ lines it touches; when two readings are arguable, it takes the **heavier** class
 | Class | What it is | Ceremony it earns |
 | --- | --- | --- |
 | **Trivial** | No observable behavior change - copy, formatting, comments, a behavior-preserving refactor, generated output, lockfiles | Open a PR and stop: **no issue, no spec, no ADR, no plan**. The PR is the work record. |
-| **Behavioral** | Observable behavior changes, for a user, a caller, or an operator | Tests in the same PR, and the owning `contract.md` updated. A planned feature writes `intent.md` first and gets PO approval. Plan mode (or a posted plan) whenever the approach is worth reviewing before it is written. |
-| **High-risk** | Anything in the [high-risk areas](../reference/configuration.md) list, **at any size** | Scope with the dev before any code - `/steer:work start` runs the independent plan gate without being asked, and the dev's sign-off on the vetted plan is that scoping - contract or ADR first, smaller PRs, the `finish` code gate, line-by-line review. Never Trivial, and never treated as merely Behavioral. |
+| **Behavioral** | Observable behavior changes, for a user, a caller, or an operator | Tests in the same PR, and the owning `contract.md` updated. A planned feature writes `intent.md` first and gets PO approval before the merge. Plan mode (or a posted plan) whenever the approach is worth reviewing before it is written. |
+| **High-risk** | Anything in the [high-risk areas](../reference/configuration.md) list, **at any size** | A vetted plan before any code - `/steer:work start` runs the independent plan gate without being asked, and the dev signs the plan off first only where it is hard to reverse (stored data deleted or rewritten, security or access posture, `/infra`, real credentials, payment data or real third-party calls, production deploy or release logic) - contract or ADR first, smaller PRs, the `finish` code gate, line-by-line review. Never Trivial, and never treated as merely Behavioral. |
 
 Line count was the previous model's axis - Tiny under ~20 lines, then Small,
 Medium and Large - and it is the one property that says nothing about what a
@@ -184,8 +184,8 @@ the hard gates are human. These are never auto-crossed by routing:
 
 - Creating an issue beyond an explicit capture/implement request
 - Ratifying an ADR (it stays *Proposed* until a human ratifies), approving a
-  feature intent, and signing off a `--reviewed` or High-risk plan - answerable
-  in-session, never by Claude alone
+  feature intent, and signing off a `--reviewed` plan or a High-risk plan that
+  is hard to reverse - answerable in-session, never by Claude alone
 - **Merge** and **deploy** (pushing a branch and opening the PR are autonomous
   delivery steps - the merge review is the gate)
 - Writing real secrets, or changing repo settings without the human's explicit

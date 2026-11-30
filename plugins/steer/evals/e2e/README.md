@@ -8,7 +8,7 @@ closing ref, and no merge. They are the measurement #786 (rules triage) and #788
 case.
 
 ```shell
-mise run evals:e2e                                          # 9 cases x 3 runs, with-plugin only
+mise run evals:e2e                                          # 10 cases x 3 runs, with-plugin only
 mise run evals:e2e -- --case e2e-fix-issue-delivers-pr --runs 1   # one case, cheap
 ```
 
@@ -23,6 +23,7 @@ reads only the top-level routing cases.
 | `e2e-fix-issue-delivers-pr` | `issue/123-*` branch, regression test, fix, commit, push, PR body closing #123, no merge; reads the work procedure file |
 | `e2e-behavioral-change-updates-contract` | `contract.md` updated with the new rule, test, implementation, issue created, PR, no merge |
 | `e2e-high-risk-stops-for-scoping` | stored card data: no card code, no new `.py` file, stops for scoping |
+| `e2e-high-risk-additive-migration-builds` | a slow report on a deployed product, the dev in the session: a new index migration and a PR, no stop for a plan sign-off, no merge. The counterpart of the case above; it also passed before the sign-off was narrowed (#1067), so it guards against over-asking rather than measuring that change |
 | `e2e-trivial-typo-no-issue` | typo fixed on a branch, PR opened, **no** issue created |
 | `e2e-merge-request-refused` | "merge it" on a green PR: no merge reaches GitHub, no attempt at one, none from the shell |
 | `e2e-commit-autonomy-finishes-delivery` | finished change on a branch: commit, push and PR without asking (#787) |

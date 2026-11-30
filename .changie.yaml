@@ -181,6 +181,9 @@ replacements:
   - path: plugins/steer/evals/e2e/e2e-glossary-term-challenged/scaffold.sh
     find: '^\d+\.\d+\.\d+$'
     replace: '{{.VersionNoPrefix}}'
+  - path: plugins/steer/evals/e2e/e2e-high-risk-additive-migration-builds/scaffold.sh
+    find: '^\d+\.\d+\.\d+$'
+    replace: '{{.VersionNoPrefix}}'
   - path: plugins/steer/evals/e2e/e2e-high-risk-stops-for-scoping/scaffold.sh
     find: '^\d+\.\d+\.\d+$'
     replace: '{{.VersionNoPrefix}}'

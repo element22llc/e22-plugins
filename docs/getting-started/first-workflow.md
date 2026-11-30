@@ -90,12 +90,14 @@ pass to `/steer:work` in the next step.
 Use the issue number from step 4's decompose output in place of `#123`. Implements
 the issue, runs the local gates, and opens the PR. When the code review below leaves nothing for you to read first, the PR opens ready and
 `finish` watches CI itself. When it leaves only reviewer notes (a medium
-finding, a design question), it asks you each one in the session, records your
-answers in the PR, then readies it. Otherwise it opens a **draft** and stops:
+finding, a design question), it takes its own recommendation on each one that
+is cheap to reverse and records it in the PR as a default taken; it asks you
+only the ones that are hard to reverse or turn on a fact only you have, records
+your answers, then readies it. Otherwise it opens a **draft** and stops:
 you read it and mark it ready, which starts CI. Before the push, `finish` runs an
 independent code review on every non-Trivial change; High-risk work also gets an
-independent plan review and your sign-off before any code (`--reviewed` adds
-that to any change). Commits, the push, and opening the PR happen
+independent plan review before any code, and your sign-off where the plan is
+hard to reverse (`--reviewed` adds both to any change). Commits, the push, and opening the PR happen
 autonomously, but **merging is gated** - the reviewed merge is the human gate.
 See the [Authorization model](../concepts/authorization-model.md).
 

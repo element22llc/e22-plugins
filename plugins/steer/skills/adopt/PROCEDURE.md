@@ -20,7 +20,9 @@ never wrote); `/steer:setup`'s routing table is canonical. If template
 placeholders are present (a legacy template fork), redirect to `/steer:init`
 and stop. Detect the stack from the repo itself
 (`package.json` / `pyproject.toml`, frameworks, database, auth). **Also infer the
-repo profile** from the same survey and **confirm it with the dev**: `infra`
+repo profile** from the same survey and **say which you took** - ask only when
+the signals fit two profiles equally (rule `61-gates` -> Ask only what is hard
+to reverse; the marker is one line to change): `infra`
 (`*.tf`/`*.hcl`, `ansible.cfg`/`site.yml`/`roles/`, `Pulumi.yaml`/`terragrunt.hcl`),
 `app` (`apps/`+`packages/` monorepo or a web framework), `service` (a single
 deployable, not a monorepo), `library` (a publishable package, no app entry), or
@@ -335,7 +337,7 @@ inventoried and link it from `ARCHITECTURE.md`), and `/spec/sources/README.md`
 (the versioned home for recurring PO documents, maintained by `/steer:spec intake`). **Adapt to the existing
 stack** (Python -> `uv` task commands; add/remove `compose.yaml` services to match
 what the app needs). **Apply the layered profile overlays** (MANIFEST "Profile
-overlays") for the profile confirmed in Phase 1 - Core (Layer 0) for every
+overlays") for the profile recorded in Phase 1 - Core (Layer 0) for every
 profile, then compose **additively**:
 - **Node-stack profiles** (`app`/`service`/`library`/`cli`): also bring in
   **Layer 1** `templates/scaffold/profiles/_node/` (`package.json`,
@@ -413,7 +415,7 @@ migrations this repo already carries:
 ```
 
 **Stamp the profile marker:** ensure the `CLAUDE.md` `## Profile` section carries
-`<!-- steer:profile=<profile> -->` for the profile confirmed in Phase 1 (default
+`<!-- steer:profile=<profile> -->` for the profile recorded in Phase 1 (default
 `app`). It is read by `/steer:sync` and is a sibling of the `## Delivery mode`
 marker.
 

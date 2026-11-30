@@ -257,8 +257,10 @@ Create the artifact when the trigger fires - don't defer it:
 - **Behavior changes** -> the owning `contract.md` in the same PR, plus the app
   guide (`/spec/app/`) if it describes the old behavior.
 - **Open questions** -> the feature's `intent.md` -> `## Open questions`
-  (product-level ones in `vision.md`), **never a guessed answer**; resolve them
-  with **`/steer:spec questions`**.
+  (product-level ones in `vision.md`), **never a guessed answer** - a
+  cheap-to-reverse one is recorded there, non-blocking, naming the default you
+  built (Ask only what is hard to reverse); resolve them with **`/steer:spec
+  questions`**.
 - **A feature that began as a tracker issue** -> shaped in the issue by
   **`/steer:work issues brainstorm`**, written as a `Status: draft` intent by
   **`materialize`**, approved only by an explicit `/steer:spec approve`.
@@ -537,7 +539,8 @@ test, a passing build, a command whose output you can read. A goal you can't
 check is a goal you can't finish.
 
 - **State the assumption, don't bury it.** Two readings of a request -> surface
-  the one you're taking, or ask, **before** writing 200 lines against it.
+  the one you're taking **before** writing 200 lines against it; ask only when
+  the wrong one is hard to reverse (Ask only what is hard to reverse).
 - **Loop until green, then stop**, and **cap the loop**: run the harness, fix
   what it reports, re-run; if attempts stop converging, **report what blocked
   you** with the failing output. Never thrash, never paper over the check, and
@@ -614,8 +617,8 @@ the responsibility: still ship code you *confirmed* works (Definition of done).
 
 ## High-risk areas
 
-These require **explicit dev scoping before broad changes** - do not propose
-architectural changes here speculatively:
+These take **a vetted plan before any code** - do not propose architectural
+changes here speculatively:
 
 - **Auth & sessions** - sign-in/up, password reset, token issuance, session invalidation
 - **Authorization & permissions** - role checks, access control, multi-tenancy boundaries
@@ -626,16 +629,24 @@ architectural changes here speculatively:
 - **Billing & payments** - pricing, charging, refunds, subscription state
 - **Deployment & release logic** - CI/CD workflows, release scripts, feature-flag rollouts
 
-Handling: scope with the dev **before** any code; contract or ADR first;
-smaller PRs; line-by-line review; validate in non-prod before prod. `@claude
-implement this` is not appropriate here without explicit in/out scope.
+Handling: contract or ADR first; the plan vetted before any code; smaller PRs;
+line-by-line review; validate in non-prod before prod. **The dev signs the plan
+off first only where it is hard to reverse**: it deletes or rewrites stored
+data (a destructive migration, a backfill, deletion or retention logic),
+changes security or access posture (sign-in, sessions, tokens, roles, tenant
+boundaries), touches `/infra`, real credentials, payment data or real
+third-party calls, or changes how production deploys or releases. Elsewhere build on the vetted plan and put it
+under the PR's *Notes for the reviewer* - the review is the gate. With no dev in
+the session, in/out scope recorded on the issue comes first: `@claude implement
+this` alone is not enough here.
 
 **Pre-production relaxation:** while the product is pre-production (nothing
 deployed, no real users or data), these areas may be built for real locally
-without prior scoping - document each choice as you go and list them in the PR
-so review hardens them at productionization. Pre-production is a property of the
+with no sign-off - document each choice as you go and list them in the PR so
+review hardens them at productionization. Pre-production is a property of the
 **product, not the laptop**. **Never relaxed:** real secrets or credentials,
-`/infra`, deploys, real third-party calls.
+`/infra`, deploys, real third-party calls - a plan touching one is handled as
+in production.
 
 ### Secrets handling
 
@@ -653,6 +664,25 @@ so review hardens them at productionization. Pre-production is a property of the
   the dev, not a default you pick. Non-secret config may live in `mise.toml`'s
   `[env]`; secrets may not.
 
+
+## Ask only what is hard to reverse
+
+A question stops the work, so it has to earn the stop. Sort the choice first:
+
+- **Cheap to reverse** - a later commit or the PR review can undo it: this PR
+  or a follow-up issue, slice order, a name, a limit, one of two workable
+  designs. **Take your recommendation and keep going.** Record it as
+  `Default taken: <what>, because <why>` where its reviewer reads it - the PR's
+  *Notes for the reviewer*, else the issue or `## Open questions` - never
+  silently, and never as a question.
+- **Hard to reverse** - ask once, recommendation first: stored data deleted or
+  rewritten, a contract others build on (public API, hostname, schema),
+  security or access posture, money, anything sent in the human's name beyond
+  the repo and its tracker, and what a user or client is promised.
+- **A fact only the human has** (was the key rotated? does the account
+  exist?) - ask. A default is a decision, never a guessed fact.
+
+A step a skill gates by name still waits. Detail: `/steer:reference gates`.
 
 ## Answering a human gate in-session
 
@@ -709,12 +739,12 @@ readings are arguable, take the heavier one.
 - **Behavioral** - observable behavior changes, for a user, a caller, or an
   operator. Carries tests in the same PR and updates the owning `contract.md`;
   a planned feature writes its `intent.md` first and gets PO approval before
-  the merge (Spec
-  workflow). Start in plan mode, or post the plan, whenever the approach is
-  worth reviewing before it is written.
-- **High-risk** - anything in the High-risk areas list, at any size. Scope with
-  the dev before any code, contract or ADR first, smaller PRs, line-by-line
-  review. Never Trivial, and never treated as merely Behavioral.
+  the merge (Spec workflow). Start in plan mode, or post the plan, whenever the
+  approach is worth reviewing before it is written.
+- **High-risk** - anything in the High-risk areas list, at any size. A vetted
+  plan before any code - signed off by the dev where it is hard to reverse -
+  contract or ADR first, smaller PRs, line-by-line review. Never Trivial, and
+  never treated as merely Behavioral.
 
 A choice that is **costly to reverse** - stack, data model, tenancy, deployment -
 takes an ADR before the code (Spec workflow), whatever its class.
