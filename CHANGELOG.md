@@ -3,6 +3,166 @@
 All notable changes to the `e22-plugins` marketplace. Each plugin is versioned
 in its own `.claude-plugin/plugin.json`; this file records what changed and when.
 
+## 7.30.0
+
+- **Added: under Orca, `/steer:work queue` and `drive` nest an issue's
+  workspace under its epic's.** When the issue has a tracker parent and
+  exactly one workspace in the repo has that parent's URL attached, the
+  queue's `orca worktree create` gets `--parent-worktree`, and a drive
+  worker's new workspace is re-parented with `orca worktree set`, so Orca's
+  sidebar groups an epic's children under it. URLs Orca only saw in a
+  terminal do not count. With no parent, or zero or several matches, both
+  commands run as before; nothing changes outside Orca. `/steer:work` now
+  pre-approves `orca reference find` and `orca worktree set` (metadata only).
+
+- **Fixed: `/steer:setup sync` no longer reports `security-gate` and
+  `promotion-gate` as mis-wired, or re-proposes the v7.21.0 workspace
+  migration, when the mise tasks live outside `mise.toml`.** Both probes now
+  use the same file-only task lookup as `drift-gate` and `question-gate`, and
+  CI may reach their stage through a repo script `ci.yml` calls, as for those
+  two. The lookup now reads the project config files at the repo root -
+  `.mise.toml`, `mise.toml`, `mise/config.toml`, `.mise/config.toml`,
+  `.config/mise.toml` and `.config/mise/config.toml` - for tasks and for
+  `[task_config] includes`, taking the list of the highest-precedence file
+  that sets one, as mise does, and finds a file task with a script extension
+  (`ci/security.sh`) or a `_default` file. A `mise.toml` that only names `ci:security` or
+  `ci:promotion` (a `depends` entry, a comment) no longer counts as defining
+  it. The v7.21.0 precondition finds `ws:pre-commit` defined in any TOML file
+  or file task the repo tracks or would add, never in an ignored member
+  checkout or a nested worktree, and stays quiet under zsh. Still read-only:
+  nothing runs mise.
+- **Fixed: the scaffold's IaC and security CI stages no longer check
+  git-ignored dirs, and Semgrep errors leave a count in the log.**
+  `ci-iac.sh` passes `tofu fmt` the OpenTofu files git lists and lints the
+  YAML both the repo's yamllint config and git select, so a vendored
+  third-party dir no longer fails the stage. `ci-security.sh` passes Trivy a
+  `--skip-dirs` for each dir git ignores; a repo with its own skip list (a
+  `trivy.yaml`, `TRIVY_CONFIG` or `TRIVY_SKIP_DIRS`) keeps the full scan,
+  since a CLI list would replace it. Dependency coverage is unchanged: the tracked lockfiles are
+  still read, and Trivy never read installed packages in `node_modules` or
+  `.venv`. When Semgrep reports syntax errors or timeouts, the stage now
+  prints how many, never a path or message. `/steer:setup sync` carries both
+  scripts forward through two migration entries (#939).
+
+- **Changed: the scaffold's Semgrep pin now moves on a schedule.**
+  `scripts/ci-security.sh` installs Semgrep 1.186.0 with its transitive deps
+  bounded at 2026-11-19, up from 1.185.0 and 2026-11-16. From now on the
+  weekly pin refresh moves the two together in a reviewed PR: the newest
+  PyPI release at least 7 days old (the scaffold Dependabot cooldown), and a
+  date 7 days before the run. A repo bootstrapped earlier keeps the pin it
+  has; edit its two `STEER_SEMGREP_*` lines to move it.
+
+- **Changed: the code comments standard no longer reaches knowledge folders.**
+  The "Code comments - why-only" section moves out of `03-output` into its
+  own rule, `04-code-comments`, marked `code-project|advisory`. A code repo
+  and a declared advisory repo get the same text as before, in the same
+  place; a non-code knowledge folder (the Cowork product-owner case) no
+  longer pays for a standard about source code. The Copilot instructions
+  file still carries the section unqualified.
+
+- **Fixed: `/steer:setup sync` and `/steer:setup adopt` run every migration
+  precondition under POSIX `sh`, so a check answers the same whatever the
+  user's shell.** Under zsh's default `nomatch`, a glob that matched nothing
+  aborted the whole command, the other files it named included, and the entry
+  read as already migrated. Sync step 4 and the ledger now feed each
+  precondition to `sh` through a quoted heredoc, read it from what it prints,
+  and treat `grep`'s `No such file or directory` on an unmatched glob as
+  nothing to inspect, never a match. The v6.2.0 hardened-workflows
+  precondition named its five workflows by brace expansion, which `dash` (`sh`
+  on Debian and Ubuntu) leaves literal; it now lists them.
+- **Added: `/steer:work spike`, a standard way to answer a question with
+  throwaway code.** A spike starts from one named question (a `Q-NNN` that
+  settles with a prototype, or a `Proposed` ADR's options), runs time-boxed
+  in a git-ignored `spikes/<slug>/` directory with a `SPIKE.md` from the new
+  `templates/spec/spike.md`, and ends when its findings land in the owning
+  spine artifact - the question block, the ADR, or `contract.md`. It needs
+  no issue, branch or PR, and its code never ships: building the answer is
+  `/steer:work start`, rewritten with tests. Tests, lint and the Definition
+  of Done are relaxed inside a spike; real secrets, `/infra`, deploys and
+  real third-party calls are not. The scaffold `.gitignore` gains the
+  root-anchored `/spikes/` (`/steer:setup sync` adds it to existing repos),
+  the write-path nudges stay silent on writes there, rule `36-issue-first`
+  says a spike is not a prototype, and `QUESTION-ROUNDS.md` points a
+  question that would change the build at a spike.
+
+- **Changed: steer asks only what is hard to reverse.** A 30-day sample of
+  attended sessions in managed repos showed 122 questions from the skills
+  against 7 tool-permission prompts, and half of those questions already
+  carried a recommended answer. Rule `61-gates` gains *Ask only what is hard
+  to reverse*: a choice a later commit or the PR review can undo (fix here or
+  file a follow-up, slice order, a name, a limit, one of two workable designs)
+  takes the agent's recommendation and is recorded as a **default taken** in
+  the PR's *Notes for the reviewer*; a hard-to-reverse choice (stored data, a
+  contract others build on, security posture, money, anything sent in the
+  human's name beyond the repo and its tracker, what a user is promised) or a
+  fact only the human has is still asked once. `/steer:work finish` sorts its
+  reviewer notes the same way: it asks the PR's author only the
+  hard-to-reverse ones, and a default taken no longer holds the PR as a
+  draft. The three promptable gates, the
+  never-promptable list and every step a skill gates by name are unchanged.
+- **Changed: the High-risk plan sign-off is asked only where the plan is hard
+  to reverse.** Rule `60-high-risk` replaces "scope with the dev before any
+  code" with a vetted plan before any code: `/steer:work start` still runs the
+  independent plan gate on every High-risk change, and asks the dev's sign-off
+  only when the plan deletes or rewrites stored data, changes security or
+  access posture, touches `/infra`, real credentials, payment data or real
+  third-party calls, or changes how production deploys or releases. Any
+  other High-risk plan is built once vetted and goes under the PR's *Notes
+  for the reviewer*. With no dev in the session, scope recorded on
+  the issue is still required first; `--reviewed` still asks every time.
+  `/steer:setup adopt` states the repo profile it inferred instead of asking
+  to confirm it, unless two profiles fit equally. The scaffold `REVIEW.md`
+  calibration follows: a High-risk change is Important when it carries
+  neither a vetted plan under *Notes for the reviewer* nor scoping in the
+  issue, the contract or an ADR.
+- **Changed: intent approval gates the merge, not the build.** Rule `30-spec`
+  required a planned feature's intent to be PO-approved before its code, so a
+  session that drafted an intent stopped on an Approve / Reject / Decide later
+  prompt before writing anything. A `draft` intent is now enough to build on:
+  `/steer:work start` never stops to ask for approval, `/steer:work issues
+  decompose` runs on a `draft` intent whose contract is ready, and the issue
+  workflow lets a feature reach `ready-for-dev`, `in-progress` and `validate`
+  on a `draft`. The PR says so by ticking *PO acceptance -> Not yet* and
+  naming the intent, and the PO approves before the merge with `/steer:spec
+  approve` or on the PR; in solo-trunk, where the closing trunk commit is the
+  merge, `finish` offers the approval once before it and otherwise commits
+  with `Refs #N`, leaving the issue at `validate`. `/steer:work review` reads
+  the named intent's `Status:` and keeps such a PR out of the
+  batch-approvable bucket until it is `approved`. `validate -> done` now
+  requires an `approved` intent, so a `done` feature on a `draft` intent is
+  drift. Unchanged: the
+  blocking-question gate, `/steer:spec approve` as the only writer of
+  `draft -> approved`, and the approval prompt at the end of `/steer:spec` and
+  `/steer:build`, where the spec is the work.
+- **Added: a deterministic `ARCHITECTURE.md` map check, and agents are
+  pointed at the file.** The new `scripts/architecture-map.sh` reports a path
+  the root `ARCHITECTURE.md` cites that the tree lacks, and a top-level,
+  `apps/*` or `packages/*` directory it never names. `/steer:audit code` runs
+  it for its DX & docs dimension; `/steer:work finish`'s pre-flight gains a
+  `map` check that reports only what the branch introduced and has `finish`
+  update the file. The product `CLAUDE.md` gains a `## Codebase map` section
+  telling the session to read `ARCHITECTURE.md` before exploring the code and
+  to name it in an explore subagent's brief; `/steer:setup sync` backfills it
+  through a new `codebase-map-pointer` capability, and the subagent digest
+  says the same. The scaffold `ARCHITECTURE.md` maps `configs/`, `scripts/`,
+  `policy/` and `spec/`, and links `apps/README.md` / `packages/README.md`
+  only where the profile lays them. Existing repos keep their own
+  `ARCHITECTURE.md`, so their first audit typically reports `scripts/` and
+  `policy/` as unmapped.
+
+- **Changed: `/steer:work review` keeps two kinds of PR out of `Look`, so
+  they batch-approve with the `Ready` ones.** The first is a High-risk PR
+  whose whole diff only moves version pins in a ref context (a SHA or
+  version after `@` or `ref=`, a digest, an image tag, a `~>` constraint)
+  or lockfiles. The
+  second is a PR whose checked drift boxes are exactly the ones its changed
+  paths imply. A script decides both from the full PR diff and the live body
+  on every run, never the reviewer card. The new `--diff` input and `pins`
+  check of `finish-preflight.sh` serve review. Anything the script cannot
+  settle keeps the PR in `Look`: a ticked intent, undocumented-behavior,
+  security or compliance box, an unreadable diff, or a quoted path. The
+  printed class stays High-risk, and the `Ready` line names the exemption.
+
 ## 7.29.0
 
 - **Fixed: ending a session in a linked worktree now actually stops its
