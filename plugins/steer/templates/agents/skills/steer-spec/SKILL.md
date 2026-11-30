@@ -201,7 +201,7 @@ precondition the others don't: it is GitHub-only, and says so and stops when
    |---|---|---|
    | Open `impact: blocking` question on this feature | Blocking now | Resolve it - `/steer-spec questions` |
    | Intent drafted, PO in the session | Human decision required | Answer the approval prompt - on Approve, `/steer-spec approve` |
-   | Intent drafted, PO is someone else | Human decision required | PO reviews & approves the intent (no command) |
+   | Intent drafted, PO is someone else | Human decision required | PO reviews & approves the intent (no command) - before the merge; a build on the draft need not wait |
    | Behavior demands a contract that isn't written | Required before initial production | Author `contract.md` |
    | Approved, tracker configured, not yet filed | Recommended | file it via `/steer-work issues` |
    | Approved | Complete | Optional: implement in a separate session - `/steer-work` (after `/steer-work issues decompose`) or `/steer-build` |

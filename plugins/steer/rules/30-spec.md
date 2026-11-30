@@ -4,9 +4,9 @@ Create the artifact when the trigger fires - don't defer it:
 
 - **Starting a user-facing feature** -> `/spec/features/[id]/intent.md` +
   `contract.md` (`[id]` a kebab-case slug), via **`/steer:spec`**
-  (**`/steer:build`** for a PO). A planned feature's intent is PO-approved
-  before its code (Change classification); the contract comes before or
-  alongside it.
+  (**`/steer:build`** for a PO). A planned feature's intent is written before
+  its code, and a `draft` is enough to build on: PO approval gates the merge,
+  not the build. The contract comes before or alongside the code.
 - **Hard-to-reverse or cross-cutting choice** (stack, database, auth,
   deployment) -> ADR at `/spec/decisions/000N-[slug].md` (**`/steer:spec adr`**).
   **The bar is reversal cost, not novelty** - a pattern used once is a
@@ -16,8 +16,8 @@ Create the artifact when the trigger fires - don't defer it:
 - **Open questions** -> the feature's `intent.md` -> `## Open questions`
   (product-level ones in `vision.md`), **never a guessed answer** - a
   cheap-to-reverse one is recorded there, non-blocking, naming the default you
-  built (Ask only
-  what is hard to reverse); resolve them with **`/steer:spec questions`**.
+  built (Ask only what is hard to reverse); resolve them with **`/steer:spec
+  questions`**.
 - **A feature that began as a tracker issue** -> shaped in the issue by
   **`/steer:work issues brainstorm`**, written as a `Status: draft` intent by
   **`materialize`**, approved only by an explicit `/steer:spec approve`.

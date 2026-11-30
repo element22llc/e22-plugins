@@ -37,7 +37,12 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   `drive` worker or an unattended run, report it on the card instead;
   prune the markers of closed issues (`WORK-MARKER.md` -> Removal); under
   Orca, link the issue to the workspace (Orca workspace links, below); load
-  linked specs (`steer:spec-path`, acceptance criteria); **pick up the
+  linked specs (`steer:spec-path`, acceptance criteria) - a `draft` intent is
+  enough to build on once it holds no open `impact: blocking` question gated at
+  `implementation` or earlier (the readiness check above; its `Status:` clears
+  no gate, so read `## Open questions` yourself), so never stop to ask for its
+  approval (rule `30-spec`);
+  **pick up the
   questions this slice settles** - each open `impact: non-blocking` question in
   the feature's `## Open questions` gated at `required_before: implementation`
   is a decision the build makes: build the option it names (else the simplest)
@@ -251,7 +256,13 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   Then update progress (`update-state` on the managed block + `comment`);
   commit, push, and open-or-update the PR (autonomous - Commit
   autonomy; merge is not yours), writing its **Spec delta** when the branch
-  changes a `contract.md` (below), and listing each question `start` picked up
+  changes a `contract.md` (below), ticking *PO acceptance -> Not yet* and
+  naming the intent there when the feature's intent is still `draft` (the PO
+  approves before the merge - `/steer-spec approve <id>`, or on the PR - and
+  it holds neither the build nor the PR's ready state; in solo-trunk the
+  closing commit is the merge, so offer the approval once before it when the
+  PO is in the session, rule `61-gates`, and without it commit with `Refs #N`
+  and leave the issue at `validate`), and listing each question `start` picked up
   as settled by this change, for its owner to confirm on the running change. A
   dependent branch's PR opens with `--base <parent>` (the `against` branch
   if the parent merged first), then is linked into a native stack
@@ -298,7 +309,8 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   the new `issue/<n>` branch sets the upstream - `git push -u origin <branch>` -
   or it fails with `no upstream branch`; later pushes are a plain `git push`. **In solo-trunk,
   there is no PR: commit straight to `main` with a `Closes #N` trailer (see
-  Closing ref if the tracker lives elsewhere) and watch
+  Closing ref if the tracker lives elsewhere; `Refs #N` while the feature's
+  intent is still `draft`, above) and watch
   CI on the trunk push** (`gh run watch`) the same way - the closed issue, not a
   merged PR, is the terminal evidence. On a red build - a ready PR's run, picked
   up by `resume #N`, or the trunk push -

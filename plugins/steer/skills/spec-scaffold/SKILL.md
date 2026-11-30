@@ -71,5 +71,5 @@ spec and code change together in the same PR; resolve drift explicitly, never
 silently.
 
 `intent.md` is the **what and why** (PO-facing); `contract.md` is the **testable
-behavior + data/API surface** (dev-owned). Get PO approval on the intent before
-broad implementation.
+behavior + data/API surface** (dev-owned). A `draft` intent is enough to build
+on; PO approval gates the merge, not the build (rule `30-spec`).

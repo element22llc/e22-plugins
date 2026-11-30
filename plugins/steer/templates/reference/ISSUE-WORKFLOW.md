@@ -135,7 +135,8 @@ normative copy.
 4. **Materialize** - `/steer:work issues materialize #N` writes/updates
    `spec/features/<id>/intent.md` with `Status: draft`, links the issue, and
    requests PO approval. **Materialize never approves** - only an explicit
-   `/steer:spec approve` flips `Status: approved`.
+   `/steer:spec approve` flips `Status: approved`. The build does not wait for
+   it: approval is due before the merge.
 5. **Technical shaping** - `/steer:spec` authors the feature's
    `contract.md` where behavior demands it; large features become a
    parent feature issue with implementation sub-issues
@@ -188,11 +189,11 @@ path; smaller work skips the spec gates:
 |---|---|---|---|
 | inbox -> exploring | Triaged, not a duplicate (feature path) | PO | propose + perform |
 | exploring -> ready-for-spec | Product questions sufficiently answered | PO | propose only |
-| ready-for-spec -> ready-for-dev | Intent approved, **zero open blocking questions gated at `implementation` or earlier**, contract ready | PO + dev | propose only |
+| ready-for-spec -> ready-for-dev | Intent written (`draft` or `approved`), **zero open blocking questions gated at `implementation` or earlier**, contract ready | PO + dev | propose only |
 | inbox -> ready-for-dev | Bug/task/deterministic finding meets its readiness rule above | dev | propose + perform |
 | ready-for-dev -> in-progress | Work claimed and started | dev | propose + perform |
 | in-progress -> validate | Acceptance criteria implemented; **PR opened** | dev | propose + perform |
-| validate -> done | Acceptance criteria **validated** AND closure reason = `completed` (PR merged & accepted) | PO/dev per kind | propose only (features: PO) |
+| validate -> done | Acceptance criteria **validated** AND closure reason = `completed` (PR merged & accepted); a feature's intent is `approved` | PO/dev per kind | propose only (features: PO) |
 | any state -> cancelled | Closed for a non-completion reason (`rejected` / `duplicate` / `obsolete` / `not-planned` / `superseded`) | PO/dev per kind | propose + perform |
 | any non-terminal -> blocked | Work cannot proceed | dev | propose + perform |
 | blocked -> previous | Blocker resolved | dev | propose + perform (returns to the prior meaningful state) |
@@ -234,7 +235,10 @@ the two facts the issue state cannot express: **the PO approved this scope**, an
 value to keep in step.
 
 `Status:` therefore changes at exactly **two** human events - `/steer:spec
-approve`, and the release - and at no delivery event. A merge, a close, a reopen,
+approve`, and the release - and at no delivery event. **Approval gates the
+merge, not the build** (rule `30-spec`): a feature is built on a `draft` intent
+as readily as on an `approved` one, and its PO approves before the PR merges
+(in solo-trunk, before the trunk commit that closes the issue). A merge, a close, a reopen,
 or a reverted PR cannot leave it stale, because none of them touch it.
 
 It applies to the **feature path only** - `bug`, `task`, `finding`, and
@@ -245,11 +249,11 @@ It applies to the **feature path only** - `bug`, `task`, `finding`, and
 |---|---|---|
 | `inbox` | _(none yet)_ | captured; not materialized into an `intent.md` |
 | `exploring` | _(none)_ -> `draft` | brainstorming; `intent.md` may not exist yet |
-| `ready-for-spec` | `draft` | `intent.md` authored, awaiting PO approval |
-| `ready-for-dev` | `approved` | intent PO-approved; contract authored/ready |
-| `in-progress` | `approved` - unchanged | building; **progress is the issue's**, not the spec's |
-| `validate` | `approved` - unchanged | PR **opened**; read the issue, not `Status:` |
-| `done` | `approved` -> `live` **only on release** | accepted close is not a release; `live` needs the release event |
+| `ready-for-spec` | `draft` | `intent.md` authored; contract or blocking questions still open |
+| `ready-for-dev` | `draft` or `approved` | intent written, contract authored/ready; approval may still be pending |
+| `in-progress` | `draft` or `approved` - unchanged | building; **progress is the issue's**, not the spec's |
+| `validate` | `draft` or `approved` - unchanged | PR **opened**; a `draft` intent shows as *PO acceptance -> Not yet* on it |
+| `done` | `approved` -> `live` **only on release** | the PO approved before the merge; accepted close is not a release, `live` needs the release event |
 | `blocked` | _(unchanged)_ | orthogonal hold |
 | `cancelled` | _(none)_ | not delivered; no satisfied `Status:` |
 
@@ -261,8 +265,12 @@ Only two rows admit a legitimate mismatch, and both are human events rather than
 drift: `exploring` holds no `Status:` until an `intent.md` is materialized as
 `draft`, and `done` stays `approved` until the feature is actually released.
 Resolve those with the spec gate (`/steer:spec approve`) and the release event -
-never silently. A spec at `approved` whose issue is `done` is **not** drift; a
-spec at `live` whose feature was never released is (see Audit & drift). An
+never silently. A spec at `approved` whose issue is `done` is **not** drift, and
+neither is a `draft` one whose issue is `ready-for-dev`, `in-progress` or
+`validate` - its PR carries *PO acceptance -> Not yet* until the PO approves. A
+`draft` spec whose issue is `done` is drift: the merge went ahead of the
+approval. So is a spec at `live` whose feature was never released (see Audit &
+drift). An
 adopted feature already released before adoption is born `live` with no issue
 (`Approved by: as-built`) - also not drift.
 

@@ -27,7 +27,7 @@ flowchart LR
 | `triage` | Sort the inbox; set state/labels, and **escalate-only auto-set the native Priority field** from mechanical signals (`risk:security`->Urgent, blocking-question gate->High, ...) - `max(current, floor)`, never downgrading a human's value. Effort/dates stay human-set. |
 | `brainstorm` | Explore an idea before committing to a spec. Searches the existing issues (open **and** closed) to surface overlaps, dependencies, and conflicts, and records them as related-issue cross-links. |
 | `materialize` | Turn an explored idea into a `/spec` intent. (Features only - an epic has no intent and is not materializable.) |
-| `decompose` | Break an approved spec into tracked work items (Feature -> Tasks/Bugs). |
+| `decompose` | Break a spec into tracked work items (Feature -> Tasks/Bugs). A `draft` intent is enough; approval gates the merge. |
 | `epic` | Manage the tier **above** features: create an epic (`--new`) and link existing features under it (`#E --add #F1,#F2`) as native sub-issues, so a goal spanning several features is one `Epic -> Feature -> Task` hierarchy. `Type=Epic` is set only when the org enables it; otherwise the epic keeps `steer:kind=epic` with the Type unset. Milestones stay release grouping - an orthogonal axis. |
 | `status` | Report lifecycle state across issues; for an epic, a child-feature rollup. |
 | `board [--all]` | Read-only ranked, relationship-aware backlog overview (Ranked / Relationships / Dedup candidates / Hygiene). Never writes; defers cross-workflow "what's most critical" to `/steer:next`. |

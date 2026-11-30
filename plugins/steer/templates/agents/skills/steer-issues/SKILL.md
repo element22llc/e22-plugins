@@ -149,7 +149,9 @@ recommend the **next valid lifecycle transition** for the issue(s) just touched
 |---|---|---|
 | `inbox`, not yet triaged | Recommended | `/steer-work issues triage` |
 | `exploring` (feature needs a spec) | Human decision required | Shape intent - `/steer-work issues materialize` -> `/steer-spec` |
-| `ready-for-spec`, intent not approved | Human decision required | PO approves the intent - `/steer-spec approve` (offers the gate prompt) |
+| `ready-for-spec`, contract not ready or a blocking question open | Blocking now | Shape it - `/steer-spec`, `/steer-spec questions` |
+| `ready-for-spec`, intent written (`draft` or `approved`), contract ready, no blocking question open | Human decision required | PO + dev confirm `ready-for-dev` (proposed, never applied), then decompose it - `/steer-work issues decompose #N` |
+| Intent `draft` on a feature at `ready-for-dev` or later | Human decision required | PO approves the intent before the merge - `/steer-spec approve` (offers the gate prompt); the build does not wait |
 | `ready-for-dev`, decomposed and actionable | Recommended | Start it - `/steer-work start #N` |
 | `in-progress` / `validate` | Human decision required | A draft PR held by reviewer notes: its author answers them - `/steer-work finish #N` asks them, then readies it; a ready one is the reviewer's (no command) |
 | Unresolved `blocking` question on the item | Blocking now | `/steer-spec questions` |

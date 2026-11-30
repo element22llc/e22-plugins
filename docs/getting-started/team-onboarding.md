@@ -171,7 +171,8 @@ See the [Hooks reference](../reference/hooks.md) and
 
 At every decision gate - these are the points where Claude deliberately pauses:
 
-- **Spec approval** - before any code is written.
+- **Spec approval** - before the PR merges. A draft spec is enough to start
+  building on; the guided `/steer:build` flow asks for it before the build.
 - **Merge & deploy** - always a human call.
 
 Pushing the branch and opening the PR are **not** gates - Claude does both
