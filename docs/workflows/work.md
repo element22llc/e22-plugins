@@ -389,7 +389,9 @@ push. Gaps that predate the branch are `/steer:audit code`'s, whose DX & docs
 dimension runs the same helper over the whole tree. A cited path counts only when
 its first segment is a top-level entry, so a module specifier or a runtime path
 (`nitro/vite`, `uploads/...`) is not checked, and a directory counts as named
-only when it appears as a path, not as a bare word.
+only when it appears as a path, not as a bare word - so a backticked URL route
+such as `/plans` also names a top-level `plans/`. A cited path the work tree's
+`.gitignore` covers (build output, `.env.local`) is not missing.
 
 ## Closing refs across repositories
 

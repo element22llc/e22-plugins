@@ -10,9 +10,11 @@ body: |
     it for its DX & docs dimension; `/steer:work finish`'s pre-flight gains a
     `map` check that reports only what the branch introduced and has `finish`
     update the file. The product `CLAUDE.md` gains a `## Codebase map` section
-    (spliced in by `/steer:setup sync`) telling the session to read
-    `ARCHITECTURE.md` before exploring the code and to name it in an explore
-    subagent's brief, and the subagent digest says the same. The scaffold
-    `ARCHITECTURE.md` maps `configs/`, `scripts/`, `policy/` and `spec/`, and
-    links `apps/README.md` / `packages/README.md` only where the profile lays
-    them.
+    telling the session to read `ARCHITECTURE.md` before exploring the code and
+    to name it in an explore subagent's brief; `/steer:setup sync` backfills it
+    through a new `codebase-map-pointer` capability, and the subagent digest
+    says the same. The scaffold `ARCHITECTURE.md` maps `configs/`, `scripts/`,
+    `policy/` and `spec/`, and links `apps/README.md` / `packages/README.md`
+    only where the profile lays them. Existing repos keep their own
+    `ARCHITECTURE.md`, so their first audit typically reports `scripts/` and
+    `policy/` as unmapped.

@@ -62,7 +62,13 @@ put "${R}" ARCHITECTURE.md '`apps/web` and `packages/core` with the end-to-end s
 `/tools/`, beside the `spec/` spine.'
 am "${R}"
 assert_eq "architecture-map: link targets and rooted paths name a directory" "${out}" ""
-am "${R}" HEAD~1
+put "${R}" .gitignore 'dist/
+.env.local'
+put "${R}" ARCHITECTURE.md '`apps/web` builds into `apps/web/dist/` and reads `apps/web/.env.local`;
+`packages/core`, [e2e](./e2e), `/tools/` and `spec/`.'
+am "${R}"
+assert_eq "architecture-map: a git-ignored cited path is not missing" "${out}" ""
+am "${R}" HEAD~3
 assert_has "architecture-map: reads the commit it is given" "${out}" "missing${T}apps/README.md"
 am "${R}" nope
 assert_rc "architecture-map: unknown commit -> 4" "${rc}" 4

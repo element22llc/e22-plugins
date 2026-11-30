@@ -212,6 +212,7 @@ is visible rather than silent.
    |---|---|---|---|
    | plugin-enabled-local | .claude/settings.json | mis-wired | splice enabledPlugins.steer (proposed) |
    | delivery-mode-declared | CLAUDE.md | mis-wired | splice ## Delivery mode, default pr-flow (proposed); ask if solo-trunk fits |
+   | codebase-map-pointer | CLAUDE.md | mis-wired | splice ## Codebase map from the template (proposed) |
    | in-ci-plugin-loading | .github/workflows/claude.yml | absent | create from scaffold (proposed); needs ANTHROPIC_API_KEY secret |
    | version-pin-enforcement | policy/versions.yml, scripts/... | mis-wired | re-copy verbatim scripts (proposed, diff shown) |
    | drift-gate | .github/workflows/ci.yml, PR template | present-wired | none |

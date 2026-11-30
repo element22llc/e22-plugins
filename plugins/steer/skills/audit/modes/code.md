@@ -63,7 +63,9 @@ one-line statement of which standard it misses. No evidence, no finding.
 to whoever reviews dimension 9 (`steer-reviewer` has no Bash). Each `missing
 <path>` is a finding citing the `ARCHITECTURE.md` line that names the path; each
 `unmapped <dir>` cites the file's map table. No output: none, or no
-`ARCHITECTURE.md`. The stack table stays the reviewer's judgment.
+`ARCHITECTURE.md`. A finding on a path the repo generates at build time is
+dropped in Phase 2. No helper on disk: say the map check did not run and review
+the map by reading. The stack table stays the reviewer's judgment.
 
 **Under a scope, hand each reviewer the file list explicitly** rather than naming
 the ref and trusting it to derive the same set. A reviewer that reads the whole

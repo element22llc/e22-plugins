@@ -18,7 +18,9 @@
 #   entry of <commit>, so module specifiers, build output and runtime paths
 #   (`nitro/vite`, `.output/...`, `uploads/...`) are not findings. A directory
 #   counts as named when it appears as a path - followed by `/`, a backtick or
-#   `)` - not as a bare word. Dot-directories are never required.
+#   `)` - not as a bare word. Dot-directories are never required. A cited
+#   path the work tree's .gitignore covers (build output, `.env.local`) is
+#   not missing.
 #   No ARCHITECTURE.md at <commit>: no output.
 #
 # EXIT CODES  0 ran;  2 usage error;  3 not inside a git work tree;  4 no such commit.
@@ -43,6 +45,7 @@ for r in "${REV}" ${ALSO:+"${ALSO}"}; do
 	git rev-parse -q --verify "${r}^{commit}" >/dev/null || die 4 "no such commit: ${r}"
 done
 git cat-file -e "${REV}:ARCHITECTURE.md" 2>/dev/null || exit 0
+TOP="$(git rev-parse --show-toplevel)"
 
 {
 	[ -z "${ALSO}" ] || git -c core.quotePath=false ls-tree --name-only "${ALSO}" | sed "s/^/$(printf '\035')/"
@@ -94,4 +97,10 @@ git cat-file -e "${REV}:ARCHITECTURE.md" 2>/dev/null || exit 0
 		}
 	}
 	END { for (d in want) if (!named(d)) print "unmapped\t" d }
-' | LC_ALL=C sort -u
+' | LC_ALL=C sort -u | while IFS='	' read -r kind path; do
+	if [ "${kind}" = missing ] && { git -C "${TOP}" check-ignore -q --no-index -- "${path}" ||
+		git -C "${TOP}" check-ignore -q --no-index -- "${path}/"; }; then
+		continue
+	fi
+	printf '%s\t%s\n' "${kind}" "${path}"
+done

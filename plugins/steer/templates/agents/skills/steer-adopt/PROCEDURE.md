@@ -377,7 +377,8 @@ existing value or line (`check` first, show the delta, then `--apply`):
 scaffold carries a `DESIGN.md` stub - **do not overwrite the `DESIGN.md` Phase 7
 already reverse-engineered**; only bring in the stub for a UI repo where Phase 7
 somehow produced nothing. Reverse-engineer the root `ARCHITECTURE.md` the same
-way: fill its stack table, apps/packages map, and cross-cutting concerns from the
+way: fill its stack table, its map (every top-level directory and every `apps/*` /
+`packages/*` entry), and cross-cutting concerns from the
 **as-built choices Phase 6 inventoried** (descriptive - *what is*, never inferring
 ratified decisions; the ADRs stay `Proposed`) plus the actual `package.json` /
 `mise.toml` / `compose.yaml`. **Do not overwrite an `ARCHITECTURE.md` a team
