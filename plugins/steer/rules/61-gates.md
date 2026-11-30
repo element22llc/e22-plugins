@@ -1,3 +1,21 @@
+## Ask only what is hard to reverse
+
+A question stops the work, so it has to earn the stop. Sort the choice first:
+
+- **Cheap to reverse** - a later commit or the PR review can undo it: this PR
+  or a follow-up issue, slice order, a name, a limit, one of two workable
+  designs. **Take your recommendation and keep going.** Record it as a default
+  taken where its reviewer reads it - the PR's *Notes for the reviewer*, else
+  the issue or `## Open questions` - never silently, and never as a question.
+- **Hard to reverse** - ask once, recommendation first: stored data deleted or
+  rewritten, a contract others build on (public API, hostname, schema),
+  security or access posture, money, anything sent outside the repo, and what
+  a user or client is promised.
+- **A fact only the human has** (was the key rotated? does the account
+  exist?) - ask. A default is a decision, never a guessed fact.
+
+A step a skill gates by name still waits. Detail: `/steer:reference gates`.
+
 ## Answering a human gate in-session
 
 A gate needs the deciding **human's** answer, not a particular channel: when

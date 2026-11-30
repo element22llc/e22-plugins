@@ -63,7 +63,7 @@ lines it touches; when two readings are arguable, it takes the **heavier** class
 | --- | --- | --- |
 | **Trivial** | No observable behavior change - copy, formatting, comments, a behavior-preserving refactor, generated output, lockfiles | Open a PR and stop: **no issue, no spec, no ADR, no plan**. The PR is the work record. |
 | **Behavioral** | Observable behavior changes, for a user, a caller, or an operator | Tests in the same PR, and the owning `contract.md` updated. A planned feature writes `intent.md` first and gets PO approval. Plan mode (or a posted plan) whenever the approach is worth reviewing before it is written. |
-| **High-risk** | Anything in the [high-risk areas](../reference/configuration.md) list, **at any size** | Scope with the dev before any code - `/steer:work start` runs the independent plan gate without being asked, and the dev's sign-off on the vetted plan is that scoping - contract or ADR first, smaller PRs, the `finish` code gate, line-by-line review. Never Trivial, and never treated as merely Behavioral. |
+| **High-risk** | Anything in the [high-risk areas](../reference/configuration.md) list, **at any size** | A vetted plan before any code - `/steer:work start` runs the independent plan gate without being asked, and the dev signs the plan off first only where it is hard to reverse (stored data deleted or rewritten, `/infra`, real credentials or payment data, production deploy or release logic) - contract or ADR first, smaller PRs, the `finish` code gate, line-by-line review. Never Trivial, and never treated as merely Behavioral. |
 
 Line count was the previous model's axis - Tiny under ~20 lines, then Small,
 Medium and Large - and it is the one property that says nothing about what a

@@ -28,11 +28,14 @@ while the subcommands below read an issue and deliver it.
     before implementing: the reviewer checks what the plan misses, searches
     the repo for existing code the plan would duplicate, and flags every
     design choice the plan leaves to implementation. High-risk work gets the
-    plan gate without the flag (except under `--hotfix`), and its sign-off is
-    the dev scoping High-risk work already requires: with no dev in the
-    session, in/out scope recorded on the issue stands in for it, and with
-    none recorded `start` asks for scope on the issue and stops before any
-    code; a pre-production repo needs no sign-off. A reviewer that returns
+    plan gate without the flag (except under `--hotfix`). Its sign-off is
+    asked only where the plan is hard to reverse - it deletes or rewrites
+    stored data, touches `/infra`, handles real credentials or payment data,
+    or changes how production deploys or releases; any other High-risk plan
+    is built once vetted and goes under the PR's *Notes for the reviewer*.
+    With no dev in the session, in/out scope recorded on the issue stands in
+    for the sign-off, and with none recorded `start` asks for scope on the
+    issue and stops before any code; a pre-production repo needs no sign-off. A reviewer that returns
     no report is retried once, then reported `not run` - never as clean.
     The shared protocol and rubric live in
     `templates/reference/REVIEW-LOOP.md`.
@@ -74,7 +77,8 @@ flowchart TD
     GATES --> CLEAN{Code gate clean?}
     CLEAN -->|yes| RPR[Open the PR ready<br/>transition to validate]
     RPR --> CI[CI runs, watched to conclusion]
-    CLEAN -->|notes only, author present| ASK{{Ask the author each note in-session}}
+    CLEAN -->|only cheap-to-reverse notes| RPR
+    CLEAN -->|hard-to-reverse notes, author present| ASK{{Ask the author each of those in-session}}
     ASK -->|all answered| RPR
     ASK -->|decide later| PR
     CLEAN -->|no| PR[Open a draft PR]
@@ -471,7 +475,8 @@ Claude Code's own delivery tools fit this flow without moving the merge gate.
   pushes, and opening the PR are autonomous; **merging is gated**. See the
   [Authorization model](../concepts/authorization-model.md).
 - **`finish` opens its PR as a draft and stops** unless its code gate came back
-  clean, or you answered its reviewer notes in the session, when it opens it
+  clean, or its only notes are defaults it took on cheap-to-reverse choices
+  or ones you answered in the session, when it opens it
   ready and watches its CI (a `--hotfix` always opens it ready); a draft's CI runs once the author marks it ready. Every run after that - a ready PR's, a trunk push's - is watched to
   green and a red build fixed before the work counts as done - the skill pre-approves `git push` /
   `gh pr create|edit|ready` plus read-only CI status (`gh pr checks`, `gh run

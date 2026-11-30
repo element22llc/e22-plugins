@@ -2,8 +2,8 @@
 
 Full-detail companion to rule `61-gates`. It covers what a human authority
 gate *is*, which gates are answerable by a prompt in the session, the exact shape
-of that prompt, how ratification is recorded, and the gates that no prompt can
-ever satisfy.
+of that prompt, how ratification is recorded, the gates that no prompt can
+ever satisfy, and - section 7 - which questions are worth asking at all.
 
 ---
 
@@ -36,7 +36,7 @@ decision** (section 4).
 |---|---|---|---|
 | **ADR ratification** | `Proposed -> Accepted` | the ADR's `Deciders` | `/steer:spec adr accept <n>` |
 | **Intent approval** | `draft -> approved` | the PO | `/steer:spec approve <id>` |
-| **Plan sign-off** | vetted plan -> implementation | whoever asked for the work; the dev on High-risk work (rule `60-high-risk`) | `/steer:work --reviewed`, or `start` on High-risk work |
+| **Plan sign-off** | vetted plan -> implementation | whoever asked for the work; the dev on High-risk work whose plan is hard to reverse (rule `60-high-risk`) | `/steer:work --reviewed`, or `start` on that High-risk work |
 
 Each keeps its existing owner and preconditions. The prompt is an **additional
 channel** for the answer, not a new transition and not a second writer:
@@ -175,3 +175,53 @@ after the agent drafts its own proposal invites a reflexive "yes" without the
 deliberation the ADR gate exists to force. section 3's tradeoff requirement and section 4's
 channel stamp are what hold that line - the human sees what they are accepting,
 and the record shows how they accepted it.
+
+---
+
+## 7. Before any question - is it hard to reverse?
+
+Sections 1 to 6 cover the gates. Everything else an agent might ask - a design
+choice, a scope split, a review note - goes through one sort first (rule
+`61-gates` -> Ask only what is hard to reverse). A question stops the work and
+costs its reader a context switch; it earns that only when a wrong answer is
+expensive to undo.
+
+| The choice | What to do | Examples |
+|---|---|---|
+| **Cheap to reverse** - a later commit or the PR review can undo it | Take your recommendation, record it as a default taken, keep going | fix here or file a follow-up issue; which slice first; one PR or three; a name; a numeric limit; `Closes` or `Refs`; one of two workable designs |
+| **Hard to reverse** | Ask once, recommendation first | a destructive migration or backfill; deletion or retention behavior; a public API, hostname or stored schema others build on; who can access what; anything that moves money; a message, review or issue sent to people outside the session; what a user or client is promised |
+| **A fact only the human has** | Ask | was the leaked key rotated? does the production account exist? is this deployed with real users? |
+
+**The test is reversal cost, not importance or confidence.** An important
+choice that one commit can undo is still a default; an unimportant one that
+deletes data is still a question. Having a recommendation does not settle it
+either: a recommended hostname is still asked, because clients will be given
+it.
+
+**Recording a default taken.** One line, where the person who would have been
+asked will read it: `Default taken: <what>, because <why>`.
+
+- On a change with a PR, under *Notes for the reviewer* (in solo-trunk, the
+  trunk commit body). It is record, not reading: it does not hold the PR as a
+  draft (`/steer:work` -> `finish`, Draft or ready).
+- A product question on a feature, in its `intent.md` -> `## Open questions`,
+  `impact: non-blocking`, `required_before: implementation`, naming the option
+  built. Its owner confirms it on the running change (`SPEC-FRAMEWORK.md`).
+- With neither, on the issue, else in the reply.
+
+**What this sort never touches.**
+
+- The three promptable gates (section 2) and the never-promptable list (section
+  5). A gate is not a question about a default.
+- A step a skill gates by name: a batch of tracker writes, a rename or delete
+  that waits for a yes, a review posted in the human's name, an install on the
+  machine.
+- A blocking open question. `impact: blocking` means its owner said the answer
+  cannot be assumed.
+
+**High-risk plans.** The same sort decides the human sign-off on a High-risk
+plan (rule `60-high-risk`): asked when the plan deletes or rewrites stored
+data, touches `/infra`, handles real credentials or payment data, or changes
+how production deploys or releases; otherwise the independently vetted plan
+goes under *Notes for the reviewer* and the PR review is the gate. With no dev
+in the session, scope recorded on the issue is still required first.

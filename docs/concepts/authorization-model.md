@@ -361,9 +361,11 @@ the fix never varies: wrap the reads in a bundled script and grant that.
   staying single-dev on trunk is deliberate.
 - **Product and architecture decisions** - ratifying a `Proposed` ADR, approving
   a feature intent, signing off a `--reviewed` plan or the plan gate High-risk
-  work runs without the flag (there the dev's sign-off is the High-risk scoping;
-  with no dev in the session, scope recorded on the issue stands in, else the
-  work stops before any code). Claude proposes; the named human decides. Unlike the three above, these are **answerable in-session** (see
+  work runs without the flag (there the dev's sign-off is asked only where the
+  plan is hard to reverse - stored data deleted or rewritten, `/infra`, real
+  credentials or payment data, production deploy or release logic; with no dev
+  in the session, scope recorded on the issue stands in, else the work stops
+  before any code). Claude proposes; the named human decides. Unlike the three above, these are **answerable in-session** (see
   the note below).
 
 !!! note "Answerable in-session - the channel, not the authority"
@@ -383,6 +385,18 @@ the fix never varies: wrap the reads in a bundled script and grant that.
     cannot be an in-session "yes": the reviewer reads the diff on the PR, and that
     diff is not what a prompt showed. These gates became *answerable*, not
     *removable*. Full protocol: `/steer:reference gates`.
+
+!!! note "Not every choice is a question"
+    A gate is a decision that belongs to a named human. Everything else an
+    agent might ask goes through one sort first (rule `61-gates` -> Ask only
+    what is hard to reverse): a choice a later commit or the PR review can undo
+    takes the agent's recommendation and is recorded as a **default taken** in
+    the PR's *Notes for the reviewer*; a choice that is hard to reverse - stored
+    data, a contract others build on, security posture, money, anything sent
+    outside the repo, what a user is promised - is asked once; so is a fact
+    only the human has. The same sort decides which reviewer notes
+    `/steer:work finish` puts to the PR's author. Detail:
+    `/steer:reference gates` section 7.
 
 !!! note "Watching CI is not crossing the gate"
     `/steer:work finish` opens a draft PR and leaves CI to the author who marks

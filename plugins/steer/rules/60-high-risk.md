@@ -1,7 +1,7 @@
 ## High-risk areas
 
-These require **explicit dev scoping before broad changes** - do not propose
-architectural changes here speculatively:
+These take **a vetted plan before any code** - do not propose architectural
+changes here speculatively:
 
 - **Auth & sessions** - sign-in/up, password reset, token issuance, session invalidation
 - **Authorization & permissions** - role checks, access control, multi-tenancy boundaries
@@ -12,13 +12,19 @@ architectural changes here speculatively:
 - **Billing & payments** - pricing, charging, refunds, subscription state
 - **Deployment & release logic** - CI/CD workflows, release scripts, feature-flag rollouts
 
-Handling: scope with the dev **before** any code; contract or ADR first;
-smaller PRs; line-by-line review; validate in non-prod before prod. `@claude
-implement this` is not appropriate here without explicit in/out scope.
+Handling: contract or ADR first; the plan vetted before any code; smaller PRs;
+line-by-line review; validate in non-prod before prod. **The dev signs the plan
+off first only where it is hard to reverse**: it deletes or rewrites stored
+data (a destructive migration, a backfill, deletion or retention logic),
+touches `/infra`, handles real credentials or payment data, or changes how
+production deploys or releases. Elsewhere build on the vetted plan and put it
+under the PR's *Notes for the reviewer* - the review is the gate. With no dev in
+the session, in/out scope recorded on the issue comes first: `@claude implement
+this` alone is not enough here.
 
 **Pre-production relaxation:** while the product is pre-production (nothing
 deployed, no real users or data), these areas may be built for real locally
-without prior scoping - document each choice as you go and list them in the PR
+with no sign-off at all - document each choice as you go and list them in the PR
 so review hardens them at productionization. Pre-production is a property of the
 **product, not the laptop**. **Never relaxed:** real secrets or credentials,
 `/infra`, deploys, real third-party calls.

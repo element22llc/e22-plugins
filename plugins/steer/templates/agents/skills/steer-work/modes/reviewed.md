@@ -55,12 +55,17 @@ stopping rules: [`REVIEW-LOOP.md`](https://raw.githubusercontent.com/element22ll
 
 **High-risk work turns it on without the flag.** `start` runs this plan gate
 on any change rule `80-change-class` classes High-risk (the heavier class when
-arguable), except under `--hotfix`. Its human sign-off *is* rule
-`60-high-risk`'s dev scoping, held against the vetted plan:
+arguable), except under `--hotfix`. The reviewer always vets the plan; the
+human sign-off is asked only where rule `60-high-risk` keeps it:
 
-- **Dev in the session** - ask the human plan sign-off above.
+- **Dev in the session, plan hard to reverse** - it deletes or rewrites stored
+  data, touches `/infra`, handles real credentials or payment data, or changes
+  how production deploys or releases: ask the human plan sign-off above.
+- **Dev in the session, anything else High-risk** - no sign-off: implement on
+  the vetted plan, and say in one line that you did.
 - **No dev in the session** - in/out scope recorded on the issue stands in for
-  it; with none recorded, ask for scope on the issue and stop before any code.
+  the sign-off; with none recorded, ask for scope on the issue and stop before
+  any code.
 - **Pre-production** (rule `60-high-risk` -> relaxation) - no sign-off.
 
 Without a sign-off, the vetted plan and its resolved findings go under the PR's

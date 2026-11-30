@@ -210,8 +210,8 @@ Two or more issues -> `queue` (Multiple issues).
 
 - **`--reviewed`** - an independent plan gate and a human plan sign-off before
   implementing, on top of `finish`'s code gate. Trivial work skips the gates;
-  High-risk work gets them automatically (the sign-off is the rule
-  `60-high-risk` scoping).
+  High-risk work gets the plan gate automatically, and the sign-off only where
+  rule `60-high-risk` keeps it (a plan that is hard to reverse).
   -> procedure: [`modes/reviewed.md`](${CLAUDE_PLUGIN_ROOT}/skills/work/modes/reviewed.md)
 - **`--hotfix`** - the production-incident fast path (rule `61-gates` -> Hotfix): a
   `hotfix/<n>-slug` branch, issue after-the-fact, an expedited review, and a

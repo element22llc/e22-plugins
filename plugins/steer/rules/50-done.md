@@ -22,7 +22,8 @@ test, a passing build, a command whose output you can read. A goal you can't
 check is a goal you can't finish.
 
 - **State the assumption, don't bury it.** Two readings of a request -> surface
-  the one you're taking, or ask, **before** writing 200 lines against it.
+  the one you're taking **before** writing 200 lines against it; ask only when
+  the wrong one is hard to reverse (Ask only what is hard to reverse).
 - **Loop until green, then stop**, and **cap the loop**: run the harness, fix
   what it reports, re-run; if attempts stop converging, **report what blocked
   you** with the failing output. Never thrash, never paper over the check, and

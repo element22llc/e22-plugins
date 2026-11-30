@@ -880,8 +880,8 @@ One coverage tool per language, emitting a standard report:
 ### Auth & error tracking
 
 - **Auth -> [Better Auth](https://better-auth.com/)** for the Node/Next.js stack.
-  Auth is a high-risk area - scope with the dev and record an ADR before wiring
-  it in.
+  Auth is a high-risk area - record an ADR and vet the plan before wiring it
+  in (rule `60-high-risk`).
 - **Error tracking -> [Sentry](https://sentry.io)** for error capture on both
   frontend and backend. Keep DSNs and auth tokens in encrypted config at rest -
   SSM Parameter Store `SecureString` by default (cheaper), Secrets Manager when

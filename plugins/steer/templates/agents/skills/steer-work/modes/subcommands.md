@@ -132,11 +132,18 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   question with the decision taken, under the PR's *Notes for the reviewer* (in
   solo-trunk, the trunk commit body), so the human confirms rather than
   discovers. A skipped gate gets one line saying why.
-  **Ask the author, don't leave them a note.** When the PR's author is in the
-  session - the session is attended and its `gh` user is, or on create will
-  be, the PR's author (`gh pr view --json author`); never an unattended run
-  (rule `53-autonomous-loops`), a `queue` or `drive` worker, or any spawned
-  subagent - put each of those notes to them before the push, one question per
+  **Sort each note before anyone is asked** (rule `61-gates` -> Ask only what
+  is hard to reverse). A note whose resolution is cheap to reverse - this PR
+  or a follow-up issue, a name, a limit, one of two workable designs - is a
+  **default taken**: apply your recommended resolution, file the follow-up
+  issue it names (Issue-first), and write the note as `Default taken: <what>,
+  because <why>`. It is record, never a question, in every kind of run.
+  **Ask the author the rest, don't leave them a note.** When the PR's author
+  is in the session - the session is attended and its `gh` user is, or on
+  create will be, the PR's author (`gh pr view --json author`); never an
+  unattended run (rule `53-autonomous-loops`), a `queue` or `drive` worker, or
+  any spawned subagent - put each note that is hard to reverse, or that turns
+  on a fact only they have, to them before the push, one question per
   note: what it is, its tradeoff, your recommended resolution first, `Decide
   later` last, none pre-selected. In solo-trunk the author is the session's
   human and the ask comes before the trunk commit; under `--hotfix` it comes
@@ -263,8 +270,8 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   re-read: no round of the code gate left a high finding open, confirmed or
   not - a Trivial change, which skips the gate, qualifies; no medium finding or
   design question is left unanswered under *Notes for the reviewer* (a vetted
-  plan, findings already resolved, a note its author answered in-session and a
-  skipped gate's one line are record, not reading); no drift class is
+  plan, findings already resolved, a default taken, a note its author answered
+  in-session and a skipped gate's one line are record, not reading); no drift class is
   flagged, nor left unticked against a `drift unticked` line; and no
   question awaits its owner's confirmation. Anything else
   stays a draft: its author reads it and marks it ready, which starts CI

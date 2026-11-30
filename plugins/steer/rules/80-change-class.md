@@ -15,9 +15,10 @@ readings are arguable, take the heavier one.
   a planned feature writes its `intent.md` first and gets PO approval (Spec
   workflow). Start in plan mode, or post the plan, whenever the approach is
   worth reviewing before it is written.
-- **High-risk** - anything in the High-risk areas list, at any size. Scope with
-  the dev before any code, contract or ADR first, smaller PRs, line-by-line
-  review. Never Trivial, and never treated as merely Behavioral.
+- **High-risk** - anything in the High-risk areas list, at any size. A vetted
+  plan before any code - signed off by the dev where it is hard to reverse -
+  contract or ADR first, smaller PRs, line-by-line review. Never Trivial, and
+  never treated as merely Behavioral.
 
 A choice that is **costly to reverse** - stack, data model, tenancy, deployment -
 takes an ADR before the code (Spec workflow), whatever its class.
