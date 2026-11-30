@@ -22,7 +22,7 @@
 #   name (`/api/health` beside `api/`) still reads as a path.
 #   A directory is named by its path followed by `/`, a backtick or `)` (an
 #   `apps/*` / `packages/*` path by any punctuation), or by its last segment
-#   as an entry of a fenced tree; a bare word does not name it. Dot-directories
+#   on a tree-drawing line of a fenced block; a bare word does not name it. Dot-directories
 #   are never required.
 #   No ARCHITECTURE.md at <commit>: no output.
 #
@@ -59,7 +59,7 @@ DOC="$(git show "${REV}:ARCHITECTURE.md")" || die 5 "git show failed on ${REV}:A
 OUT="$({
 	[ -z "${TOPS}" ] || printf '%s\n' "${TOPS}" | sed "s/^/$(printf '\035')/"
 	printf '%s\n\036\n%s\n' "${TREE}" "${DOC}"
-} | awk '
+} | BOX="$(printf '\342\224')" LC_ALL=C awk '
 	function cite(t,   s) {
 		sub(/#.*/, "", t); sub(/[ \t].*/, "", t)
 		if (t ~ /^[A-Za-z][A-Za-z0-9+.-]*:/ || index(t, "...")) return
@@ -75,6 +75,7 @@ OUT="$({
 			a = off + i; off = a; b = a - 1
 			if (substr(hay, b, 1) == "/") b--
 			pre = substr(hay, b, 1); post = substr(hay, a + length(d), 1)
+			if (pre == "*" && b < a - 1) continue
 			if (pre == "(") {
 				if (substr(hay, b - 1, 1) == "]" && (post == "/" || post == ")")) return 1
 			} else if (index(pres, pre) && index(posts, post)) return 1
@@ -87,7 +88,7 @@ OUT="$({
 		return found(tree, s[n], " \t", "/\n ")
 	}
 	BEGIN {
-		part = 1; DELIM = "\n \t`|[*\"'\''"; LOOSE = "/`*)]|,.;: \t\n\"'\''"
+		part = 1; DELIM = "\n \t`|[*\"'\''"; LOOSE = "/`*)]|,;: \t\n\"'\''"
 		text = ""; tree = ""
 	}
 	$0 == "\036" { part = 2; next }
@@ -104,7 +105,10 @@ OUT="$({
 	{
 		line = $0; gsub(/\.\//, "", line); text = text "\n" line
 		if ($0 ~ /^[ \t]*(```|~~~)/) { fence = !fence; next }
-		if (fence) { tree = tree "\n" $0 "\n"; next }
+		if (fence) {
+			if (index($0, ENVIRON["BOX"]) || $0 ~ /[|`+\\]--/) tree = tree "\n" $0 "\n"
+			next
+		}
 		n = split($0, seg, "`")
 		for (i = 2; i < n; i += 2) cite(seg[i])
 		rest = $0

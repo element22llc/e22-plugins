@@ -83,7 +83,26 @@ am "${R}"
 assert_eq "architecture-map: fenced trees, bold paths, ... placeholders and extensionless imports" "${out}" ""
 out="$(cd "${R}/apps/web" && sh "${AM}" 2>/dev/null)"
 assert_eq "architecture-map: from a subdirectory, the same answer as from the root" "${out}" ""
-am "${R}" HEAD~5
+put "${R}" ARCHITECTURE.md '`apps/web` and `packages/core`; tests sit in `apps/*/e2e/`.
+
+```bash
+cd tools && ./run spec
+```
+
+```mermaid
+  web --> tools
+```'
+am "${R}"
+assert_eq "architecture-map: commands, diagrams and globs in fences name nothing" "${out}" "unmapped${T}e2e
+unmapped${T}spec
+unmapped${T}tools"
+printf '`spec/` and `packages/core`:\n\n```\n%s apps/\n%s web/\n%s e2e\n%s tools/\n```\n' \
+	"$(printf '\342\224\234\342\224\200\342\224\200')" "$(printf '\342\224\202   \342\224\224\342\224\200\342\224\200')" \
+	"$(printf '\342\224\234\342\224\200\342\224\200')" "$(printf '\342\224\224\342\224\200\342\224\200')" >"${R}/ARCHITECTURE.md"
+git -C "${R}" add ARCHITECTURE.md && git -C "${R}" commit -q -m unicode-tree
+am "${R}"
+assert_eq "architecture-map: a box-drawing tree names its entries" "${out}" ""
+am "${R}" HEAD~7
 assert_has "architecture-map: reads the commit it is given" "${out}" "missing${T}apps/README.md"
 am "${R}" nope
 assert_rc "architecture-map: unknown commit -> 4" "${rc}" 4
