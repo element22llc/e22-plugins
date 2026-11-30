@@ -14,8 +14,11 @@ body: |-
     naming the intent, and the PO approves before the merge with `/steer:spec
     approve` or on the PR; in solo-trunk, where the closing trunk commit is the
     merge, `finish` offers the approval once before it and otherwise commits
-    with `Refs #N`, leaving the issue at `validate`. `validate -> done` now requires an `approved` intent,
-    so a `done` feature on a `draft` intent is drift. Unchanged: the
+    with `Refs #N`, leaving the issue at `validate`. `/steer:work review` reads
+    the named intent's `Status:` and keeps such a PR out of the
+    batch-approvable bucket until it is `approved`. `validate -> done` now
+    requires an `approved` intent, so a `done` feature on a `draft` intent is
+    drift. Unchanged: the
     blocking-question gate, `/steer:spec approve` as the only writer of
     `draft -> approved`, and the approval prompt at the end of `/steer:spec` and
     `/steer:build`, where the spec is the work.

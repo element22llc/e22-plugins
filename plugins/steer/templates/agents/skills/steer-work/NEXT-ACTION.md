@@ -43,4 +43,6 @@ In **solo-trunk**, read the PR rows as the trunk commit: "PR not opened" -> "cha
 not yet committed to `main`"; there is no draft row; "Ready PR, CI running/red" -> the same, watched via
 `gh run watch` on the trunk push; there is **no awaiting-review row** - a green
 trunk commit that closes the issue with acceptance accepted is `done` (deploy
-still excluded).
+still excluded). The `draft`-intent row reads "trunk commit made with `Refs
+#N`, issue at `validate`": the PO approves (`/steer-spec approve <id>`), then
+the author closes the issue as `completed`.

@@ -23,7 +23,7 @@ Two queues, chosen by argument:
 
 ```sh
 gh pr list --search "is:open review-requested:@me" --limit 100 --json \
-  number,title,author,isDraft,baseRefName,headRefName,headRefOid,additions,deletions,files,mergeable,reviewDecision,reviewRequests,reviews,statusCheckRollup,url
+  number,title,author,body,isDraft,baseRefName,headRefName,headRefOid,additions,deletions,files,mergeable,reviewDecision,reviewRequests,reviews,statusCheckRollup,url
 ```
 
 `--mine` swaps the search for `--author @me`; explicit numbers take `gh pr view
@@ -55,6 +55,12 @@ Compute per PR, from Step 1's JSON (plus one stack lookup for a stacked PR):
 - **Risk class** - High-risk when any path touches a rule `60-high-risk` area
   (auth, permissions, migrations, `/infra`, secrets, deletion, billing,
   CI/deploy workflows); otherwise leave the class to Step 3.
+- **PO approval pending** - the `body` ticks *PO acceptance -> Not yet* and
+  names an intent: read that intent's `Status:` on the PR head and on the base
+  (`gh api 'repos/{owner}/{repo}/contents/<path>?ref=<ref>' -q .content |
+  base64 -d`). Pending while neither reads `approved`; the checkbox only points
+  at the intent, so a later approval clears it without a PR edit. Recompute it
+  every run, a recalled card included.
 
 A **draft, red or conflicting PR is not reviewed** - it goes straight to the
 `Blocked` bucket with its one blocking fact, and costs no subagent.
@@ -162,15 +168,16 @@ Sort every PR into a bucket and print them in this order, one line per PR
 
 | Bucket | Holds | Batch-approvable |
 |---|---|---|
-| **Ready** | CI green, Trivial or Behavioral, tests + contract in place, no findings, no drift flag, *PO acceptance* not ticked *Not yet* | yes |
+| **Ready** | CI green, Trivial or Behavioral, tests + contract in place, no findings, no drift flag, no PO approval pending | yes |
 | **Changes** | findings a reviewer would block on | no - post as a review |
-| **Look** | High-risk, any checked drift flag, or *PO acceptance* ticked *Not yet* (the feature's intent is still `draft`: its PO approves first) | no - line-by-line review |
+| **Look** | High-risk, any checked drift flag, or PO approval pending (Step 2: its PO approves the intent first) | no - line-by-line review |
 | **Reviewed** | your own `APPROVED` or `CHANGES_REQUESTED` review is already posted at the current head | no - shown with that verdict, tagged `re-requested` when your login is in `reviewRequests` (your review was requested again since) |
 | **Blocked** | draft, red CI, conflicting | no - the author's move |
 
 **`Look` never batch-approves.** A High-risk change or a flagged drift class
 needs line-by-line review and an explicit resolution (rule `50-done` -> Drift
-gates); after the batch, offer to go through each one.
+gates), and a pending PO approval needs the PO's `/steer-spec approve` before
+the merge; after the batch, offer to go through each one.
 
 Ask **once**, in plain text - a picker caps out at four options: reply
 with the `Ready` numbers to approve, `ready` for every one listed, and the

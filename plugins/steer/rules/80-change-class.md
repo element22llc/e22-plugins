@@ -12,7 +12,8 @@ readings are arguable, take the heavier one.
   stop - no issue, no spec, no ADR, no plan; **the PR is the work record**.
 - **Behavioral** - observable behavior changes, for a user, a caller, or an
   operator. Carries tests in the same PR and updates the owning `contract.md`;
-  a planned feature writes its `intent.md` first and gets PO approval (Spec
+  a planned feature writes its `intent.md` first and gets PO approval before
+  the merge (Spec
   workflow). Start in plan mode, or post the plan, whenever the approach is
   worth reviewing before it is written.
 - **High-risk** - anything in the High-risk areas list, at any size. Scope with
