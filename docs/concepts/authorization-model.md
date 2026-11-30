@@ -362,8 +362,9 @@ the fix never varies: wrap the reads in a bundled script and grant that.
 - **Product and architecture decisions** - ratifying a `Proposed` ADR, approving
   a feature intent, signing off a `--reviewed` plan or the plan gate High-risk
   work runs without the flag (there the dev's sign-off is asked only where the
-  plan is hard to reverse - stored data deleted or rewritten, `/infra`, real
-  credentials or payment data, production deploy or release logic; with no dev
+  plan is hard to reverse - stored data deleted or rewritten, security or
+  access posture, `/infra`, real credentials, payment data or real third-party
+  calls, production deploy or release logic; with no dev
   in the session, scope recorded on the issue stands in, else the work stops
   before any code). Claude proposes; the named human decides. Unlike the three above, these are **answerable in-session** (see
   the note below).

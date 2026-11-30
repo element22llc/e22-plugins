@@ -15,7 +15,8 @@ Create the artifact when the trigger fires - don't defer it:
   guide (`/spec/app/`) if it describes the old behavior.
 - **Open questions** -> the feature's `intent.md` -> `## Open questions`
   (product-level ones in `vision.md`), **never a guessed answer** - a
-  cheap-to-reverse one is recorded there with the default you built (Ask only
+  cheap-to-reverse one is recorded there, non-blocking, naming the default you
+  built (Ask only
   what is hard to reverse); resolve them with **`/steer:spec questions`**.
 - **A feature that began as a tracker issue** -> shaped in the issue by
   **`/steer:work issues brainstorm`**, written as a `Status: draft` intent by

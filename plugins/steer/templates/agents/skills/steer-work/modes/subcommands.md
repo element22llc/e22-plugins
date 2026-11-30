@@ -139,7 +139,8 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   issue it names (Issue-first) - an unattended run and a `drive` worker never
   create one, they name the follow-up in the note - and write the note as
   `Default taken: <what>, because <why>`. It is record, never a question, in
-  every kind of run.
+  every kind of run. A note on security or access posture is never a default,
+  whatever its severity.
   **Ask the author the rest, don't leave them a note.** When the PR's author
   is in the session - the session is attended and its `gh` user is, or on
   create will be, the PR's author (`gh pr view --json author`); never an

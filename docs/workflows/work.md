@@ -30,12 +30,14 @@ while the subcommands below read an issue and deliver it.
     design choice the plan leaves to implementation. High-risk work gets the
     plan gate without the flag (except under `--hotfix`). Its sign-off is
     asked only where the plan is hard to reverse - it deletes or rewrites
-    stored data, touches `/infra`, handles real credentials or payment data,
-    or changes how production deploys or releases; any other High-risk plan
-    is built once vetted and goes under the PR's *Notes for the reviewer*.
-    With no dev in the session, in/out scope recorded on the issue stands in
-    for the sign-off, and with none recorded `start` asks for scope on the
-    issue and stops before any code; a pre-production repo needs no sign-off. A reviewer that returns
+    stored data, changes security or access posture, touches `/infra`, real
+    credentials, payment data or real third-party calls, or changes how
+    production deploys or releases; any other High-risk plan is built once
+    vetted and goes under the PR's *Notes for the reviewer*. With no dev in
+    the session, in/out scope recorded on the issue stands in for the
+    sign-off, and with none recorded `start` asks for scope on the issue and
+    stops before any code; a pre-production repo needs no sign-off, except
+    for a plan touching what is never relaxed. A reviewer that returns
     no report is retried once, then reported `not run` - never as clean.
     The shared protocol and rubric live in
     `templates/reference/REVIEW-LOOP.md`.

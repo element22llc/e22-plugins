@@ -59,14 +59,19 @@ arguable), except under `--hotfix`. The reviewer always vets the plan; the
 human sign-off is asked only where rule `60-high-risk` keeps it:
 
 - **Dev in the session, plan hard to reverse** - it deletes or rewrites stored
-  data, touches `/infra`, handles real credentials or payment data, or changes
-  how production deploys or releases: ask the human plan sign-off above.
+  data, changes security or access posture (sign-in, sessions, tokens, roles,
+  tenant boundaries), touches `/infra`, real credentials, payment data or real
+  third-party calls, or changes how production deploys or releases: ask the
+  human plan sign-off above.
 - **Dev in the session, anything else High-risk** - no sign-off: implement on
   the vetted plan, and say in one line that you did.
 - **No dev in the session** - in/out scope recorded on the issue stands in for
   the sign-off; with none recorded, ask for scope on the issue and stop before
   any code.
-- **Pre-production** (rule `60-high-risk` -> relaxation) - no sign-off.
+- **Pre-production** (rule `60-high-risk` -> relaxation) - no sign-off, except
+  a plan touching what that rule never relaxes (real secrets or credentials,
+  `/infra`, deploys, real third-party calls): it takes the bullets above as in
+  production.
 
 Without a sign-off, the vetted plan and its resolved findings go under the PR's
 *Notes for the reviewer*.

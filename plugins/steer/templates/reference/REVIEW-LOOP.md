@@ -113,7 +113,9 @@ Give the reviewer four things, every time:
 
   It returns severity-ranked findings with `path:line`, and **design questions**
   apart: choices a reasonable reviewer would challenge, which the author answers
-  in the PR rather than necessarily changing. `/steer:work review` hands its
+  in the PR rather than necessarily changing. `finish` asks the author only the
+  hard-to-reverse ones and records each other as `Default taken: <what>,
+  because <why>` (`GATES.md` section 7). `/steer:work review` hands its
   reviewers this same rubric, lenses and refute pass included, so the author's
   gate runs the review the human's agent will run. For standards-sensitive
   repos, `steer-reviewer` may also check the changed files against the

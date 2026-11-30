@@ -4,9 +4,10 @@ A question stops the work, so it has to earn the stop. Sort the choice first:
 
 - **Cheap to reverse** - a later commit or the PR review can undo it: this PR
   or a follow-up issue, slice order, a name, a limit, one of two workable
-  designs. **Take your recommendation and keep going.** Record it as a default
-  taken where its reviewer reads it - the PR's *Notes for the reviewer*, else
-  the issue or `## Open questions` - never silently, and never as a question.
+  designs. **Take your recommendation and keep going.** Record it as
+  `Default taken: <what>, because <why>` where its reviewer reads it - the PR's
+  *Notes for the reviewer*, else the issue or `## Open questions` - never
+  silently, and never as a question.
 - **Hard to reverse** - ask once, recommendation first: stored data deleted or
   rewritten, a contract others build on (public API, hostname, schema),
   security or access posture, money, anything sent in the human's name beyond

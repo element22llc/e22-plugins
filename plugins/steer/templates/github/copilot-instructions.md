@@ -258,7 +258,8 @@ Create the artifact when the trigger fires - don't defer it:
   guide (`/spec/app/`) if it describes the old behavior.
 - **Open questions** -> the feature's `intent.md` -> `## Open questions`
   (product-level ones in `vision.md`), **never a guessed answer** - a
-  cheap-to-reverse one is recorded there with the default you built (Ask only
+  cheap-to-reverse one is recorded there, non-blocking, naming the default you
+  built (Ask only
   what is hard to reverse); resolve them with **`/steer:spec questions`**.
 - **A feature that began as a tracker issue** -> shaped in the issue by
   **`/steer:work issues brainstorm`**, written as a `Status: draft` intent by
@@ -632,18 +633,20 @@ Handling: contract or ADR first; the plan vetted before any code; smaller PRs;
 line-by-line review; validate in non-prod before prod. **The dev signs the plan
 off first only where it is hard to reverse**: it deletes or rewrites stored
 data (a destructive migration, a backfill, deletion or retention logic),
-touches `/infra`, handles real credentials or payment data, or changes how
-production deploys or releases. Elsewhere build on the vetted plan and put it
+changes security or access posture (sign-in, sessions, tokens, roles, tenant
+boundaries), touches `/infra`, real credentials, payment data or real
+third-party calls, or changes how production deploys or releases. Elsewhere build on the vetted plan and put it
 under the PR's *Notes for the reviewer* - the review is the gate. With no dev in
 the session, in/out scope recorded on the issue comes first: `@claude implement
 this` alone is not enough here.
 
 **Pre-production relaxation:** while the product is pre-production (nothing
 deployed, no real users or data), these areas may be built for real locally
-with no sign-off at all - document each choice as you go and list them in the PR
-so review hardens them at productionization. Pre-production is a property of the
+with no sign-off - document each choice as you go and list them in the PR so
+review hardens them at productionization. Pre-production is a property of the
 **product, not the laptop**. **Never relaxed:** real secrets or credentials,
-`/infra`, deploys, real third-party calls.
+`/infra`, deploys, real third-party calls - a plan touching one is handled as
+in production.
 
 ### Secrets handling
 
@@ -668,9 +671,10 @@ A question stops the work, so it has to earn the stop. Sort the choice first:
 
 - **Cheap to reverse** - a later commit or the PR review can undo it: this PR
   or a follow-up issue, slice order, a name, a limit, one of two workable
-  designs. **Take your recommendation and keep going.** Record it as a default
-  taken where its reviewer reads it - the PR's *Notes for the reviewer*, else
-  the issue or `## Open questions` - never silently, and never as a question.
+  designs. **Take your recommendation and keep going.** Record it as
+  `Default taken: <what>, because <why>` where its reviewer reads it - the PR's
+  *Notes for the reviewer*, else the issue or `## Open questions` - never
+  silently, and never as a question.
 - **Hard to reverse** - ask once, recommendation first: stored data deleted or
   rewritten, a contract others build on (public API, hostname, schema),
   security or access posture, money, anything sent in the human's name beyond

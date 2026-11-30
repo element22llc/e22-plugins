@@ -225,7 +225,8 @@ asked will read it: `Default taken: <what>, because <why>`.
 
 **High-risk plans.** The same sort decides the human sign-off on a High-risk
 plan (rule `60-high-risk`): asked when the plan deletes or rewrites stored
-data, touches `/infra`, handles real credentials or payment data, or changes
-how production deploys or releases; otherwise the independently vetted plan
+data, changes security or access posture (sign-in, sessions, tokens, roles,
+tenant boundaries), touches `/infra`, real credentials, payment data or real
+third-party calls, or changes how production deploys or releases; otherwise the independently vetted plan
 goes under *Notes for the reviewer* and the PR review is the gate. With no dev
 in the session, scope recorded on the issue is still required first.
