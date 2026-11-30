@@ -1,7 +1,7 @@
 ---
 name: steer-work
 description: Implement a GitHub issue end-to-end, from claim to PR (or solo-trunk commit) and CI, finding or creating the issue when a change needs one.
-argument-hint: '[start | resume | status | finish | queue | drive | debug | qa | promote | tidy | review | walkthrough <feature> | issues <mode>] [--reviewed | --hotfix] [#issue ...]'
+argument-hint: '[start | resume | status | finish | queue | drive | debug | spike [<question>] | qa | promote | tidy | review | walkthrough <feature> | issues <mode>] [--reviewed | --hotfix] [#issue ...]'
 ---
 
 <!-- Generated from the steer plugin's skills/work/SKILL.md - do not edit by hand.
@@ -10,7 +10,7 @@ argument-hint: '[start | resume | status | finish | queue | drive | debug | qa |
      rendered here in the cross-tool Agent Skills format (agentskills.io) that
      Copilot, Cursor, Gemini CLI and Codex read from .agents/skills/. -->
 
-**When to use.** Use to work, fix, resume or finish an issue ("fix #123") or to implement a change now. Several issues ("fix #12 and #15") run as a queue automatically, one after another. `--reviewed` adds a plan review gate for costly changes; `--hotfix` only for a real production incident ("prod is down"), never ordinary urgent work. `debug` finds a bug's root cause before any fix ("why is this failing?"), diagnosis only when no fix is asked. `qa` clicks through a UI change's flows in a real browser. Modes that take no issue: `promote` (ship main to production), `review` (clear the PR review queue, "review my PRs", or one PR: "review PR #12", "review #12"), `drive` (work on its own, attended or on a schedule: fix your open PRs, review the queue, hand ready issues to subagents), `tidy` (clean up the repo root, organize stray documents and diagrams), `walkthrough` (record a demo video). `issues`: backlog work with no code this turn - capture, triage, decompose, a ranked board.
+**When to use.** Use to work, fix, resume or finish an issue ("fix #123") or to implement a change now. Several issues ("fix #12 and #15") run as a queue automatically, one after another. `--reviewed` adds a plan review gate for costly changes; `--hotfix` only for a real production incident ("prod is down"), never ordinary urgent work. `debug` finds a bug's root cause before any fix ("why is this failing?"), diagnosis only when no fix is asked. `spike` answers a question with throwaway local code when the ask says "spike" ("spike it") or the user accepts a spike steer offered, findings only, no issue. `qa` clicks through a UI change's flows in a real browser. Modes that take no issue: `promote` (ship main to production), `review` (clear the PR review queue, "review my PRs", or one PR: "review PR #12", "review #12"), `drive` (work on its own, attended or on a schedule: fix your open PRs, review the queue, hand ready issues to subagents), `tidy` (clean up the repo root, organize stray documents and diagrams), `walkthrough` (record a demo video). `issues`: backlog work with no code this turn - capture, triage, decompose, a ranked board.
 
 > **Helper scripts run from a local steer copy.** Commands below that use
 > `"${STEER_PLUGIN_ROOT}/..."` (a helper, its template argument, a plugin directory) need
@@ -31,7 +31,7 @@ argument-hint: '[start | resume | status | finish | queue | drive | debug | qa |
 > path, else its failure path, and say so. Never download a helper and run it
 > from a URL.
 
-<!-- steer:modes start,resume,status,finish,queue,drive,debug,qa,promote,tidy,review,walkthrough,issues -->
+<!-- steer:modes start,resume,status,finish,queue,drive,debug,spike,qa,promote,tidy,review,walkthrough,issues -->
 
 Implement work from a GitHub issue by following the `work` skill. This is the
 **delivery** door of the issue-first workflow at both of its moments: the
@@ -66,10 +66,11 @@ These hold for the whole run, in every mode.
    **there**. A missing local `intent.md` means the workspace has not been read
    yet, never that the feature is unspecified - **never** author product-level
    spec files here to fill the gap.
-0b. **`promote`, `tidy`, `review`, `walkthrough` and a symptom-only `debug`
-   skip steps 1 and 3** - none is issue-scoped, so none reads the tracker or
-   finds-or-creates an issue. Read `modes/promote.md` / `modes/review.md` /
-   `modes/debug.md` from Step 1; `tidy` and `walkthrough` -> their rows.
+0b. **`promote`, `tidy`, `review`, `walkthrough`, `spike` and a symptom-only
+   `debug` skip steps 1 and 3** - none is issue-scoped, so none reads the
+   tracker or finds-or-creates an issue. Read `modes/promote.md` /
+   `modes/review.md` / `modes/debug.md` / `modes/spike.md` from Step 1;
+   `tidy` and `walkthrough` -> their rows.
 0c. **`drive` skips step 3** - it finds work, never creates it; read
    `modes/drive.md` after step 2.
 0d. **`issues <mode>` is exempt from step 3.** The backlog modes write no code,
@@ -142,6 +143,7 @@ modes**; they differ only in the branch/PR ceremony.
 | **`queue #A #B ...`** | Several independent issues, one fresh worker each running `start` -> `finish`; ends at PRs. Automatic for two or more. -> [`modes/queue.md`](modes/queue.md) |
 | **`drive [--max N] [--label <l>]`** | One autonomous cycle: your PRs with change requests or red CI, then the review queue (cards only), then up to N ready issues, each to a fresh worker. Ends on `Drive: idle` or `Drive: work remains` for `/goal` or `/loop` to repeat. Never merges, approves or creates an issue. -> [`modes/drive.md`](modes/drive.md) |
 | **`debug [#N \| <symptom>]`** | Cause before fix; symptom only -> diagnosis only, not issue-scoped. Read `modes/debug.md` first. |
+| **`spike [<question>]`** | **Not issue-scoped** - answer one named question with time-boxed, disposable code in the git-ignored `spikes/<slug>/`; only the findings land, in the spine. Never ships its code. Read `modes/spike.md` first. |
 | **`qa [#N]`** | Opt-in: click through the flows the diff touches in a real browser, then attach before/after screenshots to the PR. Read `modes/qa.md` first. |
 | **`promote`** | **Not issue-scoped** - opens the `release/*` -> `prod` Release PR from what is merged; **merging it deploys production and is the human's gate.** -> `modes/promote.md` |
 | **`review [#PR ...] [--mine]`** | **Not issue-scoped** - batch-reviews the PR queue, approves only the PRs the human names; `--mine` readies your own. Never merges. -> `modes/review.md` |

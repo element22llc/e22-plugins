@@ -17,5 +17,8 @@ assert_eq "classify nested terraform lock" "$(steer_classify_path infra/live/dev
 assert_eq "classify generated" "$(steer_classify_path dist/app.js)" "generated"
 assert_eq "classify spec" "$(steer_classify_path spec/features/x/intent.md)" "spec"
 assert_eq "classify unknown" "$(steer_classify_path data.bin)" "unknown"
+assert_eq "classify root spike" "$(steer_classify_path spikes/stream-test/probe.ts)" "spike"
+assert_eq "classify nested spikes dir is code" "$(steer_classify_path src/spikes/probe.ts)" "implementation"
+assert_eq "spike class is exempt" "$(steer_class_nudges spike)" "exempt"
 
 finish

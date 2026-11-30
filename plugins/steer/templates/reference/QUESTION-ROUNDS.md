@@ -46,7 +46,9 @@ Don't talk through a question only something concrete can answer ("one long form
 or three steps?", "how should this feel?"). Record it as a `Q-NNN` whose title
 says it settles with a prototype, naming the option to build first, with
 `impact: non-blocking` and `required_before: implementation` - the build settles
-it (`/steer:work` `start`) - and move on.
+it (`/steer:work` `start`) - and move on. When the answer would change the
+build itself, settle it first with a local spike (`/steer:work spike`), whose
+findings land back in the `Q-NNN` block.
 
 ## Language and code
 

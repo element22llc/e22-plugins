@@ -7,7 +7,7 @@ while the subcommands below read an issue and deliver it.
 !!! info "When to use"
     Use to start, resume, check, or finish a specific issue.
 
-**Argument hint:** `[start | resume | status | finish | queue | drive | debug | qa | promote | tidy | review | walkthrough <feature> | issues <mode>] [--reviewed | --hotfix] [#issue ...]`
+**Argument hint:** `[start | resume | status | finish | queue | drive | debug | spike [<question>] | qa | promote | tidy | review | walkthrough <feature> | issues <mode>] [--reviewed | --hotfix] [#issue ...]`
 
 !!! tip "Review gates - `finish` and `--reviewed`"
     `finish` runs an independent code gate on every non-Trivial change (a
@@ -129,6 +129,7 @@ solo-trunk, the trunk commit body).
 | `drive [--max N] [--label <l>]` | One autonomous cycle over your PRs, your review queue and ready issues - see below. Not issue-scoped. |
 | `review [#PR ...] [--mine]` | Clear the PR review queue in one batch - see below. Not issue-scoped. |
 | `debug [#N \| <symptom>]` | Root cause before the fix - see below. With only a symptom and no fix asked, diagnosis only and not issue-scoped. |
+| `spike [<question>]` | Answer one named question with throwaway local code - see below. Not issue-scoped. |
 | `qa [#N]` | Opt-in browser QA of the flows the branch diff touches - see below. |
 | `promote` | Not issue-scoped - ships what is already merged. Run by a dev or the PO. Reads `policy/delivery.yml`'s `production_gate` (absent -> `prod-branch-pr`), shows what would ship, cuts a `release/vX.Y.Z` snapshot branch from the default branch with the changelog cut committed on it, opens the Release PR `release/vX.Y.Z` -> `prod` - one PR per release - and stops: merging it deploys production and is the human's gate, approved by a PO team member and a dev team member. While it is open, non-prod runs the release branch for the PO to test, QA fixes go in as `qa-fix/<n>` PRs into it, and `main` keeps taking merges that deploy once it closes; after the merge, `merge-back.yml` pushes a merge-back branch at prod's tip for a dev to merge into `main` with a merge commit, which brings the changelog cut to `main`; the next Release PR fails `ci:promotion` until it lands. Any other gate value (`github-environment`, `manual`, `none`) stops there: there is no promotion PR to open. |
 | `tidy` | Not issue-scoped - sweeps loose files at the repo root into `/spec/reference` and `/spec/design`: confidently classified strays move now, every rename and delete waits for a yes. Changes where files live, never behavior. |
@@ -265,6 +266,34 @@ out. A cause that is a wrong responsibility, shared state or a broken assumption
 goes to the dev as a design question (a `contract.md` change or an ADR), never a
 workaround. Asked only "why is this failing?", it stops at the findings and
 edits nothing.
+
+## Spikes - `/steer:work spike`
+
+A spike answers one question that talk cannot settle - "can library X stream
+this?", "one long form or three steps?" - with code that is local, time-boxed
+and disposable. Its product is the finding, never the code:
+
+1. **Name the question** - a `Q-NNN` that settles with a prototype, or a
+   `Proposed` ADR's options. No question, no spike.
+2. **Frame it** in `spikes/<slug>/SPIKE.md`: the question, what result settles
+   it, the options, a time-box. The root `spikes/` is git-ignored by the
+   scaffold `.gitignore` (`/spikes/`); a repo without that line gets it from
+   `/steer:setup sync` first.
+3. **Build the smallest thing that answers it**, in `spikes/<slug>/` only.
+   Tests, lint and the Definition of Done are relaxed; real secrets, `/infra`,
+   deploys and real third-party calls are not, and a spike into a High-risk
+   area uses local services and generated data only. Product code never
+   imports from `spikes/`.
+4. **Land the findings in the spine** - the `Q-NNN` block, the ADR, or the
+   `contract.md` - as evidence and a recommendation. The decider still
+   decides. Those `/spec` edits ship as usual, on a branch and PR in PR flow.
+5. **Close** - building the answer is `/steer:work start`, rewritten with
+   tests; the spike directory is deleted on the dev's yes.
+
+The spike itself needs no issue, branch or PR, because none of its code is
+committed. The write-path nudges stay silent inside the root `spikes/`.
+Code meant to grow into the product is a prototype, not a spike: bootstrap and
+issue-first apply to it unchanged.
 
 ## Browser QA - `/steer:work qa`
 

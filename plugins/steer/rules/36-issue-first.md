@@ -38,4 +38,6 @@ headings, hidden markers).
   `!gh issue create ...` themselves, then continue.
 
 **Calling work a "prototype" does not waive this.** The only durable opt-out
-from the per-feature branch/PR is solo-trunk delivery mode.
+from the per-feature branch/PR is solo-trunk delivery mode. A **spike**
+(`/steer:work spike`) is not a prototype: its code stays in the git-ignored
+`spikes/`, so it needs no issue - only its findings land, as `/spec` edits.
