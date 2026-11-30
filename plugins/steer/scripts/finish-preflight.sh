@@ -33,10 +33,11 @@
 #         ticked drift box is one the paths prove.
 #   pins  Runs only with --diff. `only` when every changed file is a lockfile
 #         or changes nothing but version pins: each removed line pairs with an
-#         added one that differs only in a full 40- or 64-hex SHA or digest, a
-#         dotted version after `@`, `:`, `#`, or a comparison operator, or a
-#         quoted three-part version. A new, deleted, renamed, binary or
-#         mode-changed file, or an unpaired line, is `no`.
+#         added one that differs only in a ref - a full SHA or dotted version
+#         after `@` or `ref=`, a digest after `sha256:`, a `# v1.2.3` note
+#         after a SHA, an image tag `name:1.2`, or a version after `~>`. A new,
+#         deleted, renamed, binary or mode-changed file, a submodule, or an
+#         unpaired line is `no`; a rename is judged at both paths.
 #   base  Predicts, with `git merge-tree`, the merges that bring the freshly
 #         fetched base into HEAD, and prints them as `merge` lines. A stack
 #         parent whose PR merged is replaced by the base it merged into; after
@@ -215,23 +216,27 @@ diff_scan() { # stdin: a unified diff -> `ns\t<A|M|D>\t<path>`, `pin\t<yes|no>\t
 		for (i = 0; i < 40; i++) H40 = H40 h
 		H64 = H40
 		for (i = 0; i < 24; i++) H64 = H64 h
-		VA = "(@|:|#[ ]*|==[ ]*|>=[ ]*|<=[ ]*|~=[ ]*|!=[ ]*|~>[ ]*|\\^|~)v?[0-9]+[.][0-9]+([.][0-9]+)?"
-		VB = "[\"" Q "]v?[0-9]+[.][0-9]+[.][0-9]+"
+		VER = "v?[0-9]+[.][0-9]+([.][0-9]+)?"
 	}
-	# A version followed by more digits is a longer number (an IP), not a pin.
-	function mver(s, re,   out, t, r) {
+	# Masks the value after delimiter d, kept, only in a ref context: a bare
+	# number or hex string (a threshold, a key) is never a pin. A value running
+	# on into more digits or letters is a longer token (an IP), so it stays.
+	function mref(s, d, v,   out, t, r, n) {
 		out = ""
-		while (match(s, re)) {
-			t = substr(s, RSTART, RLENGTH); r = substr(s, RSTART + RLENGTH)
-			if (r ~ /^[.]?[0-9]/) out = out substr(s, 1, RSTART + RLENGTH - 1)
-			else { sub(/v?[0-9.]+$/, "", t); out = out substr(s, 1, RSTART - 1) t "\001" }
+		while (match(s, d "(" v ")")) {
+			t = substr(s, RSTART, RLENGTH); r = substr(s, RSTART + RLENGTH); n = RSTART
+			if (r ~ /^([.]?[0-9]|[A-Za-z_])/) out = out substr(s, 1, n - 1) t
+			else { match(t, "^" d); out = out substr(s, 1, n - 1) substr(t, 1, RLENGTH) "\001" }
 			s = r
 		}
 		return out s
 	}
 	function mask(s) {
-		gsub(H64, "\002", s); gsub(H40, "\002", s)
-		return mver(mver(s, VA), VB)
+		s = mref(s, "(@|ref=)", H64 "|" H40 "|" VER)
+		s = mref(s, "sha256:", H64)
+		s = mref(s, "\001[ ]*#[ ]*", VER)
+		s = mref(s, "[A-Za-z0-9_.-]:", VER)
+		return mref(s, "~>[ ]*", VER)
 	}
 	function flush(   i) {
 		if (nm != np) ok = 0
@@ -244,6 +249,7 @@ diff_scan() { # stdin: a unified diff -> `ns\t<A|M|D>\t<path>`, `pin\t<yes|no>\t
 		if (rf != "") print "ns\tD\t" rf "\nns\tA\t" path
 		else print "ns\t" st "\t" path
 		print "pin\t" (ok ? "yes" : "no") "\t" path
+		if (rf != "") print "pin\tno\t" rf
 		path = ""
 	}
 	/^diff --git / {

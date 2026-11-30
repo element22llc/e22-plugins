@@ -243,12 +243,16 @@ matched; in review, a diff holding a quoted path is not checked at all.
 
 `/steer:work review` keeps a High-risk PR out of *Look* when its whole diff
 only moves version pins: every changed file is a lockfile, or each removed line
-pairs with an added line that differs only in a full 40- or 64-character SHA or
-digest, a dotted version after `@`, `:`, `#` or a comparison operator (`>=`,
-`~>`, `^`), or a quoted three-part version. Anything else is not a pin:
-a major-only tag (`@v4`, `postgres:17`), a date, a short SHA, a pre-release
-suffix that changes, an IP address, an added or removed line, and a new,
-deleted, renamed or binary file.
+pairs with an added line that differs only in a ref. A ref is a full SHA or
+dotted version after `@` or `ref=`, a digest after `sha256:`, a `# v1.2.3` note
+after a SHA, an image tag (`node:22.11.0`), or a version after `~>`. Anything
+else is not a pin: a quoted manifest version (`"next": "^15.0.3"`), a
+comparison literal, a bare number or hex string, a major-only tag (`@v4`,
+`postgres:17`), a date, a short SHA, a pre-release suffix that changes, an IP
+address, a submodule bump, an added or removed line, and a new, deleted,
+renamed or binary file. A rename is judged at both paths, so renaming a file to
+a `.lock` name does not pass. A lockfile passes whatever it holds, a new
+dependency included; the reviewer card is what reads it.
 
 ## GitHub auth / `gh`
 

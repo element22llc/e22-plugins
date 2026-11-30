@@ -27,8 +27,14 @@ base() { # every file at its starting content, committed
   cidr     = "10.0.0.1"
   image    = "postgres:17.2-alpine@sha256:'"${DIG1}"'"
   required = "~> 5.1"
+  source   = "git::https://example.com/mod.git?ref=v1.2.3"
+  timeout  = {"seconds":30.5}
 }'
+	put auth/check.py 'if risk >= 0.7 and level == 2.0:
+    allow()'
+	put auth/secret.env "KEY=${DIG1}"
 	put package.json '{ "dependencies": { "next": "^15.0.3" } }'
+	put Dockerfile 'FROM node:22.11.0'
 	put pnpm-lock.yaml 'lock: 1'
 	git -C "${R}" add -A && git -C "${R}" commit -q -m base
 }
@@ -45,11 +51,31 @@ pins() { # <message> <want> - diff the work tree against HEAD, run pins, reset
 base
 
 edit .github/workflows/ci.yml "s/${SHA1} # v4.2.0/${SHA2} # v4.3.1/"
-edit infra/main.tf "s/17.2-alpine@sha256:${DIG1}/17.3-alpine@sha256:${DIG2}/; s/~> 5.1/~> 5.2/"
-edit package.json 's/15.0.3/15.1.0/'
+edit infra/main.tf "s/17.2-alpine@sha256:${DIG1}/17.3-alpine@sha256:${DIG2}/; s/~> 5.1/~> 5.2/; s/ref=v1.2.3/ref=v1.3.0/"
+edit Dockerfile 's/22.11.0/22.12.0/'
 put pnpm-lock.yaml 'lock: 2
 added: yes'
-pins "SHA, digest, image tag, operator and quoted versions plus a lockfile -> only" "pins${T}only${T}"
+pins "action SHA and its note, digest, image tags, ~> and ref= versions plus a lockfile -> only" "pins${T}only${T}"
+
+edit auth/check.py 's/0.7/0.1/'
+pins "a comparison threshold is not a pin -> no" "pins${T}no${T}auth/check.py"
+edit auth/check.py 's/2.0/0.0/'
+pins "an equality literal is not a pin -> no" "pins${T}no${T}auth/check.py"
+edit infra/main.tf 's/30.5/99999.5/'
+pins "a compact JSON number is not a pin -> no" "pins${T}no${T}infra/main.tf"
+edit auth/secret.env "s/${DIG1}/${DIG2}/"
+pins "a bare 64-hex value (a key) is not a pin -> no" "pins${T}no${T}auth/secret.env"
+edit package.json 's/15.0.3/15.1.0/'
+pins "a quoted manifest version is not a ref -> no" "pins${T}no${T}package.json"
+git -C "${R}" mv Dockerfile Dockerfile.lock
+pins "a rename into a lockfile name is judged at its old path -> no" "pins${T}no${T}Dockerfile"
+git -C "${R}" update-index --add --cacheinfo "160000,${SHA1},vendor/sub"
+git -C "${R}" commit -q -m sub
+git -C "${R}" update-index --cacheinfo "160000,${SHA2},vendor/sub"
+git -C "${R}" diff --cached HEAD >"${D}"
+out="$(cd "${R}" && sh "${FP}" --diff "${D}" pins 2>/dev/null)"
+assert_eq "finish-preflight-pins: a submodule bump -> no" "${out}" "pins${T}no${T}vendor/sub"
+git -C "${R}" reset -q --hard HEAD
 
 edit .github/workflows/ci.yml "s/actions\/checkout@${SHA1}/evil\/checkout@${SHA2}/"
 pins "the action owner changed with the pin -> no" "pins${T}no${T}.github/workflows/ci.yml"
