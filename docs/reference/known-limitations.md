@@ -210,7 +210,7 @@ neither a repo's `enabledPlugins` nor the plugins on your machine. That is why
 ## Drift flags: which paths imply a box
 
 `/steer:work finish` checks five boxes of the PR template's drift checklist
-against the branch's paths:
+against the branch's paths, and `/steer:work review` against a PR's full diff:
 
 - **Contract drift** - a modified or deleted `spec/features/<id>/contract.md`,
   or a changed file under `openspec/specs/`. A newly added contract is not
@@ -231,12 +231,24 @@ against the branch's paths:
 Editing the app guide or `ARCHITECTURE.md` usually means the docs were kept in
 step, but the check still asks for the box, so the reviewer sees the change.
 Intent drift, undocumented behavior change, security-sensitive and
-compliance-impacting have no path signal and are never checked. The diff is
+compliance-impacting have no path signal and are never checked; in review a
+ticked one keeps the PR in *Look*. The diff is
 taken against `--base`, else the default branch, never an open PR's base; a
 body without the checklist (a repo whose template drops it) is reported
 unchecked. The first line naming a box counts, even inside an HTML comment or
 an example above the checklist, and a path holding a TAB, `"` or `\` is not
-matched.
+matched; in review, a diff holding a quoted path is not checked at all.
+
+## Pins-only diffs in review
+
+`/steer:work review` keeps a High-risk PR out of *Look* when its whole diff
+only moves version pins: every changed file is a lockfile, or each removed line
+pairs with an added line that differs only in a full 40- or 64-character SHA or
+digest, a dotted version after `@`, `:`, `#` or a comparison operator (`>=`,
+`~>`, `^`), or a quoted three-part version. Anything else is not a pin:
+a major-only tag (`@v4`, `postgres:17`), a date, a short SHA, a pre-release
+suffix that changes, an IP address, an added or removed line, and a new,
+deleted, renamed or binary file.
 
 ## GitHub auth / `gh`
 
