@@ -254,8 +254,10 @@ accepted) -> `done`. Closed `rejected` / `duplicate` / `obsolete` /
 replacement pointer where one applies. PR closed without merge -> `in-progress`
 or `blocked`. `status` / `resume` / `finish` reconcile stale markers by the
 closure reason and **never touch the spec's `Status:`**: an `approved` intent
-whose issue is `in-progress`, `validate` or `done` is correct; a `live` intent
-whose issue never reached a terminal state is reported, never rewritten.
+whose issue is `in-progress`, `validate` or `done` is correct, and so is a
+`draft` one whose issue is `ready-for-dev`, `in-progress` or `validate`; a
+`draft` intent on a `done` issue, or a `live` intent whose issue never reached
+a terminal state, is reported, never rewritten.
 
 ## Branch naming
 
