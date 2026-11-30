@@ -673,8 +673,8 @@ A question stops the work, so it has to earn the stop. Sort the choice first:
   the issue or `## Open questions` - never silently, and never as a question.
 - **Hard to reverse** - ask once, recommendation first: stored data deleted or
   rewritten, a contract others build on (public API, hostname, schema),
-  security or access posture, money, anything sent outside the repo, and what
-  a user or client is promised.
+  security or access posture, money, anything sent in the human's name beyond
+  the repo and its tracker, and what a user or client is promised.
 - **A fact only the human has** (was the key rotated? does the account
   exist?) - ask. A default is a decision, never a guessed fact.
 

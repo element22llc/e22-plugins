@@ -189,8 +189,12 @@ expensive to undo.
 | The choice | What to do | Examples |
 |---|---|---|
 | **Cheap to reverse** - a later commit or the PR review can undo it | Take your recommendation, record it as a default taken, keep going | fix here or file a follow-up issue; which slice first; one PR or three; a name; a numeric limit; `Closes` or `Refs`; one of two workable designs |
-| **Hard to reverse** | Ask once, recommendation first | a destructive migration or backfill; deletion or retention behavior; a public API, hostname or stored schema others build on; who can access what; anything that moves money; a message, review or issue sent to people outside the session; what a user or client is promised |
+| **Hard to reverse** | Ask once, recommendation first | a destructive migration or backfill; deletion or retention behavior; a public API, hostname or stored schema others build on; who can access what; anything that moves money; a client message, a review posted in the human's name, a public disclosure; what a user or client is promised |
 | **A fact only the human has** | Ask | was the leaked key rotated? does the production account exist? is this deployed with real users? |
+
+**A push, a PR and an issue in the team's own tracker are not "sent outside".**
+Rules `45-delivery` and `36-issue-first` make them autonomous: a follow-up issue
+is how a cheap-to-reverse default gets recorded, never a reason to ask.
 
 **The test is reversal cost, not importance or confidence.** An important
 choice that one commit can undo is still a default; an unimportant one that

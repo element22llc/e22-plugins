@@ -11,9 +11,9 @@ body: |-
     file a follow-up, slice order, a name, a limit, one of two workable designs)
     takes the agent's recommendation and is recorded as a **default taken** in
     the PR's *Notes for the reviewer*; a hard-to-reverse choice (stored data, a
-    contract others build on, security posture, money, anything sent outside
-    the repo, what a user is promised) or a fact only the human has is still
-    asked once. `/steer:work finish` sorts its reviewer notes the same way: it
+    contract others build on, security posture, money, anything sent in the
+    human's name beyond the repo and its tracker, what a user is promised) or a
+    fact only the human has is still asked once. `/steer:work finish` sorts its reviewer notes the same way: it
     asks the PR's author only the hard-to-reverse ones, and a default taken no
     longer holds the PR as a draft. The three promptable gates, the
     never-promptable list and every step a skill gates by name are unchanged.

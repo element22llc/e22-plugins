@@ -136,8 +136,10 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   is hard to reverse). A note whose resolution is cheap to reverse - this PR
   or a follow-up issue, a name, a limit, one of two workable designs - is a
   **default taken**: apply your recommended resolution, file the follow-up
-  issue it names (Issue-first), and write the note as `Default taken: <what>,
-  because <why>`. It is record, never a question, in every kind of run.
+  issue it names (Issue-first) - an unattended run and a `drive` worker never
+  create one, they name the follow-up in the note - and write the note as
+  `Default taken: <what>, because <why>`. It is record, never a question, in
+  every kind of run.
   **Ask the author the rest, don't leave them a note.** When the PR's author
   is in the session - the session is attended and its `gh` user is, or on
   create will be, the PR's author (`gh pr view --json author`); never an

@@ -393,7 +393,8 @@ the fix never varies: wrap the reads in a bundled script and grant that.
     takes the agent's recommendation and is recorded as a **default taken** in
     the PR's *Notes for the reviewer*; a choice that is hard to reverse - stored
     data, a contract others build on, security posture, money, anything sent
-    outside the repo, what a user is promised - is asked once; so is a fact
+    in the human's name beyond the repo and its tracker, what a user is
+    promised - is asked once; so is a fact
     only the human has. The same sort decides which reviewer notes
     `/steer:work finish` puts to the PR's author. Detail:
     `/steer:reference gates` section 7.
