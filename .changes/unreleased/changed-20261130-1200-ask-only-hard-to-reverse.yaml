@@ -27,4 +27,7 @@ body: |-
     PR's *Notes for the reviewer*. With no dev in the session, scope recorded on
     the issue is still required first; `--reviewed` still asks every time.
     `/steer:setup adopt` states the repo profile it inferred instead of asking
-    to confirm it, unless two profiles fit equally.
+    to confirm it, unless two profiles fit equally. The scaffold `REVIEW.md`
+    calibration follows: a High-risk change is Important when it carries
+    neither a vetted plan under *Notes for the reviewer* nor scoping in the
+    issue, the contract or an ADR.

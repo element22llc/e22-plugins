@@ -31,7 +31,7 @@ flowchart LR
 | **0, Bootstrap** | [`/steer:setup`](../workflows/index.md) -> `init` (greenfield) / [`adopt`](../workflows/adopt.md) (brownfield) / `sync` (steady-state); `doctor` for prerequisites | `/spec` spine + bundled scaffold (mise, compose, CI, PR template, policy) + pinned toolchain | - (enablement, not a gate) |
 | **1, Shape** | [`/steer:spec`](../workflows/spec.md) (with its `questions`, `adr`, `intake` and `roadmap` modes) | `intent.md`, `contract.md`, ADRs, a release timeline | `/steer:spec approve` - blocked while a **blocking** question gated at intent-approval is unresolved (later-gated questions block their own gate) |
 | **2, Plan** | [`/steer:work issues`](../workflows/issues.md) | A triaged, decomposed backlog of issues | Issue-first: [High-risk](#change-classification) work and the six value cases have an issue **before** the first change; a Trivial change, an untracked fix, `/spec` edits, docs, generated output, lockfiles and `/steer:setup sync` let the PR be the record |
-| **3, Build** | [`/steer:work`](../workflows/work.md) (and `work --reviewed`) | A branch, the implementation, tests, progress on the issue, a PR (ready on a clean code gate, else a draft) | Commit autonomy + change classification + high-risk scoping; an independent code gate on every non-Trivial change before the push, and a plan gate before any code on High-risk work (or with `--reviewed`); **merge/deploy never implied** |
+| **3, Build** | [`/steer:work`](../workflows/work.md) (and `work --reviewed`) | A branch, the implementation, tests, progress on the issue, a PR (ready on a clean code gate, else a draft) | Commit autonomy + change classification + high-risk handling; an independent code gate on every non-Trivial change before the push, and a plan gate before any code on High-risk work (or with `--reviewed`); **merge/deploy never implied** |
 | **4, Verify** | Definition of Done + [drift gates](#drift-gates) | A reviewed, drift-flagged PR with CI green | A **human dev approves the PR** - "review *is* productionization" |
 | **5, Deliver** | merge -> [deploy](deployment.md); [`/steer:work promote`](../workflows/work.md) cuts a `release/vX.Y.Z` snapshot and opens the Release PR into `prod` (approved by a PO and a dev); [`/steer:setup protect`](../reference/skills.md) | A deployed change; an enforced branch-protection gate | Branch protection + (at graduation) the PR flow |
 | **6, Maintain** | [`/steer:audit`](../reference/skills.md) (`code`/`spec`), `next`, `sync`, `work tidy`, `work drive`, `report` | Findings routed back into the backlog; plugin kept current | - (re-enters Plan) |
@@ -182,8 +182,8 @@ the hard gates are human. These are never auto-crossed by routing:
 
 - Creating an issue beyond an explicit capture/implement request
 - Ratifying an ADR (it stays *Proposed* until a human ratifies), approving a
-  feature intent, and signing off a `--reviewed` or High-risk plan - answerable
-  in-session, never by Claude alone
+  feature intent, and signing off a `--reviewed` plan or a High-risk plan that
+  is hard to reverse - answerable in-session, never by Claude alone
 - **Merge** and **deploy** (pushing a branch and opening the PR are autonomous
   delivery steps - the merge review is the gate)
 - Writing real secrets, or changing repo settings without the human's explicit

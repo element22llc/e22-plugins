@@ -20,8 +20,8 @@ the standards require:
   invalidated, architecture or stack drift.
 - A change to a high-risk area - auth and sessions, authorization, database
   migrations, `infra/`, secrets handling, deletion logic, billing, deployment
-  and release logic - with no scoping in the linked issue, the contract or an
-  ADR.
+  and release logic - with no vetted plan under the PR's *Notes for the
+  reviewer* and no scoping in the linked issue, the contract or an ADR.
 - A committed secret, credential or token, including in config or a test.
 - A migration that is not backward compatible.
 - An older image or tool major kept with `steer:allow-pin` and no ADR saying

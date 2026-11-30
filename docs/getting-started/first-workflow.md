@@ -90,7 +90,8 @@ the issue, runs the local gates, and opens the PR. When the code review below le
 `finish` watches CI itself. When it leaves only reviewer notes (a medium
 finding, a design question), it takes its own recommendation on each one that
 is cheap to reverse and records it in the PR as a default taken; it asks you
-only the ones that are hard to reverse, records your answers, then readies it. Otherwise it opens a **draft** and stops:
+only the ones that are hard to reverse or turn on a fact only you have, records
+your answers, then readies it. Otherwise it opens a **draft** and stops:
 you read it and mark it ready, which starts CI. Before the push, `finish` runs an
 independent code review on every non-Trivial change; High-risk work also gets an
 independent plan review before any code, and your sign-off where the plan is

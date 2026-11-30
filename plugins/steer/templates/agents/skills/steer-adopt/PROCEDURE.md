@@ -337,7 +337,7 @@ inventoried and link it from `ARCHITECTURE.md`), and `/spec/sources/README.md`
 (the versioned home for recurring PO documents, maintained by `/steer-spec intake`). **Adapt to the existing
 stack** (Python -> `uv` task commands; add/remove `compose.yaml` services to match
 what the app needs). **Apply the layered profile overlays** (MANIFEST "Profile
-overlays") for the profile confirmed in Phase 1 - Core (Layer 0) for every
+overlays") for the profile recorded in Phase 1 - Core (Layer 0) for every
 profile, then compose **additively**:
 - **Node-stack profiles** (`app`/`service`/`library`/`cli`): also bring in
   **Layer 1** `templates/scaffold/profiles/_node/` (`package.json`,
@@ -415,7 +415,7 @@ migrations this repo already carries:
 ```
 
 **Stamp the profile marker:** ensure the `CLAUDE.md` `## Profile` section carries
-`<!-- steer:profile=<profile> -->` for the profile confirmed in Phase 1 (default
+`<!-- steer:profile=<profile> -->` for the profile recorded in Phase 1 (default
 `app`). It is read by `/steer-sync` and is a sibling of the `## Delivery mode`
 marker.
 

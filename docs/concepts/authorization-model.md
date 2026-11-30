@@ -387,14 +387,17 @@ the fix never varies: wrap the reads in a bundled script and grant that.
     *removable*. Full protocol: `/steer:reference gates`.
 
 !!! note "Not every choice is a question"
-    A gate is a decision that belongs to a named human. Everything else an
-    agent might ask goes through one sort first (rule `61-gates` -> Ask only
-    what is hard to reverse): a choice a later commit or the PR review can undo
-    takes the agent's recommendation and is recorded as a **default taken** in
-    the PR's *Notes for the reviewer*; a choice that is hard to reverse - stored
+    A gate is a decision that belongs to a named human, and a step a skill
+    gates by name (a batch of tracker writes, a rename or delete, a blocking
+    open question) still waits. Everything else an agent might ask goes
+    through one sort first (rule `61-gates` -> Ask only what is hard to
+    reverse): a choice a later commit or the PR review can undo takes the
+    agent's recommendation and is recorded as a **default taken** in the PR's
+    *Notes for the reviewer* (else the issue or the feature's `## Open
+    questions`); a choice that is hard to reverse - stored
     data, a contract others build on, security posture, money, anything sent
-    in the human's name beyond the repo and its tracker, what a user is
-    promised - is asked once; so is a fact
+    in the human's name beyond the repo and its tracker, what a user or client
+    is promised - is asked once; so is a fact
     only the human has. The same sort decides which reviewer notes
     `/steer:work finish` puts to the PR's author. Detail:
     `/steer:reference gates` section 7.

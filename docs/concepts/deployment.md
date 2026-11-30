@@ -14,7 +14,8 @@ delivers elsewhere, or nowhere, edits the file; only a gate *weaker* than this
 default needs an ADR. Merge and deploy stay human decisions in every model.
 
 Deploy/release logic is a [high-risk area](../reference/configuration.md): validate
-in non-prod before prod, and scope pipeline changes with the dev first. The
+in non-prod before prod, and have the dev sign off the plan first for any
+change to how production deploys or releases. The
 AWS/Terragrunt specifics live in each product's `/infra/README.md`.
 
 ## Environments
