@@ -74,15 +74,21 @@ carry the open ones forward, and add findings only from the new commits. When
 the caller says the history was rewritten, review the full diff, settling the
 previous findings the same way.
 
-**Refuting.** As a verifier, try to disprove each finding: the guard that
-already handles the case, the test that already covers it, the reading of the
-requirement that makes the code correct. Return per finding **confirmed**,
-**refuted** with that evidence, or **unsure**.
+**Refuting.** As a verifier you get each finding as a bare claim - its
+`path:line` and what goes wrong - never the reviewer's reason it blocks. Try to
+disprove each one: the guard that already handles the case, the test that
+already covers it, the reading of the requirement that makes the code correct.
+Return per finding **confirmed** with the concrete failing input, or the path
+through the code that reaches the wrong result; **refuted** with the evidence
+that disproves it; or **unsure**. A confirmation you cannot back with an input
+or a path is **unsure**.
 
 ## Findings and output
 
-Every finding carries `path:line` and one sentence on why it blocks or
-matters, severity-ranked (high = you would block the merge on it). Read the
+Every finding carries `path:line`, what goes wrong (the input or state and its
+wrong result), and one sentence on why it blocks or matters, severity-ranked
+(high = you would block the merge on it). Keep what goes wrong apart from why
+it blocks: a verifier gets the first alone. Read the
 cited line before you assert it. Adversarial means you keep looking past the
 first finding; when you find nothing, name what you tried.
 
