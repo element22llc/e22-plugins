@@ -22,7 +22,8 @@ ARG APP
 ENV APP=${APP}
 ENV NODE_ENV=production
 # Base images trail Debian security fixes, and the bundled npm and C headers never run
-# here but carry most of the image's CVEs: ci:image scans what this stage leaves.RUN apt-get update && apt-get upgrade --yes && rm -rf /var/lib/apt/lists/* \
+# here but carry most of the image's CVEs: ci:image scans what this stage leaves.
+RUN apt-get update && apt-get upgrade --yes && rm -rf /var/lib/apt/lists/* \
 	/usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/include/node
 WORKDIR /app
 COPY --from=build /repo/apps/${APP}/.next/standalone ./
