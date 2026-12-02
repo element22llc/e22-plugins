@@ -222,7 +222,23 @@ is visible rather than silent.
    | security-gate | .github/workflows/ci.yml, mise.toml, scripts/ci-security.sh | absent | create from scaffold (proposed); report what it finds - fix or waive is the reviewer's call |
    | release-publish | .github/workflows/release.yml | absent | create from scaffold (proposed) |
    | github-issue-forms | .github/ISSUE_TEMPLATE/* | n/a | none (tracker != github) |
+   | coverage-floor | vitest.config.ts:92 | found | remove, or record the ADR that keeps it (dev decides; sync never edits it) |
    ```
+
+   **Coverage floor - report only.** The scaffold gates changed lines and never
+   a global percentage (rule `40-testing`), and the detector does not look for
+   one. With Grep, search the test and coverage config - `vitest.config.*`,
+   `vite.config.*`, `jest.config.*`, `package.json`, `pyproject.toml`,
+   `setup.cfg`, `.coveragerc`, `pytest.ini`, `tox.ini`, `mise.toml`,
+   `.github/workflows/` - for `thresholds`, `coverageThreshold`, `fail_under`
+   and `--cov-fail-under`. A hit that sets a percentage for the whole repo or a
+   whole package adds a `coverage-floor` row with its `path:line`; no hit, no
+   row. The row is a finding, not a capability: it has no `CAPABILITIES.md`
+   entry and `found` is its only status. `diff-cover --fail-under` is the
+   changed-line gate, not a floor. A floor one of the repo's ADRs records reads
+   `kept (ADR <n>)` with no action.
+   Removing a threshold changes behavior, so it is the dev's edit, never this
+   skill's (Guardrails).
 
    **Under `--check`**, don't branch or write - continue to step 6.5 (invocation
    hygiene) and stop *there*; that is where `--check` ends, not here. Otherwise
