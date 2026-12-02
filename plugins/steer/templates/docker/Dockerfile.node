@@ -4,10 +4,11 @@
 
 ARG APP=web
 
-FROM node:24-slim AS build
+FROM node:26-slim AS build
 ARG APP
-ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
-RUN corepack enable
+# Node 25+ ships no corepack; pnpm switches itself to the root `packageManager` version.
+COPY --from=ghcr.io/pnpm/pnpm:12 /opt/pnpm /opt/pnpm
+RUN ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
 WORKDIR /repo
 # Lockfile alone first, so the store layer stays cached until dependencies change.
 COPY pnpm-lock.yaml ./
@@ -16,10 +17,13 @@ COPY . .
 RUN pnpm install --frozen-lockfile --offline
 RUN pnpm --filter "./apps/${APP}" build
 
-FROM node:24-slim AS runtime
+FROM node:26-slim AS runtime
 ARG APP
 ENV APP=${APP}
 ENV NODE_ENV=production
+# Base images trail Debian security fixes, and the bundled npm and C headers never run
+# here but carry most of the image's CVEs: ci:image scans what this stage leaves.RUN apt-get update && apt-get upgrade --yes && rm -rf /var/lib/apt/lists/* \
+	/usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/include/node
 WORKDIR /app
 COPY --from=build /repo/apps/${APP}/.next/standalone ./
 COPY --from=build /repo/apps/${APP}/.next/static ./apps/${APP}/.next/static

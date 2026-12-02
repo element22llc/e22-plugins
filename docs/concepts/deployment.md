@@ -168,10 +168,19 @@ and a Python/uv template are provided; the base-image major must satisfy
 The template is **not** installed at bootstrap - a Dockerfile with no app to build
 would ship broken - and `library`, `cli`, and `infra` repos do not deploy as
 containers, so they get none. The scaffold CI **builds every `apps/*/Dockerfile`
-(and a root `Dockerfile`) when present** - build-only, no registry push - so an
-image that stops building fails the PR; when none exists the step is skipped with a
+(and a root `Dockerfile`) when present, then scans each image with `trivy image`**
+for HIGH/CRITICAL CVEs that have a fix - no registry push - so an image that stops
+building, or ships a fixable CVE, fails the PR; when none exists the step is skipped with a
 notice, so a green build never falsely implies an image was produced. Pushing and
 deploying the image is product-specific and lives in each product's `/infra`.
+
+A CVE published after the image shipped never reaches that scan, so the
+**registry rescans what is deployed**: ECR enhanced scanning, continuous, with
+the monitoring window set explicitly - by default Inspector stops rescanning an
+image 7 days after its push unless ECS or EKS reports it in use, then closes its
+findings - and HIGH/CRITICAL
+findings routed to alerting. The scaffold's `infra/README.md` -> Vulnerability
+scanning carries the setup; a finding means rebuild and redeploy.
 
 ## Observable by default
 

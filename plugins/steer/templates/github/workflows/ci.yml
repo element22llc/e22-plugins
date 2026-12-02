@@ -86,7 +86,7 @@ jobs:
       - name: IaC checks (OpenTofu/Terraform fmt, Ansible lint)
         run: mise run ci:iac
 
-      - name: Build container image(s)
+      - name: Build and scan container image(s) (HIGH/CRITICAL CVEs)
         run: mise run ci:image
 
       - name: Security scan (committed secrets, HIGH/CRITICAL dependency CVEs, code findings)

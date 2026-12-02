@@ -204,6 +204,57 @@ A deployed environment is not done until it is observable. Baseline, wired in
 * **Health checks** - a liveness/readiness endpoint per app, wired to the load balancer / orchestrator and to uptime alerting.
 * **Alerting** - a defined destination (on-call, channel) for alarms and error spikes; an alarm nobody receives is not monitoring.
 
+## Vulnerability scanning
+
+`ci:image` scans an image once, when it is built. A deployed image keeps running while new CVEs are published against its packages, so the registry rescans what is deployed: ECR enhanced scanning (Amazon Inspector), continuous, in every account that holds a deployed image.
+
+```hcl
+resource "aws_ecr_registry_scanning_configuration" "this" {
+  scan_type = "ENHANCED"
+
+  rule {
+    scan_frequency = "CONTINUOUS_SCAN"
+    repository_filter {
+      filter      = "*"
+      filter_type = "WILDCARD"
+    }
+  }
+}
+```
+
+* **Set the monitoring window; never keep the default.** Inspector rescans an image only while it was pushed within the push window, or was in use on an ECS or EKS cluster within the re-scan window. An account that turned ECR scanning on from 2026-10-15 defaults to 7 days for both; older accounts may still track the last pull instead of use. Once both lapse, the image goes inactive and its findings close: an image running anywhere but ECS or EKS then reads as clean a week after its push. No OpenTofu resource holds this setting: set it once per account with the CLI (from the delegated administrator, for an organization) and record the values in `ARCHITECTURE.md`.
+  * On ECS or EKS, the in-use window keeps a running image monitored:
+    ```bash
+    aws inspector2 update-configuration --ecr-configuration \
+      rescanDuration=DAYS_30,pullDateRescanMode=LAST_IN_USE_AT,pullDateRescanDuration=DAYS_180
+    ```
+  * On any other runtime nothing marks an image in use: set `rescanDuration=LIFETIME`, and expire superseded images with an ECR lifecycle policy so the rescan covers what can still deploy.
+  * Lengthening the window does not revive an image that already went inactive: redeploy a fresh build.
+* **Confirm it scans.** After apply, every deployed image should list as `ACTIVE`; an empty list means Inspector is not scanning ECR in this account yet:
+  ```bash
+  aws inspector2 list-coverage \
+    --filter-criteria 'resourceType=[{comparison=EQUALS,value=AWS_ECR_CONTAINER_IMAGE}]' \
+    --query 'coveredResources[].[resourceId,scanStatus.statusCode]'
+  ```
+* **Route findings to a human.** An EventBridge rule sends HIGH and CRITICAL findings to the alerting destination above; an SNS topic's policy must let `events.amazonaws.com` publish. Events arrive at least once: deduplicate on `findingArn`.
+  ```hcl
+  resource "aws_cloudwatch_event_rule" "image_findings" {
+    name = "inspector-image-findings"
+    event_pattern = jsonencode({
+      source        = ["aws.inspector2"]
+      "detail-type" = ["Inspector2 Finding"]
+      detail        = { severity = ["HIGH", "CRITICAL"], status = ["ACTIVE"] }
+    })
+  }
+
+  resource "aws_cloudwatch_event_target" "image_findings" {
+    rule = aws_cloudwatch_event_rule.image_findings.name
+    arn  = var.alerts_topic_arn
+  }
+  ```
+* **A finding means rebuild and redeploy.** Rebuild without the cached `apt-get upgrade` layer; a fix that needs a newer base image or dependency is a normal PR. An accepted risk is an `aws_inspector2_filter` with `action = "SUPPRESS"` and a reason, reviewed like a `.trivyignore.yaml` entry.
+* If the account manages Inspector with `aws_inspector2_enabler`, list every resource type it already scans: the resource reads back all enabled types, and dropping one from the list disables it.
+
 ## Useful commands
 
 ```bash

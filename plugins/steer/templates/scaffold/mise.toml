@@ -26,8 +26,8 @@ changie = "1.26.0"
 biome = "latest"
 "aqua:koalaman/shellcheck" = "latest"
 "aqua:rhysd/actionlint" = "latest"
-# ci:security - gitleaks for every repo; Trivy for any Node or Python product (Semgrep runs
-# pinned through uvx from scripts/ci-security.sh).
+# ci:security - gitleaks for every repo; Trivy for any Node or Python product and for every
+# image ci:image builds (Semgrep runs pinned through uvx from scripts/ci-security.sh).
 "aqua:gitleaks/gitleaks" = "latest"
 "aqua:aquasecurity/trivy" = "latest"
 # ruff = "latest"   # Python products
@@ -111,7 +111,7 @@ description = "IaC checks: OpenTofu/Terraform fmt, Ansible lint"
 run = "sh scripts/ci-iac.sh"
 
 [tasks."ci:image"]
-description = "Build-only container image check (no push, no credentials)"
+description = "Build each container image and scan it for HIGH/CRITICAL CVEs (no push, no credentials)"
 run = "sh scripts/ci-image.sh"
 
 [tasks."ci:security"]

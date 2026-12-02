@@ -16,6 +16,10 @@ RUN uv sync --frozen --no-dev
 
 FROM python:3.13-slim AS runtime
 ENV PATH="/app/.venv/bin:$PATH"
+# Base images trail Debian security fixes, and pip never runs here but carries vendored
+# CVEs: ci:image scans what this stage leaves.
+RUN apt-get update && apt-get upgrade --yes && rm -rf /var/lib/apt/lists/* \
+	&& python -m pip uninstall --yes --root-user-action=ignore pip
 WORKDIR /app
 COPY --from=build /app /app
 RUN useradd --create-home app && chown -R app /app

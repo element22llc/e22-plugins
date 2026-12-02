@@ -1,0 +1,11 @@
+kind: Changed
+time: 2026-12-02T12:15:00.000000-05:00
+custom:
+  Slug: node-26-dockerfile-template
+body: |
+  - **Changed: `Dockerfile.node` moves from `node:24-slim` to `node:26-slim`.**
+    Node 26 has been Active LTS since 2026-10-28; Node 24 is in Maintenance
+    and its slim image is still on Debian 12. Node 25+ ships no corepack, so
+    the build stage copies pnpm from the official `ghcr.io/pnpm/pnpm:12` image,
+    and pnpm switches itself to the root `packageManager` version. An existing
+    repo's `FROM` is left alone: a runtime upgrade is the product's decision.

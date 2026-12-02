@@ -1,0 +1,17 @@
+kind: Security
+time: 2026-12-02T12:14:12.000000-05:00
+custom:
+  Slug: scan-built-container-images
+body: |
+  - **Security: `ci:image` now scans each image it builds for HIGH/CRITICAL
+    CVEs that have a fix.** `ci:security` reads lockfiles only, so the base
+    image's OS packages and the tools it bundles (npm, pip) went unscanned, and
+    that is where most of a deployed image's CVEs sit. The stage runs
+    `trivy image` on every `apps/*/Dockerfile` build, by image ID, with
+    `ci:security`'s threshold and `.trivyignore.yaml` waivers; a scan that
+    fails to run is reported as such, never as a finding. Both Dockerfile
+    templates' runtime stages now apply Debian's security updates, which
+    official base images trail, and delete what never runs in production
+    (npm, npx and Node's C headers, or pip), which keeps that scan green.
+    `/steer:setup sync` brings an existing repo across through a MIGRATIONS
+    entry.

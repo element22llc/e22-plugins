@@ -181,7 +181,7 @@ commit the bootstrap directly to `main` and skip the bootstrap PR; see step 7.)
    deferred pin means **no** `mise.lock`, never an empty one). On a Node stack,
    also resolve the root `package.json` `packageManager` placeholder to the
    mise-pinned pnpm version (`pnpm@<major.minor.patch>` - `mise current pnpm`),
-   so corepack (e.g. in the Docker build) uses the same pnpm that wrote
+   so pnpm (e.g. in the Docker build) switches to the same pnpm that wrote
    `pnpm-lock.yaml`. Once the first real app/workspace exists, generate and
    commit the workspace lock (`pnpm-lock.yaml` or `uv.lock`); maintain it with
    every dependency change. Make `mise run dev:setup` real and idempotent for

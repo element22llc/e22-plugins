@@ -349,8 +349,8 @@ profile, then compose **additively**:
   `package.json`). A Python-only product skips Layer 1 (use `pyproject.toml`/Ruff).
   After Layer 1 lands, **resolve the root `package.json` `packageManager`
   placeholder** to the mise-pinned pnpm version (`pnpm@<major.minor.patch>` -
-  `mise current pnpm`), exactly as `/steer-init` does, so corepack (e.g. in the
-  Docker build) uses the same pnpm that wrote `pnpm-lock.yaml`. (The additive
+  `mise current pnpm`), exactly as `/steer-init` does, so pnpm (e.g. in the
+  Docker build) switches to the same pnpm that wrote `pnpm-lock.yaml`. (The additive
   reconcile never injects the placeholder into a pre-existing `package.json` -
   it reports it as a `~` skip instead; stamp the real value if `packageManager`
   is still absent there.)
