@@ -29,15 +29,9 @@ allowed-tools:
 # Tier 1: this skill never touches the product repo's TRACKED files - it writes the
 # upstream issue, the scrubbed temp file it is built from, and (in aftercare) it
 # deletes the git-ignored `.claude/steer-faults.*` scratch files once their faults
-# are filed. Nothing tracked, nothing committed. Edit/NotebookEdit/
-# EnterWorktree are disallowed so a defect report has no in-place edit tool and
-# cannot open a worktree; branching and committing are Bash, which the frontmatter
-# does not withhold. Write STAYS GRANTED for that temp file (see step "Write the
-# scrubbed body to a temp file"), bound in prose to the temp path - do NOT disallow
-# it: disallowed-tools is scoped to the invoking turn and clears at the user's next
-# message, so dropping Write blocks the instructed write in-run while gating
-# nothing afterwards. The temp-path limit is held in prose.
-disallowed-tools: Edit, NotebookEdit, EnterWorktree
+# are filed. Nothing tracked, nothing committed - a limit held in prose, not by
+# disallowed-tools: rule 00 sends an implementing session here mid-run, and a
+# subagent keeps a skill's disallowed tools for its whole run (#1079).
 ---
 
 # Report a steer plugin defect upstream

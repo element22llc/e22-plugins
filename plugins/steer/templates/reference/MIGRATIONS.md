@@ -113,7 +113,7 @@ Name the file and say what to carry forward.
 - **What & why:** `ci:image` only built images, and `ci:security` reads
   lockfiles, so nothing scanned the base image's OS packages or the tools it
   bundles (npm, pip), where most of a deployed image's CVEs sit. The stage now
-  tags each build and runs `trivy image` on it with `ci:security`'s threshold
+  runs `trivy image` on each build's image ID with `ci:security`'s threshold
   and `.trivyignore.yaml`. The Dockerfile templates' runtime stages now apply
   Debian security updates and delete npm, Node's C headers and pip, which keeps
   that scan green. `scripts/ci-image.sh` and each `apps/*/Dockerfile` are
@@ -146,7 +146,7 @@ Name the file and say what to carry forward.
 
   **No history entry is earned.**
 
-### [Unreleased] - `docker:up` names a worktree port collision; a worktree can pin its offset
+### v7.31.0 - `docker:up` names a worktree port collision; a worktree can pin its offset
 
 - **What & why:** `scripts/worktree-env.sh` hashes each linked worktree's path to
   one of 89 port offsets, shared by every repo on the machine, so two worktrees
@@ -188,7 +188,7 @@ Name the file and say what to carry forward.
 
   **No history entry is earned.**
 
-### [Unreleased] - `REVIEW.md` and the PR template scope the regression test to landed defects
+### v7.31.0 - `REVIEW.md` and the PR template scope the regression test to landed defects
 
 - **What & why:** the Testing rule now asks for a regression test only when the
   defect reached the default branch, and treats a redundant test as something

@@ -10,7 +10,9 @@ allowed-tools:
   - Bash(sh "${CLAUDE_PLUGIN_ROOT}/scripts/scan-prereqs.sh" *)
   - Bash(git symbolic-ref --short refs/remotes/origin/HEAD)
   - Bash(gh pr list --state open --limit 100 --json baseRefName,headRefName)
-disallowed-tools: Edit, Write, NotebookEdit, EnterWorktree
+# No disallowed-tools: `init` and `build` run this mid-flow and keep writing,
+# and a subagent keeps a skill's disallowed tools for its whole run (#1079).
+# The no-edit boundary is held in prose below.
 ---
 
 # Prerequisite doctor (`/steer:setup doctor`)
@@ -62,9 +64,9 @@ find "${CLAUDE_PLUGIN_ROOT}" -type f \( -name '*.sh' -o -name '*.md' \) \
   -exec sed -i 's/\r$//' {} +          # on macOS: sed -i ''
 ```
 
-**Print this for the dev to run - never run it yourself.** This skill disallows
-`Edit`/`Write` for the same reason it refuses to touch a shell rc: rewriting
-files inside an installed plugin directory is the dev's call, not the skill's.
+**Print this for the dev to run - never run it yourself, and never edit those
+files** - for the same reason it refuses to touch a shell rc: rewriting files
+inside an installed plugin directory is the dev's call, not the skill's.
 Say plainly that it is a workaround on an installed copy which `/plugin update`
 will overwrite, and that re-installing is the real fix.
 
@@ -120,8 +122,8 @@ source of the same commands).
   - Then activate it in the shell and persist it to the rc file:
     `eval "$(mise activate zsh)"` (or `bash`), and add that line to
     `~/.zshrc` / `~/.bashrc` so new shells have it. **Print this for the dev to
-    run - never edit their shell rc yourself:** this skill disallows `Edit`/`Write`
-    precisely because a dotfile outside the repo is the dev's to change.
+    run - never edit their shell rc yourself:** a dotfile outside the repo is
+    the dev's to change.
 - **`node` / `pnpm` / `uv` / `python3` / `gh` (`via-mise` or `unmanaged`)** - do **not** install
   these separately. Once mise is present, run `mise install` from the repo
   (and `mise -C infra install` if they'll touch infra); it provisions every

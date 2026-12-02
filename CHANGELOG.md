@@ -3,6 +3,89 @@
 All notable changes to the `e22-plugins` marketplace. Each plugin is versioned
 in its own `.claude-plugin/plugin.json`; this file records what changed and when.
 
+## 7.31.0
+
+- **Changed: the Testing rule asks what a test is worth, not only whether one
+  exists.** Every surface asked "is there a test?" and none asked whether it
+  earns its upkeep, so a suite could only grow, and every later change paid
+  for tests that protected nothing. Three changes, one rule:
+  - **A regression test is for a defect that reached the default branch.** A
+    defect caught before its change lands - a review finding, a red check, a
+    QA pass on the branch - corrects or extends the tests that change already
+    carries. Rule `40-testing`, the Definition of Done, the subagent digest,
+    `/steer:work debug` and `qa`, the PR template checkbox and `REVIEW.md`
+    say so.
+  - **Tests follow the contract, not the lines.** Each rule the owning
+    `contract.md` or the acceptance criteria state is proven once, at the
+    lowest level that can prove it through a public entry point; no test file
+    for a pass-through layer, and mocks only for what leaves the process.
+    `/steer:reference conventions` -> Testing -> "What earns a test" carries
+    the detail.
+  - **Review reads tests both ways.** The code gate gains a sixth pass, and
+    `REVIEW.md` a Nit, for a test that restates the implementation or repeats
+    a rule another level proves; a denied-access test always earns its
+    place. Removing a redundant test, named with its reason in the
+    PR, no longer reads as weakening the suite; `/steer:audit code` reports
+    the same on its Testing dimension.
+
+  Existing repos pick up the `REVIEW.md` and PR template wording through
+  `/steer:setup sync` (ledger entry). The changed-line coverage gate is
+  unchanged.
+
+- **Added: `/steer:audit code` and `/steer:setup sync` report a global
+  coverage floor.** The Testing rule has always said there is no global
+  "fail under N%" gate, but nothing noticed a repo that added one - a
+  `thresholds` block in a Vitest config, Jest's `coverageThreshold`,
+  coverage.py's `fail_under`, pytest-cov's `--cov-fail-under`. A floor turns
+  the coverage signal into a target: an agent that loops until its checks are
+  green reaches the number with whatever test moves it, and a floor set just
+  under today's figure makes every new line owe a test. The audit's Testing
+  dimension now lists it as a finding, and sync adds a `coverage-floor` row to
+  its capability table (under `--check` too). Both report only: removing a
+  threshold changes behavior, so it stays the dev's edit. A team that wants a
+  floor records an ADR, and the report then names it as kept.
+  `/steer:reference conventions` -> Coverage -> "No global floor" carries the
+  reasoning. The changed-line coverage gate is unchanged.
+
+- **Fixed: a session whose hooks stopped running no longer works without the
+  rules.** Twice, an idle auto-compaction left a long-lived Claude Code session
+  running no hooks at all: the rules were not re-injected, and later `/new`
+  and `/clear` sessions started from it got none either, while skills still
+  loaded (#1023). Every front door that runs inline - `/steer:setup`,
+  `/steer:spec`, `/steer:work`, `/steer:audit`, `/steer:next` and
+  `/steer:build` - now checks that the operating manual is in context and runs
+  `/steer:standards` first when it is not. `/steer:standards` no longer removes
+  Edit and Write for its turn, so loading it from a door leaves the work that
+  follows able to edit. A new `check_standards.py` check keeps the paragraph
+  in every inline front door.
+
+- **Changed: the refute pass gets the bare claim and must show the failure
+  to confirm it.** Across every traced review, the verifier confirmed all ten
+  high findings it saw and refuted none, while the same reviewer was seen to
+  err (#1032). The verifier now gets each finding as `path:line` plus what
+  goes wrong, without the reviewer's reason it blocks, which anchored it to
+  agree. A confirmation must name a concrete failing input or the path
+  through the code that reaches the wrong result; one with neither counts as
+  unsure, which stays high, marked unconfirmed, and goes to the human
+  reviewer instead of the fix loop. `steer-pr-reviewer` now writes every
+  finding with what goes wrong apart from why it blocks, so the caller has a
+  claim to pass on. Applies to the `/steer:work` code gate and
+  `/steer:work review`.
+
+- **Fixed: `docker:up` names a worktree port collision instead of failing
+  with compose's bare "port is already allocated".** Each linked worktree
+  takes one of 89 port offsets from a hash of its path, shared by every repo
+  on the machine, so two worktrees can draw the same one, and nothing said
+  so. The scaffold's `docker:up` (and `ws:docker:up`) now runs
+  `scripts/compose-port-check.sh` first: it lists each host port another
+  Compose project already publishes, with that project's directory, and
+  stops. A worktree can now pin its offset by writing it to
+  `steer-worktree-offset` in its own git dir, which `worktree-env.sh` reads
+  after `STEER_WORKTREE_OFFSET`; `.worktreeinclude` never copies that file
+  into another worktree, as it would `.env`. `/steer:setup sync` brings an
+  existing repo across through a MIGRATIONS entry.
+
+
 ## 7.30.0
 
 - **Added: under Orca, `/steer:work queue` and `drive` nest an issue's
