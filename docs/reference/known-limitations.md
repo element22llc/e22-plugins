@@ -348,7 +348,10 @@ two always-on lines, full prose via `/steer:reference context-hygiene`):
   reviewer/verify/judge delegations stay on the session model.
 - **Keeps durable run-state and task constraints in files** (`/spec/**`, sidecars),
   which survive compaction and a fresh session where chat history does not. The
-  `SessionStart` hook also re-injects the rules after a `compact`.
+  `SessionStart` hook also re-injects the rules after a `compact`. Twice, an idle
+  auto-compaction left a session running no hooks at all, so the rules never came
+  back; every front door except `/steer:status`, which runs forked, now checks
+  that the rules are in context and runs `/steer:standards` when they are not.
 - **Only when the thread is genuinely overloaded** does it *recommend* you `/compact`
   or start a fresh session - with a pre-composed hand-off - saying plainly that
   acting is your call, not something it can do.
@@ -471,7 +474,9 @@ keeps working - but the rules aren't injected and the `PreToolUse` hooks don't
 fire. The plugin's hooks fail **open** by design (any ambiguity -> allow), and
 there is no automatic retry. Mitigation:
 
-- Load the rules manually with `/steer:standards`.
+- Load the rules manually with `/steer:standards`. Starting work through a front
+  door does this for you: each one checks for the rules first and loads them when
+  they are missing.
 - Rely on human review at every decision gate.
 - On managed surfaces, confirm rules loaded (the session should reflect the
   standards) before trusting the gates.

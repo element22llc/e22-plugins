@@ -34,6 +34,13 @@ allowed-tools:
 
 # Build a working app from a PO's idea
 
+**Rules first.** Check that your context holds the operating manual itself:
+the rules text headed `# Engineering Standards - Operating Manual`, with
+sections such as `## You are the router`. A mention of it, here or in a
+compaction summary, does not count. If it is absent (a host that runs no hooks,
+or hooks that stopped after a compaction), run `/steer:standards` before
+anything else, then continue here.
+
 **Helper calls outside this file.** In any other steer file this skill has you
 read (its own files, another skill's, a reference doc), a helper call spells
 the plugin root as the CLAUDE_PLUGIN_ROOT variable, and a command that still

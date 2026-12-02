@@ -33,6 +33,13 @@ argument-hint: '[start | resume | status | finish | queue | drive | debug | spik
 
 <!-- steer:modes start,resume,status,finish,queue,drive,debug,spike,qa,promote,tidy,review,walkthrough,issues -->
 
+**Rules first.** Check that your context holds the operating manual itself:
+the rules text headed `# Engineering Standards - Operating Manual`, with
+sections such as `## You are the router`. A mention of it, here or in a
+compaction summary, does not count. If it is absent (a host that runs no hooks,
+or hooks that stopped after a compaction), run `/steer-standards` before
+anything else, then continue here.
+
 Implement work from a GitHub issue by following the `work` skill. This is the
 **delivery** door of the issue-first workflow at both of its moments: the
 `issues` modes manage the backlog and never edit code; the subcommands below
