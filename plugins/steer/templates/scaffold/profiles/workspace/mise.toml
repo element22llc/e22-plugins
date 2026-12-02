@@ -60,6 +60,7 @@ description = "Start every member's backing services (compose.yaml include:) and
 # preflight tells an unresolved `include:` list apart from an absent member checkout; bare compose fails identically for both.
 run = [
   "sh scripts/ws.sh preflight",
+  "sh scripts/compose-port-check.sh",
   "docker compose up -d --wait",
 ]
 timeout = "5m"

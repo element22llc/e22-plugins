@@ -361,8 +361,9 @@ profile, then compose **additively**:
   `apps/*/Dockerfile` when present; `library`/`cli`/`infra` get none.
 - **`infra`**: install `templates/scaffold/profiles/infra/mise.toml` as the
   **root `mise.toml`** and **skip Layer 1** (no Node project files); its CI
-  auto-detects `*.tf`/Ansible. Core's `compose.yaml`/`worktree-env.sh` still land -
-  drop them only if the repo runs no local services.
+  auto-detects `*.tf`/Ansible. Core's `compose.yaml`, `worktree-env.sh` and
+  `compose-port-check.sh` still land - drop them only if the repo runs no local
+  services.
 
 A **root `mise.toml` must always land** (it clears the scaffold nudge). **Reconcile, don't
 replace** - if the repo already has its

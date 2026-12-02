@@ -633,9 +633,12 @@ committed `compose.yaml`, so local matches deployed:
   offset and a unique `COMPOSE_PROJECT_NAME`, so two agents can run
   `mise run docker:up` side by side and `docker:clean` tears down only its own
   stack. A hardcoded name or port defeats that. The offset space is 89 slots
-  (+10 ... +890) shared by every repo on the machine; resolve a collision with
-  `STEER_WORKTREE_OFFSET` in the worktree's env, never by editing the shared
-  script. Re-taking `worktree-env.sh` from a newer scaffold renames a *running*
+  (+10 ... +890) shared by every repo on the machine, so two worktrees can draw
+  the same one; `docker:up` then stops before compose and names the project
+  holding the port. Pin the worktree to a free offset in
+  `$(git rev-parse --git-dir)/steer-worktree-offset` (per worktree, never copied
+  by `.worktreeinclude`), or set `STEER_WORKTREE_OFFSET` for one run - never edit
+  the shared script. Re-taking `worktree-env.sh` from a newer scaffold renames a *running*
   linked worktree's Compose stack - `docker compose -p <old-name> down -v`
   first, or its containers and volumes are orphaned.
 - **`.worktreeinclude` lists only git-ignored, boot-critical files** (`.env*`,

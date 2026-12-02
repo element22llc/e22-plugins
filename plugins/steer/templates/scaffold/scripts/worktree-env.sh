@@ -14,8 +14,12 @@ else
 	_wt_linked=0
 fi
 
+# A pinned offset lives in the worktree's own git dir: `.env` and `.mise.local.toml` are copied into every new worktree, so a pin there would collide by design.
 if [ -n "${STEER_WORKTREE_OFFSET:-}" ]; then
 	_wt_offset=$(printf '%s' "$STEER_WORKTREE_OFFSET" | tr -cd '0-9')
+	[ -n "$_wt_offset" ] || _wt_offset=0
+elif [ -n "$_wt_gitdir" ] && [ -s "$_wt_gitdir/steer-worktree-offset" ]; then
+	_wt_offset=$(tr -cd '0-9' <"$_wt_gitdir/steer-worktree-offset")
 	[ -n "$_wt_offset" ] || _wt_offset=0
 elif [ "$_wt_linked" = 1 ]; then
 	# Stable slot 1..89 from the path (ports +10..+890); the slot space is shared by every repo on the machine.
