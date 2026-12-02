@@ -1,0 +1,42 @@
+"""The shipped Dockerfile templates parse, and their runtime stage applies the hardening."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+DOCKER = Path(__file__).resolve().parent.parent / "plugins/steer/templates/docker"
+TEMPLATES = sorted(DOCKER.glob("Dockerfile.*"))
+INSTRUCTIONS = {
+    "ADD", "ARG", "CMD", "COPY", "ENTRYPOINT", "ENV", "EXPOSE", "FROM", "HEALTHCHECK",
+    "LABEL", "ONBUILD", "RUN", "SHELL", "STOPSIGNAL", "USER", "VOLUME", "WORKDIR",
+}  # fmt: skip
+
+
+def logical_lines(text: str) -> list[str]:
+    """Docker's line model: comment lines drop out, even inside a continuation."""
+    lines, current = [], ""
+    for raw in text.splitlines():
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        current += " " + stripped.removesuffix("\\")
+        if not stripped.endswith("\\"):
+            lines.append(current.strip())
+            current = ""
+    assert not current, "file ends inside a line continuation"
+    return lines
+
+
+@pytest.mark.parametrize("path", TEMPLATES, ids=lambda p: p.name)
+def test_every_line_starts_with_an_instruction(path: Path) -> None:
+    for line in logical_lines(path.read_text(encoding="utf-8")):
+        assert line.split()[0].upper() in INSTRUCTIONS, f"{path.name}: {line[:80]}"
+
+
+@pytest.mark.parametrize("path", TEMPLATES, ids=lambda p: p.name)
+def test_runtime_stage_applies_security_updates(path: Path) -> None:
+    lines = logical_lines(path.read_text(encoding="utf-8"))
+    runtime = lines[next(i for i, line in enumerate(lines) if line.endswith("AS runtime")) :]
+    assert any(line.startswith("RUN apt-get update && apt-get upgrade") for line in runtime)
