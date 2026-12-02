@@ -52,9 +52,10 @@ the Active LTS line (Node 26 since 2026-10-28).
 Both runtime stages apply Debian's security updates (`apt-get upgrade`) and delete
 the package manager the base image bundles - npm and Node's C headers, or pip. The
 app never runs them, yet they carry most of an official image's HIGH/CRITICAL CVEs,
-and official images are rebuilt on Debian point releases, so they trail its security
-fixes. Keep both steps when you adapt a template: `ci:image` scans what this stage
-leaves.
+and an official image routinely trails Debian's security fixes. Keep both steps when
+you adapt a template: `ci:image` scans what this stage leaves. The deploy build must
+not reuse a cached layer for that step (`docker build --no-cache`, or no layer cache
+in the deploy job), or it ships an older image than the one CI scanned.
 
 ## CI
 

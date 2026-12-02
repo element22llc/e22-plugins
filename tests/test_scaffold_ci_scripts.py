@@ -37,7 +37,10 @@ _STUB = """#!/bin/sh
 name="$(basename "$0")"
 printf '%s\\n' "${name} $*" >>"${STUB_LOG}"
 if [ "${name}" = uvx ]; then printf 'diff-cover report\\n' >coverage-diff.md; fi
-case " ${STUB_FAIL:-} " in *" ${name} "*) exit 3 ;; esac
+if [ "${name}" = docker ]; then
+  while [ $# -gt 0 ]; do [ "$1" = --iidfile ] && printf 'sha256:stub\\n' >"$2"; shift; done
+fi
+case " ${STUB_FAIL:-} " in *" ${name} "*) exit "${STUB_RC:-3}" ;; esac
 """
 _GIT = ("git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false")
 
@@ -255,18 +258,25 @@ def test_image_skips_without_a_dockerfile(repo: Repo) -> None:
     assert "::notice::No Dockerfile found" in r.out
 
 
-_TRIVY_IMAGE = "trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1"
+_TRIVY_IMAGE = "trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 4"
 
 
-def test_image_builds_and_scans_each_tracked_dockerfile_from_the_repo_root(repo: Repo) -> None:
+def _image_calls(r: Run) -> list[str]:
+    return [re.sub(r"--iidfile \S+", "--iidfile ID", c) for c in r.calls]
+
+
+def test_image_builds_and_scans_each_tracked_dockerfile_by_image_id(repo: Repo) -> None:
     repo.write("Dockerfile")
     repo.write("apps/web/Dockerfile")
-    assert sorted(repo.run("ci-image.sh").calls) == [
-        "docker build -t steer-ci-image:root -f Dockerfile .",
-        "docker build -t steer-ci-image:web -f apps/web/Dockerfile --build-arg APP=web .",
-        f"{_TRIVY_IMAGE} steer-ci-image:root",
-        f"{_TRIVY_IMAGE} steer-ci-image:web",
+    r = repo.run("ci-image.sh")
+    assert r.code == 0
+    assert sorted(_image_calls(r)) == [
+        "docker build --iidfile ID -f Dockerfile .",
+        "docker build --iidfile ID -f apps/web/Dockerfile --build-arg APP=web .",
+        f"{_TRIVY_IMAGE} sha256:stub",
+        f"{_TRIVY_IMAGE} sha256:stub",
     ]
+    assert not list(repo.tmp.iterdir())
 
 
 def test_image_fails_when_a_build_fails(repo: Repo) -> None:
@@ -278,17 +288,25 @@ def test_image_fails_when_a_build_fails(repo: Repo) -> None:
 
 def test_image_fails_on_a_fixable_high_cve_and_names_the_waiver(repo: Repo) -> None:
     repo.write("apps/web/Dockerfile")
-    r = repo.run("ci-image.sh", STUB_FAIL="trivy")
+    r = repo.run("ci-image.sh", STUB_FAIL="trivy", STUB_RC="4")
     assert r.code != 0
     assert "::error::apps/web/Dockerfile: the image has HIGH/CRITICAL CVEs" in r.out
     assert ".trivyignore.yaml" in r.out
+
+
+def test_image_scan_error_is_not_reported_as_a_finding(repo: Repo) -> None:
+    repo.write("apps/web/Dockerfile")
+    r = repo.run("ci-image.sh", STUB_FAIL="trivy", STUB_RC="1")
+    assert r.code != 0
+    assert "trivy failed (exit 1) before finishing the scan - not a finding" in r.out
+    assert ".trivyignore.yaml" not in r.out
 
 
 def test_image_scan_reads_the_waiver_register(repo: Repo) -> None:
     repo.write("apps/web/Dockerfile")
     repo.write(".trivyignore.yaml", "vulnerabilities: []\n")
     assert repo.run("ci-image.sh").calls[-1] == (
-        f"{_TRIVY_IMAGE} --ignorefile .trivyignore.yaml steer-ci-image:web"
+        f"{_TRIVY_IMAGE} --ignorefile .trivyignore.yaml sha256:stub"
     )
 
 
