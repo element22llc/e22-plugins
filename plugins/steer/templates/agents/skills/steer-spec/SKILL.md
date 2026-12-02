@@ -13,6 +13,14 @@ argument-hint: '[feature-id | approve <feature-id> | clarify <feature-id> | vali
 **When to use.** Use to think a feature through ("grill me", "stress-test this") or shape acceptance criteria; works on an unmanaged repo too. `clarify` sweeps a draft for gaps and edge cases, `approve` flips its Status, `validate` checks consistency. `questions` works down open questions (`needs`: what the client still owes before a wave; `bundle`: a fillable questionnaire for the PO). `adr` records a hard-to-reverse or cross-cutting decision (stack, database, auth, deployment, tenancy); `adr accept` ratifies it. `intake` absorbs a re-sent PO document (docx, pdf, deck, spreadsheet) and finds what changed. `roadmap` lays unshipped intent on a release timeline of milestones.
 
 <!-- steer:modes default,approve,clarify,validate,questions,adr,intake,roadmap -->
+
+**Rules first.** Check that your context holds the operating manual itself:
+the rules text headed `# Engineering Standards - Operating Manual`, with
+sections such as `## You are the router`. A mention of it, here or in a
+compaction summary, does not count. If it is absent (a host that runs no hooks,
+or hooks that stopped after a compaction), run `/steer-standards` before
+anything else, then continue here.
+
 # Brainstorm a feature spec - no build
 
 A **design-studio loop**: author and iterate a feature's spec and drive its open

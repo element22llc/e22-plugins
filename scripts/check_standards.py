@@ -78,6 +78,11 @@ Complements ``check_plugin.py`` (frontmatter/links/placeholders hygiene) with th
     where sh and bash would not (#1034, #937). Inline code spans are not scanned:
     prose names glob patterns far more often than it runs them.
 
+16. Every front door - a user-invocable skill that runs inline, other than
+    ``standards`` itself - carries ``RULES_FIRST_NOTE``. A session whose hooks
+    stopped (an idle auto compaction, #1023) or never run still loads skills, so
+    the door that starts the work is where missing rules get noticed.
+
 Usage::
 
     uv run python scripts/check_standards.py
@@ -1987,6 +1992,33 @@ def check_fenced_shell_globs(errors: list[str]) -> None:
                     )
 
 
+# --- check 16: front doors load the rules when the session has none ---
+
+RULES_FIRST_NOTE = (
+    "**Rules first.** Check that your context holds the operating manual itself:\n"
+    "the rules text headed `# Engineering Standards - Operating Manual`, with\n"
+    "sections such as `## You are the router`. A mention of it, here or in a\n"
+    "compaction summary, does not count. If it is absent (a host that runs no hooks,\n"
+    "or hooks that stopped after a compaction), run `/steer:standards` before\n"
+    "anything else, then continue here."
+)
+
+
+def check_front_doors_load_rules(errors: list[str]) -> None:
+    """A forked skill never sees the session's rules, so it would load them every run."""
+    for skill_md in sorted(SKILLS_DIR.glob("*/SKILL.md")):
+        text = skill_md.read_text(encoding="utf-8")
+        fm, _ = parse_frontmatter(text)
+        if not fm or fm.get("user-invocable") is False or fm.get("context") == "fork":
+            continue
+        if skill_md.parent.name != "standards" and RULES_FIRST_NOTE not in text:
+            errors.append(
+                f"skills/{skill_md.parent.name}/SKILL.md: a front door without "
+                f"check_standards.RULES_FIRST_NOTE - a session whose hooks stopped "
+                f"runs it with no rules (#1023)"
+            )
+
+
 def run_checks(errors: list[str]) -> None:
     reg = load_registry(errors)
     skills = skill_names()
@@ -2018,6 +2050,7 @@ def run_checks(errors: list[str]) -> None:
     check_internal_skill_reachability(errors, skills)
     check_skills_only_fallback(errors)
     check_fenced_shell_globs(errors)
+    check_front_doors_load_rules(errors)
 
 
 def main() -> int:

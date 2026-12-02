@@ -44,6 +44,13 @@ argument-hint: '[capabilities] [optional constraints, e.g. ''only feature-x'', '
 
 <!-- steer:modes default,capabilities=help -->
 
+**Rules first.** Check that your context holds the operating manual itself:
+the rules text headed `# Engineering Standards - Operating Manual`, with
+sections such as `## You are the router`. A mention of it, here or in a
+compaction summary, does not count. If it is absent (a host that runs no hooks,
+or hooks that stopped after a compaction), run `/steer-standards` before
+anything else, then continue here.
+
 > Native in-place edit tools (`Edit`/`NotebookEdit`) and worktree creation are
 > removed from the tool pool for the turn that invokes this skill, so navigation
 > cannot mutate the repo; across a multi-turn run that limit is one this skill

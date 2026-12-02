@@ -33,6 +33,13 @@ argument-hint: '[init | adopt | sync | doctor | protect | worktrees | advisory] 
 
 <!-- steer:modes init,adopt,sync,doctor,protect,worktrees,advisory -->
 
+**Rules first.** Check that your context holds the operating manual itself:
+the rules text headed `# Engineering Standards - Operating Manual`, with
+sections such as `## You are the router`. A mention of it, here or in a
+compaction summary, does not count. If it is absent (a host that runs no hooks,
+or hooks that stopped after a compaction), run `/steer-standards` before
+anything else, then continue here.
+
 # Set up a repo on the standards
 
 This is the **one door** for onboarding a repo. The init / adopt / sync split is a

@@ -2,7 +2,6 @@
 name: standards
 description: Load the always-on operating manual on demand where the SessionStart hook cannot inject it - reads every rules/*.md.
 when_to_use: Use at the start of a session where nothing auto-injects the rules - notably the Claude desktop/web Chat tab and other chat-only surfaces, where plugin hooks do not run.
-disallowed-tools: Edit, Write, NotebookEdit, EnterWorktree
 ---
 
 # Operating manual - on-demand load

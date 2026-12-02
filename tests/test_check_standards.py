@@ -849,3 +849,33 @@ def test_fenced_shell_globs_scans_indented_fences_only(monkeypatch, tmp_path: Pa
     check_standards.check_fenced_shell_globs(errors)
     assert len(errors) == 1
     assert errors[0].startswith("skills/demo/SKILL.md:7: unquoted glob `spec/*.md`")
+
+
+def _door_errors(monkeypatch, tmp_path: Path, skills: dict[str, tuple[str, str]]) -> list[str]:
+    root = tmp_path / "skills"
+    root.mkdir()
+    for name, (frontmatter, body) in skills.items():
+        _write_skill(root, name, frontmatter, body)
+    monkeypatch.setattr(check_standards, "SKILLS_DIR", root)
+    errors: list[str] = []
+    check_standards.check_front_doors_load_rules(errors)
+    return errors
+
+
+def test_front_door_without_rules_note_is_flagged(monkeypatch, tmp_path: Path):
+    """#1023: a session whose hooks stopped still loads skills, so each inline door
+    must load the rules; internal, forked and the standards skill itself are exempt."""
+    note = check_standards.RULES_FIRST_NOTE
+    errors = _door_errors(
+        monkeypatch,
+        tmp_path,
+        {
+            "noted": ("", f"{note}\n"),
+            "bare": ("", "Do the work.\n"),
+            "internal": ("user-invocable: false\n", "Do the work.\n"),
+            "forked": ("context: fork\n", "Do the work.\n"),
+            "standards": ("", "Read every rule.\n"),
+        },
+    )
+    assert len(errors) == 1
+    assert "skills/bare/SKILL.md" in errors[0]
