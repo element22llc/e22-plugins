@@ -111,11 +111,11 @@ Give the reviewer four things, every time:
      path, a window between two steps.
   5. **Docs the diff touched** - complete and consistent with each other.
   6. **Tests, both ways** - a rule the requirement or the owning `contract.md`
-     states that no test would catch breaking is a finding at the severity of
-     the rule. So, at low, is a test that earns no place (rule `40-testing`):
-     one that mocks a module of the same repo and asserts it was called, one
-     that repeats a rule another level already proves, a regression test for a
-     defect in this branch's own unmerged code. Name it for removal.
+     states that no test would catch breaking is a high finding. A test that
+     earns no place (rule `40-testing`) is a low one, named for removal: it
+     mocks a module of the same repo only to assert it was called, or repeats
+     a rule another level already proves. A denied-access test - refused, and
+     nothing called - is never that (Security lens).
 
   It returns severity-ranked findings with `path:line`, and **design questions**
   apart: choices a reasonable reviewer would challenge, which the author answers

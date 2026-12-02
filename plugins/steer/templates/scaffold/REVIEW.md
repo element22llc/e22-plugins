@@ -31,10 +31,10 @@ the standards require:
   why.
 
 Style, naming, comment density and refactoring suggestions are Nit at most.
-So is a test that earns no place: one that mocks a module of this repo and
-asserts it was called, one that repeats a rule another test level already
-proves, or a regression test for a defect in this PR's own unmerged code.
-Suggest removing it.
+So is a test that earns no place: one that mocks a module of this repo only
+to assert it was called, or one that repeats a rule another test level
+already proves. Suggest removing it. A denied-access test - refused, and
+nothing called - always earns its place.
 
 ## Cap the nits
 

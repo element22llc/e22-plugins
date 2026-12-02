@@ -25,9 +25,10 @@ so in the report.
 6. **Testing** - untested domain logic; a fix for a defect on the default
    branch with no regression test; high-risk areas without coverage. The other
    way too, by the densest files rather than every case: tests that mock a
-   module of the same repo and assert it was called, a rule proven at several
-   levels, a test file for a pass-through layer - propose removal
-   (`/steer:reference conventions` -> What earns a test).
+   module of the same repo only to assert it was called, a rule proven at
+   several levels, a test file for a pass-through layer that proves more than
+   its denied-access path - propose removal (`/steer:reference conventions` ->
+   What earns a test).
 7. **Toolchain & dependency health** - outdated dependencies; missing or drifted
    lockfiles (`mise.lock`, `pnpm-lock.yaml`, `uv.lock`, `.terraform.lock.hcl`);
    unpinned toolchain versions. On a GitHub-tracked repo, also note if `main`

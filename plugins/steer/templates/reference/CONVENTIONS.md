@@ -841,9 +841,10 @@ Never through a private helper.
   serves. The one exception is access: the denied path is tested at every
   entry point.
 - **Mock only what leaves the process** - the network, the clock, randomness, a
-  third party. A test that mocks a module of the same repo and asserts it was
-  called restates the implementation: it fails on a refactor and passes on a
-  bug.
+  third party. A test that mocks a module of the same repo only to assert it
+  was called restates the implementation: it fails on a refactor and passes on
+  a bug. The denied path above is the other way round - refused, and nothing
+  called - and always earns its place.
 - **One level per rule.** A rule an integration test proves is not proven again
   in a unit test and a third time in the browser. End-to-end tests cover the
   few journeys that cross the whole stack, not each rule.

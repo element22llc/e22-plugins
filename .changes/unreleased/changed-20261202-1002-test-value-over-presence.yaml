@@ -5,10 +5,8 @@ custom:
 body: |
   - **Changed: the Testing rule asks what a test is worth, not only whether one
     exists.** Every surface asked "is there a test?" and none asked whether it
-    earns its upkeep, so a suite could only grow. In one managed repo tests
-    reached 0.76x the source lines and grew twice as fast as the source over 30
-    days; fix commits carried 77% of the new test lines, and 185 of them were
-    stacked on 55 feature PRs before merge. Three changes, one rule:
+    earns its upkeep, so a suite could only grow, and every later change paid
+    for tests that protected nothing. Three changes, one rule:
     - **A regression test is for a defect that reached the default branch.** A
       defect caught before its change lands - a review finding, a red check, a
       QA pass on the branch - corrects or extends the tests that change already
@@ -22,9 +20,9 @@ body: |
       `/steer:reference conventions` -> Testing -> "What earns a test" carries
       the detail.
     - **Review reads tests both ways.** The code gate gains a sixth pass, and
-      `REVIEW.md` a Nit, for a test that restates the implementation, repeats a
-      rule another level proves, or is a regression test for the PR's own
-      unmerged code. Removing a redundant test, named with its reason in the
+      `REVIEW.md` a Nit, for a test that restates the implementation or repeats
+      a rule another level proves; a denied-access test always earns its
+      place. Removing a redundant test, named with its reason in the
       PR, no longer reads as weakening the suite; `/steer:audit code` reports
       the same on its Testing dimension.
 

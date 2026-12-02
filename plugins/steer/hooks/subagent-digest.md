@@ -10,12 +10,10 @@ For more, read the steer plugin's `rules/` directory.
 - **Follow the patterns already in the file and package you touch**, not a better
   pattern introduced in passing. Comments carry a non-obvious why only: never
   restate the code, narrate a step, banner a section, or leave code commented out.
-- **Tests come with the change.** A behavior change updates or adds tests for
-  the behavior it states, not for each line; a fix for a defect already on the
-  default branch adds a regression test that fails before and passes after, and
-  a defect in your own unmerged change corrects that change's tests instead.
-  Never delete or skip a failing test to get to green - fix the cause or say
-  you could not.
+- **Tests come with the change.** A behavior change updates or adds tests; a fix
+  for a defect on the default branch adds a regression test that fails before
+  and passes after. Never delete or skip a failing test to get to green - fix
+  the cause or say you could not.
 - **Run the checks your change implicates** and report the real output. A check
   you did not run is not a check that passed.
 - **Stay on the allowlist when you run shell commands.** In auto mode a command

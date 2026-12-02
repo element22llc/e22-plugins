@@ -118,8 +118,10 @@ Name the file and say what to carry forward.
 - **Precondition:** either check prints a line -
 
   ```sh
-  grep -qF 'A bug fix with no regression test that would fail without the fix.' REVIEW.md && echo review
-  grep -qF '**Bug fix:** added a regression test' .github/pull_request_template.md && echo template
+  test -f REVIEW.md &&
+    grep -qF 'A bug fix with no regression test that would fail without the fix.' REVIEW.md && echo review
+  test -f .github/pull_request_template.md &&
+    grep -qF '**Bug fix:** added a regression test' .github/pull_request_template.md && echo template
   ```
 
   No output => already migrated, or the team rewrote the lines => no-op.
@@ -135,8 +137,10 @@ Name the file and say what to carry forward.
     and refactoring suggestions are Nit at most.` add the template's four lines
     on a test that earns no place.
   - `template`: replace the `**Bug fix:**` checkbox with the template's
-    `**Fix for a defect on the default branch:**` one, and the `Changed code is
-    covered` checkbox with the template's `Changed behavior is covered` one.
+    `**Fix for a defect on the default branch:**` one, the `Changed code is
+    covered` checkbox with the template's `Changed behavior is covered` one,
+    and `"changed code is covered"` in the section's first sentence with
+    `"changed behavior is covered"`.
 
 ### v7.30.0 - `ci-iac.sh` formats and lints only git's non-ignored files
 
