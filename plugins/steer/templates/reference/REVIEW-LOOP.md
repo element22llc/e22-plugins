@@ -97,7 +97,7 @@ Give the reviewer four things, every time:
   intent), the change class, the branch diff against its merge base, and read
   access to the whole repo. The rubric is rules `50-done`, `40-testing`,
   `80-change-class` and `85-practices`, plus `60-high-risk` for a High-risk
-  change. Ask for five passes, skipping style the linters own:
+  change. Ask for six passes, skipping style the linters own:
   1. **Correctness and fidelity** - bugs, regressions, and whether the diff does
      what the requirement asks.
   2. **Other instances** - for every bug fixed or pattern changed, search the
@@ -110,6 +110,12 @@ Give the reviewer four things, every time:
      order, a partial apply, a default that goes live, an import or migration
      path, a window between two steps.
   5. **Docs the diff touched** - complete and consistent with each other.
+  6. **Tests, both ways** - a rule the requirement or the owning `contract.md`
+     states that no test would catch breaking is a finding at the severity of
+     the rule. So, at low, is a test that earns no place (rule `40-testing`):
+     one that mocks a module of the same repo and asserts it was called, one
+     that repeats a rule another level already proves, a regression test for a
+     defect in this branch's own unmerged code. Name it for removal.
 
   It returns severity-ranked findings with `path:line`, and **design questions**
   apart: choices a reasonable reviewer would challenge, which the author answers

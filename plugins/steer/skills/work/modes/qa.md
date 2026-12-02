@@ -63,9 +63,9 @@ or no UI in the diff, say there is nothing to drive and stop.
    on what the code suggests. Each defect gets the exact steps that reproduce it.
 4. **Fix or file.**
    - **Introduced by this diff and fixable here** -> fix it by
-     [`debug.md`](debug.md): the cause first, a regression test that fails
-     before the fix at the lowest seam that reproduces it, the fix at the
-     source. Then drive the flow again.
+     [`debug.md`](debug.md): the cause first, the change's own tests corrected
+     or extended so one fails before the fix at the lowest seam that
+     reproduces it, the fix at the source. Then drive the flow again.
    - **Independent acceptance criteria, a product decision, or already broken
      on the default branch** -> a separate linked issue (`SKILL.md` ->
      Discovered work). Never widen this branch to absorb it.

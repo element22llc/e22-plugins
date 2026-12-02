@@ -27,7 +27,11 @@ an explained mechanism is a guess, and the next symptom is its bill.
 1. **Reproduce.** Read the whole error and stack trace. Get a command whose
    output shows the failure every time; the regression test the Testing rule
    requires is the best one, so write it now if the seam exists and a fix was
-   asked (diagnosis only: name it in the findings instead). Not
+   asked (diagnosis only: name it in the findings instead). A defect in the
+   branch's own unmerged change - a red build, a review finding - is not a
+   regression: the failing check is the reproduction, and where these steps
+   say *regression test*, read the tests the change already carries, corrected
+   or extended. Not
    reproducible -> gather evidence (logs, a probe at each component boundary)
    rather than guess. Check what changed: `git log` / `git diff` since the last
    known-good state, `git bisect` when a good commit is known.

@@ -101,9 +101,8 @@ scaffold), the step fail-opens and the box below is advisory like the rest. Ther
 is no global coverage threshold and no test-file-naming gate in either case.
 
 - [ ] Added or updated automated tests for this change (same PR, not "later")
-- [ ] **Bug fix:** added a regression test that fails before the fix and passes after
-- [ ] Changed code is covered - critical paths/branches/errors exercised, no unexplained coverage drop on touched lines
-- [ ] N/A - no behavior change (refactor, copy, dependency bump, docs)
+- [ ] **Fix for a defect on the default branch:** added a regression test that fails before the fix and passes after
+- [ ] Changed behavior is covered - each contract rule or acceptance criterion this PR touches is proven by a test, no unexplained coverage drop on touched lines- [ ] N/A - no behavior change (refactor, copy, dependency bump, docs)
 - [ ] Manually tested locally
 - [ ] Will validate in non-prod after merge
 

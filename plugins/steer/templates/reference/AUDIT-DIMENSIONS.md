@@ -22,8 +22,12 @@ so in the report.
    unexpected errors not reported with context (Sentry gaps); escape hatches
    without a why-comment (`any`, `@ts-ignore`/`@ts-expect-error`, wholesale
    lint-rule disabling).
-6. **Testing** - untested domain logic; bug-fix commits with no regression test;
-   high-risk areas without coverage.
+6. **Testing** - untested domain logic; a fix for a defect on the default
+   branch with no regression test; high-risk areas without coverage. The other
+   way too, by the densest files rather than every case: tests that mock a
+   module of the same repo and assert it was called, a rule proven at several
+   levels, a test file for a pass-through layer - propose removal
+   (`/steer:reference conventions` -> What earns a test).
 7. **Toolchain & dependency health** - outdated dependencies; missing or drifted
    lockfiles (`mise.lock`, `pnpm-lock.yaml`, `uv.lock`, `.terraform.lock.hcl`);
    unpinned toolchain versions. On a GitHub-tracked repo, also note if `main`

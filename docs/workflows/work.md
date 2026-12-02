@@ -13,7 +13,9 @@ while the subcommands below read an issue and deliver it.
     `finish` runs an independent code gate on every non-Trivial change (a
     `--hotfix` always counts as non-Trivial): a fresh
     adversarial reviewer checks correctness, other instances of the fixed
-    pattern, peer consistency, introduced risk and touched docs; a database,
+    pattern, peer consistency, introduced risk, touched docs and the tests
+    both ways - a rule nothing would catch breaking, and a test that earns no
+    place; a database,
     UI or security specialist joins when the diff enters that domain; a
     verifier tries to refute each high finding before it reaches the author
     (specialists and verifiers run as `steer-pr-reviewer`, on a mid tier; the
@@ -272,6 +274,10 @@ changes:
    step, the fix, and where the regression test lives.
 5. **Fix test-first at the source**, then run the full local gates.
 
+A regression test is for a defect that reached the default branch. A defect in
+the branch's own unmerged change - a red build, a review finding - corrects or
+extends the tests that change already carries instead.
+
 Three refuted hypotheses or failed fixes stop the loop and report what was ruled
 out. A cause that is a wrong responsibility, shared state or a broken assumption
 goes to the dev as a design question (a `contract.md` change or an ADR), never a
@@ -319,8 +325,9 @@ the unpushed trunk commits in solo-trunk - with the app on a fresh local stack:
    input, a second role where access logic changed, back and reload, a narrow
    viewport - watching console errors and failed requests as well as the page.
 3. **Fix or file.** Breakage this diff introduced is fixed through `debug`, with
-   a regression test; anything larger, needing a product decision, or already
-   broken on the default branch becomes a separate linked issue.
+   the change's own tests corrected or extended; anything larger, needing a
+   product decision, or already broken on the default branch becomes a
+   separate linked issue.
 4. **Capture before/after** screenshots of each changed screen, at desktop and
    narrow width, from the default branch (booted in a throwaway worktree) and
    from the branch. They are pushed to a hidden ref,

@@ -4,7 +4,7 @@
 A change is done when **all five** of these hold:
 
 - [ ] **Intent understood** - you can state what the change is for, and it is the change that was asked for.
-- [ ] **Appropriately tested** - Testing rules; a bug fix carries a regression test that fails before and passes after.
+- [ ] **Appropriately tested** - Testing rules; a fix for a defect on the default branch carries a regression test that fails before and passes after.
 - [ ] **CI green** - watched to conclusion, not assumed; on a draft PR it runs once its author marks it ready.
 - [ ] **The contracts and docs this change actually affected are updated** - the ones this diff made wrong, not a survey of every artifact.
 - [ ] **Merge and deploy went through the required human gates.**

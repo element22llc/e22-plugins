@@ -823,6 +823,46 @@ has **no test-file-name gate**: a filename check cannot tell a real test from an
 empty one. Test presence is enforced by "stack detected but no test contract ->
 fail", the Definition of Done, and review.
 
+#### What earns a test
+
+A test exists to catch a broken promise, so tests follow the promises, not the
+lines. Each rule in the owning `contract.md`, or each acceptance criterion where
+there is no contract, is proven **once** - its boundaries and error paths
+included - at the lowest level that can prove it through a public entry point:
+an exported domain function, a server function or route, a rendered component.
+Never through a private helper.
+
+- **Domain logic** (a calculation, a parser, a state machine) -> a unit test of
+  its module, with no mocks.
+- **A rule about stored data** (a constraint, a tenant boundary, a transaction)
+  -> an integration test against the real engine, not a mocked query layer.
+- **A pass-through layer gets no test file of its own.** A handler that
+  validates, authorizes and forwards is proven by the test of the rule it
+  serves. The one exception is access: the denied path is tested at every
+  entry point.
+- **Mock only what leaves the process** - the network, the clock, randomness, a
+  third party. A test that mocks a module of the same repo and asserts it was
+  called restates the implementation: it fails on a refactor and passes on a
+  bug.
+- **One level per rule.** A rule an integration test proves is not proven again
+  in a unit test and a third time in the browser. End-to-end tests cover the
+  few journeys that cross the whole stack, not each rule.
+- **Not tested:** framework behavior, generated code, static configuration and
+  copy, and what the type checker already rejects.
+
+**A regression test is for a defect that landed.** A defect that reached the
+default branch escaped every test the suite had, so its fix adds the test that
+would have caught it. A defect caught before its change lands - a review
+finding, a red check, a QA pass on the branch - never regressed anything: the
+fix corrects or extends the tests the change already carries, and earns a new
+test only when it exposes a rule none of them proves.
+
+**Pruning is upkeep, not weakening.** The Testing rule forbids removing a test
+*because it fails*. A test that restates the implementation, repeats a rule
+proven at another level, or cannot fail on any plausible bug is removed in a PR
+that names it and says why. A suite that only grows makes every later change
+pay for tests that protect nothing.
+
 #### Security scanning
 
 `ci:security` blocks the required check on **high and critical** findings:
