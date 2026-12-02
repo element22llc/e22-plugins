@@ -10,10 +10,13 @@ plugin; this file only calibrates severity and scope.
 Important is for a change that would break behavior, leak data, or skip a gate
 the standards require:
 
-- A bug fix with no regression test that would fail without the fix.
+- A fix for a defect already on the default branch with no regression test
+  that would fail without the fix. A fix to this PR's own unmerged code needs
+  none: it corrects the tests the PR already carries.
 - A behavior change with no test, or with no matching update to the owning
   `spec/features/<id>/contract.md`.
-- Tests deleted, skipped or weakened to get CI green.
+- Tests deleted, skipped or weakened to get CI green. A redundant test removed
+  with its reason in the PR description is not this.
 - A drift class the PR description does not flag: intent or contract drift, an
   undocumented behavior change, security-sensitive, compliance-impacting,
   operational (deploy, CI, infra), local setup or deployment changed, app docs
@@ -28,6 +31,10 @@ the standards require:
   why.
 
 Style, naming, comment density and refactoring suggestions are Nit at most.
+So is a test that earns no place: one that mocks a module of this repo only
+to assert it was called, or one that repeats a rule another test level
+already proves. Suggest removing it. A denied-access test - refused, and
+nothing called - always earns its place.
 
 ## Cap the nits
 

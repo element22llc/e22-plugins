@@ -108,6 +108,40 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
+### [Unreleased] - `REVIEW.md` and the PR template scope the regression test to landed defects
+
+- **What & why:** the Testing rule now asks for a regression test only when the
+  defect reached the default branch, and treats a redundant test as something
+  to remove. Code Review and Copilot code review read `REVIEW.md` instead of the
+  injected rules, and authors tick the PR template, so both keep asking for a
+  regression test on every fix until their wording follows.
+- **Precondition:** either check prints a line -
+
+  ```sh
+  test -f REVIEW.md &&
+    grep -qF 'A bug fix with no regression test that would fail without the fix.' REVIEW.md && echo review
+  test -f .github/pull_request_template.md &&
+    grep -qF '**Bug fix:** added a regression test' .github/pull_request_template.md && echo template
+  ```
+
+  No output => already migrated, or the team rewrote the lines => no-op.
+- **Action:** read-then-propose; show the diff and apply on a yes. In-file
+  rewrites of exactly these lines, copying the new text from
+  `templates/scaffold/REVIEW.md` and `templates/github/pull_request_template.md`,
+  never from memory; everything else in both files, `## Always check` included,
+  is left as the team has it.
+  - `review`: replace the `A bug fix with no regression test` bullet with the
+    template's `A fix for a defect already on the default branch` bullet;
+    replace `- Tests deleted, skipped or weakened to get CI green.` with the
+    template's two-line bullet; after the line `Style, naming, comment density
+    and refactoring suggestions are Nit at most.` add the template's four lines
+    on a test that earns no place.
+  - `template`: replace the `**Bug fix:**` checkbox with the template's
+    `**Fix for a defect on the default branch:**` one, the `Changed code is
+    covered` checkbox with the template's `Changed behavior is covered` one,
+    and `"changed code is covered"` in the section's first sentence with
+    `"changed behavior is covered"`.
+
 ### v7.30.0 - `ci-iac.sh` formats and lints only git's non-ignored files
 
 - **What & why:** `tofu fmt -check -recursive` and `yamllint .` walked
