@@ -31,7 +31,7 @@ gitdir=$(git rev-parse --absolute-git-dir 2>/dev/null) || gitdir='<git dir>'
 cat >&2 <<EOF
 Host ports this stack ($project) needs are already published:
 $clash
-Each worktree takes a port offset from scripts/worktree-env.sh, and two drew the same one.
+The likely cause: each linked worktree takes a port offset from scripts/worktree-env.sh, and two drew the same one.
 Pin this worktree to another offset (a multiple of 10, from 10 to 890), then re-run:
   echo <offset> > "$gitdir/steer-worktree-offset"
 For one run only, set STEER_WORKTREE_OFFSET=<offset> in the command's environment.

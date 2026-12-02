@@ -88,9 +88,9 @@ instead of overwriting it.
   - **`infra`**: install
     `${CLAUDE_PLUGIN_ROOT}/templates/scaffold/profiles/infra/mise.toml` as the
     **repo-root `mise.toml`** (replaces the core one) and **skip Layer 1
-    entirely** (no Node project files). Core's `compose.yaml` +
-    `scripts/worktree-env.sh` still land from Layer 0 - delete them only if the
-    repo runs no local services. Enable the matching IaC engine in that
+    entirely** (no Node project files). Core's `compose.yaml`,
+    `scripts/worktree-env.sh` and `scripts/compose-port-check.sh` still land from
+    Layer 0 - delete them only if the repo runs no local services. Enable the matching IaC engine in that
     `mise.toml` and adapt `ARCHITECTURE.md`/README to the IaC layout.
   - **`workspace`** (polyrepo spine host): install
     `${CLAUDE_PLUGIN_ROOT}/templates/spec/workspace.yml` as **`spec/workspace.yml`**

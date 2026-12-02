@@ -632,7 +632,7 @@ and **Repair**.
   highest false-positive risk and stays propose-only.
 
 ### worktree-port-isolation - collision-free parallel worktrees
-- **Files:** `scripts/worktree-env.sh`, `mise.toml`
+- **Files:** `scripts/worktree-env.sh`, `scripts/compose-port-check.sh`, `mise.toml`
 - **Conditional:** only if the repo has a local runtime that binds host ports -
   i.e. a `compose.yaml` is present **or** the stack is Node/Python. A repo with
   no services and no app stack reports `n/a`, not missing.
@@ -643,7 +643,9 @@ and **Repair**.
   gets offset 0 (ports unchanged).
 - **Repair:** create `scripts/worktree-env.sh` from the scaffold and additive-splice
   the `_.source` line into `mise.toml`'s `[env]` table. Preserve any product
-  edits to the script's BASELINE port block.
+  edits to the script's BASELINE port block. Create `scripts/compose-port-check.sh`
+  too whenever `mise.toml` runs it and the file is absent - its `docker:up` task
+  fails without it.
 - **Verbatim:** no - keep the `_.source` wiring and the offset logic; adapt only
   the BASELINE block (host ports per the product's services).
 - **Why it matters:** without it, two agents in parallel worktrees both bind

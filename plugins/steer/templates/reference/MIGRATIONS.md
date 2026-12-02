@@ -128,6 +128,8 @@ Name the file and say what to carry forward.
     ! grep -q 'compose-port-check.sh' mise.toml && echo task
   test -f scripts/worktree-env.sh && grep -q '_wt_offset' scripts/worktree-env.sh &&
     ! grep -q 'steer-worktree-offset' scripts/worktree-env.sh && echo pin
+  test -f mise.toml && grep -q 'compose-port-check.sh' mise.toml &&
+    ! test -f scripts/compose-port-check.sh && echo script
   ```
 
   No output => already migrated, or no Compose stack => no-op.
@@ -139,6 +141,8 @@ Name the file and say what to carry forward.
     `ws:docker:up` in a workspace repo) insert `sh scripts/compose-port-check.sh`
     as the element just before it. A string `run` becomes a two-element array.
     Leave every other element as it is.
+  - `script`: create `scripts/compose-port-check.sh` from the template. Without
+    it `docker:up` fails before compose runs.
   - `pin`: in the offset block, insert the template's `elif` branch that reads
     `steer-worktree-offset` between the `STEER_WORKTREE_OFFSET` branch and the
     `_wt_linked` one, and the template's comment line above the block's `if`. Leave the
