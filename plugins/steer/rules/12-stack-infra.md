@@ -24,5 +24,9 @@ stack below replaces the app defaults. Deviations are ADRs, same as any stack ch
   the cloud secret store (SSM Parameter Store `SecureString` / Secrets Manager),
   Ansible Vault for Ansible - never committed (see Secrets handling). Commit
   provider lockfiles (`.terraform.lock.hcl`).
+- **Deployed images are rescanned at the registry:** ECR enhanced scanning,
+  continuous, with an explicit monitoring window and HIGH/CRITICAL findings
+  routed to alerting (the scaffold's `infra/README.md` -> Vulnerability
+  scanning; an infra repo carries it in its own README).
 - **Pin image/provider/role majors** the same way app stacks pin them; a
   deliberately older pin needs an ADR plus `# steer:allow-pin <reason>`.

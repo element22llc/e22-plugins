@@ -174,6 +174,14 @@ building, or ships a fixable CVE, fails the PR; when none exists the step is ski
 notice, so a green build never falsely implies an image was produced. Pushing and
 deploying the image is product-specific and lives in each product's `/infra`.
 
+A CVE published after the image shipped never reaches that scan, so the
+**registry rescans what is deployed**: ECR enhanced scanning, continuous, with
+the monitoring window set explicitly - by default Inspector stops rescanning an
+image 7 days after its push unless ECS or EKS reports it in use, then closes its
+findings - and HIGH/CRITICAL
+findings routed to alerting. The scaffold's `infra/README.md` -> Vulnerability
+scanning carries the setup; a finding means rebuild and redeploy.
+
 ## Observable by default
 
 A deployed environment is not "done" until it is observable. The standard requires:
