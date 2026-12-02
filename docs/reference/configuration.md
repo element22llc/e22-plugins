@@ -163,8 +163,11 @@ the org stack defaults in rule `10-stack`:
 - **`STEER_NO_WORKTREE_TEARDOWN`** - set to any non-empty value to stop the
   `SessionEnd` / `WorktreeRemove` hooks touching a worktree's Docker stack, and
   the session check reporting stacks deleted worktrees left behind.
-- **`STEER_WORKTREE_OFFSET`** - pin one worktree's host-port offset when two
-  draw the same one (rule `47-worktree-services`), instead of editing shared files.
+- **`STEER_WORKTREE_OFFSET`** - set one worktree's host-port offset for a run
+  when two draw the same one (rule `47-worktree-services`), instead of editing
+  shared files. `docker:up` names the collision. To pin it for good, write the
+  offset to `steer-worktree-offset` in the worktree's git dir
+  (`git rev-parse --git-dir`); the variable wins over the file.
 - **`STEER_CLAUDE_CODE_VERSION`** (in this marketplace repo's `mise.toml` - a
   maintainer setting, not a consumer one) - the pinned Claude Code version the
   required CI job installs, for reproducible `claude plugin validate --strict`.

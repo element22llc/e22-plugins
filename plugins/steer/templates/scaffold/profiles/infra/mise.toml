@@ -47,7 +47,10 @@ run = "terragrunt run --all init"
 
 [tasks."docker:up"]
 description = "Start local backing services (compose.yaml) and wait until healthy"
-run = "docker compose up -d --wait"
+run = [
+  "sh scripts/compose-port-check.sh",
+  "docker compose up -d --wait",
+]
 timeout = "5m"
 
 [tasks."docker:down"]

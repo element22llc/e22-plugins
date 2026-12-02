@@ -108,6 +108,44 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
+### [Unreleased] - `docker:up` names a worktree port collision; a worktree can pin its offset
+
+- **What & why:** `scripts/worktree-env.sh` hashes each linked worktree's path to
+  one of 89 port offsets, shared by every repo on the machine, so two worktrees
+  can draw the same one. `docker:up` then failed with compose's bare "port is
+  already allocated", or left a container off its network to fail later, and
+  `STEER_WORKTREE_OFFSET` had to be repeated on every command. The scaffold now
+  runs `scripts/compose-port-check.sh` before `docker compose up`: it names the
+  Compose project holding a port and how to move. A worktree pins its offset in
+  `steer-worktree-offset` under its own git dir, which `.worktreeinclude` never
+  copies. Reconciliation never rewrites an existing `run` line, and capability
+  repair only creates a missing `worktree-env.sh`, so an existing repo needs
+  this entry.
+- **Precondition:** either check prints a line -
+
+  ```sh
+  test -f mise.toml && grep -q 'docker compose up -d --wait' mise.toml &&
+    ! grep -q 'compose-port-check.sh' mise.toml && echo task
+  test -f scripts/worktree-env.sh && grep -q '_wt_offset' scripts/worktree-env.sh &&
+    ! grep -q 'steer-worktree-offset' scripts/worktree-env.sh && echo pin
+  ```
+
+  No output => already migrated, or no Compose stack => no-op.
+- **Action:** read-then-propose; show the diff and apply on a yes. Copy from
+  `templates/scaffold/scripts/compose-port-check.sh` and
+  `templates/scaffold/scripts/worktree-env.sh`, never from memory.
+  - `task`: create `scripts/compose-port-check.sh` from the template, then in
+    each task whose `run` holds `docker compose up -d --wait` (`docker:up`, or
+    `ws:docker:up` in a workspace repo) insert `sh scripts/compose-port-check.sh`
+    as the element just before it. A string `run` becomes a two-element array.
+    Leave every other element as it is.
+  - `pin`: in the offset block, insert the template's `elif` branch that reads
+    `steer-worktree-offset` between the `STEER_WORKTREE_OFFSET` branch and the
+    `_wt_linked` one, and the template's comment line above the block's `if`. Leave the
+    `BASELINE` port block and any other product edit unchanged.
+
+  **No history entry is earned.**
+
 ### [Unreleased] - `REVIEW.md` and the PR template scope the regression test to landed defects
 
 - **What & why:** the Testing rule now asks for a regression test only when the
