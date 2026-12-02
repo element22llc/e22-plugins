@@ -108,6 +108,36 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
+### [Unreleased] - the infra README rescans deployed images at the registry
+
+- **What & why:** `ci:image` scans an image once, when it is built, so a CVE
+  published while it runs went unseen. The scaffold's `infra/README.md` gained
+  a `## Vulnerability scanning` section: ECR enhanced scanning on continuous
+  scan, an explicit Inspector monitoring window (the default closes a running
+  image's findings a week after its push unless ECS or EKS reports it in use),
+  findings routed to alerting, and a coverage check. A materialized README
+  never gains a new section on its own, so an existing repo needs this entry.
+- **Precondition:** prints the README that lacks the section -
+
+  ```sh
+  test -f infra/README.md && ! grep -q '^## Vulnerability scanning' infra/README.md &&
+    echo infra/README.md
+  grep -q 'steer:profile=infra' CLAUDE.md 2>/dev/null && test -f README.md &&
+    ! grep -q '^## Vulnerability scanning' README.md && echo README.md
+  ```
+
+  No output => already migrated, or no infra README => no-op.
+- **Action:** read-then-propose; show the diff and apply on a yes. Only where
+  the product deploys container images from ECR: insert the template's whole
+  `## Vulnerability scanning` section, from
+  `templates/scaffold/infra/README.md`, never from memory, before
+  `## Useful commands` (else at the end), adapting the alert target to the
+  destination the README's Observability section names. Elsewhere, say why it
+  does not apply and stop. Prose only: never apply a `.tf` change or run the
+  `aws` commands; provisioning is the dev's `/infra` work.
+
+  **No history entry is earned.**
+
 ### [Unreleased] - `ci:image` scans each built image for HIGH/CRITICAL CVEs
 
 - **What & why:** `ci:image` only built images, and `ci:security` reads

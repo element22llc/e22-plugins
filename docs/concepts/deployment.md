@@ -176,8 +176,9 @@ deploying the image is product-specific and lives in each product's `/infra`.
 
 A CVE published after the image shipped never reaches that scan, so the
 **registry rescans what is deployed**: ECR enhanced scanning, continuous, with
-the monitoring window set explicitly - Inspector's default lets a running image
-fall out of monitoring after 7 days and close its findings - and HIGH/CRITICAL
+the monitoring window set explicitly - by default Inspector stops rescanning an
+image 7 days after its push unless ECS or EKS reports it in use, then closes its
+findings - and HIGH/CRITICAL
 findings routed to alerting. The scaffold's `infra/README.md` -> Vulnerability
 scanning carries the setup; a finding means rebuild and redeploy.
 

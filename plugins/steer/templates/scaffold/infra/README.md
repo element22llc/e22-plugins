@@ -222,7 +222,7 @@ resource "aws_ecr_registry_scanning_configuration" "this" {
 }
 ```
 
-* **Set the monitoring window; never keep the default.** Inspector rescans an image only while it was pushed within the push window, or was in use on an ECS or EKS cluster within the re-scan window. An account that turned ECR scanning on from 2026-10-15 defaults to 7 days for both. Once both lapse, the image goes inactive and its findings close, so a running image reads as clean. No OpenTofu resource holds this setting: set it once per account with the CLI (from the delegated administrator, for an organization) and record the values in `ARCHITECTURE.md`.
+* **Set the monitoring window; never keep the default.** Inspector rescans an image only while it was pushed within the push window, or was in use on an ECS or EKS cluster within the re-scan window. An account that turned ECR scanning on from 2026-10-15 defaults to 7 days for both; older accounts may still track the last pull instead of use. Once both lapse, the image goes inactive and its findings close: an image running anywhere but ECS or EKS then reads as clean a week after its push. No OpenTofu resource holds this setting: set it once per account with the CLI (from the delegated administrator, for an organization) and record the values in `ARCHITECTURE.md`.
   * On ECS or EKS, the in-use window keeps a running image monitored:
     ```bash
     aws inspector2 update-configuration --ecr-configuration \
@@ -230,6 +230,12 @@ resource "aws_ecr_registry_scanning_configuration" "this" {
     ```
   * On any other runtime nothing marks an image in use: set `rescanDuration=LIFETIME`, and expire superseded images with an ECR lifecycle policy so the rescan covers what can still deploy.
   * Lengthening the window does not revive an image that already went inactive: redeploy a fresh build.
+* **Confirm it scans.** After apply, every deployed image should list as `ACTIVE`; an empty list means Inspector is not scanning ECR in this account yet:
+  ```bash
+  aws inspector2 list-coverage \
+    --filter-criteria 'resourceType=[{comparison=EQUALS,value=AWS_ECR_CONTAINER_IMAGE}]' \
+    --query 'coveredResources[].[resourceId,scanStatus.statusCode]'
+  ```
 * **Route findings to a human.** An EventBridge rule sends HIGH and CRITICAL findings to the alerting destination above; an SNS topic's policy must let `events.amazonaws.com` publish. Events arrive at least once: deduplicate on `findingArn`.
   ```hcl
   resource "aws_cloudwatch_event_rule" "image_findings" {

@@ -907,7 +907,8 @@ pay for tests that protect nothing.
 - **Not here:** IaC misconfiguration, and CVEs disclosed after an image
   shipped. A deployed image ages while its code does not change: the registry
   rescans it continuously, with an explicit monitoring window and findings
-  routed to alerting (`infra/README.md` -> Vulnerability scanning), and a
+  routed to alerting (the scaffold's `infra/README.md` -> Vulnerability
+  scanning, or an infra repo's own README), and a
   finding means rebuild and redeploy.
 
 #### Coverage

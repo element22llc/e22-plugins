@@ -13,4 +13,5 @@ body: |
     rescanning an image 7 days after push unless ECS or EKS reports it in use,
     then closes its findings, so a running image reads as clean. The infra
     stack rule names the practice, and the productionization record gains a
-    "Deployed image rescan" row.
+    "Deployed image rescan" row. `/steer:setup sync` proposes the section to
+    an existing infra README through a MIGRATIONS entry.
