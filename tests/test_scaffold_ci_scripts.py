@@ -255,18 +255,41 @@ def test_image_skips_without_a_dockerfile(repo: Repo) -> None:
     assert "::notice::No Dockerfile found" in r.out
 
 
-def test_image_builds_each_tracked_dockerfile_from_the_repo_root(repo: Repo) -> None:
+_TRIVY_IMAGE = "trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1"
+
+
+def test_image_builds_and_scans_each_tracked_dockerfile_from_the_repo_root(repo: Repo) -> None:
     repo.write("Dockerfile")
     repo.write("apps/web/Dockerfile")
     assert sorted(repo.run("ci-image.sh").calls) == [
-        "docker build -f Dockerfile .",
-        "docker build -f apps/web/Dockerfile --build-arg APP=web .",
+        "docker build -t steer-ci-image:root -f Dockerfile .",
+        "docker build -t steer-ci-image:web -f apps/web/Dockerfile --build-arg APP=web .",
+        f"{_TRIVY_IMAGE} steer-ci-image:root",
+        f"{_TRIVY_IMAGE} steer-ci-image:web",
     ]
 
 
 def test_image_fails_when_a_build_fails(repo: Repo) -> None:
     repo.write("apps/web/Dockerfile")
-    assert repo.run("ci-image.sh", STUB_FAIL="docker").code != 0
+    r = repo.run("ci-image.sh", STUB_FAIL="docker")
+    assert r.code != 0
+    assert not [c for c in r.calls if c.startswith("trivy")]
+
+
+def test_image_fails_on_a_fixable_high_cve_and_names_the_waiver(repo: Repo) -> None:
+    repo.write("apps/web/Dockerfile")
+    r = repo.run("ci-image.sh", STUB_FAIL="trivy")
+    assert r.code != 0
+    assert "::error::apps/web/Dockerfile: the image has HIGH/CRITICAL CVEs" in r.out
+    assert ".trivyignore.yaml" in r.out
+
+
+def test_image_scan_reads_the_waiver_register(repo: Repo) -> None:
+    repo.write("apps/web/Dockerfile")
+    repo.write(".trivyignore.yaml", "vulnerabilities: []\n")
+    assert repo.run("ci-image.sh").calls[-1] == (
+        f"{_TRIVY_IMAGE} --ignorefile .trivyignore.yaml steer-ci-image:web"
+    )
 
 
 _GITLEAKS = "gitleaks git --no-banner --redact --log-opts=HEAD ."

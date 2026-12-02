@@ -117,7 +117,7 @@ description = "IaC checks: OpenTofu/Terraform fmt, Ansible lint"
 run = "sh scripts/ci-iac.sh"
 
 [tasks."ci:image"]
-description = "Build-only container image check (no push, no credentials)"
+description = "Build each container image and scan it for HIGH/CRITICAL CVEs (no push, no credentials)"
 run = "sh scripts/ci-image.sh"
 
 [tasks."ci:security"]

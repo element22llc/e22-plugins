@@ -108,6 +108,44 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
+### [Unreleased] - `ci:image` scans each built image for HIGH/CRITICAL CVEs
+
+- **What & why:** `ci:image` only built images, and `ci:security` reads
+  lockfiles, so nothing scanned the base image's OS packages or the tools it
+  bundles (npm, pip), where most of a deployed image's CVEs sit. The stage now
+  tags each build and runs `trivy image` on it with `ci:security`'s threshold
+  and `.trivyignore.yaml`. The Dockerfile templates' runtime stages now apply
+  Debian security updates and delete npm, Node's C headers and pip, which keeps
+  that scan green. `scripts/ci-image.sh` and each `apps/*/Dockerfile` are
+  materialized per repo, so they need this entry.
+- **Precondition:** prints a line -
+
+  ```sh
+  test -f scripts/ci-image.sh && grep -q 'docker build' scripts/ci-image.sh &&
+    ! grep -q 'trivy image' scripts/ci-image.sh && echo pending
+  ```
+
+  No output => already migrated, or no stage => no-op.
+- **Action:** read-then-propose; show the diff and apply on a yes.
+  1. Whole-file re-take of `scripts/ci-image.sh` from
+     `templates/scaffold/scripts/ci-image.sh`, never from memory. Carry
+     forward any flag or build arg the product added to its `docker build`
+     lines.
+  2. Run `mise run ci:image`. For each `apps/*/Dockerfile` (or root
+     `Dockerfile`) whose scan fails, propose the template's runtime-stage
+     `RUN apt-get update && apt-get upgrade ...` line, adapted to that stage's
+     base: on a Node base, the npm, npx and `include/node` removals; on a
+     Python base, the `pip uninstall`. Add it right after the runtime `FROM`
+     and its `ARG`/`ENV` lines, before any `USER`. Leave the `FROM` major
+     alone: a runtime upgrade is the product's decision. A Node 26 or newer
+     base also drops `corepack enable` for the template's
+     `COPY --from=ghcr.io/pnpm/pnpm` lines.
+  3. If a finding survives, list it in the PR under *Notes for the reviewer*
+     and stop there. Never add a `.trivyignore.yaml` entry without the dev's
+     yes: a waiver is a risk acceptance.
+
+  **No history entry is earned.**
+
 ### [Unreleased] - `docker:up` names a worktree port collision; a worktree can pin its offset
 
 - **What & why:** `scripts/worktree-env.sh` hashes each linked worktree's path to

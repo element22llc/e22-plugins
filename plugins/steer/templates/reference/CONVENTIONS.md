@@ -887,6 +887,13 @@ pay for tests that protect nothing.
   and only the number of its scan errors (syntax errors, timeouts);
   run Semgrep locally to see the match.
 - Dependencies and code are scanned only with a Node or Python stack.
+- **Images** - `ci:image` builds every `apps/*/Dockerfile` (and a root
+  `Dockerfile`) and runs `trivy image` on the result: the base image's OS
+  packages and bundled tools, which no lockfile names. Same threshold, same
+  fixable-only rule, same `.trivyignore.yaml`. The Dockerfile templates keep
+  it green: the runtime stage applies Debian's security updates, which
+  official base images trail, and deletes what never runs in production (npm
+  and Node's C headers, pip).
 - **Waivers are the exceptions register.** A dependency finding is waived in
   `.trivyignore.yaml` with a `statement` (why) and an `expired_at` date, so it
   comes back for review on its own; a code finding by `# nosemgrep: <rule-id>`
@@ -897,8 +904,9 @@ pay for tests that protect nothing.
   fingerprint in `.gitleaksignore`; a fingerprint names its commit, so a squash
   merge re-commits a line still in the tree under a new one. All of them land
   through a reviewed PR, which is the approval.
-- **Not here:** container base-image packages (scan them at the registry, e.g.
-  ECR scan-on-push) and IaC misconfiguration.
+- **Not here:** IaC misconfiguration, and CVEs disclosed after an image
+  shipped. A deployed image ages while its code does not change: scan it
+  continuously at the registry (e.g. ECR enhanced scanning) and rebuild it.
 
 #### Coverage
 

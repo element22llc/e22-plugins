@@ -36,21 +36,34 @@ In a pnpm monorepo each `apps/<app>/` is independently deployable, so:
 
 | Template | Stack | Notes |
 |---|---|---|
-| `Dockerfile.node` | Node / Next.js (the default) | Multi-stage; requires `output: "standalone"` + `outputFileTracingRoot` set to the repo root in `next.config`. Set the `APP` build arg to the app dir. The build stage runs `pnpm fetch` from the lockfile **alone** (no `package.json` or workspace manifests) so the store layer caches until dependencies change and works whether or not `packages/` exists. pnpm comes from corepack via the root `packageManager` field, which must resolve to the mise-pinned pnpm major that wrote `pnpm-lock.yaml`. Drop the `public/` COPY if the app has no `public/`. |
+| `Dockerfile.node` | Node / Next.js (the default) | Multi-stage; requires `output: "standalone"` + `outputFileTracingRoot` set to the repo root in `next.config`. Set the `APP` build arg to the app dir. The build stage runs `pnpm fetch` from the lockfile **alone** (no `package.json` or workspace manifests) so the store layer caches until dependencies change and works whether or not `packages/` exists. Node 25+ ships no corepack, so pnpm is copied from the official `ghcr.io/pnpm/pnpm` image and switches itself to the root `packageManager` version, which must be the mise-pinned pnpm that wrote `pnpm-lock.yaml`. Drop the `public/` COPY if the app has no `public/`. |
 | `Dockerfile.python` | Python / FastAPI + uv | Multi-stage `uv sync --frozen`; point the CMD at the app's ASGI entry point. The image copies only `apps/<app>/`; a service that imports shared workspace packages needs extra `COPY` lines (and a uv workspace) before `uv sync`. |
 
 ## Base-image pinning
 
 The `FROM` major must satisfy `policy/versions.yml` (today: `node >= 22`,
-`python >= 3.10`) - the version-pin scanner and hook enforce it in CI and locally.
+`python >= 3.11`) - the version-pin scanner and hook enforce it in CI and locally.
 Keep it in sync with `mise.toml`'s runtime pin; a deliberately older base needs an
-ADR plus `# steer:allow-pin <reason>` on the `FROM` line.
+ADR plus `# steer:allow-pin <reason>` on the `FROM` line. The Node template tracks
+the Active LTS line (Node 26 since 2026-10-28).
+
+## Runtime hardening
+
+Both runtime stages apply Debian's security updates (`apt-get upgrade`) and delete
+the package manager the base image bundles - npm and Node's C headers, or pip. The
+app never runs them, yet they carry most of an official image's HIGH/CRITICAL CVEs,
+and official images are rebuilt on Debian point releases, so they trail its security
+fixes. Keep both steps when you adapt a template: `ci:image` scans what this stage
+leaves.
 
 ## CI
 
 The scaffold `.github/workflows/ci.yml` **builds every `apps/*/Dockerfile` (and a
-root `Dockerfile`, if any) when present** - build-only, no registry push, no
-credentials. That is what keeps an instantiated Dockerfile from rotting. When no
-Dockerfile exists the step is skipped with a notice, so a green `ci` never falsely
-implies an image built. Pushing/deploying the image is a per-app concern (confirm
-the target per app) and lives outside this stack-agnostic CI.
+root `Dockerfile`, if any) when present, then scans each image with `trivy image`**
+for HIGH/CRITICAL CVEs that have a fix - no registry push, no credentials. That is
+what keeps an instantiated Dockerfile from rotting. A finding is fixed by a rebuild
+on a newer base or an upgrade, or waived in `.trivyignore.yaml` with a `statement`
+and an `expired_at` date. When no Dockerfile exists the step is skipped with a
+notice, so a green `ci` never falsely implies an image built. Pushing/deploying the
+image is a per-app concern (confirm the target per app) and lives outside this
+stack-agnostic CI.
