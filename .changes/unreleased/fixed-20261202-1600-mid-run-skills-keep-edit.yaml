@@ -1,0 +1,15 @@
+kind: Fixed
+time: 2026-12-02T16:00:00.000000-05:00
+custom:
+  Slug: mid-run-skills-keep-edit
+body: |
+  - **Fixed: a skill loaded mid-run no longer takes Edit and Write away from the
+    work it interrupted** (#1079). `/steer:work queue` and `drive` workers
+    returned "blocked" after their first edit was denied: a subagent kept a
+    skill's `disallowed-tools` for its whole run. The rules send any implementing
+    session to `/steer:reference`, `/steer:report` and `/steer:setup doctor`
+    mid-run, `init` and `build` run `doctor` before they keep writing, and
+    `/steer:roadmap from-gap` runs `/steer:audit spec` before it edits intents
+    (#1082). Those four now withhold neither Edit nor Write and hold their
+    read-only limit in prose, as `/steer:standards` has since 7.31.0. A new `check_standards.py`
+    check keeps Edit and Write available on all five.

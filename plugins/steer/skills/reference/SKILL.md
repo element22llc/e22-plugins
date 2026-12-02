@@ -8,7 +8,8 @@ argument-hint: "[conventions | traceability | design-sources | context-hygiene |
 # cross-reference rather than the user picking a doc name off a menu - and the
 # listing no longer pays for trigger vocabulary the cross-references already carry.
 user-invocable: false
-disallowed-tools: Edit, Write, NotebookEdit, EnterWorktree
+# No disallowed-tools: rules send an implementing session here mid-run, and a
+# subagent keeps a skill's disallowed tools for its whole run (#1079).
 ---
 
 <!-- steer:modes conventions,traceability,design-sources,context-hygiene,architecture-diagrams,artifacts,gates,polyrepo,stacks -->

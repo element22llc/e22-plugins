@@ -12,15 +12,6 @@ user-invocable: false
 
 **When to use.** Reached via /steer-setup doctor.
 
-> **Read-only on this surface - enforced by instruction, not by tooling.**
-> In Claude Code this skill runs with `Edit`, `Write`, `NotebookEdit`, `EnterWorktree` removed from the tool pool, but
-> only for the turn that invokes it - upstream clears the restriction at the
-> user's next message - so even there it is a rule the skill keeps across a
-> multi-turn run rather than a guarantee the runtime holds. No other agent has
-> even that much: here it is a hard instruction. Treat those capabilities as
-> unavailable for the whole run, and read any claim below that they "are
-> unavailable" as a rule you must keep rather than a guarantee you can rely on.
-
 > **Helper scripts run from a local steer copy.** Commands below that use
 > `"${STEER_PLUGIN_ROOT}/..."` (a helper, its template argument, a plugin directory) need
 > it to name the steer plugin directory. No host sets it for you; resolve it
@@ -89,9 +80,9 @@ find "${STEER_PLUGIN_ROOT}" -type f \( -name '*.sh' -o -name '*.md' \) \
   -exec sed -i 's/\r$//' {} +          # on macOS: sed -i ''
 ```
 
-**Print this for the dev to run - never run it yourself.** This skill disallows
-`Edit`/`Write` for the same reason it refuses to touch a shell rc: rewriting
-files inside an installed plugin directory is the dev's call, not the skill's.
+**Print this for the dev to run - never run it yourself, and never edit those
+files** - for the same reason it refuses to touch a shell rc: rewriting files
+inside an installed plugin directory is the dev's call, not the skill's.
 Say plainly that it is a workaround on an installed copy which `/plugin update`
 will overwrite, and that re-installing is the real fix.
 
@@ -147,8 +138,8 @@ source of the same commands).
   - Then activate it in the shell and persist it to the rc file:
     `eval "$(mise activate zsh)"` (or `bash`), and add that line to
     `~/.zshrc` / `~/.bashrc` so new shells have it. **Print this for the dev to
-    run - never edit their shell rc yourself:** this skill disallows `Edit`/`Write`
-    precisely because a dotfile outside the repo is the dev's to change.
+    run - never edit their shell rc yourself:** a dotfile outside the repo is
+    the dev's to change.
 - **`node` / `pnpm` / `uv` / `python3` / `gh` (`via-mise` or `unmanaged`)** - do **not** install
   these separately. Once mise is present, run `mise install` from the repo
   (and `mise -C infra install` if they'll touch infra); it provisions every
