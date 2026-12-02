@@ -205,8 +205,9 @@ matrix):
   What defines the tier is `disallowed-tools: Edit, NotebookEdit, EnterWorktree` -
   for the invoking turn the skill has no in-place edit tool and cannot open a
   worktree. Branching and committing are Bash, which the frontmatter does not
-  withhold. **A skill loaded mid-run carries no such line** (`standards`,
-  `reference`, `report`, `doctor` - `check_standards.py` check 17): a rule or a
+  withhold. **A skill loaded mid-run withholds neither `Edit` nor `Write`**
+  (`standards`, `reference`, `report`, `doctor`, `audit` - `check_standards.py`
+  check 17): a rule or a
   writing skill sends the model there with edits still to come, and a subagent
   was observed keeping a skill's disallowed tools for its whole run (#1079), so
   its read-only limit is held in prose. `Write`

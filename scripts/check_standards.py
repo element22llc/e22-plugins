@@ -2031,6 +2031,7 @@ MID_RUN_SKILLS = {
     "reference": "rules name /steer:reference <topic> for a session mid-implementation",
     "report": "rule 00 files a steer defect even when the work carries on",
     "doctor": "init and build run it, then keep writing the scaffold and spec",
+    "audit": "roadmap from-gap runs /steer:audit spec, then edits intents",
 }
 
 

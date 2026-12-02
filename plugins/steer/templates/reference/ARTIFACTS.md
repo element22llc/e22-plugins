@@ -301,10 +301,11 @@ skill that otherwise writes.
   `steer-explain-<feature-id>.html`, `steer-audit-code-<short-sha>.html`). The stable name is
   what lets a **same-session re-run redeploy to the same Artifact URL** instead of
   minting a new page; never use a randomized temp name.
-- **Read-only skills keep `Write`.** `/steer:explain`, `/steer:next`,
-  `/steer:status` and `/steer:audit` keep the mutating tools disallowed in
-  frontmatter (`Edit`, `NotebookEdit`, `EnterWorktree`; `explain` also disallows
-  `Bash`) - but `Write` is deliberately **not** disallowed, because writing to
+- **Read-only skills keep `Write`.** `/steer:explain`, `/steer:next` and
+  `/steer:status` keep the mutating tools disallowed in frontmatter (`Edit`,
+  `NotebookEdit`, `EnterWorktree`; `explain` also disallows `Bash`), and
+  `/steer:audit` holds `Edit` off in prose because a writing skill runs it
+  mid-flow - but `Write` is deliberately **not** disallowed, because writing to
   temp is a permitted write. For most of them it is the *only* one;
   `/steer:audit` is the exception, whose frontmatter documents a **second**
   post-confirmation write its modes instruct - the optional

@@ -29,8 +29,8 @@ are maintainer notes, not shipped context. Ship context to consumers via skills.
   defines the tier is `disallowed-tools: Edit, NotebookEdit, EnterWorktree`: for
   the invoking turn the skill has no in-place edit tool and cannot open a worktree.
   Branching and committing are Bash, which the frontmatter does not withhold.
-  The four loaded mid-run - `standards`, `reference`, `report`, `doctor` - carry
-  no such line (`check_standards.py` check 17): a subagent was observed keeping a
+  The five loaded mid-run - `standards`, `reference`, `report`, `doctor`,
+  `audit` - withhold neither `Edit` nor `Write` (`check_standards.py` check 17): a subagent was observed keeping a
   skill's disallowed tools for its whole run (#1079), which stranded the work that
   loaded it. The
   five temp-writing skills - `audit`, `explain`, `help`, `status`, `report` -
