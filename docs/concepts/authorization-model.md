@@ -442,9 +442,9 @@ A Tier 1 skill usually carries `disallowed-tools: Edit, NotebookEdit,
 EnterWorktree` (`audit`, `next`, `explain`, `help`, `status`, `weekly-update`); a
 Tier 2 skill carries no such line. The exception is a Tier 1 skill the model
 loads **mid-run**, with edits still to come - `standards`, `reference`, `report`
-and `doctor`: a rule or a writing skill sends it there, and a subagent keeps a
-skill's disallowed tools for its whole run, so one of these would strand the work
-it interrupted. They carry no line and hold read-only in prose. `Write` splits
+and `doctor`: a rule or a writing skill sends it there, and a subagent was
+observed keeping a skill's disallowed tools for its whole run (#1079), so one of
+these would strand the work it interrupted. They carry no line and hold read-only in prose. `Write` splits
 the rest of Tier 1 rather than defining it: `weekly-update` disallows it too,
 while `audit`, `next`, `explain`, `help` and `status` keep it for writes bound in
 prose - a temp path in every case except `audit`, which may additionally write a

@@ -208,8 +208,8 @@ matrix):
   withhold. **A skill loaded mid-run carries no such line** (`standards`,
   `reference`, `report`, `doctor` - `check_standards.py` check 17): a rule or a
   writing skill sends the model there with edits still to come, and a subagent
-  keeps a skill's disallowed tools for its whole run, so its read-only limit is
-  held in prose. `Write`
+  was observed keeping a skill's disallowed tools for its whole run (#1079), so
+  its read-only limit is held in prose. `Write`
   splits the tier: add it to `disallowed-tools` for a skill that writes nothing at
   all (`weekly-update`), and **keep it granted** for the
   four that write a temp-dir path (`audit`, `explain`, `next` in `capabilities`
