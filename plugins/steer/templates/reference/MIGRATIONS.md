@@ -108,7 +108,7 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
-### [Unreleased] - `docker:up` names a worktree port collision; a worktree can pin its offset
+### v7.31.0 - `docker:up` names a worktree port collision; a worktree can pin its offset
 
 - **What & why:** `scripts/worktree-env.sh` hashes each linked worktree's path to
   one of 89 port offsets, shared by every repo on the machine, so two worktrees
@@ -150,7 +150,7 @@ Name the file and say what to carry forward.
 
   **No history entry is earned.**
 
-### [Unreleased] - `REVIEW.md` and the PR template scope the regression test to landed defects
+### v7.31.0 - `REVIEW.md` and the PR template scope the regression test to landed defects
 
 - **What & why:** the Testing rule now asks for a regression test only when the
   defect reached the default branch, and treats a redundant test as something
