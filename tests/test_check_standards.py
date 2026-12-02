@@ -890,6 +890,7 @@ def test_mid_run_skill_that_removes_edit_or_write_is_flagged(monkeypatch, tmp_pa
     _write_skill(root, "reference", "disallowed-tools: NotebookEdit\n", "Load a doc.\n")
     _write_skill(root, "report", "disallowed-tools: Edit, NotebookEdit\n", "File it.\n")
     _write_skill(root, "doctor", "disallowed-tools:\n  - Write\n", "Install it.\n")
+    _write_skill(root, "audit", "disallowed-tools: NotebookEdit, EnterWorktree\n", "Audit it.\n")
     monkeypatch.setattr(check_standards, "SKILLS_DIR", root)
     errors: list[str] = []
     check_standards.check_mid_run_skills_keep_edit(errors)
