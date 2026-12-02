@@ -205,12 +205,16 @@ matrix):
   What defines the tier is `disallowed-tools: Edit, NotebookEdit, EnterWorktree` -
   for the invoking turn the skill has no in-place edit tool and cannot open a
   worktree. Branching and committing are Bash, which the frontmatter does not
-  withhold. `Write`
+  withhold. **A skill loaded mid-run carries no such line** (`standards`,
+  `reference`, `report`, `doctor` - `check_standards.py` check 17): a rule or a
+  writing skill sends the model there with edits still to come, and a subagent
+  keeps a skill's disallowed tools for its whole run, so its read-only limit is
+  held in prose. `Write`
   splits the tier: add it to `disallowed-tools` for a skill that writes nothing at
-  all (`reference`, `standards`, `doctor`), and **keep it granted** for the
-  five that write a temp-dir path (`audit`, `explain`, `next` in `capabilities`
+  all (`weekly-update`), and **keep it granted** for the
+  four that write a temp-dir path (`audit`, `explain`, `next` in `capabilities`
   mode via `help`, `status` for the
-  artifact HTML; `report` for the scrubbed issue body). For four of the five that
+  artifact HTML). For three of the four that
   temp path is the *only* write; `/steer:audit` is the exception, with a second
   post-confirmation write its modes instruct (`/spec/AUDIT-REPORT.md` /
   `DRIFT-REPORT.md`). That limit is a **prose invariant**, not a frontmatter one. **Never** disallow `Write` on the theory that

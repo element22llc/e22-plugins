@@ -879,3 +879,20 @@ def test_front_door_without_rules_note_is_flagged(monkeypatch, tmp_path: Path):
     )
     assert len(errors) == 1
     assert "skills/bare/SKILL.md" in errors[0]
+
+
+def test_mid_run_skill_that_removes_edit_or_write_is_flagged(monkeypatch, tmp_path: Path):
+    """#1079: a subagent keeps a skill's disallowed tools for its whole run, so a
+    skill loaded mid-implementation must leave Edit and Write in place."""
+    root = tmp_path / "skills"
+    root.mkdir()
+    _write_skill(root, "standards", "", "Read every rule.\n")
+    _write_skill(root, "reference", "disallowed-tools: NotebookEdit\n", "Load a doc.\n")
+    _write_skill(root, "report", "disallowed-tools: Edit, NotebookEdit\n", "File it.\n")
+    _write_skill(root, "doctor", "disallowed-tools:\n  - Write\n", "Install it.\n")
+    monkeypatch.setattr(check_standards, "SKILLS_DIR", root)
+    errors: list[str] = []
+    check_standards.check_mid_run_skills_keep_edit(errors)
+    assert len(errors) == 2
+    assert errors[0].startswith("skills/doctor/SKILL.md: disallowed-tools removes Write")
+    assert errors[1].startswith("skills/report/SKILL.md: disallowed-tools removes Edit")

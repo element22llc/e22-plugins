@@ -83,6 +83,11 @@ Complements ``check_plugin.py`` (frontmatter/links/placeholders hygiene) with th
     stopped (an idle auto compaction, #1023) or never run still loads skills, so
     the door that starts the work is where missing rules get noticed.
 
+17. ``MID_RUN_SKILLS`` - skills a rule or a writing skill sends the model to
+    while edits are still to come - declare no ``Edit`` or ``Write`` in
+    ``disallowed-tools``. A subagent keeps a skill's disallowed tools for its
+    whole run, so loading one strands the work it was implementing (#1079).
+
 Usage::
 
     uv run python scripts/check_standards.py
@@ -2019,6 +2024,29 @@ def check_front_doors_load_rules(errors: list[str]) -> None:
             )
 
 
+# --- check 17: skills loaded mid-run keep Edit and Write ---
+
+MID_RUN_SKILLS = {
+    "standards": "every inline front door and each queue/drive worker loads it first",
+    "reference": "rules name /steer:reference <topic> for a session mid-implementation",
+    "report": "rule 00 files a steer defect even when the work carries on",
+    "doctor": "init and build run it, then keep writing the scaffold and spec",
+}
+
+
+def check_mid_run_skills_keep_edit(errors: list[str]) -> None:
+    for name, why in sorted(MID_RUN_SKILLS.items()):
+        fm, _ = parse_frontmatter((SKILLS_DIR / name / "SKILL.md").read_text(encoding="utf-8"))
+        value = (fm or {}).get("disallowed-tools") or ""
+        listed = value if isinstance(value, list) else str(value).split(",")
+        blocked = {str(t).strip() for t in listed}
+        for tool in sorted(blocked & {"Edit", "Write"}):
+            errors.append(
+                f"skills/{name}/SKILL.md: disallowed-tools removes {tool}, but {why} - "
+                f"a subagent loses it for the rest of its run (#1079)"
+            )
+
+
 def run_checks(errors: list[str]) -> None:
     reg = load_registry(errors)
     skills = skill_names()
@@ -2051,6 +2079,7 @@ def run_checks(errors: list[str]) -> None:
     check_skills_only_fallback(errors)
     check_fenced_shell_globs(errors)
     check_front_doors_load_rules(errors)
+    check_mid_run_skills_keep_edit(errors)
 
 
 def main() -> int:

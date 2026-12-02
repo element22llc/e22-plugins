@@ -429,8 +429,8 @@ skill - upstream clears `disallowed-tools` at your next message, so across a
 multi-turn run it is a limit the skill keeps in prose:
 
 - **Tier 1 (read-only)** skills do not modify a file that already exists in the
-  repo: they all set `disallowed-tools: Edit, NotebookEdit, EnterWorktree` - e.g.
-  `audit`, `next`, `standards`. Read-only is scoped to **tracked repo content**, not
+  repo: most set `disallowed-tools: Edit, NotebookEdit, EnterWorktree` - e.g.
+  `audit`, `next`. Read-only is scoped to **tracked repo content**, not
   to side effects generally: the `doctor` skill is Tier 1 and still offers, on an
   explicit yes, to **install toolchain software on the machine** (`brew install mise`, then the runtimes mise manages) - the largest
   real-world side effect any Tier-1 skill has. Its boundary stops there: `git` and
@@ -438,19 +438,22 @@ multi-turn run it is a limit the skill keeps in prose:
 - **Tier 2 (side-effecting)** skills may edit, commit, push their work branch,
   and open the PR - but never merge it or commit to `main` outside solo-trunk.
 
-A skill's tier is not a separate label - it is readable straight from its
-frontmatter: a Tier 1 skill carries `disallowed-tools: Edit, NotebookEdit,
-EnterWorktree` (`audit`, `next`, `standards`, `doctor`, `explain`, `help`,
-`reference`, `report`, `status`, `weekly-update`), a Tier 2 skill carries no such line. `Write` splits Tier 1 rather than defining it: `standards`,
-`doctor`, `reference` and `weekly-update` disallow it too, while `audit`, `next`, `explain`, `help`,
-`status` and `report` keep it for writes bound in prose - a temp path in every
-case except `audit`, which may additionally write a confirmed
-`/spec/AUDIT-REPORT.md` or `DRIFT-REPORT.md`.
+A Tier 1 skill usually carries `disallowed-tools: Edit, NotebookEdit,
+EnterWorktree` (`audit`, `next`, `explain`, `help`, `status`, `weekly-update`); a
+Tier 2 skill carries no such line. The exception is a Tier 1 skill the model
+loads **mid-run**, with edits still to come - `standards`, `reference`, `report`
+and `doctor`: a rule or a writing skill sends it there, and a subagent keeps a
+skill's disallowed tools for its whole run, so one of these would strand the work
+it interrupted. They carry no line and hold read-only in prose. `Write` splits
+the rest of Tier 1 rather than defining it: `weekly-update` disallows it too,
+while `audit`, `next`, `explain`, `help` and `status` keep it for writes bound in
+prose - a temp path in every case except `audit`, which may additionally write a
+confirmed `/spec/AUDIT-REPORT.md` or `DRIFT-REPORT.md`.
 
 Where `Write` is kept it is bound *in prose* instead - to a temp-dir Artifact
 file (an HTML page or a Dashboard dataset; a Doc writes none), the scrubbed issue body `report` builds, or an explicitly confirmed report
 file. None of those skills modifies existing repo content - `Edit` is disallowed for the
-invoking turn, and the boundary across the run is one the skill keeps; the one
+invoking turn (in prose only for `report`), and the boundary across the run is one the skill keeps; the one
 deletion any of them performs is `report` clearing its
 own git-ignored `.claude/steer-faults.*` scratch, so the real boundary is nothing
 **tracked**. `explain` additionally disallows `Bash`. See the
