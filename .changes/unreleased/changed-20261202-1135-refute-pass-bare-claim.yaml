@@ -1,0 +1,17 @@
+kind: Changed
+time: 2026-12-02T11:35:00.000000-05:00
+custom:
+  Slug: refute-pass-bare-claim
+body: |
+  - **Changed: the refute pass gets the bare claim and must show the failure
+    to confirm it.** Across every traced review, the verifier confirmed all ten
+    high findings it saw and refuted none, while the same reviewer was seen to
+    err (#1032). The verifier now gets each finding as `path:line` plus what
+    goes wrong, without the reviewer's reason it blocks, which anchored it to
+    agree. A confirmation must name a concrete failing input or the path
+    through the code that reaches the wrong result; one with neither counts as
+    unsure, which stays high, marked unconfirmed, and goes to the human
+    reviewer instead of the fix loop. `steer-pr-reviewer` now writes every
+    finding with what goes wrong apart from why it blocks, so the caller has a
+    claim to pass on. Applies to the `/steer:work` code gate and
+    `/steer:work review`.

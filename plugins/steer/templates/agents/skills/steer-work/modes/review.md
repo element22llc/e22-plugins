@@ -144,7 +144,8 @@ diff. Ask it to return a compact **card**:
 Then run the refute pass (`REVIEW-LOOP.md` section 4): every PR whose card
 from this step carries a high finding not already through a refute pass gets
 one fresh `steer-pr-reviewer` verifier for all of them, given the same file
-paths, the whole batch in one message. A recalled card is never verified again.
+paths and each finding as its bare claim (`path:line` and what goes wrong,
+without the reason it blocks), the whole batch in one message. A recalled card is never verified again.
 A refuted finding leaves the card; an unsure one stays, marked unconfirmed.
 
 **Store every new card before Step 4 asks anything** - the session can end

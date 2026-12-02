@@ -41,7 +41,7 @@ The loop degrades into theater without all three.
    fresh general reviewer subagent - not "re-read your own work." section 3 says what
    else the code gate may add, and why `steer-reviewer` cannot do the plan gate.
    The refute pass (section 4) is independent too: the verifier gets the
-   finding, never the reviewer's transcript.
+   bare claim, never the reviewer's reasoning or transcript.
 2. **Explicit rubric.** The reviewer scores against the **restated requirements**
    (what success means, spelled out) plus the **relevant steer rules** - not a
    vague "is this good?". A reviewer with no rubric emits generic feedback that
@@ -117,8 +117,9 @@ Give the reviewer four things, every time:
      a rule another level already proves. A denied-access test - refused, and
      nothing called - is never that (Security lens).
 
-  It returns severity-ranked findings with `path:line`, and **design questions**
-  apart: choices a reasonable reviewer would challenge, which the author answers
+  It returns severity-ranked findings, each with `path:line`, what goes wrong
+  and, apart from it, why it blocks or matters (the refute pass passes on the
+  first two alone), and **design questions** apart: choices a reasonable reviewer would challenge, which the author answers
   in the PR rather than necessarily changing. `finish` asks the author only the
   hard-to-reverse ones and records each other as `Default taken: <what>,
   because <why>` (`GATES.md` section 7). `/steer:work review` hands its
@@ -168,11 +169,14 @@ thinks should have run; run that one before the round closes.
 reviewers over-report by design, so high findings go to fresh verifiers
 (`steer-pr-reviewer`) - one
 per reviewer that raised any, all in one message. Give each its reviewer's
-high findings, the diff and the repo, and ask it to disprove each one: the
-guard that already handles the case, the test that already covers it, the
-reading of the requirement that makes it correct. It returns, per finding,
-**confirmed**, **refuted** with the evidence, or **unsure**. No high finding,
-no verifier.
+high findings as bare claims - `path:line` and what goes wrong, without the
+reviewer's reason it blocks, which anchors the verifier to agree - with the
+diff and the repo, and ask it to disprove each one: the guard that already
+handles the case, the test that already covers it, the reading of the
+requirement that makes it correct. It returns, per finding, **confirmed** with
+a concrete failing input or the path through the code that reaches the wrong
+result, **refuted** with the evidence, or **unsure**; a confirmation with
+neither counts as unsure. No high finding, no verifier.
 
 - **Confirmed** - the author fixes it.
 - **Refuted** - dropped; the gate's report line says how many. Each later

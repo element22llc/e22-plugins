@@ -55,7 +55,10 @@ A diff reviewer invoked **explicitly** by `/steer:work`: the per-PR reviewer in
 `review`, each specialist lens (database, UI, security) in the code gate, and
 every refute-pass verifier. It scores one diff against the
 [`REVIEW-LOOP.md`](https://github.com/element22llc/e22-plugins/blob/main/plugins/steer/templates/reference/REVIEW-LOOP.md)
-section 4 rubric and returns the card the caller asked for.
+section 4 rubric and returns the card the caller asked for. As a verifier it
+gets each finding as a bare claim, without the reviewer's reason it blocks, and
+confirms one only with a concrete failing input or a path through the code;
+anything less is `unsure`.
 
 | Field | Value |
 | :---- | :---- |

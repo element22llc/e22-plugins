@@ -225,7 +225,9 @@ given - `/steer:work review #12` for one PR) and does the reviewer's legwork in 
    the diff first and returning a seven-line card: what it does, change class, tests and contract
    coverage, drift flags, findings with `path:line`, design questions for the
    author, a suggested verdict. A fresh verifier then tries to refute each
-   card's high findings: a refuted one leaves the card, an unsure one stays
+   card's high findings, given only the claim (`path:line` and what goes
+   wrong), not the reviewer's reason it blocks: a refuted one leaves the card;
+   one it cannot back with a failing input or a path through the code stays
    marked unconfirmed. Each card is stored in `spec/.work/reviews/` before you
    are asked, so a session that ends first loses nothing - only in a repo that
    git-ignores that directory, as the scaffold does; elsewhere nothing is
