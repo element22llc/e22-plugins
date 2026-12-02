@@ -108,7 +108,7 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
-### [Unreleased] - the infra README rescans deployed images at the registry
+### v7.32.0 - the infra README rescans deployed images at the registry
 
 - **What & why:** `ci:image` scans an image once, when it is built, so a CVE
   published while it runs went unseen. The scaffold's `infra/README.md` gained
@@ -138,7 +138,7 @@ Name the file and say what to carry forward.
 
   **No history entry is earned.**
 
-### [Unreleased] - `ci:image` scans each built image for HIGH/CRITICAL CVEs
+### v7.32.0 - `ci:image` scans each built image for HIGH/CRITICAL CVEs
 
 - **What & why:** `ci:image` only built images, and `ci:security` reads
   lockfiles, so nothing scanned the base image's OS packages or the tools it

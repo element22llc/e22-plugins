@@ -3,6 +3,53 @@
 All notable changes to the `e22-plugins` marketplace. Each plugin is versioned
 in its own `.claude-plugin/plugin.json`; this file records what changed and when.
 
+## 7.32.0
+
+- **Security: `ci:image` now scans each image it builds for HIGH/CRITICAL
+  CVEs that have a fix.** `ci:security` reads lockfiles only, so the base
+  image's OS packages and the tools it bundles (npm, pip) went unscanned, and
+  that is where most of a deployed image's CVEs sit. The stage runs
+  `trivy image` on every `apps/*/Dockerfile` build, by image ID, with
+  `ci:security`'s threshold and `.trivyignore.yaml` waivers; a scan that
+  fails to run is reported as such, never as a finding. Both Dockerfile
+  templates' runtime stages now apply Debian's security updates, which
+  official base images trail, and delete what never runs in production
+  (npm, npx and Node's C headers, or pip), which keeps that scan green.
+  `/steer:setup sync` brings an existing repo across through a MIGRATIONS
+  entry.
+
+- **Changed: `Dockerfile.node` moves from `node:24-slim` to `node:26-slim`.**
+  Node 26 has been Active LTS since 2026-10-28; Node 24 is in Maintenance
+  and its slim image is still on Debian 12. Node 25+ ships no corepack, so
+  the build stage copies pnpm from the official `ghcr.io/pnpm/pnpm:12` image,
+  and pnpm switches itself to the root `packageManager` version. An existing
+  repo's `FROM` is left alone: a runtime upgrade is the product's decision.
+
+- **Security: deployed images are rescanned at the registry.** `ci:image`
+  scans an image once, when it is built, so a CVE published while it runs
+  went unseen. The scaffold's `infra/README.md` gains a Vulnerability
+  scanning section: ECR enhanced scanning (Amazon Inspector) on continuous
+  scan, HIGH/CRITICAL findings routed to alerting through EventBridge, and
+  a finding means rebuild and redeploy. It sets the monitoring window
+  explicitly: Inspector's default for a newly activated account stops
+  rescanning an image 7 days after push unless ECS or EKS reports it in use,
+  then closes its findings, so a running image reads as clean. The infra
+  stack rule names the practice, and the productionization record gains a
+  "Deployed image rescan" row. `/steer:setup sync` proposes the section to
+  an existing infra README through a MIGRATIONS entry.
+
+- **Fixed: a skill loaded mid-run no longer takes Edit and Write away from the
+  work it interrupted** (#1079). `/steer:work queue` and `drive` workers
+  returned "blocked" after their first edit was denied: a subagent kept a
+  skill's `disallowed-tools` for its whole run. The rules send any implementing
+  session to `/steer:reference`, `/steer:report` and `/steer:setup doctor`
+  mid-run, `init` and `build` run `doctor` before they keep writing, and
+  `/steer:roadmap from-gap` runs `/steer:audit spec` before it edits intents
+  (#1082). Those four now withhold neither Edit nor Write and hold their
+  read-only limit in prose, as `/steer:standards` has since 7.31.0. A new `check_standards.py`
+  check keeps Edit and Write available on all five.
+
+
 ## 7.31.0
 
 - **Changed: the Testing rule asks what a test is worth, not only whether one
