@@ -28,7 +28,11 @@ so in the report.
    module of the same repo only to assert it was called, a rule proven at
    several levels, a test file for a pass-through layer that proves more than
    its denied-access path - propose removal (`/steer:reference conventions` ->
-   What earns a test).
+   What earns a test). And a **global coverage floor** - a percentage the whole
+   repo or a whole package must reach (`thresholds` in a Vitest config,
+   `coverageThreshold`, `fail_under`, `--cov-fail-under`): coverage is a report
+   gated on changed lines only, so propose removing it, or the ADR that keeps
+   it. A floor an ADR already records is reported as kept, not as a finding.
 7. **Toolchain & dependency health** - outdated dependencies; missing or drifted
    lockfiles (`mise.lock`, `pnpm-lock.yaml`, `uv.lock`, `.terraform.lock.hcl`);
    unpinned toolchain versions. On a GitHub-tracked repo, also note if `main`
