@@ -233,8 +233,10 @@ is visible rather than silent.
    `.github/workflows/` - for `thresholds`, `coverageThreshold`, `fail_under`
    and `--cov-fail-under`. A hit that sets a percentage for the whole repo or a
    whole package adds a `coverage-floor` row with its `path:line`; no hit, no
-   row. `diff-cover --fail-under` is the changed-line gate, not a floor. A floor
-   an ADR under `spec/decisions/` records reads `kept (ADR <n>)` with no action.
+   row. The row is a finding, not a capability: it has no `CAPABILITIES.md`
+   entry and `found` is its only status. `diff-cover --fail-under` is the
+   changed-line gate, not a floor. A floor one of the repo's ADRs records reads
+   `kept (ADR <n>)` with no action.
    Removing a threshold changes behavior, so it is the dev's edit, never this
    skill's (Guardrails).
 

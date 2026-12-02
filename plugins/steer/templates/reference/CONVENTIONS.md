@@ -919,8 +919,8 @@ One coverage tool per language, emitting a standard report:
   push would wedge `main`, so the push run is skipped there.
 
 **No global floor.** A percentage the whole repo or a whole package must reach
-- `thresholds` in a Vitest config, Jest's `coverageThreshold`, coverage.py's
-`fail_under`, pytest-cov's `--cov-fail-under` - turns the signal into a target.
+(`thresholds` in a Vitest config, Jest's `coverageThreshold`, coverage.py's
+`fail_under`, pytest-cov's `--cov-fail-under`) turns the signal into a target.
 An agent that loops until its checks are green reaches the number with whatever
 test moves it, and a floor set just under today's figure makes every new line
 owe one. `/steer:audit code` and `/steer:setup sync` report a floor they find
