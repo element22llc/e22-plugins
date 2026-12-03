@@ -50,11 +50,20 @@ product is NOT") and current known gaps users will hit.]
 
 [Symptom -> likely cause -> what to do. Add entries as real issues recur.]
 
-## Operational runbook (dev-facing)
+## Operational runbooks (dev-facing)
 
-[Only once deployed: how to check health, restart, roll back, where logs and
-alerts live, backup/restore. Keep it honest - delete this section while the
-product is local-only.]
+[Only once deployed - delete this section while the product is local-only.
+This is the **index of every runbook**, wherever it lives: one runbook per
+operation (release, rollback, restore, secret rotation, ...) in
+`spec/app/runbooks/<slug>.md`, from the bundled runbook template. A runbook
+that belongs beside its code (an `infra/README.md` section) stays there and is
+linked here. One line per runbook: operation, link, when to use it.]
+
+| Operation | Runbook | When |
+|---|---|---|
+| | | |
+
+[Where logs and alerts live: ...]
 
 ### Environments
 

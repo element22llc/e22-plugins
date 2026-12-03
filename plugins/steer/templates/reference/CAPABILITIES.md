@@ -165,7 +165,7 @@ and **Repair**.
   `${CLAUDE_PLUGIN_ROOT}/templates/spec/app-docs.md`, resolving placeholders and
   seeding the usage / roles / limitations sections from what the spine already
   knows (`vision.md`, `users.md`, `glossary.md`). A **stub is fine** where the
-  product isn't operable yet - keep it honest: omit the operational runbook while
+  product isn't operable yet - keep it honest: omit the operational runbooks while
   local-only, per the template's own guidance. Additive: never overwrite an
   existing guide.
 - **Verbatim:** no
