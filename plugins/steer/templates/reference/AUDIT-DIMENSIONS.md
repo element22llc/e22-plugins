@@ -65,9 +65,9 @@ so in the report.
    `apps/*` directory or `compose.yaml` service absent from the containers view,
    an environment in `policy/delivery.yml` absent from Deployment, a table or
    model in the schema with no entity in Data model, an outbound SDK or API
-   client in the dependencies with no external party in Data flow; a required
-   section still holding the template's placeholder blocks, or missing where its
-   `N/A - <reason>` no longer holds (`/steer:reference architecture-diagrams`);
+   client in the dependencies with no external party in Data flow; the file or
+   one of its four section headings absent; a required section still holding
+   the template's example blocks, or an `N/A - <reason>` that no longer holds (`/steer:reference architecture-diagrams`);
    `mise.toml` missing the
    entry points a contributor needs **for its profile** - the core scaffold's are
    `dev:setup` (idempotent env bootstrap) plus the `docker:*` / `db:*` pairs, an

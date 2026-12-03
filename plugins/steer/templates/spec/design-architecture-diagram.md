@@ -60,18 +60,18 @@ stores and sends nothing, replace the block with one line:
 
 ```mermaid
 flowchart LR
-    subgraph device[Zone: user device]
+    subgraph device["Zone: user device"]
         browser["Browser"]
     end
 
-    subgraph ours[Zone: our cloud account]
+    subgraph ours["Zone: our cloud account"]
         app["Web app / API<br/>apps/web"]
         db[("Primary datastore")]
     end
 
-    subgraph third[Zone: third parties]
-        idp["Auth provider"]
-        mail["Email service"]
+    subgraph third["Zone: third parties"]
+        idp["e.g. auth provider"]
+        mail["e.g. email service"]
     end
 
     browser -- "[Credentials, PII]" --> app
@@ -94,12 +94,12 @@ flowchart LR
     ci["CI<br/>GitHub Actions"]
     registry[("Image registry")]
 
-    subgraph nonprod[Environment: non-prod]
+    subgraph nonprod["Environment: non-prod"]
         np_app["apps/web<br/>(e.g. container service)"]
         np_db[("PostgreSQL")]
     end
 
-    subgraph prod[Environment: prod]
+    subgraph prod["Environment: prod"]
         p_app["apps/web"]
         p_db[("PostgreSQL")]
     end
