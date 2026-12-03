@@ -7,7 +7,7 @@ while the subcommands below read an issue and deliver it.
 !!! info "When to use"
     Use to start, resume, check, or finish a specific issue.
 
-**Argument hint:** `[start | resume | status | finish | queue | drive | debug | spike [<question>] | qa | promote | tidy | review | walkthrough <feature> | issues <mode>] [--reviewed | --hotfix] [#issue ...]`
+**Argument hint:** `[start | resume | status | finish | queue | drive | debug | spike [<question>] | qa | promote | tidy | review | walkthrough <feature> | issues <mode>] [--reviewed | --hotfix | --handoff] [#issue ...]`
 
 !!! tip "Review gates - `finish` and `--reviewed`"
     `finish` runs an independent code gate on every non-Trivial change (a
@@ -65,6 +65,19 @@ while the subcommands below read an issue and deliver it.
     out, a **mandatory follow-up** backfills the issue, the spec/ADR, puts the
     incident's root cause on the [enforcement ladder](#learnings-enforcement-first),
     and writes a `/spec/history/` entry: Definition of Done is *deferred, never waived*.
+
+!!! note "`--handoff` - one pass, then hand over"
+    Add `--handoff` (or say "I'll take it from here") when someone will pick
+    the work up afterwards. `finish` then runs each fix loop once instead of to
+    convergence: the local gates once, with only mechanical autofixes
+    (formatter, `lint --fix`) and a re-run to record what is left; one
+    code-gate round whose findings are listed, not fixed; pre-flight and the
+    drift check as reports, with no base merged in. The PR always opens as a
+    **draft** and CI is not watched. Its *Notes for the reviewer* open with a
+    `Handed over - not verified` list, and the issue stays `in-progress`. The
+    Definition of Done is not waived - its open items pass to whoever takes
+    over, and a later `finish #N` without the flag runs the full loops.
+    Refused with `--hotfix`, in solo-trunk, and by `queue` and `drive`.
 
 ## End-to-end flow
 
@@ -181,7 +194,7 @@ verifies the branches when you come back. Subagents stay the default.
 
 It ends with one table of issue -> PR or blocker, and points at
 `/steer:work review --mine` for any draft whose notes you deferred. **The orchestrator never merges
-or readies a PR.** `--reviewed` carries over to every worker; `--hotfix` is refused.
+or readies a PR.** `--reviewed` carries over to every worker; `--hotfix` and `--handoff` are refused.
 
 ## Autonomous cycle - `/steer:work drive`
 

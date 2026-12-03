@@ -15,7 +15,7 @@ an issue, or touches real secrets - in any run, attended or not.
 
 `drive [--max N] [--label <name>]` - `--max` caps new issues per cycle (default
 3); `--label` narrows issue pickup to that label. `--reviewed` carries into each
-worker as in `queue`; `--hotfix` is refused.
+worker as in `queue`; `--hotfix` and `--handoff` are refused.
 
 ## Preconditions
 

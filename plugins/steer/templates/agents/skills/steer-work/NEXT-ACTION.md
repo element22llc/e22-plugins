@@ -25,6 +25,7 @@ without redefining the subcommands in `SKILL.md`:
 | PR open, diff touches UI paths, `qa` not run this branch | Recommended | Drive the changed flows in a browser before review - `/steer-work qa #N` (opt-in, never auto-run) |
 | Draft PR open, in `validate`, held only by reviewer notes the author deferred or was not here for | Human decision required | Its author answers them when ready - `/steer-work finish #N` asks them, then readies it (a draft's skipped checks are not green) |
 | Draft PR open, in `validate`, held by an open high finding, a drift flag or a question awaiting its owner | Human decision required | Name the hold: `/steer-work resume #N` for the finding, the reviewer for a drift flag, the owner for the question - never ready it |
+| Draft PR open, issue `in-progress`, handed over (`--handoff`) | Human decision required | Whoever takes over works the PR's *Handed over - not verified* list - `/steer-work finish #N` runs the full loops |
 | Ready PR, CI running | Blocking now | Watch to conclusion - `gh pr checks --watch` (detached: the harness `/loop` over `gh pr checks`) |
 | Ready PR, CI red | Blocking now | `/steer-work resume #N` - reproduce and fix locally until the local gates are green, then push once and re-watch |
 | PR open on a feature whose intent is still `draft` | Human decision required | The PO approves the intent before the merge - `/steer-spec approve <id>` (offers the gate prompt); the intent's `Status:`, not the PR's *PO acceptance* box, says when it is done |

@@ -53,7 +53,8 @@ The loop degrades into theater without all three.
    while the count **strictly drops** from the round before: the same count or
    more means the fixes are churning or regressing, and another round makes it
    worse. Round 2 always runs after a round 1 with findings, and the loop never
-   exceeds **4 rounds**.
+   exceeds **4 rounds**. The one exception is `/steer:work --handoff`: round 1
+   only, its findings listed unfixed for the person taking the work over.
 
 ## 3. The two gates are different jobs
 

@@ -90,7 +90,9 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
 - **`status #N`** - **read-only**: report state, claimant, branch, PR, blockers,
   spec readiness, outstanding validation, and any marker a closed issue still
   holds. Mutates nothing.
-- **`finish #N`** - run the required validation **locally, before any push**:
+- **`finish #N`** - with `--handoff`, read [`handoff.md`](handoff.md) first:
+  it runs each loop below once and leaves a draft. Otherwise run the required
+  validation **locally, before any push**:
   the fullest gate `mise tasks` lists (`mise run ci`, else `mise run check`,
   else the repo's lint, typecheck and test tasks), fixed until green. **CI is
   the confirming run, not the iteration loop** - every push to a ready PR re-runs

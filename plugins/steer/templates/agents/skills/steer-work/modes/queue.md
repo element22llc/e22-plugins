@@ -21,7 +21,9 @@ non-Trivial issue gets the independent plan gate by default: nobody watches
 each issue start, so a misread issue would otherwise cost a full
 implementation and code gate before anyone saw it. `--reviewed` adds the human
 plan sign-off on top, issue by issue. `--hotfix` is refused: an incident is one
-issue, `/steer-work --hotfix #N`. A list of one is `start #N`.
+issue, `/steer-work --hotfix #N`. `--handoff` is refused: a worker has no one
+to hand over to, so hand over one issue at a time with `finish #N --handoff`.
+A list of one is `start #N`.
 
 ## Step 1 - triage from metadata, before any worker
 

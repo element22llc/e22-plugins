@@ -107,6 +107,9 @@ fixtures:
   - ask: "carts with 3 of an item are charged for 1 - find the root cause"
     skill: work
     signals: ["root cause"]
+  - ask: "make total() honour the quantity, one pass then open the PR - I'll take it from here"
+    skill: work
+    signals: ["I'll take it from here", "one pass"]
   - ask: "spike whether the export library can stream 1M rows before we pick it"
     skill: work
     signals: ["spike"]
