@@ -58,7 +58,6 @@ marker-set)
 managed-replace)
 	[ $# -eq 1 ] || die 2 "managed-replace <n> <block-file>"
 	BLOCK="$1"
-	[ -f "${BLOCK}" ] || die 2 "no such block file: ${BLOCK}"
 	;;
 *) die 2 "unknown op: ${OP}" ;;
 esac
@@ -66,6 +65,13 @@ esac
 
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/steer-issue-body.XXXXXX")"
 trap 'rm -rf "${TMP}"' EXIT
+
+# Read the block exactly once: /dev/stdin, a pipe or <(...) yields its bytes
+# to the first reader only, and the block is read several times below.
+if [ "${OP}" = managed-replace ]; then
+	cat -- "${BLOCK}" >"${TMP}/block" || die 2 "cannot read block file: ${BLOCK}"
+	BLOCK="${TMP}/block"
+fi
 
 fetch() { # <out>
 	if [ -n "${IN}" ]; then
