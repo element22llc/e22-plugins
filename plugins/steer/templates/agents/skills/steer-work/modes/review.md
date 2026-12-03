@@ -252,6 +252,9 @@ ones that are yours:
   unanswered in it, as `finish` does (`subcommands.md` -> Ask the author), then
   run it and watch CI; a draft's skipped checks never counted as green. A note
   answered `Decide later` keeps that PR a draft.
+- **Draft handed over** (its notes open with `Handed over - not verified`) -
+  not complete: never ready it here; `/steer-work finish #<issue>` takes it
+  over.
 - **CI red or conflicting** - `/steer-work resume #<issue>` fixes it on its
   branch.
 - **Stacked, independent** - rebase onto the default branch and retarget

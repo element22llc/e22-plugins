@@ -220,7 +220,7 @@ PRs cannot be atomic (`/steer-reference polyrepo`).
 
 **Closure reason - not the mere fact of closure - decides the terminal state**
 (`ISSUE-WORKFLOW.md` -> Completion rules and crosswalk). PR open, local
-gates green -> `validate`, never `done`; solo-trunk has no PR, its closing trunk
+gates green -> `validate`, never `done` (a `--handoff` pass stays `in-progress`); solo-trunk has no PR, its closing trunk
 commit is the delivery. Closed `completed` (delivered **and** acceptance
 accepted) -> `done`. Closed `rejected` / `duplicate` / `obsolete` /
 `not-planned` / `superseded` -> **`cancelled`**, never `done`, with a

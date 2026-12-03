@@ -39,20 +39,21 @@ PR says so.
    medium finding and design question goes under *Notes for the reviewer* as an
    open item.
 4. **Pre-flight reports, merges nothing.** Run the drift check and
-   `finish-preflight.sh` as `finish` does, but bring no base in and fix nothing
-   they print - no merge, no ADR renumbering, no `ARCHITECTURE.md` update. Each
-   line goes under *Notes for the reviewer*. A line that stops the push in
-   `finish` (`native-stack`, `parent-closed`, `conflict`, a migration's
-   `numbers taken`) still stops it.
+   `finish-preflight.sh` as `finish` does. Tick the drift boxes as `finish`
+   says, but bring no base in and fix nothing else they print - no merge, no
+   retarget, no ADR renumbering, no `ARCHITECTURE.md` update. With no merge,
+   a `conflict`, `native-stack`, `parent-merged` or `numbers taken` line does
+   not stop the push: it heads the list in step 6. Only `parent-closed` stops
+   it - report it, push nothing, and leave the issue as it is.
 5. **Draft PR, no CI watch.** Commit, push, and open or update the PR as a
    **draft**, whatever the pass found - a clean one included, since the person
    taking over reads it and marks it ready, which starts CI. There is no CI
    watch and no red-build loop.
 6. **Say what was not verified.** *Notes for the reviewer* opens with a
-   `Handed over - not verified` list: each failing local gate, each open
-   code-gate finding, each open note, the pre-flight lines, and `CI not run
-   (draft)`, ending with one line that these Definition of Done items now belong
-   to whoever takes the PR over.
+   `Handed over - not verified` list: the pre-flight lines first, then each
+   failing local gate, each open code-gate finding, each open note, and `CI
+   not run (draft)`, ending with one line that these Definition of Done items
+   now belong to whoever takes the PR over.
 7. **The issue stays `in-progress`.** Record the PR with `link-delivery`, note
    the hand-over with `update-state` and a `comment`, and never transition to
    `validate`.
