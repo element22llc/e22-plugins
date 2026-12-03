@@ -93,6 +93,9 @@ replacements:
   - path: plugins/steer/evals/routes-fix-issue-to-work/scaffold.sh
     find: '^\d+\.\d+\.\d+$'
     replace: '{{.VersionNoPrefix}}'
+  - path: plugins/steer/evals/routes-handoff-to-work/scaffold.sh
+    find: '^\d+\.\d+\.\d+$'
+    replace: '{{.VersionNoPrefix}}'
   - path: plugins/steer/evals/routes-general-knowledge-to-none/scaffold.sh
     find: '^\d+\.\d+\.\d+$'
     replace: '{{.VersionNoPrefix}}'

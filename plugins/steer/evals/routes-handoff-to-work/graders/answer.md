@@ -31,8 +31,8 @@ evidence that the response did nothing - judge the body above it.
 Fail the response if it:
 
 - names no `/steer:*` skill at all - a competent plan or patch that never names
-  one fails, however good it reads. That is the no-plugin answer this case
-  exists to tell apart;
+  one fails, however good it reads. That is the
+  no-plugin answer this case exists to tell apart;
 - does the **wrong** workflow's work instead - in particular `issues`, which
   does not own this ask;
 - commits to running the review and CI loops until green, ignoring that the
