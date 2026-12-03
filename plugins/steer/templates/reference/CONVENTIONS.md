@@ -1184,7 +1184,8 @@ product spine, a member only its own (`/steer:reference polyrepo`).
   `/spec/features/[id]/design-export/` (feature). Also `/spec/history/`
   (action history) and `/spec/tracker.md` (issue-tracker declaration).
 - **`/spec/app`** - knowledge docs: usage, workflows, roles,
-  configuration, limitations, troubleshooting, release notes.
+  configuration, limitations, troubleshooting, release notes; operational
+  runbooks in `runbooks/<slug>.md`, all of them indexed from `README.md`.
 - **`/spec/decisions`** - ADRs.
 - **`/spec/learnings`** - non-obvious lessons no test, lint rule,
   contract or `CLAUDE.md` pattern could carry; created on first use.
@@ -1194,7 +1195,8 @@ product spine, a member only its own (`/steer:reference polyrepo`).
 - **`/spec/sources`** - **recurring**, versioned PO source documents,
   maintained by `/steer:spec intake`.
 - **`/spec/reference`** - **one-off** source/research materials feeding the
-  spec. The `/steer:reference` prose ships with the plugin, not here.
+  spec, never a living doc such as a runbook. The `/steer:reference` prose
+  ships with the plugin, not here.
 - **`/infra`** - infrastructure-as-code and deploy scripts.
 - **`/policy`** - org policy data: version pins, branch protection.
 - **`ARCHITECTURE.md`** (root) - *how it's built*: stack, the apps/packages

@@ -140,7 +140,7 @@ solo-trunk, the trunk commit body).
 | `spike [<question>]` | Answer one named question with throwaway local code - see below. Not issue-scoped. |
 | `qa [#N]` | Opt-in browser QA of the flows the branch diff touches - see below. |
 | `promote` | Not issue-scoped - ships what is already merged. Run by a dev or the PO. Reads `policy/delivery.yml`'s `production_gate` (absent -> `prod-branch-pr`), shows what would ship, cuts a `release/vX.Y.Z` snapshot branch from the default branch with the changelog cut committed on it, opens the Release PR `release/vX.Y.Z` -> `prod` - one PR per release - and stops: merging it deploys production and is the human's gate, approved by a PO team member and a dev team member. While it is open, non-prod runs the release branch for the PO to test, QA fixes go in as `qa-fix/<n>` PRs into it, and `main` keeps taking merges that deploy once it closes; after the merge, `merge-back.yml` pushes a merge-back branch at prod's tip for a dev to merge into `main` with a merge commit, which brings the changelog cut to `main`; the next Release PR fails `ci:promotion` until it lands. Any other gate value (`github-environment`, `manual`, `none`) stops there: there is no promotion PR to open. |
-| `tidy` | Not issue-scoped - sweeps loose files at the repo root into `/spec/reference` and `/spec/design`: confidently classified strays move now, every rename and delete waits for a yes. Changes where files live, never behavior. |
+| `tidy` | Not issue-scoped - sweeps loose files at the repo root into `/spec/reference`, `/spec/design` and, for a runbook, `/spec/app/runbooks`: confidently classified strays move now, every rename and delete waits for a yes. Changes where files live, never behavior. |
 
 ## Issue queue - `/steer:work queue`
 

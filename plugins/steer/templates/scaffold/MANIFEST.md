@@ -106,14 +106,17 @@ The product-level spec artifacts live with the other spec templates in
 | `spec/features/.gitkeep` | `spec/features/.gitkeep` | Bundled so the dir survives the first commit; `/steer:spec-scaffold` populates it. |
 | `spec/decisions/.gitkeep` | `spec/decisions/.gitkeep` | Bundled so the dir survives the first commit; `/steer:spec adr` populates it. |
 
-Eleven more `templates/spec/` templates also live there but are instantiated **on
+Twelve more `templates/spec/` templates also live there but are instantiated **on
 demand** by their skills - not copied at bootstrap - so they are not in this
 install map: `feature-intent.md` + `feature-contract.md` (`/steer:spec-scaffold`),
 `adr.md` (`/steer:spec adr`), `build-status.md` + `productionization.md`
 (`/steer:build`), `source-manifest.md` (`/steer:spec intake`),
 `history-entry.md` (every change that logs an action-history entry),
 `learning.md` (`/steer:work`, as `spec/learnings/<slug>.md` - no directory is
-pre-seeded), `spike.md` (`/steer:work spike`, as the git-ignored
+pre-seeded), `runbook.md` (any change that adds or alters a deployed
+operation, per the Living documentation routing, as
+`spec/app/runbooks/<slug>.md` - none until the product is deployed),
+`spike.md` (`/steer:work spike`, as the git-ignored
 `spikes/<slug>/SPIKE.md` - local only, never committed), and the two polyrepo
 markers (`/steer:setup init` / `/steer:setup adopt`) - `product.md` -> `spec/PRODUCT.md` for a
 **member** and `workspace.yml` -> `spec/workspace.yml` for the **workspace**. Their

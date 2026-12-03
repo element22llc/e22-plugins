@@ -67,7 +67,13 @@ so in the report.
    no code so its tasks are all `ws:`-prefixed with no `dev:setup` at all. Check
    against the profile, not the core list. Do **not** flag a missing `test` or `lint`
    task: per the Stack rule those live in `package.json` (Node) or the Python
-   toolchain, and a `mise` task only ever delegates to them.
+   toolchain, and a `mise` task only ever delegates to them. **Runbooks**, once
+   the repo has a deploy target (a deploy workflow or a live `infra/` tree):
+   the app guide's runbook index still a template placeholder; an index link
+   to a file that does not exist; a runbook-shaped doc (release, rollback,
+   restore, rotation steps) the index does not list - wherever it sits. One
+   filed under `/spec/reference/` is a finding even when indexed: propose
+   moving it to `spec/app/runbooks/` and updating the paths that cite it.
 10. **Comment noise** - comments that restate the code or narrate steps; banner
     and divider comments; commented-out code; task or history narration; doc
     comments on internals; rationale essays inline in `mise.toml`, `compose.yaml`,
