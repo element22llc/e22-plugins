@@ -187,9 +187,15 @@ It covers, in detail:
   `ARCHITECTURE.md`** - the "link, don't inline" contract keeps `ARCHITECTURE.md`
   narrative + tables, gives the diagram one canonical, renderable home, and keeps
   the two basenames distinct.
+- **The standard set** - the four sections every repo keeps (system context &
+  containers, data flow as a level-1 DFD with trust zones and data classes,
+  deployment, data model), when each becomes required, the `N/A - <reason>`
+  line for one that does not apply yet, the one-screen cap, and each section's
+  update trigger.
 - **Tier 1 - Mermaid (default, zero toolchain)** - which diagram types to use
-  (`flowchart`/C4-style context + `sequenceDiagram` for the request flow), and that
-  it renders natively in GitHub and the docs site with nothing to install.
+  (`flowchart`s for context, data flow and deployment, `erDiagram` for the data
+  model, an optional `sequenceDiagram` for a request flow), and that it renders
+  natively in GitHub and the docs site with nothing to install.
 - **Tier 2 - LikeC4 (opt-in)** - when a hand-drawn Mermaid diagram stops scaling:
   define a C4 model in `*.likec4`, get navigable views, and export Mermaid back into
   `architecture-diagram.md` so the two tiers compose. Includes the inert

@@ -1,0 +1,19 @@
+kind: Added
+time: 2026-12-03T12:00:00.000000-05:00
+custom:
+  Slug: standard-diagram-set
+body: |
+  - **Every repo keeps a standard set of four high-level diagrams.**
+    `spec/design/architecture-diagram.md` gains Data flow, Deployment and Data
+    model sections beside the containers view, so the diagrams clients ask for
+    are always in the repo. Data flow is a level-1 DFD: one subgraph per trust
+    zone, each arrow labelled with the class of data it carries (Public,
+    Internal, PII, Credentials, Payment), and an unconfirmed label kept in
+    brackets. A section that does not apply yet holds `N/A - <reason>`. The
+    `architecture-diagrams` reference gains the set, its one-screen cap and
+    each section's update trigger; the living-docs rule names deployment and
+    data model; the PR template asks for the diagram update; `/steer:audit
+    code` checks each section against `apps/*`, `compose.yaml`,
+    `policy/delivery.yml`, the schema and the outbound clients. Init, build
+    and adopt draw the sections that apply, and `/steer:setup sync` splices
+    the new sections into an existing diagram as open placeholders.

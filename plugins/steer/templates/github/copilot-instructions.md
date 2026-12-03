@@ -289,8 +289,8 @@ contradicts the repo, the repo wins.
 Translate what the conversation and the code reveal into the owning artifact
 **in the same change as the code**, never in a wrap-up pass: acceptance ->
 `intent.md` (scope changes need PO approval); behavior, data and API ->
-`contract.md`; usage and release notes -> the app guide; stack and data flow ->
-`ARCHITECTURE.md` and its diagram; visual identity -> `DESIGN.md`. Full routing table:
+`contract.md`; usage and release notes -> the app guide; stack, data flow,
+deployment and data model -> `ARCHITECTURE.md` and its diagrams; visual identity -> `DESIGN.md`. Full routing table:
 **`/steer:reference traceability`**.
 
 - A **notable event** - ratified decision, scope change, absorbed PO document,

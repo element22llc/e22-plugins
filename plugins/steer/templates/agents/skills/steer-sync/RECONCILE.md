@@ -65,7 +65,8 @@ is visible rather than silent.
    (`https://raw.githubusercontent.com/element22llc/e22-plugins/main/plugins/steer/templates/reference/SPEC-FRAMEWORK.md` -> "Template
    reconciliation") across the copied-in files this repo has -
    `PRODUCTIONIZATION.md`, each feature's `intent.md` / `contract.md`,
-   `tracker.md`, `app/README.md`, `design/source.md`, and the scaffold files
+   `tracker.md`, `app/README.md`, `design/source.md`,
+   `design/architecture-diagram.md`, and the scaffold files
    (`.github/workflows/ci.yml`, PR template, `mise.toml` tasks, ...): for each, run
    that convention's diff command and splice in only what's missing, additive-only
    (never overwrite, reorder, or delete a dev/PO-added row). The helper reports
@@ -82,6 +83,11 @@ is visible rather than silent.
    its `## Design system` section this way; splice the heading and its
    template lines as they are, and never fill, ask about or flag it
    (`/steer-reference design-sources`).
+   **A spliced diagram section is an open placeholder.** `design/architecture-diagram.md`
+   gains its Data flow, Deployment and Data model sections this way; splice each
+   with the template's example block and report it among the open items, for
+   the dev to draw or mark `N/A - <reason>`. Never draw it and never guess a data
+   class (`/steer-reference architecture-diagrams`).
    For the scaffold, follow the **copy-and-adapt, never clobber** discipline from
    the scaffold `MANIFEST.md`: diff and merge into existing files (CI, compose,
    config), adapt to the repo's real stack, and never touch working app code.

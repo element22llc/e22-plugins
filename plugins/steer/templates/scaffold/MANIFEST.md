@@ -98,7 +98,7 @@ The product-level spec artifacts live with the other spec templates in
 | `../spec/glossary.md` | `spec/glossary.md` | Shared vocabulary. |
 | `../spec/design-readme.md` | `spec/design/README.md` | What belongs in `spec/design/` - the design-export home, lifecycle, and brownfield notes. |
 | `../spec/design-source.md` | `spec/design/source.md` | Product-level design-source provenance (Greenfield only). |
-| `../spec/design-architecture-diagram.md` | `spec/design/architecture-diagram.md` | The living, global architecture diagram (Mermaid by default; opt-in LikeC4) that `ARCHITECTURE.md` links to. |
+| `../spec/design-architecture-diagram.md` | `spec/design/architecture-diagram.md` | The living, global architecture diagram set - containers, data flow, deployment, data model (Mermaid by default; opt-in LikeC4) - that `ARCHITECTURE.md` links to. |
 | `../spec/history-readme.md` | `spec/history/README.md` | **Action history** - the log's format doc: naming, immutability, and why the log is a directory. Entries are one file each at `spec/history/YYYY-MM-DD-HHMM-<slug>.md`, written on demand from `../spec/history-entry.md`; nothing is ever appended to a shared file, so concurrent PRs cannot conflict there. |
 | `../spec/tracker.md` | `spec/tracker.md` | Which issue tracker this product uses + reference conventions. |
 | `../spec/app-docs.md` | `spec/app/README.md` | **App knowledge docs** index - usage, roles, configuration, limitations, troubleshooting, release notes. |

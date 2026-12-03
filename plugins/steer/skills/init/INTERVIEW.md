@@ -51,4 +51,6 @@ guardrails.
    scaffold layout (every top-level directory and `apps/*` / `packages/*` entry), and the
    cross-cutting concerns from the ADRs just authored. Don't leave the
    placeholders; a stub `ARCHITECTURE.md` is the same drift the app guide
-   suffers when it's left unfilled.
+   suffers when it's left unfilled. Draw the sections of
+   `spec/design/architecture-diagram.md` the decided stack already settles and
+   mark the rest `N/A - <reason>` (`/steer:reference architecture-diagrams`).

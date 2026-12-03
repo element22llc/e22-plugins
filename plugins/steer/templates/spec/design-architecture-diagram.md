@@ -47,6 +47,84 @@ flowchart TD
     api --> ext
 ```
 
+## Data flow
+
+*Where data enters, where it is stored, and what leaves your perimeter - the
+diagram a client's security or privacy review asks for. Hand-authored on every
+tier. One subgraph per trust zone; label each arrow with the kind of data it
+carries (Public, Internal, PII, Credentials, Payment). A label you have not
+confirmed with the PO or dev stays in brackets. Update it in the PR that adds an
+external integration, a datastore, or a new kind of stored data. If this system
+stores and sends nothing, replace the block with one line:
+`N/A - <reason>`.*
+
+```mermaid
+flowchart LR
+    subgraph device[Zone: user device]
+        browser["Browser"]
+    end
+
+    subgraph ours[Zone: our cloud account]
+        app["Web app / API<br/>apps/web"]
+        db[("Primary datastore")]
+    end
+
+    subgraph third[Zone: third parties]
+        idp["Auth provider"]
+        mail["Email service"]
+    end
+
+    browser -- "[Credentials, PII]" --> app
+    app -- "[PII]" --> db
+    app -- "[Credentials]" --> idp
+    app -- "[PII: email address]" --> mail
+```
+
+## Deployment
+
+*Where each container runs in each environment, and how code reaches
+production. Hand-authored on every tier. Name the environments
+`policy/delivery.yml` declares; update this in the PR that changes an
+environment, a hosting service, or the promotion path. Until an environment
+exists, replace the block with one line: `N/A - <reason>`. Literal network
+topology is the separate D2 file (`/steer:reference architecture-diagrams`).*
+
+```mermaid
+flowchart LR
+    ci["CI<br/>GitHub Actions"]
+    registry[("Image registry")]
+
+    subgraph nonprod[Environment: non-prod]
+        np_app["apps/web<br/>(e.g. container service)"]
+        np_db[("PostgreSQL")]
+    end
+
+    subgraph prod[Environment: prod]
+        p_app["apps/web"]
+        p_db[("PostgreSQL")]
+    end
+
+    ci -- "merge to main" --> registry
+    registry --> np_app
+    registry -- "promotion" --> p_app
+    np_app --> np_db
+    p_app --> p_db
+```
+
+## Data model
+
+*The core domain entities and how they relate - names and relationships only,
+no columns. Hand-authored on every tier. Update it in the PR whose migration
+adds, removes or renames an entity. If this repo owns no persistent schema,
+replace the block with one line: `N/A - <reason>`.*
+
+```mermaid
+erDiagram
+    ORGANIZATION ||--o{ USER : "has"
+    USER ||--o{ PROJECT : "owns"
+    PROJECT ||--o{ ITEM : "contains"
+```
+
 ## Request -> response flow
 
 *The primary path through the layers (UI -> server -> services -> data). Replace with a

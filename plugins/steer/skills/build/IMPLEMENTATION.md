@@ -26,7 +26,9 @@ the PO-mode guardrails - which apply throughout everything below. Steps 8-10
    that establishes the stack and layout, so fill the root living docs in it**
    (Living-docs rule): populate `ARCHITECTURE.md` - the tech-stack table from
    `mise.toml` / `package.json` / `compose.yaml`, and the map from the real
-   layout (every top-level directory and every `apps/*` / `packages/*` entry) - and edit
+   layout (every top-level directory and every `apps/*` / `packages/*` entry) -
+   draw the sections of `spec/design/architecture-diagram.md` that apply, data
+   classes in brackets for the dev to confirm, and edit
    `apps/README.md` so it no longer claims the folder "starts empty" once a real
    app exists. These are doc upkeep applying a decision already made, not new
    decisions - no PO sign-off, and the PO never sees them (they're for the dev
