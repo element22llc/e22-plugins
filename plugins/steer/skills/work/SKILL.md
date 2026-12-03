@@ -6,10 +6,11 @@ when_to_use: >-
   change now. Several issues ("fix #12 and #15") run as a queue
   automatically, one after another. `--reviewed` adds a plan review gate for
   costly changes; `--hotfix` only for a real production incident ("prod is
-  down"), never ordinary urgent work. `debug` finds a bug's root cause before any fix
+  down"), never ordinary urgent work. `--handoff`: one pass, then a draft PR
+  ("I'll take it from here"). `debug` finds a bug's root cause before any fix
   ("why is this failing?"), diagnosis only when no fix is asked. `spike`
   answers a question with throwaway local code when the ask says "spike"
-  ("spike it") or the user accepts a spike steer offered, findings only, no
+  or the user accepts a spike steer offered, findings only, no
   issue. `qa` clicks
   through a UI change's flows in a real browser. Modes that take no issue:
   `promote` (ship main to production), `review` (clear the PR review queue,
@@ -18,7 +19,7 @@ when_to_use: >-
   fix your open PRs, review the queue, hand ready issues to subagents), `tidy` (clean up the repo root, organize stray documents
   and diagrams), `walkthrough` (record a demo video). `issues`: backlog work
   with no code this turn - capture, triage, decompose, a ranked board.
-argument-hint: "[start | resume | status | finish | queue | drive | debug | spike [<question>] | qa | promote | tidy | review | walkthrough <feature> | issues <mode>] [--reviewed | --hotfix] [#issue ...]"
+argument-hint: "[start | resume | status | finish | queue | drive | debug | spike [<question>] | qa | promote | tidy | review | walkthrough <feature> | issues <mode>] [--reviewed | --hotfix | --handoff] [#issue ...]"
 allowed-tools:
   - Bash(sh "${CLAUDE_PLUGIN_ROOT}/scripts/scan-spine-state.sh" *)
   - Bash(sh "${CLAUDE_PLUGIN_ROOT}/scripts/pr-assets.sh" *)
@@ -185,7 +186,7 @@ modes**; they differ only in the branch/PR ceremony.
 | **`start #N`** | Validate and **claim** the issue, branch + work marker (pr-flow), load linked specs, implement. |
 | **`resume #N`** | Rebuild context from the issue, recorded branch/PR and tree; continue from the real lifecycle state. |
 | **`status #N`** | **Read-only** execution state - claimant, branch, PR, blockers, validation. Mutates nothing. |
-| **`finish #N`** | Validate, code gate (non-Trivial), commit, push, PR (**ready** only on a clean gate - notes its author answered in-session count - CI watched; else a **draft**), -> `validate`, **stop**. Never `done` because a PR opened, never on a *skipped* check. |
+| **`finish #N`** | Validate, code gate (non-Trivial), commit, push, PR (**ready** only on a clean gate - notes its author answered in-session count - CI watched; else a **draft**), -> `validate`, **stop**. Never `done` because a PR opened, never on a *skipped* check. `--handoff`: one pass, a draft, no CI watch. |
 | **`queue #A #B ...`** | Several independent issues, one fresh worker each running `start` -> `finish`; ends at PRs. Automatic for two or more. -> [`modes/queue.md`](${CLAUDE_PLUGIN_ROOT}/skills/work/modes/queue.md) |
 | **`drive [--max N] [--label <l>]`** | One autonomous cycle: your PRs with change requests or red CI, then the review queue (cards only), then up to N ready issues, each to a fresh worker. Ends on `Drive: idle` or `Drive: work remains` for `/goal` or `/loop` to repeat. Never merges, approves or creates an issue. -> [`modes/drive.md`](${CLAUDE_PLUGIN_ROOT}/skills/work/modes/drive.md) |
 | **`debug [#N \| <symptom>]`** | Cause before fix; symptom only -> diagnosis only, not issue-scoped. Read `modes/debug.md` first. |
@@ -225,9 +226,14 @@ Two or more issues -> `queue` (Multiple issues).
   mandatory traceability follow-up. Relaxes ceremony, never the human gates.
   **Only** for an active incident on a confirmed-deployed production; else normal flow.
   -> procedure: [`modes/hotfix.md`](${CLAUDE_PLUGIN_ROOT}/skills/work/modes/hotfix.md)
+- **`--handoff`** - someone takes the work over: `finish` runs each fix loop
+  once and lists what is left, leaves the PR a draft with what was not
+  verified, and the issue `in-progress`. Also reached from plain language ("I'll
+  take it from here"). Refused with `--hotfix`, in solo-trunk, `queue` and `drive`.
+  -> procedure: [`modes/handoff.md`](${CLAUDE_PLUGIN_ROOT}/skills/work/modes/handoff.md)
 
-Neither flag changes the subcommands (`queue` refuses `--hotfix`) or moves
-the merge and deploy gates.
+No flag changes the subcommands (`queue` refuses `--hotfix` and `--handoff`)
+or moves the merge and deploy gates.
 
 ## Closing ref - check the tracker repo first
 
@@ -254,7 +260,7 @@ PRs cannot be atomic (`/steer:reference polyrepo`).
 
 **Closure reason - not the mere fact of closure - decides the terminal state**
 (`ISSUE-WORKFLOW.md` -> Completion rules and crosswalk). PR open, local
-gates green -> `validate`, never `done`; solo-trunk has no PR, its closing trunk
+gates green -> `validate`, never `done` (a `--handoff` pass stays `in-progress`); solo-trunk has no PR, its closing trunk
 commit is the delivery. Closed `completed` (delivered **and** acceptance
 accepted) -> `done`. Closed `rejected` / `duplicate` / `obsolete` /
 `not-planned` / `superseded` -> **`cancelled`**, never `done`, with a

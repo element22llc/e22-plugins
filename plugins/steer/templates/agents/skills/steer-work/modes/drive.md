@@ -15,7 +15,7 @@ an issue, or touches real secrets - in any run, attended or not.
 
 `drive [--max N] [--label <name>]` - `--max` caps new issues per cycle (default
 3); `--label` narrows issue pickup to that label. `--reviewed` carries into each
-worker as in `queue`; `--hotfix` is refused.
+worker as in `queue`; `--hotfix` and `--handoff` are refused.
 
 ## Preconditions
 
@@ -59,7 +59,8 @@ Finishing work in flight comes before starting more. A PR of yours is
 requesting changes left on its current head - a `reviews` entry in state
 `CHANGES_REQUESTED` whose `commit.oid` is the `headRefOid`, so nothing has been
 pushed since (`latestReviews` leaves `commit.oid` empty; read `reviews`). A draft with nothing failing is the author's to ready, not this
-cycle's - in an attended run, ask its unanswered reviewer notes as `review
+cycle's, and a handed-over one (`Handed over - not verified`) is whoever
+takes it over's - in an attended run, ask its unanswered reviewer notes as `review
 --mine` does. **Skip, and report:**
 
 - a PR whose branch is checked out in another worktree (`git worktree list`) -
