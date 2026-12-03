@@ -3,11 +3,11 @@ name: work
 description: "Implement a GitHub issue end-to-end, from claim to PR (or solo-trunk commit) and CI, finding or creating the issue when a change needs one."
 when_to_use: >-
   Use to work, fix, resume or finish an issue ("fix #123") or to implement a
-  change now. Several issues ("fix #12 and #15") run as a queue.
-  `--reviewed` adds a plan review gate for costly changes; `--hotfix` only for
-  a real production incident ("prod is down"), never ordinary urgent work.
-  `--handoff`: one pass and a draft PR when someone takes over ("I'll take it
-  from here"). `debug` finds a bug's root cause before any fix
+  change now. Several issues ("fix #12 and #15") run as a queue
+  automatically, one after another. `--reviewed` adds a plan review gate for
+  costly changes; `--hotfix` only for a real production incident ("prod is
+  down"), never ordinary urgent work. `--handoff`: one pass, then a draft PR
+  ("I'll take it from here"). `debug` finds a bug's root cause before any fix
   ("why is this failing?"), diagnosis only when no fix is asked. `spike`
   answers a question with throwaway local code when the ask says "spike"
   or the user accepts a spike steer offered, findings only, no
