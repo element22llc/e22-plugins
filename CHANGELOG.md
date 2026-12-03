@@ -3,6 +3,62 @@
 All notable changes to the `e22-plugins` marketplace. Each plugin is versioned
 in its own `.claude-plugin/plugin.json`; this file records what changed and when.
 
+## 7.33.0
+
+- **Added: a home and an index for operational runbooks.** The app guide had
+  one runbook section and no convention for a second, so deployed products
+  filed their runbooks under `spec/reference/` or inside other docs, and the
+  guide's section stayed a placeholder. One runbook per operation now goes in
+  `spec/app/runbooks/<slug>.md`, from the new `templates/spec/runbook.md`,
+  and the app guide's `## Operational runbooks` section is the index of all of
+  them, including one kept beside its code. The Living documentation routing
+  names the trigger: a change that adds or alters a deployed operation writes
+  its runbook in the same PR. `/steer:audit code` (DX & docs) now flags, once
+  a repo has a deploy target, an index still at its placeholder, a broken
+  index link, a runbook the index does not list, and a runbook filed under
+  `spec/reference/`. `/steer:work tidy` sends a loose root runbook to
+  `spec/app/runbooks/`. An existing app guide is not rewritten: the audit
+  finding is how it catches up.
+
+- **Every repo keeps a standard set of four high-level diagrams.**
+  `spec/design/architecture-diagram.md` gains Data flow, Deployment and Data
+  model sections beside the containers view, so the diagrams clients ask for
+  are always in the repo. Data flow is a level-1 DFD: one subgraph per trust
+  zone, each arrow labelled with the class of data it carries (Public,
+  Internal, PII, Credentials, Payment), and an unconfirmed label kept in
+  brackets. A section that does not apply yet holds `N/A - <reason>`. On
+  Tier 2 only the sections the model generates (context, containers, any
+  sequence view) are hands-off; the three new ones stay hand-authored unless
+  they are generated too. The
+  `architecture-diagrams` reference gains the set, its one-screen cap and
+  each section's update trigger; the living-docs rule names deployment and
+  data model; the PR template asks for the diagram update; `/steer:audit
+  code` checks each section against `apps/*`, `compose.yaml`,
+  `policy/delivery.yml`, the schema and the outbound clients. Init, build
+  and adopt draw the sections that apply, and `/steer:setup sync` splices
+  the new sections into an existing diagram as open placeholders.
+
+- **Added: `/steer:work --handoff`, one pass and a hand-over instead of the
+  fix loops** (#835). When someone will pick the work up afterwards, `finish`
+  no longer has to converge: the local gates run once with only mechanical
+  autofixes (formatter, `lint --fix`), the code gate runs one round whose
+  findings are listed, not fixed, and pre-flight reports without merging the
+  base. The PR always opens as a draft, CI is not watched, and its *Notes for
+  the reviewer* open with a `Handed over - not verified` list; the issue stays
+  `in-progress`. Plain language reaches it too ("I'll take it from here"). The
+  Definition of Done is not waived - its open items pass to whoever takes
+  over, and a later `finish #N` without the flag runs the full loops. Refused
+  with `--hotfix`, in solo-trunk, and by `queue` and `drive`.
+
+- **Fixed: `issue-body.sh managed-replace` no longer writes an empty managed
+  block when the block comes from standard input.** The helper read the block
+  file twice. Given `/dev/stdin` redirected from a file or a heredoc, the
+  first read consumed the bytes and the second wrote an empty block to the
+  issue, exiting 0. A real pipe or `<(...)` was refused as a missing file. The
+  block is now read once into a temporary file, so all three work, and an
+  empty stream is refused with exit 3 as an empty file already was (#1077).
+
+
 ## 7.32.0
 
 - **Security: `ci:image` now scans each image it builds for HIGH/CRITICAL

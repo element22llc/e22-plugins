@@ -48,11 +48,12 @@ PR says so.
 5. **Draft PR, no CI watch.** Commit, push, and open or update the PR as a
    **draft**, whatever the pass found - a clean one included, since the person
    taking over reads it and marks it ready, which starts CI. There is no CI
-   watch and no red-build loop.
+   watch and no red-build loop - not even on a PR that was already ready and
+   stays ready (above), whose push starts CI.
 6. **Say what was not verified.** *Notes for the reviewer* opens with a
    `Handed over - not verified` list: the pre-flight lines first, then each
    failing local gate, each open code-gate finding, each open note, and `CI
-   not run (draft)`, ending with one line that these Definition of Done items
+   not run (draft)` (`CI not watched` on a PR that stayed ready), ending with one line that these Definition of Done items
    now belong to whoever takes the PR over.
 7. **The issue stays `in-progress`.** Record the PR with `link-delivery`, note
    the hand-over with `update-state` and a `comment`, and never transition to
