@@ -90,6 +90,20 @@ ib managed-replace 7 "${WORK}/block"
 assert_rc "managed-replace: writes" "${rc}" 0
 expect "managed-replace: only the block changed" "${GHS}/body" 's/^old$/new text/'
 
+# The block file is read several times; a stream must still arrive whole.
+seed "${BODY}"
+ib managed-replace 7 /dev/stdin <"${WORK}/block"
+assert_rc "managed-replace: redirected stdin writes" "${rc}" 0
+expect "managed-replace: redirected stdin block kept" "${GHS}/body" 's/^old$/new text/'
+seed "${BODY}"
+# A pipeline runs ib in a subshell, so its rc comes back on stdout.
+rc=$(printf '## Problem\nnew text\n' | {
+	ib managed-replace 7 /dev/stdin
+	printf '%s' "${rc}"
+})
+assert_rc "managed-replace: piped stdin writes" "${rc}" 0
+expect "managed-replace: piped stdin block kept" "${GHS}/body" 's/^old$/new text/'
+
 seed '<!-- steer:state=inbox -->\ntext'
 ib marker-set 7 state exploring
 assert_eq "no trailing newline: kept that way" "$(tail -c 1 "${GHS}/body")" t
@@ -100,6 +114,12 @@ seed "${BODY}"
 ib managed-replace 7 "${WORK}/empty"
 assert_rc "refuse: empty block" "${rc}" 3
 unchanged "refuse: empty block"
+rc=$(: | {
+	ib managed-replace 7 /dev/stdin
+	printf '%s' "${rc}"
+})
+assert_rc "refuse: empty piped block" "${rc}" 3
+unchanged "refuse: empty piped block"
 
 seed '<!-- steer:kind=bug -->\n<!-- steer:managed:start -->\na\n<!-- steer:managed:end -->\n<!-- steer:managed:start -->\nb\n<!-- steer:managed:end -->\n'
 ib managed-replace 7 "${WORK}/block"
@@ -133,6 +153,8 @@ ib marker-set 7 'Bad Key' x
 assert_rc "usage: malformed key" "${rc}" 2
 ib frobnicate 7
 assert_rc "usage: unknown op" "${rc}" 2
+ib managed-replace 7 "${WORK}/missing"
+assert_rc "usage: unreadable block file" "${rc}" 2
 unchanged "usage: nothing written"
 
 # Concurrency: a body that changes between every read is a conflict.

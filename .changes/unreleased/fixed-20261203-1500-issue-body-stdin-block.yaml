@@ -1,0 +1,12 @@
+kind: Fixed
+time: 2026-12-03T15:00:00.000000-05:00
+custom:
+  Slug: issue-body-stdin-block
+body: |
+  - **Fixed: `issue-body.sh managed-replace` no longer writes an empty managed
+    block when the block comes from standard input.** The helper read the block
+    file twice. Given `/dev/stdin` redirected from a file or a heredoc, the
+    first read consumed the bytes and the second wrote an empty block to the
+    issue, exiting 0. A real pipe or `<(...)` was refused as a missing file. The
+    block is now read once into a temporary file, so all three work, and an
+    empty stream is refused with exit 3 as an empty file already was (#1077).
