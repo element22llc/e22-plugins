@@ -1,0 +1,13 @@
+kind: Fixed
+time: 2026-12-03T12:00:00.000000-05:00
+custom:
+  Slug: diagram-tier2-generated-scope
+body: |
+  - **Fixed: on Tier 2, only the model-generated diagram sections are marked
+    hands-off.** The `architecture-diagrams` reference's drift bullet, the
+    `architecture-diagram.md` template header and the reference index still
+    called the whole file generated, which told an agent never to hand-edit the
+    Data flow, Deployment and Data model sections the standard set keeps
+    hand-authored on every tier. They now name the generated sections (context,
+    containers, any sequence view) and leave the other three to be edited by
+    hand.

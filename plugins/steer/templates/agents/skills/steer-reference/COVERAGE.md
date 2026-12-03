@@ -201,8 +201,10 @@ It covers, in detail:
   `architecture-diagram.md` so the two tiers compose. Includes the inert
   `diagrams:render` mise task and how to activate it.
 - **Drift discipline** - the diagram is updated in the same PR that reshapes the
-  system (the `30-spec` living-docs rule); on Tier 2 `architecture-diagram.md` is
-  *generated* - edit the `.likec4` source, not the Mermaid.
+  system (the `30-spec` living-docs rule); on Tier 2 the sections the model generates
+  (context, containers, any sequence view) are *generated* - edit the `.likec4`
+  source, not that Mermaid; data flow, deployment and data model stay
+  hand-authored.
 - **Tool choices considered** - why Mermaid + LikeC4 (diagram-as-code, git-diffable,
   Claude-authorable) over GUI/JSON tools (Excalidraw, draw.io) or diagram-editor
   libraries (ReactFlow).

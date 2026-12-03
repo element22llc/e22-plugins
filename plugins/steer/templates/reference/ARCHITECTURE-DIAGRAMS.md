@@ -273,9 +273,11 @@ against its source.
 
 - **Tier 1:** `spec/design/architecture-diagram.md` is hand-authored - edit the
   Mermaid directly in that PR.
-- **Tier 2:** `spec/design/architecture-diagram.md` is **generated** from the `.likec4`
-  model - treat it as a build artifact. Edit the model, re-run `mise run
-  diagrams:render`, and commit both. Never hand-edit the generated Mermaid.
+- **Tier 2:** the sections the `.likec4` model generates (context, containers,
+  any sequence view) are **build artifacts**. Edit the model, re-run `mise run
+  diagrams:render`, and commit both. Never hand-edit the generated Mermaid. Data
+  flow, Deployment and Data model stay hand-authored unless you generate them too
+  (Compose with Tier 1, step 3).
 - **D2 infra diagram:** `spec/design/infrastructure.d2` is the source;
   `infrastructure.svg` is **generated** - same rule. Edit the `.d2`, re-run `mise run
   diagrams:infra`, and commit both. Never hand-edit the SVG.

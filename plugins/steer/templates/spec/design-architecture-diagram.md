@@ -17,9 +17,10 @@ discipline) is in **`/steer:reference architecture-diagrams`**.
 - **Tier 2 - LikeC4 (opt-in).** Define a C4 model in the sibling folder
   `architecture/` (`architecture/*.likec4` is the *model*; this file is the
   *rendered diagram*) and generate the Mermaid below from it (`mise run
-  diagrams:render` - see the reference topic). When on Tier 2 the blocks below
-  are **generated; do not hand-edit** - edit the `.likec4` source and
-  regenerate.
+  diagrams:render` - see the reference topic). When on Tier 2 the blocks the model
+  generates (context, containers, any sequence view) are **generated; do not
+  hand-edit** - edit the `.likec4` source and regenerate. Data flow, Deployment
+  and Data model stay hand-authored.
 
 ## System context & containers
 
