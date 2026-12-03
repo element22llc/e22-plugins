@@ -22,6 +22,43 @@ This doc covers two **complementary** diagram-as-code artifacts, both living und
 They are **siblings, not competing tiers**: LikeC4/Mermaid answer *what the system
 is*; D2 answers *how it's wired in the cloud*. Most repos need only the first.
 
+## The standard set - four diagrams every repo keeps
+
+Clients ask for "the architecture diagram", "the data flow diagram", "where does
+it run" and "what's the data model". `architecture-diagram.md` answers all four,
+one section each, so the answer is always in the repo and always current:
+
+| Section | Answers | Required | Update in the PR that... |
+| --- | --- | --- | --- |
+| System context & containers | What is it, who uses it, what does it talk to? | Always | adds, removes or renames an app, package, datastore or external system |
+| Data flow | Where does data enter, where is it stored, what leaves our perimeter? | Once the system stores or sends data | adds an integration, a datastore, or a new kind of stored data |
+| Deployment | Where does each container run, and how does code reach production? | Once `policy/delivery.yml` declares an environment | changes an environment, a hosting service or the promotion path |
+| Data model | What are the core entities and how do they relate? | Once the repo owns a persistent schema | runs a migration that adds, removes or renames an entity |
+
+A section that does not apply yet keeps its heading and holds one line,
+`N/A - <reason>`, never an empty block: `/steer:setup sync` re-proposes a
+missing heading on every run. The request -> response sequence stays as a fifth,
+optional section for a flow the containers view does not make obvious (sign-in,
+payment).
+
+**High level, by rule.** Each diagram fits one screen - about a dozen nodes. A
+reader should take it in at a glance; detail goes in a per-area file linked from
+the bottom of `architecture-diagram.md`. The diagram that tries to show
+everything is the one nobody keeps current.
+
+**The data flow diagram is a level-1 DFD.** One subgraph per **trust zone** (the
+user's device, our cloud account, each third party), datastores as cylinders,
+and every arrow labelled with the class of data it carries: **Public**,
+**Internal**, **PII**, **Credentials**, **Payment**. The classes are a fact
+about the product, not a guess: a label nobody has confirmed stays in brackets
+(`[PII]`) until the PO or dev confirms it. It is the picture a security
+questionnaire, a privacy review or a SOC 2 auditor asks for, so it is
+hand-authored on every tier.
+
+**The data model is names and relationships only** - a Mermaid `erDiagram`
+with no columns. The schema in code is the column-level truth; the diagram is
+the map to it.
+
 ## Where the diagram lives, and why
 
 `ARCHITECTURE.md` (repo root) is the engineer's system model, and it is deliberately
@@ -83,15 +120,18 @@ GUI-first tools as the *source of truth*:
 
 ## Tier 1 - Mermaid (default, zero toolchain)
 
-For most repos this is the whole feature. Hand-author two blocks in
-`spec/design/architecture-diagram.md`; they render natively in GitHub and in the
+For most repos this is the whole feature. Hand-author the standard set in
+`spec/design/architecture-diagram.md`; it renders natively in GitHub and in the
 Zensical docs site with **nothing to install**.
 
 - **System context & containers** - a `flowchart` (or Mermaid's C4-style blocks)
   showing users, deployable containers (group them in `subgraph`s), datastores, and
   external systems. Keep it to what a reader can hold in their head.
-- **Request -> response flow** - a `sequenceDiagram` for the primary path through the
-  layers (UI -> server -> services -> data).
+- **Data flow** and **Deployment** - `flowchart`s whose subgraphs are trust zones
+  and environments.
+- **Data model** - an `erDiagram` of entities and relationships.
+- **Request -> response flow** (optional) - a `sequenceDiagram` for a path through
+  the layers (UI -> server -> services -> data).
 
 `flowchart` + `sequenceDiagram` are the safe, always-render choices; Mermaid's
 dedicated `C4Context` is still experimental and lays out less reliably, so prefer a
@@ -133,7 +173,10 @@ It is **opt-in by adoption** - nothing is installed until a repo adds a model:
 3. **Compose with Tier 1.** `likec4 gen mermaid` **emits Mermaid**, so the generated
    views can be folded straight into `spec/design/architecture-diagram.md` - the file
    `ARCHITECTURE.md` already links to. Nothing downstream changes; the diagram just
-   gains a model behind it.
+   gains a model behind it. Only the sections the model generates (context,
+   containers, any sequence view) become generated; Data flow, Deployment and
+   Data model stay hand-authored unless you model and generate them too - then
+   say so in that section.
 
 Optionally serve the interactive view locally (`pnpm dlx likec4 serve
 spec/design/architecture`) or publish a static site (`likec4 build`) alongside the
@@ -223,7 +266,10 @@ per-provider icon URLs there.
 
 A diagram that lies is worse than none. The rule (`30-spec` -> Living documentation): the same PR that
 changes the stack, adds/removes/renames an app or package, or reshapes
-cross-component data flow **updates the diagram too**.
+cross-component data flow **updates the diagram too** - each section's trigger is
+in the standard-set table above. The PR template's living-docs checklist asks
+for it on every PR, and `/steer:audit code` (DX & docs) checks each section
+against its source.
 
 - **Tier 1:** `spec/design/architecture-diagram.md` is hand-authored - edit the
   Mermaid directly in that PR.

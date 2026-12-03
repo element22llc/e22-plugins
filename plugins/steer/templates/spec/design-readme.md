@@ -7,9 +7,9 @@ happens on a branch under `/apps`, never here.
 
 ## Two kinds of content - both live here
 
-1. **`architecture-diagram.md` - the living architecture diagram.** A maintained,
-   system-level diagram (Mermaid by default; optionally generated from a LikeC4
-   model). [`ARCHITECTURE.md`](../../ARCHITECTURE.md) links to it instead of
+1. **`architecture-diagram.md` - the living architecture diagram.** The
+   maintained, system-level diagram set - containers, data flow, deployment, data
+   model (Mermaid by default; optionally generated from a LikeC4 model). [`ARCHITECTURE.md`](../../ARCHITECTURE.md) links to it instead of
    inlining a diagram. It is kept **current** as the system changes (living-docs
    rule), the opposite of the disposable exports below. Full how-to:
    `/steer:reference architecture-diagrams`.

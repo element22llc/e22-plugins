@@ -60,7 +60,15 @@ so in the report.
    `ARCHITECTURE.md` stale vs the code - stack table diverged from
    `package.json` / `mise.toml`, or the map naming a path that does not exist or
    missing a top-level, `apps/*` or `packages/*` directory (that half is
-   `scripts/architecture-map.sh`'s output, not a judgment call); `mise.toml` missing the
+   `scripts/architecture-map.sh`'s output, not a judgment call);
+   `spec/design/architecture-diagram.md` stale vs its sources, by name - an
+   `apps/*` directory or `compose.yaml` service absent from the containers view,
+   an environment in `policy/delivery.yml` absent from Deployment, a table or
+   model in the schema with no entity in Data model, an outbound SDK or API
+   client in the dependencies with no external party in Data flow; the file or
+   one of its four section headings absent; a required section still holding
+   the template's example blocks, or an `N/A - <reason>` that no longer holds (`/steer:reference architecture-diagrams`);
+   `mise.toml` missing the
    entry points a contributor needs **for its profile** - the core scaffold's are
    `dev:setup` (idempotent env bootstrap) plus the `docker:*` / `db:*` pairs, an
    **infra** repo's are `infra:fmt`/`validate`/`plan`, and a **workspace** repo holds

@@ -332,8 +332,12 @@ directory's first entry file (from `history-entry.md`), and the design/sources h
 the MANIFEST maps: `/spec/design/README.md` + `/spec/design/source.md` (the
 design-export home; on a brownfield repo `source.md` usually stays a stub -
 design provenance lives per feature), `/spec/design/architecture-diagram.md` (the living
-global architecture diagram - seed it from the as-built choices Phase 6
-inventoried and link it from `ARCHITECTURE.md`), and `/spec/sources/README.md`
+global architecture diagram - seed each section from the as-built choices Phase 6
+inventoried: containers from `apps/*` and `compose.yaml`, data flow from the
+outbound clients and datastores with every data class in brackets for the dev to
+confirm, deployment from `policy/delivery.yml` and `/infra`, data model from the
+schema, `N/A - <reason>` where one does not apply; link it from
+`ARCHITECTURE.md`), and `/spec/sources/README.md`
 (the versioned home for recurring PO documents, maintained by `/steer-spec intake`). **Adapt to the existing
 stack** (Python -> `uv` task commands; add/remove `compose.yaml` services to match
 what the app needs). **Apply the layered profile overlays** (MANIFEST "Profile

@@ -69,8 +69,9 @@ real secrets). Steps 5-6 (scaffold, build feature by feature) are in
     PR). **In a polyrepo member** (`spec/PRODUCT.md`), `/spec/app/` and
     `spec/history/` are the workspace's - write them there via `workspace.path`,
     else record the build in the PR description; never create local copies. **Then reconcile the root living docs as a handoff backstop:** confirm
-    `ARCHITECTURE.md`, `DESIGN.md`, and `apps/README.md` reflect the built v0 and
-    carry no leftover template placeholders - the `[e.g. Node]` stack-table cells
+    `ARCHITECTURE.md`, `spec/design/architecture-diagram.md`, `DESIGN.md`, and
+    `apps/README.md` reflect the built v0 and
+    carry no leftover template placeholders - the example diagram blocks, the `[e.g. Node]` stack-table cells
     and `[web]` / `[core]` map rows, the `#000000` colors and placeholder product
     name in `DESIGN.md`, the "starts empty" `apps/README.md` line. Filling these
     in step 5/6 is the rule; this is the catch-all so a stub never reaches the dev

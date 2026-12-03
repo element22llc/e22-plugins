@@ -72,6 +72,7 @@ none apply.
 - [ ] `/spec/history/` has an entry file - **only if this PR is a notable event** (a ratified decision, a scope change, a repo-level event, an absorbed PO document, an incident). An ordinary change needs none: this PR is its record.
 - [ ] `/spec/app/` updated if user-facing behavior or configuration changed
 - [ ] `ARCHITECTURE.md` updated if the stack, an app/package, or cross-component data flow changed
+- [ ] `spec/design/architecture-diagram.md` updated if this PR adds or removes an app, datastore, integration or environment, changes what data is stored or sent, or migrates an entity
 - [ ] N/A - no behavior, setup, or decision change
 
 ## PO acceptance
