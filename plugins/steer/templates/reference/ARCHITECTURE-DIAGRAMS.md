@@ -53,7 +53,8 @@ and every arrow labelled with the class of data it carries: **Public**,
 about the product, not a guess: a label nobody has confirmed stays in brackets
 (`[PII]`) until the PO or dev confirms it. It is the picture a security
 questionnaire, a privacy review or a SOC 2 auditor asks for, so it is
-hand-authored on every tier.
+hand-authored unless you model and generate it too (Compose with Tier 1,
+step 3).
 
 **The data model is names and relationships only** - a Mermaid `erDiagram`
 with no columns. The schema in code is the column-level truth; the diagram is

@@ -20,7 +20,7 @@ discipline) is in **`/steer:reference architecture-diagrams`**.
   diagrams:render` - see the reference topic). When on Tier 2 the blocks the model
   generates (context, containers, any sequence view) are **generated; do not
   hand-edit** - edit the `.likec4` source and regenerate. Data flow, Deployment
-  and Data model stay hand-authored.
+  and Data model stay hand-authored unless you generate them too.
 
 ## System context & containers
 
@@ -51,9 +51,10 @@ flowchart TD
 ## Data flow
 
 *Where data enters, where it is stored, and what leaves your perimeter - the
-diagram a client's security or privacy review asks for. Hand-authored on every
-tier. One subgraph per trust zone; label each arrow with the kind of data it
-carries (Public, Internal, PII, Credentials, Payment). A label you have not
+diagram a client's security or privacy review asks for. Hand-authored unless you
+generate it from the model - then say so here. One subgraph per trust zone;
+label each arrow with the kind of data it carries (Public, Internal, PII,
+Credentials, Payment). A label you have not
 confirmed with the PO or dev stays in brackets. Update it in the PR that adds an
 external integration, a datastore, or a new kind of stored data. If this system
 stores and sends nothing, replace the block with one line:
@@ -84,7 +85,8 @@ flowchart LR
 ## Deployment
 
 *Where each container runs in each environment, and how code reaches
-production. Hand-authored on every tier. Name the environments
+production. Hand-authored unless you generate it from the model - then say so
+here. Name the environments
 `policy/delivery.yml` declares; update this in the PR that changes an
 environment, a hosting service, or the promotion path. Until an environment
 exists, replace the block with one line: `N/A - <reason>`. Literal network
@@ -115,7 +117,8 @@ flowchart LR
 ## Data model
 
 *The core domain entities and how they relate - names and relationships only,
-no columns. Hand-authored on every tier. Update it in the PR whose migration
+no columns. Hand-authored unless you generate it from the model - then say so
+here. Update it in the PR whose migration
 adds, removes or renames an entity. If this repo owns no persistent schema,
 replace the block with one line: `N/A - <reason>`.*
 
