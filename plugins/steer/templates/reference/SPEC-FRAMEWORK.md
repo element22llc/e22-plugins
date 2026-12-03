@@ -31,7 +31,8 @@ validation, and operation. Treat it as infrastructure.
 |-- BUILD-STATUS.md             # PO builds only - /steer:build flow state (step, per-feature progress, handoff gate)
 |-- PRODUCTIONIZATION.md        # Dev's hardening brief - gaps + Keep/Refactor/Rewrite/Reject per area (/steer:adopt, and /steer:build at handoff)
 |-- app/                        # App knowledge docs - usage, workflows, roles, configuration, troubleshooting, release notes
-|   `-- README.md
+|   |-- README.md               # The guide's index, including every operational runbook
+|   `-- runbooks/               # One runbook per deployed operation - created on demand, once deployed
 |-- design/                     # Design-export home + the living architecture diagram
 |   |-- README.md
 |   |-- source.md               # Product-level design-source provenance (Greenfield only)

@@ -30,6 +30,7 @@ already approved.
 | "Let's go with X over Y" (trade-off accepted, hard to reverse) | ADR via `/steer:spec adr`; one entry in `/spec/history/` |
 | "I'm not sure / we'll decide later / ask the client" | A `## Open questions` entry (see `SPEC-FRAMEWORK.md` -> Structure for the `intent.md`-vs-`vision.md` placement rule) |
 | "How does someone use this?" answered, a workflow settled, a role defined | App guide (`/spec/app/`) - usage, workflows, roles & permissions, configuration |
+| A deployed operation added or changed - how to release, roll back, restore, rotate | Its runbook `/spec/app/runbooks/<slug>.md` (template `templates/spec/runbook.md`) and a line in the app guide's runbook index - same PR as the change |
 | "Ship it / that's what I wanted" (validation, release-worthy change) | Release notes in the app guide; the PO-acceptance checkbox in `intent.md` (its `Status:` becomes `live` only at the actual release) |
 | A **notable event** - decision ratified, scope changed, repo-level event, PO document absorbed, incident (not an ordinary merged change) | `/spec/history/` entry: what, why, who asked, refs |
 | "We ran QA / UAT on <env> and found..." | Scripts in `/spec/testing/`; the run's report in `/spec/testing/runs/YYYY-MM-DD-HHMM-<slug>.md`, immutable once merged; each fix item an issue; a decision the run surfaced goes in the owning `contract.md` or an ADR - never only in the report |
@@ -84,8 +85,8 @@ internal identifier off the surfaces they read:
 - **End-user docs** - the `/spec/app/` guide copy, troubleshooting, and release
   notes. State what changed for the user ("archived vendors now appear in
   search"), not the record that authorized it ("implements ADR 0004 /
-  PROJ-214"). The `/spec/app/` **operational runbook** is the exception: it is
-  dev-facing, so it keeps its refs.
+  PROJ-214"). The `/spec/app/` **operational runbooks** are the exception:
+  they are dev-facing, so they keep their refs.
 
 Name things in the product's own domain language; `spec/glossary.md` is the
 source for it, which is why the glossary is linked from the app guide rather
@@ -211,7 +212,12 @@ sections split into their own files as they grow:
 - **Configuration concepts** (what's adjustable and what it affects)
 - **Known limitations** (deliberate non-goals + current gaps)
 - **Troubleshooting** (symptom -> cause -> action)
-- **Operational runbook** (dev-facing; only once deployed)
+- **Operational runbooks** (dev-facing; only once deployed) - an index of
+  every runbook, wherever it lives; one operation per file in
+  `spec/app/runbooks/<slug>.md` (bundled template `templates/spec/runbook.md`).
+  A runbook kept beside its code (an `infra/README.md` section) stays there and
+  is linked from the index. A runbook is living documentation, never
+  `/spec/reference/` material, which is one-off source input
 - **Release notes** (user-facing change log, newest first)
 - **Glossary** -> link `spec/glossary.md`, never copy it
 
@@ -328,7 +334,7 @@ What the workflow contributes, mapped to what auditors typically ask for:
 | Change history | ADRs (decisions), action history (what/why/who), git history (code) |
 | Access-conscious workflow | branch protection, least-scope tokens, no direct-to-`main`, PO/dev role split |
 | Secure defaults | secrets rules (never committed; injected at deploy time from the declared secret store), high-risk gates, validated boundaries |
-| Documented operations | runbook in `/spec/app/`, `.env.example`, CI/deploy under version control |
+| Documented operations | runbooks indexed from `/spec/app/`, `.env.example`, CI/deploy under version control |
 | Auditable decisions | ADR status lifecycle (Proposed/Accepted/Superseded), append-only history |
 | Human accountability | PO approves intent; dev approves the PR; humans own production readiness |
 
