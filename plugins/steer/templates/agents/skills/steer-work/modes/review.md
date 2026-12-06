@@ -139,14 +139,17 @@ diff. Ask it to return a compact **card**:
 - every drift flag checked in the PR body, and any it should have checked;
 - findings with `path:line`, severity-ranked, or `none`;
 - design questions the author should answer in the PR, or `none`;
-- a suggested verdict: `approve`, `changes` or `look`.
+- a suggested verdict: `changes` when a high or medium finding stands
+  (`REVIEW-LOOP.md` section 4 -> Severity), `approve` when none does, or
+  `look`.
 
 Then run the refute pass (`REVIEW-LOOP.md` section 4): every PR whose card
 from this step carries a high finding not already through a refute pass gets
 one fresh `steer-pr-reviewer` verifier for all of them, given the same file
 paths and each finding as its bare claim (`path:line` and what goes wrong,
 without the reason it blocks), the whole batch in one message. A recalled card is never verified again.
-A refuted finding leaves the card; an unsure one stays, marked unconfirmed.
+A refuted finding leaves the card; an unsure one stays, marked unconfirmed,
+and stands. The verdict follows what stands.
 
 **Store every new card before Step 4 asks anything** - the session can end
 before the human answers, and an unposted card is otherwise lost. Write it to
@@ -195,8 +198,8 @@ exempted PR's reason names the exemption: `pins only`, or `derived drift:
 
 | Bucket | Holds | Batch-approvable |
 |---|---|---|
-| **Ready** | CI green, Trivial or Behavioral (or High-risk with `pins only`), tests + contract in place, no findings, no drift flag (or only derived ones, `drift clean`), no PO approval pending | yes |
-| **Changes** | findings a reviewer would block on | no - post as a review |
+| **Ready** | CI green, Trivial or Behavioral (or High-risk with `pins only`), tests + contract in place, no high or medium finding (low ones do not move it), no drift flag (or only derived ones, `drift clean`), no PO approval pending | yes |
+| **Changes** | any high or medium finding | no - post as a review |
 | **Look** | High-risk without `pins only`, a checked drift flag without `drift clean`, or PO approval pending (Step 2: its PO approves the intent first) | no - line-by-line review |
 | **Reviewed** | your own `APPROVED` or `CHANGES_REQUESTED` review is already posted at the current head | no - shown with that verdict, tagged `re-requested` when your login is in `reviewRequests` (your review was requested again since) |
 | **Blocked** | draft, red CI, conflicting | no - the author's move |
@@ -214,6 +217,11 @@ with the `Ready` numbers to approve, `ready` for every one listed, and the
 `Changes` numbers to post findings on. Nothing is pre-selected. Silence, "ok",
 "looks good" or a number outside the printed list approves nothing.
 
+An approval carries at most three low notes, the ones most worth a line; the
+rest are not posted. Write each selected PR's approval body to
+`<dir>/pr-<n>.approve` in the Step 3 directory, notes or none: the line
+`Approved in a /steer-work review batch.`, then those notes with paths.
+
 Run the approvals as **one** command, so the harness asks once for the whole
 batch, and skip any PR pushed to since its card was built:
 
@@ -222,7 +230,7 @@ printf '%s %s\n' 12 "<sha12>" 15 "<sha15>" | while read -r n sha; do
   head=$(gh pr view "$n" --json headRefOid -q .headRefOid) \
     || { echo "#$n lookup failed - skipped"; continue; }
   [ "$head" = "$sha" ] || { echo "#$n changed since review - skipped"; continue; }
-  gh pr review "$n" --approve --body "Approved in a /steer-work review batch." \
+  gh pr review "$n" --approve --body-file "<dir>/pr-$n.approve" \
     || echo "#$n approve failed"
 done
 ```
@@ -237,10 +245,15 @@ the stored card file, whose header lines are not for the author.
 
 **Then the `Look` PRs, one at a time. Line-by-line is how the reviewer reads,
 not how you report.** Each `Look` PR gets one message: its full card, findings
-ranked across every file, design questions, and a suggested verdict. Then ask
-for one decision on the whole PR: approve, request changes, or post the
-questions. Never split one PR into parts or wait for "next" between files; go
-deeper on one finding only when the human asks.
+ranked across every file, design questions, and a suggested verdict -
+`approve` only when no high or medium finding stands. Then ask for one
+decision on the whole PR: approve, request changes, or post the questions.
+Never split one PR into parts or wait for "next" between files; go deeper on
+one finding only when the human asks. An approval over a standing high or
+medium finding is the human's call, but the finding is never parked on it:
+the body is the one a `Ready` PR gets, and your closing report, the one the
+next action follows, names each standing finding, with its PR, as approved
+over.
 
 ## Step 5 - `--mine`: make each PR reviewable
 
@@ -272,6 +285,7 @@ Per `NEXT-ACTIONS.md`, from where the batch stopped:
 
 | Observed state | Category | Action |
 |---|---|---|
+| A PR was approved over a standing high or medium finding | Human decision required | Capture each one that meets rule `36-issue-first`'s bar - `/steer-work issues capture` - or say it is dropped |
 | Approved PRs now mergeable | Human decision required | The human merges them (no command) |
 | `Look` PRs remain | Human decision required | Review each line by line - `/steer-work review #<n>` |
 | `Blocked` or `--mine` items remain | Blocking now | The one move Step 5 named for the oldest |

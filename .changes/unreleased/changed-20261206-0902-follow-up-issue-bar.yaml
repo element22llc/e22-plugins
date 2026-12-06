@@ -1,0 +1,16 @@
+kind: Changed
+time: 2026-12-06T09:02:00.000000-05:00
+custom:
+  Slug: follow-up-issue-bar
+body: |
+  - **Changed: a follow-up discovered during a change gets its own issue only
+    when it meets a bar.** Rule `36-issue-first` now files one only for a
+    defect someone can reach, a security or data risk, or work a named issue,
+    intent or plan depends on. Anything else is done in the change when it is
+    small and belongs there, or dropped, and the PR says which - nothing is
+    parked as a note for later. Follow-up issues filed by agents too often went
+    unscheduled. `/steer:work`'s "Discovered work" section, `finish`'s defaults
+    taken, `ISSUE-WORKFLOW.md`, `GATES.md` section 7 and the issue-first hook
+    nudges follow the same bar, and the code gate's other-instances pass
+    accepts an unfixed sibling as out of scope only with the issue that tracks
+    it.

@@ -117,7 +117,8 @@ to save a finding to auto memory as a substitute for capturing it on disk. Route
 each durable project fact to its canonical home **by type** instead: a **bug fix**
 -> a regression test (Testing / Definition of done); an **operational or behavioral
 fact** -> the app guide or a `/spec/history/` entry (Living docs); an **unresolved
-bug or follow-up** -> a linked tracker issue (Issue-first); a **durable design
+bug, or a follow-up that meets the Issue-first bar** -> a linked tracker
+issue; a **durable design
 decision** -> the spine (Decision capture); a **team convention** ("always use
 pnpm", "the API tests need Redis") -> the product `CLAUDE.md`, which holds
 team-learned patterns. Each fact lands in exactly one home, and that capture is

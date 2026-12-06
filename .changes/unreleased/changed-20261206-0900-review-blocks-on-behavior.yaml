@@ -1,0 +1,18 @@
+kind: Changed
+time: 2026-12-06T09:00:00.000000-05:00
+custom:
+  Slug: review-blocks-on-behavior
+body: |
+  - **Changed: `/steer:work review` requests changes on any wrong behavior,
+    and an approval no longer parks findings.** A note left on an approval is
+    rarely acted on, and some such notes were real defects. A PR now lands in
+    `Changes`, and its card suggests `changes`, while a high or medium finding
+    stands, severity being judged by effect (`REVIEW-LOOP.md` section 4 ->
+    Severity); only a PR with low findings at most is `Ready`. An approval
+    carries at most three low notes, so the batch approve posts a per-PR body
+    file in place of a fixed body. When a human approves a `Look` PR over a
+    standing high or medium finding, the report names it as approved over and
+    the next action is to capture it as an issue where rule `36-issue-first`'s
+    bar is met, or say it is dropped. The `steer-pr-reviewer` agent ranks
+    severity by the same definitions and never lowers one to make a PR
+    approvable.

@@ -89,10 +89,11 @@ pass to `/steer:work` in the next step.
 
 Use the issue number from step 4's decompose output in place of `#123`. Implements
 the issue, runs the local gates, and opens the PR. When the code review below leaves nothing for you to read first, the PR opens ready and
-`finish` watches CI itself. When it leaves only reviewer notes (a medium
-finding, a design question), it takes its own recommendation on each one that
-is cheap to reverse and records it in the PR as a default taken; it asks you
-only the ones that are hard to reverse or turn on a fact only you have, records
+`finish` watches CI itself. It fixes the high and medium findings itself. When
+it leaves only reviewer notes (a design question, a finding it contests), it
+takes its own recommendation on each one that is cheap to reverse and records
+it in the PR as a default taken; it asks you only the ones that are hard to
+reverse or turn on a fact only you have, and any fix that is hard to reverse, records
 your answers, then readies it. Otherwise it opens a **draft** and stops:
 you read it and mark it ready, which starts CI. Before the push, `finish` runs an
 independent code review on every non-Trivial change; High-risk work also gets an

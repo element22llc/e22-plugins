@@ -89,8 +89,12 @@ or a path is **unsure**.
 
 Every finding carries `path:line`, what goes wrong (the input or state and its
 wrong result), and one sentence on why it blocks or matters, severity-ranked
-(high = you would block the merge on it). Keep what goes wrong apart from why
-it blocks: a verifier gets the first alone. Read the
+by effect as the rubric defines it (`REVIEW-LOOP.md` section 4 -> Severity): a
+finding that states wrong behavior is never low, and never lower a severity to
+make a PR approvable. Where the card asks for a verdict, never suggest
+`approve` while a high or medium finding stands, nor `changes` when none does.
+Keep what goes wrong apart from why it blocks: a verifier gets the first
+alone. Read the
 cited line before you assert it. Adversarial means you keep looking past the
 first finding; when you find nothing, name what you tried.
 

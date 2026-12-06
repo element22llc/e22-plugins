@@ -103,7 +103,7 @@ Give the reviewer four things, every time:
      what the requirement asks.
   2. **Other instances** - for every bug fixed or pattern changed, search the
      repo for the same shape. An unfixed sibling is a finding unless the PR
-     names it out of scope.
+     names it out of scope, with the issue that tracks it.
   3. **Peer consistency** - compare each new file, module or unit with its
      nearest existing siblings: version pins, lockfiles, shared vs duplicated
      config, naming, layout. A deviation with no stated reason is a finding.
@@ -197,9 +197,34 @@ In `/steer:work review` the per-PR reviewer, a `steer-pr-reviewer`, applies
 the triggered lenses itself and spawns nothing, keeping a batch to one reviewer per PR; a PR whose
 card carries a high finding then gets one fresh verifier for all of them.
 
-Severity ranking is what makes the loop converge: **high** is what a reviewer
-would block the merge on - fix every confirmed one; weigh **medium**, treat
-**low** as optional. Only confirmed high findings keep the fix loop open.
+**Severity - by effect.** One scale, for both gates and for `/steer:work
+review`:
+
+- **high** - wrong behavior that loses or exposes data, opens access, fails
+  the stated requirement, or leaves a rule the requirement or the owning
+  `contract.md` states with no test that would catch breaking it (pass 6).
+- **medium** - any other wrong behavior someone can reach: a user, a caller,
+  an operator, or a developer following a doc or command that does not work.
+- **low** - changes no behavior: a stale comment, a name, PR-body wording, a
+  test that earns no place.
+
+A finding that states wrong behavior is never low, and a severity is never
+lowered to make a PR approvable.
+
+On the code gate, fix every confirmed high finding and every medium one: a
+medium finding is answered Fix, Contest or Record (below), never Decline and
+never left as a note for the reviewer; low stays optional. On the plan gate,
+fix high and weigh medium - a plan has no behavior yet. Only confirmed high
+findings keep the fix loop open, so section 2's bounded exit is unchanged.
+Medium fixes no later round has read get one more round on those commits,
+once, unless they are Trivial. It is one of the 4 rounds and section 2 counts
+it like any other; a medium finding it raises is fixed without another round.
+A medium finding still open after that, or at the cap, stays open, named for
+the human. A medium fix that is hard to reverse (rules `61-gates` -> Ask only
+what is hard to reverse, and `60-high-risk`) is never applied silently: the
+author decides it when in the session, else it stays open.
+`/steer:work --handoff` departs from this as it does from section 2: its
+findings are listed unfixed.
 
 **Answering findings - the author's side.** The refute pass checks the
 reviewer; these rules check the author, who wrote what is under review and
@@ -218,7 +243,7 @@ gets one answer:
   the spine anyway (rule `30-spec` -> Durable decisions): write it there, which
   answers the finding. Anything else - a house convention, a fact the human
   reader brings - goes to the human unchanged.
-- **Decline** - a low finding not worth the edit; say so.
+- **Decline** - a low finding not worth the edit, and only a low one; say so.
 
 Add text a human reader needs, never text only a zero-context reviewer needs.
 Never downgrade a severity - contest it with the reason. Contested, recorded

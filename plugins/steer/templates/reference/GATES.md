@@ -200,7 +200,8 @@ expensive to undo.
 
 **A push, a PR and an issue in the team's own tracker are not "sent outside".**
 Rules `45-delivery` and `36-issue-first` make them autonomous: a follow-up issue
-is how a cheap-to-reverse default gets recorded, never a reason to ask.
+that meets rule 36's bar is filed without asking, and a default taken is
+recorded where its reviewer reads it (below), never by filing an issue.
 
 **The test is reversal cost, not importance or confidence.** An important
 choice that one commit can undo is still a default; an unimportant one that
