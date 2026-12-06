@@ -239,7 +239,7 @@ given - `/steer:work review #12` for one PR) and does the reviewer's legwork in 
    A moved head is reviewed as a delta from that commit (in full after a
    force-push), whichever session reviewed it first. Another reviewer's
    change request counts too, while it stands, when `/steer:work review`
-   posted it (its body opens with `Changes requested in a /steer:work review.`)
+   posted it (its body opens with `Changes requested in a steer work review.`)
    and its author is an owner, member or collaborator: at the current head it
    puts the PR in *Blocked*, since the author has not answered it yet; once
    the head moves, the delta starts from the oldest of those reviews, settles

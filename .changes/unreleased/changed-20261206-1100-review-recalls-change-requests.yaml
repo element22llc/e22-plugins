@@ -8,7 +8,7 @@ body: |
     reviewer used to run a full review of code a first reviewer's change
     request already covered, so the author got a second, independent list and
     usually one more review round. Every change request it posts now opens
-    with the line `Changes requested in a /steer:work review.` and restates
+    with the line `Changes requested in a steer work review.` and restates
     every earlier finding still open, so a reviewer's newest one is their whole
     list. Another reviewer's change request is recalled while it stands, when
     it carries that line and its author is an owner, member or collaborator:

@@ -200,6 +200,17 @@ def test_real_plugin_tree_is_in_sync_and_fully_resolved():
         assert "/steer:" not in body, f"unrewritten /steer: invocation in {rel}"
 
 
+def test_review_recall_marker_is_identical_in_the_portable_copy():
+    from conftest import REPO_ROOT
+
+    skills_dir = REPO_ROOT / gen_agent_skills.SKILLS_DIR
+    source = (skills_dir / "work" / "modes" / "review.md").read_text(encoding="utf-8")
+    markers = set(re.findall(r"`(Changes requested in a [^`]*)`", source))
+    assert len(markers) == 1, markers
+    portable = gen_agent_skills.build(skills_dir)[Path("steer-work/modes/review.md")]
+    assert set(re.findall(r"`(Changes requested in a [^`]*)`", portable)) == markers
+
+
 def test_helper_commands_run_from_a_local_copy_never_a_url(tmp_path: Path):
     """#721: `sh "https://..."` is a missing file on every surface."""
     _skill(
