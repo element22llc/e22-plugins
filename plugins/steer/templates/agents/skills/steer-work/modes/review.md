@@ -199,7 +199,7 @@ exempted PR's reason names the exemption: `pins only`, or `derived drift:
 | Bucket | Holds | Batch-approvable |
 |---|---|---|
 | **Ready** | CI green, Trivial or Behavioral (or High-risk with `pins only`), tests + contract in place, no high or medium finding (low ones do not move it), no drift flag (or only derived ones, `drift clean`), no PO approval pending | yes |
-| **Changes** | any high or medium finding | no - post as a review |
+| **Changes** | any high or medium finding, on a PR that is not `Look` (one that fits both is `Look`, its findings on its card) | no - post as a review |
 | **Look** | High-risk without `pins only`, a checked drift flag without `drift clean`, or PO approval pending (Step 2: its PO approves the intent first) | no - line-by-line review |
 | **Reviewed** | your own `APPROVED` or `CHANGES_REQUESTED` review is already posted at the current head | no - shown with that verdict, tagged `re-requested` when your login is in `reviewRequests` (your review was requested again since) |
 | **Blocked** | draft, red CI, conflicting | no - the author's move |
