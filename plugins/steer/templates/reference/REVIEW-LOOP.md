@@ -49,10 +49,11 @@ The loop degrades into theater without all three.
 3. **Bounded exit.** A fresh reviewer always finds *something*, so "until
    clean" never reliably ends; progress is what earns another round. Count each
    round's high-severity findings - on the code gate, those that survive the
-   refute pass. Exit on a round with **none**. Otherwise run another round only
-   while the count **strictly drops** from the round before: the same count or
-   more means the fixes are churning or regressing, and another round makes it
-   worse. Round 2 always runs after a round 1 with findings, and the loop never
+   refute pass. Exit on a round with **none** - on the code gate, once any
+   medium fixes it made have had their one round (section 4). Otherwise run
+   another round only while the count **strictly drops** from the round
+   before: the same count or more means the fixes are churning or regressing,
+   and another round makes it worse. Round 2 always runs after a round 1 with findings, and the loop never
    exceeds **4 rounds**. The one exception is `/steer:work --handoff`: round 1
    only, its findings listed unfixed for the person taking the work over.
 
@@ -215,7 +216,7 @@ On the code gate, fix every confirmed high finding and every medium one: a
 medium finding is answered Fix, Contest or Record (below), never Decline and
 never left as a note for the reviewer; low stays optional. On the plan gate,
 fix high and weigh medium - a plan has no behavior yet. Only confirmed high
-findings keep the fix loop open, so section 2's bounded exit is unchanged.
+findings keep the fix loop open and set section 2's count.
 Medium fixes no later round has read get one more round on those commits,
 once, unless they are Trivial. It is one of the 4 rounds and section 2 counts
 it like any other; a medium finding it raises is fixed without another round.
@@ -224,7 +225,9 @@ the human. A medium fix that is hard to reverse (rules `61-gates` -> Ask only
 what is hard to reverse, and `60-high-risk`) is never applied silently: the
 author decides it when in the session, else it stays open.
 `/steer:work --handoff` departs from this as it does from section 2: its
-findings are listed unfixed.
+findings are listed unfixed. `/steer:work --hotfix` departs for a medium
+finding the incident fix does not need: named in the PR, it goes to the
+mandatory follow-up, which tracks it.
 
 **Answering findings - the author's side.** The refute pass checks the
 reviewer; these rules check the author, who wrote what is under review and

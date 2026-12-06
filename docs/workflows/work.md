@@ -252,8 +252,9 @@ given - `/steer:work review #12` for one PR) and does the reviewer's legwork in 
    stored and your posted reviews are the only memory.
 4. **Five buckets** - *Ready* (no high or medium finding; low ones do not move
    it), *Changes* (any high or medium finding), *Look* (High-risk, drift-flagged, or
-   built on an intent its PO has not approved yet: never batch-approved), *Reviewed* (your review is already posted at this
-   head) and *Blocked*. Two exemptions keep a PR out of *Look*, decided by
+   built on an intent its PO has not approved yet: never batch-approved, and
+   it wins over *Changes* when both fit), *Reviewed* (your review is already
+   posted at this head) and *Blocked*. Two exemptions keep a PR out of *Look*, decided by
    a script on the full PR diff, not by the reviewer:
    a High-risk PR whose diff only moves version pins or lockfiles, and drift
    flags that are exactly the boxes the changed paths imply
