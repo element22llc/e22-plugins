@@ -1,9 +1,0 @@
-kind: Fixed
-time: 2026-12-06T10:43:30.000000-05:00
-custom:
-  Slug: review-marker-every-surface
-body: |
-  - **Fixed: `/steer:work review` recalls a change request whichever surface
-    posted it.** The marker line it posts names no slash command, so the
-    `.agents/skills` copy that Copilot and other agents use posts and matches
-    the same line as Claude Code.
