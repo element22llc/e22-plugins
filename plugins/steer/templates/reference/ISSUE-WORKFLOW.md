@@ -31,7 +31,8 @@ Two invariants underpin everything:
    the user names or create one before the first mutation when the work is
    High-risk (Change classification) or is a planned feature, a tracked bug,
    work spanning more than one session, work coordinated between people, a
-   product decision or acceptance to record, or a discovered follow-up.
+   product decision or acceptance to record, or a discovered follow-up that
+   meets rule `36-issue-first`'s bar.
    Everything else - a Trivial change, an untracked fix, the `/spec` spine,
    documentation, generated output, lockfiles - lets the PR be the work
    record. Two non-blocking

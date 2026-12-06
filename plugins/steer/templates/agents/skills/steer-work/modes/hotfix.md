@@ -73,7 +73,10 @@ What changes versus the normal flow:
   whatever the diff's size: an incident fix is High-risk, and an expedited
   human review is exactly when an independent pass matters. Open the PR ready
   for review whatever the gate left open - `finish` opens a draft unless it
-  came back clean - and watch its CI to conclusion yourself.
+  came back clean - and watch its CI to conclusion yourself. Confirmed high
+  findings are fixed as `finish` fixes them; a medium finding the incident fix
+  does not need is named in the PR and goes to the mandatory follow-up below,
+  which tracks it.
 - **Deploy on the fix.** Deploying the fix is *policy-permitted* under `45-delivery` ->
   "Deployment & environments" (validate in non-prod where feasible - rule
   `60-high-risk`) - but, exactly as everywhere else, deploy is **never

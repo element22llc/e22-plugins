@@ -48,7 +48,9 @@ autonomy is unchanged either way - see the
 The rule reaches **two cases**, not every change: [**High-risk**](sdlc.md#change-classification)
 work, and any of the six value cases - a planned feature, a tracked bug, work
 spanning more than one session, work coordinated between people, a product
-decision or acceptance to record, or a discovered follow-up. Everything else lets
+decision or acceptance to record, or a discovered follow-up that is a reachable
+defect, a security or data risk, or work a named issue, intent or plan depends
+on. Everything else lets
 the **PR be the work record**. Rule `80-change-class` defines the classes; the
 six value cases are issue-first's own.
 

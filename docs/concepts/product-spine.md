@@ -85,7 +85,7 @@ beside durable decisions, and the context-hygiene standard
 (`/steer:reference context-hygiene`) routes
 each fact to its canonical on-disk home **by type**: a **bug fix** -> a
 regression test; an **operational or behavioral fact** -> the app guide or
-a `/spec/history/` entry; an **unresolved bug or follow-up** -> a
+a `/spec/history/` entry; an **unresolved bug, or a follow-up that meets the Issue-first bar** -> a
 [linked tracker issue](../workflows/issues.md); a **durable design decision** ->
 the spine; a **team convention** -> the product `CLAUDE.md`. Each fact lands in
 exactly one home, and that capture is surfaced as part of the work rather than

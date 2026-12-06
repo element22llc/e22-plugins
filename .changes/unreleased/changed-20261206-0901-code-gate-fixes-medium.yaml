@@ -1,0 +1,21 @@
+kind: Changed
+time: 2026-12-06T09:01:00.000000-05:00
+custom:
+  Slug: code-gate-fixes-medium
+body: |
+  - **Changed: the code gate in `/steer:work` `finish` fixes medium findings
+    instead of leaving them as notes for the reviewer.** Severity is now defined
+    by effect in one place (`REVIEW-LOOP.md` section 4 -> Severity): high loses
+    or exposes data, opens access or fails the requirement, medium is any other
+    wrong behavior someone can reach, low changes no behavior. Notes left on a
+    PR were rarely acted on, so every medium finding is now fixed, contested
+    with evidence or recorded, never declined. Only confirmed high findings keep
+    the fix loop open; medium fixes no later round has read get one more gate
+    round, and a medium finding still open after it holds the PR as a draft. A
+    hard-to-reverse fix is asked when the author is in the session and left
+    open otherwise. A round answering a review, in `finish` and in a `drive`
+    worker, ends with one gate round on its commits before the push. Each gate
+    run leaves a `Code gate:` record line, refuted findings and any reviewer
+    not run included, under *Notes for the reviewer*.
+    `--handoff` still lists its findings unfixed; under `--hotfix`, a medium
+    finding the incident fix does not need goes to the tracked follow-up.

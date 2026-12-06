@@ -264,8 +264,9 @@ commit**, closing its own `#N`). `status #A #B` stays read-only.
 
 An unrelated bug, tech debt, missing test, security concern or feature request
 found while implementing gets **a separate linked issue** (related/blocking, `/steer-tracker-sync
-find-or-create`) when it has its own acceptance criteria, needs a new product
-decision, materially changes risk, or is separately deliverable. Necessary **localized
+find-or-create`) only when it meets rule `36-issue-first`'s bar for discovered
+out-of-scope work; anything else is done here when small and part of this
+issue, or dropped, the PR saying which. Necessary **localized
 supporting changes** stay in this issue, noted in its managed block. Do the
 separate work only when this issue requires it.
 

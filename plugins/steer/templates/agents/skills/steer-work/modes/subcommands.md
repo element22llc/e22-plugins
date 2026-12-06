@@ -100,7 +100,9 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   locally costs a full CI run. **On a ready PR or a trunk push, push once per
   round, not per commit**: a round is the work one message from the dev or one
   review asks for (a red build: below) - each fix committed as you go, the local
-  gates green, then one push at the end of that turn. Never hold commits for
+  gates green, then one push at the end of that turn. A round that answers a
+  review ends with one code-gate round on its commits before that push, unless
+  they are Trivial (a later `finish`, below). Never hold commits for
   asks not yet made. A push that cannot wait for the round's end goes to a
   draft (Draft or ready, below); on a ready PR you may not move back to draft,
   push only commits whose local gates are green, once, never a WIP checkpoint.
@@ -132,41 +134,56 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   It never replaces a gate reviewer; its high findings go through the same
   refute pass and count toward the round. A later
   `finish` on an open PR re-runs it on the commits since the last gate only.
-  Fix every confirmed high finding, re-run the local gates, and re-review; stop
-  on a round with no confirmed high finding, on one whose count did not drop
-  from the round before, or after 4 rounds (`REVIEW-LOOP.md` section 2), and name
-  any high finding left open, unconfirmed ones as their own list. Put each medium finding you leave, and each design
-  question with the decision taken, under the PR's *Notes for the reviewer* (in
-  solo-trunk, the trunk commit body), so the human confirms rather than
-  discovers. A skipped gate gets one line saying why.
+  Fix every confirmed high finding and every medium one (`REVIEW-LOOP.md`
+  section 4 -> Severity, with the extra round medium fixes get), re-run the
+  local gates, and re-review; stop on a round with no confirmed high finding,
+  on one whose count did not drop from the round before, or after 4 rounds
+  (`REVIEW-LOOP.md` section 2), and name any high or medium finding left open
+  under the PR's *Notes for the reviewer* (in solo-trunk, the trunk commit
+  body), unconfirmed high ones as their own list. Each design question with
+  the decision taken, and each finding contested or recorded, with its
+  evidence, goes there too, so the human confirms rather than discovers.
+  Every gate run leaves one record line there, clean or not - `Code gate:
+  <n> round(s); high: <n> fixed, <n> open; medium: <n> fixed, <n> contested,
+  <n> open` (a recorded finding counts as contested), with `refuted: <n>` and
+  `not run: <reviewer>` appended when either applies - the gate's report line
+  `REVIEW-LOOP.md` section 4 names - placed after the
+  `Handed over - not verified` list on a handoff. A skipped gate gets one
+  line saying why: `Code gate: skipped - <why>`.
   **Sort each note before anyone is asked** (rule `61-gates` -> Ask only what
   is hard to reverse). A note whose resolution is cheap to reverse - this PR
   or a follow-up issue, a name, a limit, one of two workable designs - is a
-  **default taken**: apply your recommended resolution, file the follow-up
-  issue it names (Issue-first) - an unattended run and a `drive` worker never
-  create one, they name the follow-up in the note - and write the note as
-  `Default taken: <what>, because <why>`. It is record, never a question, in
-  every kind of run. A note on security or access posture is never a default,
-  whatever its severity.
+  **default taken**: apply your recommended resolution, filing a follow-up
+  issue only where rule `36-issue-first`'s bar is met, else resolving it here
+  or dropping it, and write the note as `Default taken: <what>, because
+  <why>`, saying which. It is record, never a question, in every kind of run.
+  An unattended run and a `drive` worker never create an issue: there a
+  follow-up that meets the bar stays an open note naming it, not a default,
+  and the author's next attended `finish` files it. A note on security or access posture is
+  never a default, whatever its severity.
   **Ask the author the rest, don't leave them a note.** When the PR's author
   is in the session - the session is attended and its `gh` user is, or on
   create will be, the PR's author (`gh pr view --json author`); never an
   unattended run (rule `53-autonomous-loops`), a `queue` or `drive` worker, or
   any spawned subagent - put each note that is hard to reverse, or that turns
-  on a fact only they have, to them before the push, one question per
-  note: what it is, its tradeoff, your recommended resolution first, `Decide
-  later` last, none pre-selected. In solo-trunk the author is the session's
-  human and the ask comes before the trunk commit; under `--hotfix` it comes
-  after the push, never holding the fix. These are the author's calls on
-  review notes, not rule `61-gates` ratifications. A `finish` on an open draft
-  asks the notes already in its PR the same way, except those answered
-  `Decide later` in this conversation. An answer that changes the code is a
-  fix like any other: commit it, local gates green, then one code-gate round on
-  those commits unless they are Trivial; a new note from that round is asked
-  the same way once, and any further one stays for the reviewer. Record each answer under the note as decided in-session, by
-  whom and when; `Decide later` leaves the note as it was. An open high finding,
-  a flagged drift class or a box left unticked against a `drift unticked`
-  line is never offered for a waiver here - it stays for the reviewer.
+  on a fact only they have, and each medium fix that is hard to reverse
+  (`REVIEW-LOOP.md` section 4 -> Severity), to them before the push, one
+  question per note: what it is, its tradeoff, your recommended resolution
+  first, `Decide later` last, none pre-selected. In solo-trunk the author is
+  the session's human and the ask comes before the trunk commit; under
+  `--hotfix` it comes after the push, never holding the fix. These are the
+  author's calls on review notes, not rule `61-gates` ratifications. A
+  `finish` on an open draft asks the notes already in its PR the same way,
+  except those answered `Decide later` in this conversation. An answer that
+  changes the code is a fix like any other: commit it, local gates green,
+  then one code-gate round on those commits unless they are Trivial; a new
+  note from that round is asked the same way once, and any further one stays
+  for the reviewer. Record each answer under the note as decided in-session,
+  by whom and when; `Decide later` leaves the note as it was, a medium fix
+  open; an answer not to apply one names the issue that tracks the finding.
+  An open high finding, a flagged drift class or a box left unticked against
+  a `drift unticked` line is never offered for a waiver here - it stays for
+  the reviewer.
   **Capture what was learned** -
   if the work turned on reasoning that is non-obvious and absent from the final
   code, tests and docs, put it on the first rung of the enforcement ladder that
@@ -292,10 +309,11 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   ready an existing draft (`gh pr ready`), only when it holds nothing its author
   must read first, across the whole PR and not only the commits a later gate
   re-read: no round of the code gate left a high finding open, confirmed or
-  not - a Trivial change, which skips the gate, qualifies; no medium finding or
-  design question is left unanswered under *Notes for the reviewer* (a vetted
+  not, nor a medium one - a Trivial change, which skips the gate, qualifies; no
+  design question is left unanswered, nor a follow-up that meets the bar left
+  unfiled, under *Notes for the reviewer* (a vetted
   plan, findings already resolved, a default taken, a note its author answered
-  in-session and a skipped gate's one line are record, not reading); no drift class is
+  in-session and the `Code gate:` line are record, not reading); no drift class is
   flagged, nor left unticked against a `drift unticked` line; and no
   question awaits its owner's confirmation. Anything else
   stays a draft: its author reads it and marks it ready, which starts CI
