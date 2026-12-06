@@ -1,0 +1,23 @@
+kind: Changed
+time: 2026-12-06T11:00:00.000000-05:00
+custom:
+  Slug: review-recalls-change-requests
+body: |
+  - **Changed: `/steer:work review` builds on another reviewer's change
+    request instead of reviewing the PR again from scratch.** A second
+    reviewer used to run a full review of code a first reviewer's change
+    request already covered, so the author got a second, independent list and
+    usually one more review round. Every change request it posts now opens
+    with the line `Changes requested in a /steer:work review.` and restates
+    every earlier finding still open, so a reviewer's newest one is their whole
+    list. Another reviewer's change request is recalled while it stands, when
+    it carries that line and its author is an owner, member or collaborator:
+    at the current head the PR goes to `Blocked`, since the author has not
+    answered it yet; once the head moves, the review is a delta from the
+    oldest of those reviews that settles their findings with yours, and the
+    PR's line says `delta since @<login>'s review`. Another reviewer's approval
+    is never recalled: a second approval still gets its own read. When a PR
+    you approved still carries someone else's change request, the next action
+    is for that reviewer to re-review it or dismiss their review, never you.
+    Change requests posted before this release carry no marker and still get
+    a full review.
