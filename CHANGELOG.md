@@ -3,6 +3,33 @@
 All notable changes to the `e22-plugins` marketplace. Each plugin is versioned
 in its own `.claude-plugin/plugin.json`; this file records what changed and when.
 
+## 7.35.0
+
+- **Fixed: `/steer:work review` recalls a change request whichever surface
+  posted it.** The marker line it posts names no slash command, so the
+  `.agents/skills` copy that Copilot and other agents use posts and matches
+  the same line as Claude Code.
+
+- **Changed: `/steer:work review` builds on another reviewer's change
+  request instead of reviewing the PR again from scratch.** A second
+  reviewer used to run a full review of code a first reviewer's change
+  request already covered, so the author got a second, independent list and
+  usually one more review round. Every change request it posts now opens
+  with the line `Changes requested in a steer work review.` and restates
+  every earlier finding still open, so a reviewer's newest one is their whole
+  list. Another reviewer's change request is recalled while it stands, when
+  it carries that line and its author is an owner, member or collaborator:
+  at the current head the PR goes to `Blocked`, since the author has not
+  answered it yet; once the head moves, the review is a delta from the
+  oldest of those reviews that settles their findings with yours, and the
+  PR's line says `delta since @<login>'s review`. Another reviewer's approval
+  is never recalled: a second approval still gets its own read. When a PR
+  you approved still carries someone else's change request, the next action
+  is for that reviewer to re-review it or dismiss their review, never you.
+  Change requests posted before this release carry no marker and still get
+  a full review.
+
+
 ## 7.34.0
 
 - **Changed: `/steer:work review` requests changes on any wrong behavior,
