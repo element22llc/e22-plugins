@@ -251,9 +251,9 @@ decision on the whole PR: approve, request changes, or post the questions.
 Never split one PR into parts or wait for "next" between files; go deeper on
 one finding only when the human asks. An approval over a standing high or
 medium finding is the human's call, but the finding is never parked on it:
-the body is the one a `Ready` PR gets, and your closing report, the one the
-next action follows, names each standing finding, with its PR, as approved
-over.
+the body is the one a `Ready` PR gets, posted by the same command for that
+one PR, and your closing report, the one the next action follows, names each
+standing finding, with its PR, as approved over.
 
 ## Step 5 - `--mine`: make each PR reviewable
 

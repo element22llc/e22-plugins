@@ -155,10 +155,11 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   or a follow-up issue, a name, a limit, one of two workable designs - is a
   **default taken**: apply your recommended resolution, filing a follow-up
   issue only where rule `36-issue-first`'s bar is met, else resolving it here
-  or dropping it - an unattended run and a `drive` worker never create one,
-  they name the follow-up in the note - and write the note as
-  `Default taken: <what>, because <why>`, saying which. It is record, never a
-  question, in every kind of run. A note on security or access posture is
+  or dropping it, and write the note as `Default taken: <what>, because
+  <why>`, saying which. It is record, never a question, in every kind of run.
+  An unattended run and a `drive` worker never create an issue: there a
+  follow-up that meets the bar stays an open note naming it, not a default,
+  and the author's next attended `finish` files it. A note on security or access posture is
   never a default, whatever its severity.
   **Ask the author the rest, don't leave them a note.** When the PR's author
   is in the session - the session is attended and its `gh` user is, or on
@@ -309,7 +310,8 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   must read first, across the whole PR and not only the commits a later gate
   re-read: no round of the code gate left a high finding open, confirmed or
   not, nor a medium one - a Trivial change, which skips the gate, qualifies; no
-  design question is left unanswered under *Notes for the reviewer* (a vetted
+  design question is left unanswered, nor a follow-up that meets the bar left
+  unfiled, under *Notes for the reviewer* (a vetted
   plan, findings already resolved, a default taken, a note its author answered
   in-session and the `Code gate:` line are record, not reading); no drift class is
   flagged, nor left unticked against a `drift unticked` line; and no
