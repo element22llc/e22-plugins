@@ -86,7 +86,9 @@ Also recall the **standing change requests**: for each other reviewer, their
 newest `reviews` entry of state `APPROVED`, `CHANGES_REQUESTED` or
 `DISMISSED`, counted only when it is `CHANGES_REQUESTED` (an approval or a
 dismissal after it means it no longer stands), its `body` opens with the line
-`Changes requested in a /steer-work review.` (Step 4), and its
+`Changes requested in a steer work review.` (Step 4; it names no slash command,
+which the `.agents` copy of this skill would rewrite, so every surface posts
+and matches the same line), and its
 `authorAssociation` is `OWNER`, `MEMBER` or `COLLABORATOR` - anyone can type
 that line. A change request is the author's to-do list, whoever checks the
 fixes; another reviewer's approval is never a prior review, since a second
@@ -265,7 +267,7 @@ every PR is reported as changed, approving nothing.
 
 Selected `Changes` PRs get `gh pr review <n> --request-changes --body-file
 <file>` the same way, the body being the line
-`Changes requested in a /steer-work review.`, then the card's findings with
+`Changes requested in a steer work review.`, then the card's findings with
 paths - never the stored card file, whose header lines are not for the author.
 A delta's change request restates every prior finding it did not settle, its
 own or another reviewer's, so a reviewer's newest change request is their
