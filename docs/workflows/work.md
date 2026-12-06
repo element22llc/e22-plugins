@@ -237,7 +237,16 @@ given - `/steer:work review #12` for one PR) and does the reviewer's legwork in 
    your own posted approval or change request, or a card stored in the
    git-ignored `spec/.work/reviews/` by an earlier session - gets no reviewer.
    A moved head is reviewed as a delta from that commit (in full after a
-   force-push), whichever session reviewed it first.
+   force-push), whichever session reviewed it first. Another reviewer's
+   change request counts too, while it stands, when `/steer:work review`
+   posted it (its body opens with `Changes requested in a /steer:work review.`)
+   and its author is an owner, member or collaborator: at the current head it
+   puts the PR in *Blocked*, since the author has not answered it yet; once
+   the head moves, the delta starts from the oldest of those reviews, settles
+   their findings with yours, and the PR's line says
+   `delta since @<login>'s review`. Another reviewer's approval never counts:
+   a second approval asks for a second read. A change request posted before
+   that line existed gets a full review.
 3. **One `steer-pr-reviewer` per remaining PR**, all at once, each reading
    the diff first and returning a seven-line card: what it does, change class, tests and contract
    coverage, drift flags, findings with `path:line`, design questions for the
@@ -254,7 +263,8 @@ given - `/steer:work review #12` for one PR) and does the reviewer's legwork in 
    it), *Changes* (any high or medium finding), *Look* (High-risk, drift-flagged, or
    built on an intent its PO has not approved yet: never batch-approved, and
    it wins over *Changes* when both fit), *Reviewed* (your review is already
-   posted at this head) and *Blocked*. Two exemptions keep a PR out of *Look*, decided by
+   posted at this head) and *Blocked* (draft, red CI, conflicting, or another
+   reviewer's change request standing at this head). Two exemptions keep a PR out of *Look*, decided by
    a script on the full PR diff, not by the reviewer:
    a High-risk PR whose diff only moves version pins or lockfiles, and drift
    flags that are exactly the boxes the changed paths imply
@@ -266,7 +276,11 @@ given - `/steer:work review #12` for one PR) and does the reviewer's legwork in 
    built is skipped. The command runs the same
    in sh, bash and zsh, and names each PR it could not look up or approve
    rather than reporting it as changed. Findings on the *Changes* PRs you name
-   post as change requests.
+   post as change requests, each opening with that line and restating every
+   earlier finding still open, so your newest one is your whole list. Your
+   approval does not clear another reviewer's change request: that reviewer
+   re-reviews the PR (a delta in their session) or dismisses their review,
+   which is never done for them.
 6. **Then each *Look* PR, presented whole** - its full card in one message,
    one decision for the PR - never in parts. Its suggested verdict is
    *approve* only when no high or medium finding stands; if you approve over
