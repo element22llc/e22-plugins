@@ -13,4 +13,6 @@ body: |
     taken, `ISSUE-WORKFLOW.md`, `GATES.md` section 7 and the issue-first hook
     nudges follow the same bar, and the code gate's other-instances pass
     accepts an unfixed sibling as out of scope only with the issue that tracks
-    it.
+    it. An unattended run or a `drive` worker, which files no issue, leaves a
+    follow-up that meets the bar as an open note holding the draft until an
+    attended `finish` files it.
