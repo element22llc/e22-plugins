@@ -213,9 +213,12 @@ the fix; the marker flip itself is `apply`'s job:
   would grant trunk autonomy nobody chose): report the gap and recommend `apply`.
   If protection is genuinely unavailable - a private repo on a GitHub plan
   without branch protection, or no admin rights - recommend recording the
-  exception as an ADR (run `/steer-spec adr`) so `verify` and `/steer-audit` keep the
-  gap visible instead of it looking like an oversight; the local flow is
-  unchanged either way (branch + PR, never merge - rule 45).
+  exception as a dated `# steer:allow-weaker` note at the top of
+  `policy/branch-protection.yml` (`/steer-reference conventions` -> Policy
+  deviations) so `verify` and `/steer-audit` keep the gap visible instead of it
+  looking like an oversight; a file that carries the note reports the gap as
+  recorded, with its `revisit when`. The local flow is unchanged either way
+  (branch + PR, never merge - rule 45).
 
 Under `profile: solo`, read the collaborator count (`gh api
 repos/{owner}/{repo}/collaborators --jq 'length'`): above 1 is drift to tighten -

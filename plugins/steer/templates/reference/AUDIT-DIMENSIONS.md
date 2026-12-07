@@ -43,7 +43,11 @@ so in the report.
    unpinned toolchain versions. On a GitHub-tracked repo, also note if `main`
    lacks branch protection (the real PR gate) - route to `/steer:setup protect` to
    verify/apply against `policy/branch-protection.yml`; do not query or change
-   settings here (audit is read-only code-health). **Exception:** if `CLAUDE.md`
+   settings here (audit is read-only code-health). A `policy/*.yml` value
+   weaker than the plugin's seeded one with no `# steer:allow-weaker` note above
+   it is a finding, and so is a note whose `revisit when` condition now holds
+   (`/steer:reference conventions` -> Policy deviations); a noted value whose
+   condition still stands, or one an earlier ADR records, is reported as kept. **Exception:** if `CLAUDE.md`
    carries `<!-- steer:delivery-mode=solo-trunk -->`, an unprotected `main` is
    intentional - *not* drift. But check whether the repo has **outgrown**
    solo-trunk: a second collaborator (`gh api repos/{owner}/{repo}/collaborators

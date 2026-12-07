@@ -475,7 +475,7 @@ Delivery has **two modes**, keyed to the product `CLAUDE.md` marker
   GitHub native stack (`gh stack`) number names a stack, not an issue or a
   PR: `/steer:reference stacks`. An
   unprotected `main` is a gap, not a mode: recommend `/steer:setup protect`
-  (an ADR where protection is unavailable).
+  (a dated note in the policy file where protection is unavailable).
 - **Solo trunk (declared, pre-MVP).** Commit **directly to `main` and push
   without asking**; spine, tests and Definition of Done are unchanged.
   **Graduate via `/steer:setup protect`** once the MVP works, you deploy, or a
@@ -499,8 +499,9 @@ Delivery has **two modes**, keyed to the product `CLAUDE.md` marker
 `policy/delivery.yml` declares how this repo delivers - environments, what
 merging deploys, the production gate, review apps. Read it before saying
 anything about delivery; if it is missing, ask and seed it. A gate names
-*which* human step applies, never that there is none, and only a gate weaker
-than the seeded one needs an ADR. In every model the environment is
+*which* human step applies, never that there is none, and a gate weaker than
+the seeded one says who decided it, when, why and until when in the file
+(`# steer:allow-weaker`), not in an ADR. In every model the environment is
 **observable**, each production deploy has a **known rollback** with
 expand/contract migrations, and secrets are **injected at deploy time**, never
 baked into an image or a CI log. Detail: `/steer:reference conventions`.
