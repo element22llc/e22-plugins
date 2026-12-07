@@ -13,7 +13,9 @@ body: |
     instead (the feature's `contract.md` or `intent.md`, `ARCHITECTURE.md`, a
     why-comment, a runbook, an issue) and writes it there. A third-use pattern
     is house style for the product `CLAUDE.md` or `DESIGN.md`, and an ADR only
-    if it then clears the bar. A dev who still wants the ADR gets it. Three
+    if it then clears the bar. The check is the skill's step 0 and holds when
+    the ask itself says "write an ADR"; a dev who has seen where the decision
+    went and asks again gets the ADR. Three
     more rules for the record itself: **no chosen option, no ADR** (`Proposed`
     means decided and awaiting its Deciders, never an open discussion); **the
     Decision states the choice and its invariants, not the mechanism** (paths,

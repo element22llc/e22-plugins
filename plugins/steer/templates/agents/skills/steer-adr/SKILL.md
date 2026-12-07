@@ -43,7 +43,7 @@ the product repo, from the bundled template - once the decision clears the bar.
 
 **Reversal cost is the only bar.** An ADR records a choice whose undoing would
 mean redoing work built on top of it: database, auth provider, deployment
-platform, tenancy or data model. Before step 1, say in one sentence what a
+platform, tenancy or data model. Step 0 makes you say in one sentence what a
 reversal would force someone to redo. If you cannot, it is not an ADR, however
 new, broad or surprising the choice is. Breadth is not the bar - a pattern every
 page follows can still be undone in an afternoon - and neither is "a future dev
@@ -69,12 +69,22 @@ do not create the file: put the options where the decision gets worked out
 (`/steer-work issues capture`, or the feature's `## Open questions`), and write
 the ADR when one is chosen - its `> Tracker:` then names that issue.
 
-The table is a default, not a veto: a dev who is told where the decision would
-go instead and still wants the ADR gets it. The one refusal is the missing
-choice - there is nothing to record. A bootstrap caller recording the stack
+The table is a default, not a veto: a dev who has seen where the decision went
+and asks again for the ADR gets it. The one refusal is the missing choice -
+there is nothing to record. A bootstrap caller recording the stack
 (`/steer-init`, `/steer-adopt`, `/steer-build`) clears the bar by construction.
 
 ## Steps
+
+0. **Clear the bar before anything else.** Write the sentence it asks for in
+   your reply - `A reversal would redo: <the work built on this choice>` -
+   before you touch `spec/decisions/`. If you cannot name that work, or the
+   table above names another home, this run creates **no ADR file**: record the
+   decision in that home, say where it went and why in a line or two, and go
+   straight to *Recommend the next action*. That holds when the ask itself says
+   "write an ADR" - the word names what the dev expects to need, not a decision
+   to overrule the bar. Only a repeat of the ask, after they have seen where it
+   went, writes the ADR. A bootstrap caller skips this step.
 
 1. **Require a spine - unless a bootstrap is installing one.** If `spec/.version`
    is absent, stop and route to **`/steer-setup`** - its routing table is the
