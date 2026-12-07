@@ -10,8 +10,9 @@ branch is expected at all, and enforces the branch side at the server edge via
 
 What the rest of this page describes is the **org default** that file is seeded
 with - branch-driven promotion on AWS - and why it has that shape. A repo that
-delivers elsewhere, or nowhere, edits the file; only a gate *weaker* than this
-default needs an ADR. Merge and deploy stay human decisions in every model.
+delivers elsewhere, or nowhere, edits the file; a gate *weaker* than this
+default says who decided it, when, why and until when on a
+`# steer:allow-weaker` comment line above the value. Merge and deploy stay human decisions in every model.
 
 Deploy/release logic is a [high-risk area](../reference/configuration.md): validate
 in non-prod before prod, and have the dev sign off the plan first for any

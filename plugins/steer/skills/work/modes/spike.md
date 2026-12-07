@@ -22,7 +22,8 @@ either, ask which one before writing code.
 1. **Name the question.** Prefer one already in the spine: a `Q-NNN` whose
    title says it settles with a prototype
    ([`QUESTION-ROUNDS.md`](${CLAUDE_PLUGIN_ROOT}/templates/reference/QUESTION-ROUNDS.md)
-   -> Questions talk cannot settle), or the options of a `Proposed` ADR. A
+   -> Questions talk cannot settle), or what a `Proposed` ADR's Deciders want
+   proven before they ratify it. A
    question with no home yet is stated in `SPIKE.md`; step 4 decides where its
    answer lands. No question, no spike - "try things out" is not one.
 2. **Frame it.** Confirm `git check-ignore -q spikes/` succeeds; when it fails
@@ -51,8 +52,8 @@ either, ask which one before writing code.
      stays its decider's (rule `61-gates`; `/steer:spec questions`); with the
      decider present, ask, and record `_Resolution:_` as `recommended by spike
      <slug>, accepted by <who>`;
-   - ADR options -> the ADR's context and options, evidence per option;
-     ratification stays `/steer:spec adr accept`;
+   - a `Proposed` ADR -> its Context, as evidence for the Decision and for
+     each rejected alternative; ratification stays `/steer:spec adr accept`;
    - a hard constraint the build must respect (a rate limit, an API shape) ->
      the owning `contract.md`.
    These are ordinary `/spec` edits and ship the normal way (rule 45): in

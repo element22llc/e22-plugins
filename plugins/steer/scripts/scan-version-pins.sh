@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 # steer - CI version-pin scanner: fails on literal `<product>:<version>` pins that violate policy/versions.yml.
 # Usage: scan-version-pins.sh [repo-root]   Exit: 0 clean, 1 denied pin, 2 config error (no/empty policy)
-# Suppress a deliberate pin with `# steer:allow-pin <reason>` (legacy `# pin-ok: <reason>`) + an ADR.
+# Suppress a deliberate pin with `# steer:allow-pin <reason>` (legacy `# pin-ok: <reason>`); the reason is the record.
 # Rationale: /steer:reference conventions -> "Enforcement: the version-pin floor".
 
 ROOT="${1:-.}"
@@ -125,7 +125,7 @@ if [ -n "${VIOLATIONS}" ]; then
 	printf 'Version-pin policy violations (source: %s):\n\n' "${POLICY}" >&2
 	printf '%s\n\n' "${VIOLATIONS}" >&2
 	# shellcheck disable=SC2016  # backticks here are literal markdown in the message, not command substitution
-	printf 'Bump to a supported major, or annotate a deliberate pin with `# steer:allow-pin <reason>` and record an ADR.\n' >&2
+	printf 'Bump to a supported major, or annotate a deliberate pin with `# steer:allow-pin <reason>` saying what it waits for.\n' >&2
 	exit 1
 fi
 

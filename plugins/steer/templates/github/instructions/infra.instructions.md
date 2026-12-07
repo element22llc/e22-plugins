@@ -36,4 +36,4 @@ stack below replaces the app defaults. Deviations are ADRs, same as any stack ch
   routed to alerting (the scaffold's `infra/README.md` -> Vulnerability
   scanning; an infra repo carries it in its own README).
 - **Pin image/provider/role majors** the same way app stacks pin them; a
-  deliberately older pin needs an ADR plus `# steer:allow-pin <reason>`.
+  deliberately older pin says why on its line: `# steer:allow-pin <reason>`.

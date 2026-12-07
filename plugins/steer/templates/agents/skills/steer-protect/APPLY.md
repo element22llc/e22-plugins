@@ -115,7 +115,8 @@ mapped to each policy field, and let the dev (or an org admin) apply them.
 cannot be enabled on private repos at all (the API returns `403` with an
 upgrade message). The two-state model still applies - the repo runs pr-flow on
 the honor system: same branch + PR + never-merge flow (rule 45), just without
-the server wall. Recommend recording that exception as an ADR (run
-`/steer-spec adr`) so the gap is a documented decision `verify` and `/steer-audit`
-keep visible, not an oversight. Dependabot auto-merge still works there: its
+the server wall. Recommend recording that exception as a dated
+`# steer:allow-weaker` note at the top of `policy/branch-protection.yml`
+(`/steer-reference conventions` -> Policy deviations) so the gap is a documented
+decision `verify` and `/steer-audit` keep visible, not an oversight. Dependabot auto-merge still works there: its
 job needs no protection, only `ci` passing in the same run.

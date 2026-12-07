@@ -27,8 +27,8 @@ the standards require:
   reviewer* and no scoping in the linked issue, the contract or an ADR.
 - A committed secret, credential or token, including in config or a test.
 - A migration that is not backward compatible.
-- An older image or tool major kept with `steer:allow-pin` and no ADR saying
-  why.
+- An older image or tool major kept with a `steer:allow-pin` whose reason does
+  not say what the pin waits for.
 
 Style, naming, comment density and refactoring suggestions are Nit at most.
 So is a test that earns no place: one that mocks a module of this repo only

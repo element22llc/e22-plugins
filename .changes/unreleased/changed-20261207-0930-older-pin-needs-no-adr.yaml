@@ -1,0 +1,14 @@
+kind: Changed
+time: 2026-12-07T09:30:00.000000-05:00
+custom:
+  Slug: older-pin-needs-no-adr
+body: |
+  - **Changed: a deliberately older version pin no longer needs an ADR.** The
+    `# steer:allow-pin <reason>` marker on the pin's line was already the
+    bypass and already carried the reason; the ADR beside it recorded a
+    one-line choice a version bump undoes. The reason is now the whole record
+    and says what the pin waits for. Rules `10-stack` and `12-stack-infra`,
+    `CONVENTIONS.md`, both `policy/versions.yml` headers, the
+    `check-version-pins.sh` deny message, both `scan-version-pins.sh` copies,
+    the Dockerfile reference README and the scaffold `REVIEW.md` all say the
+    same thing. The marker and the enforcement are unchanged.

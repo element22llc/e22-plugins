@@ -28,7 +28,7 @@
 # bypass); the CI scanner covers committed Bash-mediated writes.
 #
 # Bypass a deliberate old/denied pin: append `# steer:allow-pin <reason>` (legacy:
-# `# pin-ok: <reason>`) on the same line and record an ADR (versioning policy).
+# `# pin-ok: <reason>`) on the same line; the reason is the record (versioning policy).
 #
 # POSIX sh; no jq, no network. Fail-open on any ambiguity - never break a session.
 
@@ -84,7 +84,7 @@ if [ -n "${DENY}" ]; then
 	# verdict text is policy-derived + a numeric pin today, so this is hardening
 	# against malformed JSON if that prose ever gains a quote, not a live bug.
 	SAFE_DENY="$(steer_json_safe "${DENY}")"
-	REASON="Version-pin policy violation - ${SAFE_DENY}source: policy/versions.yml (version policy). Bump to a supported version. Org standard (/steer:reference conventions): default to current stable, do not trust training-data memory. If the older pin is deliberate (deploy-target parity, vendor LTS), record an ADR and append ' # steer:allow-pin <reason>' on the same line, then retry."
+	REASON="Version-pin policy violation - ${SAFE_DENY}source: policy/versions.yml (version policy). Bump to a supported version. Org standard (/steer:reference conventions): default to current stable, do not trust training-data memory. If the older pin is deliberate (deploy-target parity, vendor LTS), append ' # steer:allow-pin <reason>' on the same line, the reason saying what the pin waits for, then retry."
 	printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "${REASON}"
 	exit 0
 fi

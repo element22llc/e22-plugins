@@ -43,8 +43,8 @@ In a pnpm monorepo each `apps/<app>/` is independently deployable, so:
 
 The `FROM` major must satisfy `policy/versions.yml` (today: `node >= 22`,
 `python >= 3.11`) - the version-pin scanner and hook enforce it in CI and locally.
-Keep it in sync with `mise.toml`'s runtime pin; a deliberately older base needs an
-ADR plus `# steer:allow-pin <reason>` on the `FROM` line. The Node template tracks
+Keep it in sync with `mise.toml`'s runtime pin; a deliberately older base says
+why with `# steer:allow-pin <reason>` on the `FROM` line. The Node template tracks
 the Active LTS line (Node 26 since 2026-10-28).
 
 ## Runtime hardening

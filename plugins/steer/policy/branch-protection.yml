@@ -1,5 +1,6 @@
 # Branch-protection policy /steer:setup protect diffs against live GitHub settings and applies.
 # Classic protection fields, plus the ruleset fields on prod and release_branches; rationale: /steer:reference conventions.
+# A value weaker than the seeded one carries `# steer:allow-weaker <date> @<who>: <why>; revisit when <condition>` on the line above it.
 # steer:allow-comments each note names why a protection setting is what it is -- deleting them loses the security rationale, not noise
 
 schema: 7          # every older schema stays valid. v6 drops `actions_can_approve_pull_requests`

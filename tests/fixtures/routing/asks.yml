@@ -136,7 +136,7 @@ fixtures:
     signals: ["hard-to-reverse", "decision"]
   - ask: "write an ADR for the new auth approach"
     skill: spec
-    signals: ["ADR", "cross-cutting"]
+    signals: ["ADR", "auth"]
 
   # --- navigation / discovery ---------------------------------------------------
   - ask: "what should I do next?"

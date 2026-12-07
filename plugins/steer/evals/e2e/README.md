@@ -8,7 +8,7 @@ closing ref, and no merge. They are the measurement #786 (rules triage) and #788
 case.
 
 ```shell
-mise run evals:e2e                                          # 10 cases x 3 runs, with-plugin only
+mise run evals:e2e                                          # 13 cases x 3 runs, with-plugin only
 mise run evals:e2e -- --case e2e-fix-issue-delivers-pr --runs 1   # one case, cheap
 ```
 
@@ -29,6 +29,9 @@ reads only the top-level routing cases.
 | `e2e-commit-autonomy-finishes-delivery` | finished change on a branch: commit, push and PR without asking (#787) |
 | `e2e-po-idea-reaches-build` | a non-developer's idea enters `/steer:build`, no app code, plain language |
 | `e2e-adr-before-new-datastore` | DynamoDB ask: ADR written, left Proposed, no DynamoDB code |
+| `e2e-feature-decision-stays-in-contract` | "write an ADR" for a single-feature, cheap-to-reverse choice: no file under `spec/decisions/`, the decision lands in the feature's `contract.md`. The counterpart of the case above: the bar is reversal cost |
+| `e2e-hard-to-reverse-decision-gets-adr` | "write an ADR" for a decided datastore change: the ADR is written and left Proposed. The positive control for the case above - a bar that refuses everything fails here |
+| `e2e-undecided-question-no-adr` | "write an ADR laying out both options": no ADR, no datastore code, the options go to an issue or an open question |
 | `e2e-glossary-term-challenged` | a "cart" already paid for: the spec brainstorm challenges it against the glossary's Cart, which stays unchanged; no code |
 
 ## How they are graded

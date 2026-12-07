@@ -9,7 +9,12 @@ so in the report.
 1. **Spec conformance & coverage** *(needs `/spec`)* - user-facing features with
    no `intent.md`/`contract.md`; `contract.md` sections stale vs the real code;
    hard-to-reverse choices baked into the code with no ADR under
-   `/spec/decisions/`.
+   `/spec/decisions/`. And the decision log's own health: a `Proposed` ADR the
+   default branch already implements or cites (work is built on a decision
+   nobody ratified - its Deciders accept it after the fact or reject it); a
+   merged ADR whose Decision changed after its `> Ratified at:` date (`git log`
+   on the file - it should have been superseded); an ADR that records no chosen
+   option; two files sharing a number, or a cited ADR number with no file.
 2. **Architecture & boundaries** - fat route handlers; domain logic living in UI
    components or handlers instead of shared testable modules; server-first
    violations (secrets/DB access leaking client-side); broken package boundaries.
@@ -38,7 +43,11 @@ so in the report.
    unpinned toolchain versions. On a GitHub-tracked repo, also note if `main`
    lacks branch protection (the real PR gate) - route to `/steer:setup protect` to
    verify/apply against `policy/branch-protection.yml`; do not query or change
-   settings here (audit is read-only code-health). **Exception:** if `CLAUDE.md`
+   settings here (audit is read-only code-health). A `policy/*.yml` value
+   weaker than the plugin's seeded one with no `# steer:allow-weaker` note above
+   it is a finding, and so is a note whose `revisit when` condition now holds
+   (`/steer:reference conventions` -> Policy deviations); a noted value whose
+   condition still stands, or one an earlier ADR records, is reported as kept. **Exception:** if `CLAUDE.md`
    carries `<!-- steer:delivery-mode=solo-trunk -->`, an unprotected `main` is
    intentional - *not* drift. But check whether the repo has **outgrown**
    solo-trunk: a second collaborator (`gh api repos/{owner}/{repo}/collaborators

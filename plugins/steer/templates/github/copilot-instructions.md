@@ -211,7 +211,7 @@ mechanics and the other profiles are in `/steer:reference conventions`.
 - **Local services:** a committed `compose.yaml` adapted from the scaffold, the
   **same engine as deployed** (no SQLite for PostgreSQL), every host port
   overridable (`"${POSTGRES_PORT:-5432}:5432"`, var in `.env.example`). An older
-  image major needs an ADR plus `# steer:allow-pin`.
+  image major says why on its line: `# steer:allow-pin <reason>`.
 - **Tasks and env:** mise is the single task entry point; keep `mise run
   dev:setup` (services up -> migrate -> seed) green. Environment tasks live in
   `mise.toml`, not `package.json`, and delegate one way only. Local config in a
@@ -250,10 +250,12 @@ Create the artifact when the trigger fires - don't defer it:
   (**`/steer:build`** for a PO). A planned feature's intent is written before
   its code, and a `draft` is enough to build on: PO approval gates the merge,
   not the build. The contract comes before or alongside the code.
-- **Hard-to-reverse or cross-cutting choice** (stack, database, auth,
-  deployment) -> ADR at `/spec/decisions/000N-[slug].md` (**`/steer:spec adr`**).
-  **The bar is reversal cost, not novelty** - a pattern used once is a
-  `contract.md` line until a third use makes it house style.
+- **Hard-to-reverse choice** (stack, database, auth, tenancy, deployment) -> ADR
+  at `/spec/decisions/000N-[slug].md` (**`/steer:spec adr`**). **Reversal cost
+  is the only bar**: name the work a reversal would redo, or it is not an ADR.
+  One feature's design, an interim stage and a first-use pattern are
+  `contract.md` lines; an undecided question is an open question or an issue.
+  Once Accepted and merged, an ADR is superseded, never edited.
 - **Behavior changes** -> the owning `contract.md` in the same PR, plus the app
   guide (`/spec/app/`) if it describes the old behavior.
 - **Open questions** -> the feature's `intent.md` -> `## Open questions`
@@ -473,7 +475,7 @@ Delivery has **two modes**, keyed to the product `CLAUDE.md` marker
   GitHub native stack (`gh stack`) number names a stack, not an issue or a
   PR: `/steer:reference stacks`. An
   unprotected `main` is a gap, not a mode: recommend `/steer:setup protect`
-  (an ADR where protection is unavailable).
+  (a dated note in the policy file where protection is unavailable).
 - **Solo trunk (declared, pre-MVP).** Commit **directly to `main` and push
   without asking**; spine, tests and Definition of Done are unchanged.
   **Graduate via `/steer:setup protect`** once the MVP works, you deploy, or a
@@ -497,8 +499,9 @@ Delivery has **two modes**, keyed to the product `CLAUDE.md` marker
 `policy/delivery.yml` declares how this repo delivers - environments, what
 merging deploys, the production gate, review apps. Read it before saying
 anything about delivery; if it is missing, ask and seed it. A gate names
-*which* human step applies, never that there is none, and only a gate weaker
-than the seeded one needs an ADR. In every model the environment is
+*which* human step applies, never that there is none, and a gate weaker than
+the seeded one says who decided it, when, why and until when in the file
+(`# steer:allow-weaker`), not in an ADR. In every model the environment is
 **observable**, each production deploy has a **known rollback** with
 expand/contract migrations, and secrets are **injected at deploy time**, never
 baked into an image or a CI log. Detail: `/steer:reference conventions`.

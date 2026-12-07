@@ -567,7 +567,7 @@ the standards in `.github/copilot-instructions.md`.
   Likewise rule `10-stack` no longer claims a hook **denies** stale image-major
   pins: the gate fails open on the Copilot CLI (VS Code, which runs the Claude
   hooks as-is, does deny), so the rule states the pin policy - an older image
-  major needs an ADR plus `# steer:allow-pin` - without naming a hook.
+  major says why on its line with `# steer:allow-pin <reason>` - without naming a hook.
 - **One further rule scoped, two whose detail moved out, plus one skill.** The same
   sweep, finished. Rule `90-design-sources` pointed at the `frontend-design`
   plugin, which the Copilot marketplace does not list, so it was scoped to Claude

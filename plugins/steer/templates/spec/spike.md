@@ -1,7 +1,7 @@
 # Spike: [slug]
 
-- **Question:** [the one question this spike answers - quote the Q-NNN or ADR option it serves]
-- **Answers:** [Q-NNN in spec/features/<id>/intent.md | ADR 000N options | contract.md | none yet]
+- **Question:** [the one question this spike answers - quote the Q-NNN or the Proposed ADR it serves]
+- **Answers:** [Q-NNN in spec/features/<id>/intent.md | ADR 000N (Proposed) | contract.md | none yet]
 - **Time-box:** [e.g. 2h] - started YYYY-MM-DD HH:MM
 - **Done when:** [the observable result that settles it - a command whose output you can read]
 - **Options tried:** [A, B]

@@ -101,7 +101,7 @@ below give the detail.
 | Review or plan against a repo steer should not adopt (external review, someone else's code) | `/steer:setup advisory` |
 | steer itself is misbehaving | Say so - Claude files the plugin bug upstream (`/steer:report`) |
 | Answer accumulated open questions | `/steer:spec questions` |
-| Record a hard-to-reverse or cross-cutting decision | `/steer:spec adr` |
+| Record a hard-to-reverse decision | `/steer:spec adr` |
 | Sweep loose files at the repo root into `/spec` | `/steer:work tidy` |
 | Record a demo video of an approved feature for a PO or client | `/steer:work walkthrough <feature>` |
 | Ship an emergency fix to a production incident | `/steer:work --hotfix` |

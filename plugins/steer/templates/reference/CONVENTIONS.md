@@ -74,8 +74,10 @@ floor's, so the file never carries a `recommended` value that could silently rot
   it in a reviewed change. A floor may be deliberately *stricter* than upstream
   EOL - the refresh only ever raises, never lowers.
 - **Deliberate older pins are allowed** (deploy-target/RDS parity, Node LTS
-  policy): record an ADR and append `# steer:allow-pin <reason>` (legacy alias:
+  policy): append `# steer:allow-pin <reason>` (legacy alias:
   `# pin-ok: <reason>`) on the same line as the pin; enforcement then passes it.
+  The reason names what the pin waits for (`RDS is on 16 until the Q3 upgrade`),
+  and it is the whole record - a pin is one line to bump, so it takes no ADR.
 - **Major-only tags float the minor** - `postgres:18` only compares the major;
   `python:3.11` compares at maj.min granularity.
 - **Unknown products and ambiguity fail open** - a product not in the policy, or
@@ -962,8 +964,8 @@ the scaffold's [`infra/README.md`](../scaffold/infra/README.md).
 The fields map onto this shape directly: `environments: [non-prod, prod]`,
 `deploy_on_merge: non-prod`, `production_gate: prod-branch-pr`,
 `release_hold: non-prod`, `review_apps: true`, `observability: [sentry]`.
-Change a value and the rule follows it; only a gate *weaker* than this default
-needs an ADR.
+Change a value and the rule follows it; a gate *weaker* than this default says
+why in the file (Policy deviations, below).
 
 - **Environments** - `non-prod` (shared validation; it runs the open release
   branch while a Release PR is open) and `prod`, plus a **review app** per open
@@ -1008,7 +1010,8 @@ needs an ADR.
     `policy/branch-protection.yml`.
   - **Policy precedence.** A repo's own `policy/branch-protection.yml` overrides
     the plugin default, consumer-first, exactly like `policy/versions.yml`.
-    Tighten freely; a *weaker* per-repo policy needs an ADR.
+    Tighten freely; a *weaker* per-repo policy says why in the file (Policy
+    deviations, below).
   - **Dependabot auto-merge rides `ci` in the same run.** `ci.yml`'s
     `dependabot-auto-merge` job (`needs: ci`) merges a patch or minor bump on
     the exact head `ci` tested, and only when every commit on the PR is
@@ -1027,6 +1030,36 @@ needs an ADR.
   merge-back bot flags a revert for a human); migrations are **expand/contract**
   so the running version survives the deploy and a rollback never leaves schema
   ahead of code.
+
+### Policy deviations
+
+A repo's `policy/*.yml` may differ from what steer seeds. A stricter value needs
+nothing. A **weaker** one - fewer approvals, a lighter production gate, branch
+protection the repo's GitHub plan cannot apply - is recorded in the policy file
+itself, on a comment line directly above the value, not in an ADR:
+
+```yaml
+# steer:allow-weaker 2026-03-02 @handle: two code owners, so a release has one possible approver; revisit when a third joins
+required_approving_review_count: 1
+```
+
+- **Date and decider** - the day it was decided and the handle of the human who
+  decided it. Weakening a gate changes how production is approved, so it stays
+  a human decision (rule `60-high-risk`); the note is its record and the PR
+  that lands it is its review.
+- **Reason** - the constraint, in one clause.
+- **`revisit when`** - the condition that ends the deviation, or `never` when it
+  is the repo's settled policy.
+
+A deviation that cannot sit above one value - protection unavailable on the
+plan - goes at the top of `policy/branch-protection.yml` in the same form. A
+deliberately older version pin is the same idea with its own marker, on the
+pin's line: `# steer:allow-pin <reason>` (Versioning policy -> Enforcement).
+
+It is not an ADR because nothing is built on it: the value is one line to change
+back, and the reason belongs beside it, where the next person to touch the line
+reads it. `/steer:audit` reads the notes - a weaker value with none is a
+finding, and so is a note whose condition now holds.
 
 ## Baseline patterns & anti-patterns (full prose)
 

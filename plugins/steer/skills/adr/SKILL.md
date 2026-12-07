@@ -14,9 +14,54 @@ user-invocable: false
 # Write an ADR (`/steer:spec adr`)
 
 Create a new Architecture Decision Record at `/spec/decisions/000N-[slug].md` in
-the product repo, from the bundled template.
+the product repo, from the bundled template - once the decision clears the bar.
+
+## The bar comes first - most decisions are not ADRs
+
+**Reversal cost is the only bar.** An ADR records a choice whose undoing would
+mean redoing work built on top of it: database, auth provider, deployment
+platform, tenancy or data model. Step 0 makes you say in one sentence what a
+reversal would force someone to redo. If you cannot, it is not an ADR, however
+new, broad or surprising the choice is. Breadth is not the bar - a pattern every
+page follows can still be undone in an afternoon - and neither is "a future dev
+will ask why", which is a why-comment or a `contract.md` line.
+
+Everything else already has a home. Write it there, say so in one line, and
+stop:
+
+| What you were handed | Where it goes |
+|---|---|
+| One feature's design - including an existing ADR applied to it, or its one exception to a repo rule | that feature's `contract.md` |
+| An interim stage, a scope cut, anything "until X exists" | the feature's `intent.md` (scope) and `contract.md` |
+| A first-use pattern | a `contract.md` line; at a third use it is house style - the product `CLAUDE.md`'s patterns, `DESIGN.md` for UI - and an ADR only if it then clears the bar |
+| A new workspace package or shared module | `ARCHITECTURE.md` |
+| Why the code does the non-obvious thing | a why-comment at the site |
+| A policy value weaker than the seeded one, or a deliberate older pin | a dated note in the policy file, or the pin's own line (`/steer:reference conventions` -> Policy deviations) |
+| Rollout order, launch gates, operating steps | a runbook under `spec/app/runbooks/` |
+| A question with no option chosen | an issue, or the spec's `## Open questions` |
+
+**No chosen option, no ADR.** `Proposed` means a decision is made and waits for
+its Deciders - never that a discussion is open. Handed options with none picked,
+do not create the file: put the options where the decision gets worked out
+(`/steer:work issues capture`, or the feature's `## Open questions`), and write
+the ADR when one is chosen - its `> Tracker:` then names that issue.
+
+The table is a default, not a veto: a dev who has seen where the decision went
+and asks again for the ADR gets it. The one refusal is the missing choice -
+there is nothing to record. A bootstrap caller recording the stack
+(`/steer:init`, `/steer:adopt`, `/steer:build`) clears the bar by construction.
 
 ## Steps
+
+0. **Clear the bar before anything else.** Write the sentence it asks for in
+   your reply - `A reversal would redo: <the work built on this choice>` -
+   before you touch `spec/decisions/`. If you cannot name that work, or the
+   table above names another home, this run creates **no ADR file**: record the
+   decision in that home, say where it went and why in a line or two, and go
+   straight to *Recommend the next action*. That holds when the ask itself says
+   "write an ADR" - the word names what the dev expects to need, not a decision
+   to overrule the bar. Only a repeat of the ask, after they have seen where it
+   went, writes the ADR. A bootstrap caller skips this step.
 
 1. **Require a spine - unless a bootstrap is installing one.** If `spec/.version`
    is absent, stop and route to **`/steer:setup`** - its routing table is the
@@ -47,7 +92,11 @@ the product repo, from the bundled template.
 4. Ensure the dir exists (`mkdir -p spec/decisions`), then copy
    `${CLAUDE_PLUGIN_ROOT}/templates/spec/adr.md` -> `spec/decisions/000N-[slug].md`.
 5. Fill in Context, Decision, Alternatives considered (with rejection reasons),
-   and Consequences (positive / negative / neutral). Set Status to `Proposed`
+   and Consequences (positive / negative / neutral). **The Decision states the
+   choice and the invariants that hold it, never the mechanism**: file paths,
+   setting and env-var names, procedures and rollout order live in the code,
+   the contract or a runbook, where they can change without superseding this
+   record. Set Status to `Proposed`
    until accepted; set Deciders. Set `> Tracker:` to the issue where the
    decision was worked out - a promoted question's issue, a
    `needs:technical-decision` issue - or `none`. Leave the `> Ratified ...`
@@ -70,10 +119,14 @@ fix the draft against each check:
 1. **Change-set completeness.** For every setting, secret, credential, role,
    permission or env var the Decision adds, removes or replaces, search the repo
    for every place it is currently set, granted or read - infra, deploy config,
-   env schemas and their defaults, app code. The Decision names each site or
-   says why it stays. A site the draft never mentions is the usual miss, not a
-   false claim: dropping a password while the same secret still sets the
-   username, or still sits in a role's readable secrets, breaks or leaks.
+   env schemas and their defaults, app code. Every site is accounted for - it
+   changes, or the plan says why it stays. A site the draft never mentions is
+   the usual miss, not a false claim: dropping a password while the same secret
+   still sets the username, or still sits in a role's readable secrets, breaks
+   or leaks. The Decision carries the invariant all the sites must satisfy; the
+   list of sites goes in the plan (the `> Tracker:` issue, else the PR's *Notes
+   for the reviewer*) and in the ratification prompt, because a list of paths
+   in the Decision is stale at the first refactor.
 2. **Cited facts.** Read every path, `path:line`, setting and identifier the
    draft cites, and correct any claim the file does not support.
 3. **Cited ADRs.** Read each cited ADR's `> Status:`. A `Superseded` or
@@ -167,32 +220,27 @@ The channel stamp is what makes self-ratification auditable: a solo repo's autho
 decider, and reviewer are the same person, and that is legitimate - an
 **unrecorded** self-ratification is the audit hole, not self-ratification itself.
 
-## When to write one (and when not)
+## Supersede, never edit
 
-**The bar is reversal cost, not novelty.** Write an ADR for a hard-to-reverse or
-cross-cutting choice - one whose undoing later would mean changing work built on
-top of it: database, auth provider, deployment platform, tenancy model - or when it
-rejects an obvious alternative a future dev would ask "why did they do it this way?"
-about.
+An ADR is a point-in-time record. Until it is `Accepted` and on the default
+branch it is a draft: review fixes are ordinary edits, and a `Proposed` one
+that merged early is still revised, ratified or rejected in place. **Once it
+is `Accepted` and on the default branch, its body is frozen** - only the header
+changes: the `> Status:` line, the `> Ratified ...` stamps `accept` writes, and
+supersession links. A decision that moved is
+a new ADR that supersedes the old one - in whole (mark the old one `Superseded
+by [link]`) or in part (the new one's `> Supersedes:` says which part, and the
+old one gains a `> Partly superseded by: [link]` line while its Status stays
+`Accepted`). Never delete an ADR, or renumber one once it is on the default
+branch.
 
-Do **not** write one for routine implementation choices, things obvious from the
-code, or single-feature decisions (those go in the feature's `contract.md`).
-
-**A first-time pattern is not an ADR.** Used in one place it is a `contract.md`
-line; it earns an ADR when a **third** use makes it the house style - the same 3+
-threshold `DESIGN.md` uses for design tokens. In a young codebase almost every
-pattern is new, so treating novelty as the trigger turns ordinary work into a
-decision record nobody reads. If you cannot name the work that a reversal would
-force you to redo, it is not an ADR yet.
-
-When superseding an ADR, mark the old one `Superseded by [link]` and link the new
-one - do not delete it, or renumber it once it is on the default branch. Full
-guidance:
+Wanting to amend an accepted ADR for a detail - a path, a launch gate, a rollout
+step - means the detail was mechanism: move it to its home (step 5) and leave
+the record alone. Full guidance:
 `${CLAUDE_PLUGIN_ROOT}/templates/reference/SPEC-FRAMEWORK.md`.
 
-ADRs are **exempt from template reconciliation** - they are immutable,
-point-in-time records. Never retrofit a newer `adr.md` template's sections into an
-existing ADR; supersede it with a new one instead.
+ADRs are **exempt from template reconciliation** for the same reason. Never
+retrofit a newer `adr.md` template's sections into an existing ADR.
 
 ## Recommend the next action
 
@@ -204,6 +252,8 @@ is `Proposed`, so the next step is a human decision - but it is now an
 
 | Observed state | Category | Action / suggested command |
 |---|---|---|
+| Below the bar - written to its real home instead, no ADR | Complete | `No action is currently required.` |
+| No option chosen - no ADR written | Human decision required | Work the options out in the issue or `## Open questions`; `/steer:spec adr` once one is chosen |
 | ADR drafted, `Status: Proposed`, Decider in the session | Human decision required | Answer the ratification prompt - on Approve, `/steer:spec adr accept <n>` |
 | `Proposed`, Decider is someone else | Human decision required | The named Deciders ratify or reject (no command) |
 | ADR accepted, superseded ADR's issues deferred at `accept` step 5 | Recommended | `/steer:work issues reconcile --all` proposes them again |

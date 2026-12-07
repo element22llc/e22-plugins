@@ -1,14 +1,33 @@
 # Decisions (ADRs)
 
-Hard-to-reverse or cross-cutting choices are recorded as **Architecture Decision
+Hard-to-reverse choices are recorded as **Architecture Decision
 Records (ADRs)**. In a managed product repo, ADRs live in the `/spec` spine; for
 the plugin itself, decisions are captured in `CHANGELOG.md` and PRs.
 
 ## When to write an ADR
 
-**The bar is reversal cost, not novelty.** Use [`/steer:spec adr`](../reference/skills.md)
-when undoing the choice later would mean changing work built on top of it - stack,
-database, auth, deployment, tenancy model - or when asked to record a decision.
+**Reversal cost is the only bar.** Use [`/steer:spec adr`](../reference/skills.md)
+when undoing the choice later would mean redoing work built on top of it - stack,
+database, auth, deployment, tenancy model. A choice being new, broad
+("cross-cutting") or surprising is not the bar.
+
+The skill checks the bar before it writes anything, and routes what falls below
+it to the place that already owns it:
+
+| What was decided | Where it goes |
+|---|---|
+| One feature's design, an existing ADR applied to it, its one exception to a repo rule | the feature's `contract.md` |
+| An interim stage or a scope cut | the feature's `intent.md` and `contract.md` |
+| A first-use pattern | a `contract.md` line; at a third use, the product `CLAUDE.md`'s patterns or `DESIGN.md` |
+| A new workspace package or shared module | `ARCHITECTURE.md` |
+| A policy value weaker than the seeded one | a `# steer:allow-weaker` note above the value |
+| A deliberately older version pin | `# steer:allow-pin <reason>` on the pin's line |
+| Rollout order, launch gates, operating steps | a runbook under `spec/app/runbooks/` |
+| A question with no option chosen | an issue, or the spec's `## Open questions` |
+
+A dev who still wants the ADR after being told where the decision would go gets
+it. The one refusal is a question with no chosen option: `Proposed` means a
+decision is made and awaits its Deciders, never that a discussion is open.
 
 The mode needs the spine to exist first: invoked outside a bootstrap on a repo
 with no `spec/.version`, it stops and routes to
@@ -16,11 +35,27 @@ with no `spec/.version`, it stops and routes to
 to put it. A bootstrap that invokes it mid-run is exempt - the spine is being
 installed around it.
 
-A **first-time pattern is not an ADR**. Used in one place it is a `contract.md`
-line; it earns an ADR when a third use makes it the house style. In a young
-codebase almost every pattern is new, so treating novelty as the trigger turns
-ordinary work into a decision record nobody reads. The practical test: if you
-cannot name the work a reversal would force you to redo, it is not an ADR yet.
+In a young codebase almost every pattern is new, so treating novelty as the
+trigger turns ordinary work into a decision record nobody reads. The practical
+test: if you cannot name the work a reversal would force you to redo, it is not
+an ADR.
+
+## What an ADR holds, and when it changes
+
+The **Decision states the choice and the invariants that hold it**, not the
+mechanism: file paths, setting names, procedures and rollout order live in the
+code, the contract or a runbook, where they can change without touching the
+record.
+
+An ADR is a draft until it is `Accepted` and on the default branch. **From then
+on it is superseded, never edited** - its body is frozen, and only the header
+changes (the `> Status:` line, the ratification stamps, supersession links). A
+decision that moved is a new ADR that supersedes the old one, in whole or in
+part.
+
+`/steer:audit code` reports the log's own health: a `Proposed` ADR the default
+branch already builds on, a merged ADR edited after its ratification date, an
+ADR that records no chosen option, and shared or dangling numbers.
 
 ```mermaid
 flowchart TD

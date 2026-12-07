@@ -346,8 +346,8 @@ never a label) when it
 needs a named owner, blocks multiple features, requires stakeholder consultation
 or research, must be prioritized independently, or could outlive the current
 session. On resolution: update the canonical spec, record the decision on the
-issue, close it, and record an ADR **only** when the decision is architectural or
-hard to reverse. The issue is the decision *workflow*; the spec/ADR is the
+issue, close it, and record an ADR **only** when the decision is hard to
+reverse. The issue is the decision *workflow*; the spec/ADR is the
 durable *record*.
 
 **Staleness is a promotion trigger.** A `blocking` question still `open` after
