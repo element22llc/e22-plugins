@@ -940,8 +940,10 @@ One coverage tool per language, emitting a standard report:
 An agent that loops until its checks are green reaches the number with whatever
 test moves it, and a floor set just under today's figure makes every new line
 owe one. `/steer:audit code` and `/steer:setup sync` report a floor they find
-and never edit it. A team that wants one records an ADR (`/steer:spec adr`)
-saying what it protects; the report then names it as kept.
+and never edit it. A team that wants one says what it protects in a
+why-comment directly above the threshold - in the product `CLAUDE.md` where
+the file takes no comments (`package.json`) - and the report then names it as
+kept. A floor an existing ADR records reads as kept too.
 
 ### Auth & error tracking
 
