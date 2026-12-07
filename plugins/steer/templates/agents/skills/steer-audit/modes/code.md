@@ -150,7 +150,13 @@ of dimension.
      Bodies: `https://raw.githubusercontent.com/element22llc/e22-plugins/main/plugins/steer/templates/github/issue-bodies/audit-run.md`
      (parent run issue) and `https://raw.githubusercontent.com/element22llc/e22-plugins/main/plugins/steer/templates/github/issue-bodies/finding.md` (child findings).
      Scope children to genuine, high-leverage findings - don't file one per nit.
-   - **Architectural / cross-cutting calls** -> propose an ADR via `/steer-spec adr`.
+   - **Hard-to-reverse architectural calls** -> propose an ADR via `/steer-spec adr`.
+     A cheaper one - a duplicated rule, a missing shared module, a pattern to
+     standardize - is a code-health finding like any other, never an ADR.
+   - **Decision-log findings** (dimension 1) -> the ADR's Deciders: a `Proposed`
+     ADR already built on is ratified or rejected through `/steer-spec adr
+     accept <n>`. An edited, optionless or misnumbered record is reported, never
+     rewritten here.
    - **Spec coverage & conformance gaps** -> a proposed `## Open questions` entry
      in the owning feature's `intent.md` (or `vision.md` if cross-cutting),
      drivable to answers by `/steer-spec questions`.
@@ -182,7 +188,8 @@ of dimension.
    | **Confirmed** defect with a written rule to build against - a contract, an acceptance criterion, a standard - and a bounded fix | Blocking now | Fix it - `/steer-work` (it find-or-creates the issue) |
    | Potential security concern needing validation | Human decision required | Run `/security-review` |
    | Potential correctness defect needing diff analysis | Human decision required | Run `/code-review` |
-   | Architectural / cross-cutting call | Human decision required | Propose an ADR via `/steer-spec adr` |
+   | Hard-to-reverse architectural call | Human decision required | Propose an ADR via `/steer-spec adr` |
+   | `Proposed` ADR the default branch already implements or cites | Human decision required | Its Deciders ratify or reject it - `/steer-spec adr accept <n>` |
    | Spec coverage / conformance gap | Required before next production release | `/steer-spec questions` |
    | Suspected spec-vs-build drift | Required before next production release | Run `/steer-audit spec` |
    | `main` unprotected / branch-protection drift (GitHub) - unless `CLAUDE.md` declares solo trunk mode, where it is intentional until graduation (and settled for good by a recorded graduation waiver, unless a second collaborator has joined) | Recommended | `/steer-setup protect` |

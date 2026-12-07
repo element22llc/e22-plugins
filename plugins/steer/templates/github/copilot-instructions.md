@@ -250,10 +250,12 @@ Create the artifact when the trigger fires - don't defer it:
   (**`/steer:build`** for a PO). A planned feature's intent is written before
   its code, and a `draft` is enough to build on: PO approval gates the merge,
   not the build. The contract comes before or alongside the code.
-- **Hard-to-reverse or cross-cutting choice** (stack, database, auth,
-  deployment) -> ADR at `/spec/decisions/000N-[slug].md` (**`/steer:spec adr`**).
-  **The bar is reversal cost, not novelty** - a pattern used once is a
-  `contract.md` line until a third use makes it house style.
+- **Hard-to-reverse choice** (stack, database, auth, tenancy, deployment) -> ADR
+  at `/spec/decisions/000N-[slug].md` (**`/steer:spec adr`**). **Reversal cost
+  is the only bar**: name the work a reversal would redo, or it is not an ADR.
+  One feature's design, an interim stage and a first-use pattern are
+  `contract.md` lines; an undecided question is an issue. Once merged, an ADR
+  is superseded, never edited.
 - **Behavior changes** -> the owning `contract.md` in the same PR, plus the app
   guide (`/spec/app/`) if it describes the old behavior.
 - **Open questions** -> the feature's `intent.md` -> `## Open questions`

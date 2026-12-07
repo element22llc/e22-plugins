@@ -233,8 +233,8 @@ review**. Then roll the dispositions into the `## Overall recommendation`: **whe
 most areas trend Rewrite/Reject, recommend rebuilding from `/spec` rather than
 hardening in place** - the spec exists now, so a rewrite is a safe, often cheaper
 route to production than fixing a pile of issues. A project-level Rewrite or
-Reject is one kind of explicit forward decision (Phase 6): hard-to-reverse and
-cross-cutting -> record it as a **`Proposed`** ADR (**`/steer:adr`**,
+Reject is one kind of explicit forward decision (Phase 6): it is hard to
+reverse, so record it as a **`Proposed`** ADR (**`/steer:adr`**,
 high-risk rule) for the dev to ratify; it stays `Proposed` until they accept, and
 you never force a large restructure silently. This doc is the dev's hardening
 brief and doubles as the resumable adoption checklist (a later session reconciles

@@ -14,7 +14,7 @@ What is the situation that requires a decision? What constraints are in play?
 
 ## Decision
 
-What did we decide to do?
+What did we decide to do? The choice and the invariants that hold it - not file paths, setting names or rollout steps, which live in the code, the contract or a runbook.
 
 ## Alternatives considered
 

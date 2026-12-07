@@ -9,7 +9,12 @@ so in the report.
 1. **Spec conformance & coverage** *(needs `/spec`)* - user-facing features with
    no `intent.md`/`contract.md`; `contract.md` sections stale vs the real code;
    hard-to-reverse choices baked into the code with no ADR under
-   `/spec/decisions/`.
+   `/spec/decisions/`. And the decision log's own health: a `Proposed` ADR the
+   default branch already implements or cites (work is built on a decision
+   nobody ratified - its Deciders accept it after the fact or reject it); a
+   merged ADR whose Decision changed after its `> Ratified at:` date (`git log`
+   on the file - it should have been superseded); an ADR that records no chosen
+   option; two files sharing a number, or a cited ADR number with no file.
 2. **Architecture & boundaries** - fat route handlers; domain logic living in UI
    components or handlers instead of shared testable modules; server-first
    violations (secrets/DB access leaking client-side); broken package boundaries.

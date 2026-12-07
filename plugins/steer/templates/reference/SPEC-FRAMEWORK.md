@@ -259,26 +259,46 @@ changed.
 
 ## Architecture Decision Records (ADRs)
 
-**The bar is reversal cost, not novelty.** Write an ADR when:
-
-- You are making a choice that is hard to reverse later - one whose undoing would mean changing work built on top of it: database, auth provider, deployment platform, tenancy model, or major architecture pattern
-- The choice is cross-cutting (costly to reverse by construction)
-- You are explicitly rejecting an obvious alternative
-- The next dev to look at the code would ask, why did they do it this way?
+**Reversal cost is the only bar.** Write an ADR for a choice that is hard to
+reverse later - one whose undoing would mean redoing work built on top of it:
+database, auth provider, deployment platform, tenancy or data model. If you
+cannot name the work a reversal would force someone to redo, it is not an ADR.
+Novelty is not the bar, breadth is not the bar (a pattern every page follows can
+still be cheap to undo), and neither is "the next dev will ask why" - that is a
+why-comment or a `contract.md` line.
 
 Do not write an ADR for:
 
-- Routine implementation choices
-- Things that are obvious from the code itself
-- Decisions about a single feature. Those go in `/spec/features/[id]/contract.md`.
-- A **first-time pattern**. Used in one place it is a `contract.md` line; it earns
-  an ADR when a **third** use makes it the house style - the same 3+ threshold
-  `DESIGN.md` uses for design tokens. If you cannot name the work a reversal would
-  force you to redo, it is not an ADR yet.
+- Routine implementation choices, or things obvious from the code itself.
+- Decisions about a single feature - its design, an existing ADR applied to it,
+  its one exception to a repo rule. Those go in `/spec/features/[id]/contract.md`.
+- An **interim stage** or a scope cut ("until X exists"): the feature's
+  `intent.md` and `contract.md`.
+- A **first-time pattern**. Used in one place it is a `contract.md` line; at a
+  **third** use it is house style - the same 3+ threshold `DESIGN.md` uses for
+  design tokens - and is recorded in the product `CLAUDE.md`'s patterns
+  (`DESIGN.md` for UI). It becomes an ADR only if it then clears the bar.
+- A **new workspace package or shared module**: `ARCHITECTURE.md`.
+- A **policy value weaker than the seeded one**, or a deliberate older pin: a
+  dated note in the policy file or on the pin's line (`CONVENTIONS.md` ->
+  Policy deviations).
+- **Rollout order, launch gates, operating steps**: a runbook under
+  `spec/app/runbooks/`.
+- A **question with no option chosen**: an issue, or the spec's
+  `## Open questions`. `Proposed` means a decision is made and awaits its
+  Deciders, never that a discussion is open.
+
+**The Decision states the choice and the invariants that hold it, not the
+mechanism.** File paths, setting names, procedures and rollout order change with
+the code; written into the Decision they force a superseding ADR for a detail.
+
+**Once on the default branch, an ADR is superseded, never edited** - only its
+`> Status:` line and its supersession links change. A decision that moved is a
+new ADR that supersedes the old one in whole or in part.
 
 Number ADRs sequentially. Do not renumber when you supersede one. Mark the old
-one as superseded and link to the new one. Status values: **Proposed** (under
-discussion), **Accepted** (in effect), **Superseded by [link]** (replaced),
+one as superseded and link to the new one. Status values: **Proposed** (decided,
+awaiting its Deciders), **Accepted** (in effect), **Superseded by [link]** (replaced),
 **Deprecated** (no longer in effect, kept for history). An ADR's `> Tracker:`
 names the issue where its decision was worked out; accepting the ADR closes that
 issue, and superseding it reaches the open issues citing the old one

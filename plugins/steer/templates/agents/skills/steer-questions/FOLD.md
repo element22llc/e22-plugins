@@ -26,7 +26,7 @@ an answer the gate already let through is written into the spine.
   their **source-ref** and **exact quoted span** - as code-fact answers
   carry `file:line` - so a mis-mapped clarification is auditable and
   reversible at PR review, and closed like any other answered question.
-- A hard-to-reverse or cross-cutting answer -> **`/steer-spec adr`**; propagating
+- A hard-to-reverse answer -> **`/steer-spec adr`**; propagating
   a decision *already made* into a superseding ADR is itself auto-apply.
 - A question that needs a **named owner, blocks multiple features, needs
   stakeholder/research input, or could outlive the session** -> promote it to
