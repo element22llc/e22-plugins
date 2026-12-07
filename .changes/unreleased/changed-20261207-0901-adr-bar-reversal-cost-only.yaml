@@ -21,8 +21,9 @@ body: |
     Decision states the choice and its invariants, not the mechanism** (paths,
     setting names and rollout steps live in the code, the contract or a
     runbook, and grounding's list of change sites goes in the plan); and
-    **once on the default branch an ADR is superseded, never edited**, in
-    whole or in part. `/steer:audit code` reports a `Proposed` ADR the default
+    **once `Accepted` and on the default branch an ADR is superseded, never
+    edited**, in whole or in part - its body is frozen and only its header
+    (status, ratification stamps, supersession links) changes. `/steer:audit code` reports a `Proposed` ADR the default
     branch already builds on, a merged ADR edited after ratification, an ADR
     with no chosen option, and shared or dangling numbers. The audit, the
     questions fold and the issue workflow no longer route a decision to an ADR

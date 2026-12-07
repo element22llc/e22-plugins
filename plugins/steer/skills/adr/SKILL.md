@@ -222,16 +222,19 @@ decider, and reviewer are the same person, and that is legitimate - an
 
 ## Supersede, never edit
 
-An ADR is a point-in-time record. Until it merges it is a draft, and review
-fixes are ordinary edits. **Once it is on the default branch, only its
-`> Status:` line and its supersession links change.** A decision that moved is
+An ADR is a point-in-time record. Until it is `Accepted` and on the default
+branch it is a draft: review fixes are ordinary edits, and a `Proposed` one
+that merged early is still revised, ratified or rejected in place. **Once it
+is `Accepted` and on the default branch, its body is frozen** - only the header
+changes: the `> Status:` line, the `> Ratified ...` stamps `accept` writes, and
+supersession links. A decision that moved is
 a new ADR that supersedes the old one - in whole (mark the old one `Superseded
 by [link]`) or in part (the new one's `> Supersedes:` says which part, and the
 old one gains a `> Partly superseded by: [link]` line while its Status stays
 `Accepted`). Never delete an ADR, or renumber one once it is on the default
 branch.
 
-Wanting to amend a merged ADR for a detail - a path, a launch gate, a rollout
+Wanting to amend an accepted ADR for a detail - a path, a launch gate, a rollout
 step - means the detail was mechanism: move it to its home (step 5) and leave
 the record alone. Full guidance:
 `${CLAUDE_PLUGIN_ROOT}/templates/reference/SPEC-FRAMEWORK.md`.

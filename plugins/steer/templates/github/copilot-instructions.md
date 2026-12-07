@@ -254,8 +254,8 @@ Create the artifact when the trigger fires - don't defer it:
   at `/spec/decisions/000N-[slug].md` (**`/steer:spec adr`**). **Reversal cost
   is the only bar**: name the work a reversal would redo, or it is not an ADR.
   One feature's design, an interim stage and a first-use pattern are
-  `contract.md` lines; an undecided question is an issue. Once merged, an ADR
-  is superseded, never edited.
+  `contract.md` lines; an undecided question is an open question or an issue.
+  Once Accepted and merged, an ADR is superseded, never edited.
 - **Behavior changes** -> the owning `contract.md` in the same PR, plus the app
   guide (`/spec/app/`) if it describes the old behavior.
 - **Open questions** -> the feature's `intent.md` -> `## Open questions`

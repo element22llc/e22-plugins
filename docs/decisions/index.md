@@ -47,10 +47,11 @@ mechanism: file paths, setting names, procedures and rollout order live in the
 code, the contract or a runbook, where they can change without touching the
 record.
 
-An ADR is a draft until it merges. **Once on the default branch it is
-superseded, never edited** - only its `> Status:` line and its supersession
-links change. A decision that moved is a new ADR that supersedes the old one,
-in whole or in part.
+An ADR is a draft until it is `Accepted` and on the default branch. **From then
+on it is superseded, never edited** - its body is frozen, and only the header
+changes (the `> Status:` line, the ratification stamps, supersession links). A
+decision that moved is a new ADR that supersedes the old one, in whole or in
+part.
 
 `/steer:audit code` reports the log's own health: a `Proposed` ADR the default
 branch already builds on, a merged ADR edited after its ratification date, an

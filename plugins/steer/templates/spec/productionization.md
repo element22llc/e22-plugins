@@ -45,8 +45,9 @@
 > - **Bad practices** list -> findings **only where not already a gap-analysis
 >   row** - never file the same fix twice (e.g. raw SQL already lands as the
 >   Data-layer gap).
-> - **Architectural choices requiring decision** -> `/steer:spec adr` (Proposed) or
->   `/steer:spec questions` - **never a finding** (never infer a decision from code).
+> - **Architectural choices requiring decision** -> `/steer:spec questions` until a
+>   human picks a direction, then `/steer:spec adr` if it is hard to reverse -
+>   **never a finding** (never infer a decision from code).
 >   *But* a concrete code defect inside that area (a swallowed error, an unscoped
 >   query, a silent fallback) **is** still a finding.
 > - **Stop-and-rotate** -> rotate the secret; not a finding.

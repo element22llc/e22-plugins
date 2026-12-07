@@ -292,9 +292,11 @@ Do not write an ADR for:
 mechanism.** File paths, setting names, procedures and rollout order change with
 the code; written into the Decision they force a superseding ADR for a detail.
 
-**Once on the default branch, an ADR is superseded, never edited** - only its
-`> Status:` line and its supersession links change. A decision that moved is a
-new ADR that supersedes the old one in whole or in part.
+**Once `Accepted` and on the default branch, an ADR is superseded, never
+edited** - its body is frozen, and only the header changes (the `> Status:`
+line, the ratification stamps, supersession links). A decision that moved is a
+new ADR that supersedes the old one in whole or in part. A `Proposed` ADR is
+still a draft, wherever it sits.
 
 Number ADRs sequentially. Do not renumber when you supersede one. Mark the old
 one as superseded and link to the new one. Status values: **Proposed** (decided,

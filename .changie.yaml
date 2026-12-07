@@ -178,6 +178,9 @@ replacements:
   - path: plugins/steer/evals/e2e/e2e-undecided-question-no-adr/scaffold.sh
     find: '^\d+\.\d+\.\d+$'
     replace: '{{.VersionNoPrefix}}'
+  - path: plugins/steer/evals/e2e/e2e-hard-to-reverse-decision-gets-adr/scaffold.sh
+    find: '^\d+\.\d+\.\d+$'
+    replace: '{{.VersionNoPrefix}}'
   - path: plugins/steer/evals/e2e/e2e-behavioral-change-updates-contract/scaffold.sh
     find: '^\d+\.\d+\.\d+$'
     replace: '{{.VersionNoPrefix}}'
