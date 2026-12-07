@@ -36,8 +36,10 @@ so in the report.
    What earns a test). And a **global coverage floor** - a percentage the whole
    repo or a whole package must reach (`thresholds` in a Vitest config,
    `coverageThreshold`, `fail_under`, `--cov-fail-under`): coverage is a report
-   gated on changed lines only, so propose removing it, or the ADR that keeps
-   it. A floor an ADR already records is reported as kept, not as a finding.
+   gated on changed lines only, so propose removing it, or a why-comment above
+   the threshold that keeps it (the product `CLAUDE.md` where the file takes
+   no comments). A floor with that reason, or one an existing ADR records, is
+   reported as kept, not as a finding.
 7. **Toolchain & dependency health** - outdated dependencies; missing or drifted
    lockfiles (`mise.lock`, `pnpm-lock.yaml`, `uv.lock`, `.terraform.lock.hcl`);
    unpinned toolchain versions. On a GitHub-tracked repo, also note if `main`

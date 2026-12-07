@@ -198,9 +198,10 @@ On a clean acceptance, in one pass:
 3. Write **one** `/spec/history/` entry file - what / why / who asked / refs (rule
    `30-spec` -> Living documentation: one entry per ratified decision). **In a member** the ADR is
    this repo's but the history entry is the workspace's - per `/steer:reference polyrepo`.
-4. If this ADR supersedes an older one, mark that one
-   `Superseded by [link]` - never delete it, or renumber it once it is on the
-   default branch.
+4. If this ADR supersedes an older one in whole, mark that one
+   `Superseded by [link]`; in part, add `> Partly superseded by: [link]` to
+   its header and leave its Status `Accepted` (Supersede, never edit). Never
+   delete it, or renumber it once it is on the default branch.
 5. **Propagate to the tracker** - the decision is made, so the issues around it
    follow in the same pass, through `/steer:tracker-sync`:
    - **This ADR's `> Tracker:` issue** closes `completed` with the change that
@@ -211,7 +212,9 @@ On a clean acceptance, in one pass:
      `ADR-NNNN`. Present them once, each with a proposal: close `superseded`
      with a comment pointing at this ADR, or keep it with that comment when it
      is still valid work under the new decision. Text matches are candidates:
-     show them, never close one unconfirmed.
+     show them, never close one unconfirmed. In a partial supersession only
+     the issues about the superseded part are candidates; the old ADR's own
+     `> Tracker:` issue stays as it is.
 
    Not a GitHub tracker: list the refs to update by hand. Anything missed here is
    caught by `/steer:work issues reconcile --all`.
