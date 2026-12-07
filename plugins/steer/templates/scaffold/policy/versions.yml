@@ -1,7 +1,7 @@
 # Version-pin EOL floor, enforced offline by check-version-pins.sh + scan-version-pins.sh.
 # Rationale: /steer:reference conventions -> "Versioning policy" -> "Enforcement".
 # minimum_supported = approved floor (may be stricter than upstream EOL); denied = explicit majors.
-# Keep a deliberate old pin with `# steer:allow-pin <reason>` on its line, plus an ADR.
+# Keep a deliberate old pin with `# steer:allow-pin <reason>` on its line; the reason says what it waits for.
 
 schema: 1
 

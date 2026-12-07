@@ -74,8 +74,10 @@ floor's, so the file never carries a `recommended` value that could silently rot
   it in a reviewed change. A floor may be deliberately *stricter* than upstream
   EOL - the refresh only ever raises, never lowers.
 - **Deliberate older pins are allowed** (deploy-target/RDS parity, Node LTS
-  policy): record an ADR and append `# steer:allow-pin <reason>` (legacy alias:
+  policy): append `# steer:allow-pin <reason>` (legacy alias:
   `# pin-ok: <reason>`) on the same line as the pin; enforcement then passes it.
+  The reason names what the pin waits for (`RDS is on 16 until the Q3 upgrade`),
+  and it is the whole record - a pin is one line to bump, so it takes no ADR.
 - **Major-only tags float the minor** - `postgres:18` only compares the major;
   `python:3.11` compares at maj.min granularity.
 - **Unknown products and ambiguity fail open** - a product not in the policy, or
@@ -1050,7 +1052,9 @@ required_approving_review_count: 1
   is the repo's settled policy.
 
 A deviation that cannot sit above one value - protection unavailable on the
-plan - goes at the top of `policy/branch-protection.yml` in the same form.
+plan - goes at the top of `policy/branch-protection.yml` in the same form. A
+deliberately older version pin is the same idea with its own marker, on the
+pin's line: `# steer:allow-pin <reason>` (Versioning policy -> Enforcement).
 
 It is not an ADR because nothing is built on it: the value is one line to change
 back, and the reason belongs beside it, where the next person to touch the line

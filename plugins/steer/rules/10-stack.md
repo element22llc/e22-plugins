@@ -21,7 +21,7 @@ mechanics and the other profiles are in `/steer:reference conventions`.
 - **Local services:** a committed `compose.yaml` adapted from the scaffold, the
   **same engine as deployed** (no SQLite for PostgreSQL), every host port
   overridable (`"${POSTGRES_PORT:-5432}:5432"`, var in `.env.example`). An older
-  image major needs an ADR plus `# steer:allow-pin`.
+  image major says why on its line: `# steer:allow-pin <reason>`.
 - **Tasks and env:** mise is the single task entry point; keep `mise run
   dev:setup` (services up -> migrate -> seed) green. Environment tasks live in
   `mise.toml`, not `package.json`, and delegate one way only. Local config in a
