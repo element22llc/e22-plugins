@@ -318,7 +318,17 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   question awaits its owner's confirmation. Anything else
   stays a draft: its author reads it and marks it ready, which starts CI
   (`ready_for_review`) and makes that run theirs. A later `finish` that comes
-  back clean readies its draft. A ready PR goes back to draft only when you
+  back clean readies its draft.
+  **Auto-merge.** A Trivial PR (rule `80-change-class`) you just opened ready
+  or readied gets `sh "${STEER_PLUGIN_ROOT}/scripts/auto-merge.sh" arm <n>`,
+  so the approval it still needs merges it once its checks pass. On `armed`,
+  append `Auto-merge is on: approving this PR merges it once its checks pass.`
+  to its body (`gh pr edit --body-file`). `not armed: <reason>` is not a
+  failure: report the reason in one line and leave the merge to the reviewer.
+  Arm nothing else - a Behavioral or High-risk PR, a draft, a hotfix - and
+  never by another route: `gh pr merge --auto` merges on the spot when nothing
+  is pending. Before pushing a commit that makes an armed PR more than
+  Trivial, run `auto-merge.sh disarm <n>` and drop that line. A ready PR goes back to draft only when you
   readied it earlier in this conversation (opened it ready, or ran `gh pr
   ready` yourself - not a spawned worker's PR, and not one you cannot point to
   that step for), no review has been submitted on it since, and you must push

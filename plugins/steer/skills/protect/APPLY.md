@@ -54,8 +54,9 @@ When rules are drifted, absent or `legacy`:
    per branch - surfaced and confirmed
    the same way as the ruleset writes:
    - Dependabot security updates in one `gh api -X PATCH "repos/${OWNER}/${REPO}"`
-     with the `security_and_analysis` block, plus `delete_branch_on_merge` and
-     `allow_merge_commit` at the top level of the same body;
+     with the `security_and_analysis` block, plus `delete_branch_on_merge`,
+     `allow_merge_commit` and `allow_auto_merge` at the top level of the same
+     body;
    - secret scanning + push protection in a PATCH **of their own**, so a plan
      that rejects them cannot take the settings above down with it. On a public
      repo, propose it like the rest. On a `private` or `internal` repo, propose

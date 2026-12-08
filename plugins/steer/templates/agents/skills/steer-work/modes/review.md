@@ -23,7 +23,7 @@ Two queues, chosen by argument:
 
 ```sh
 gh pr list --search "is:open review-requested:@me" --limit 100 --json \
-  number,title,author,body,isDraft,baseRefName,headRefName,headRefOid,additions,deletions,files,mergeable,reviewDecision,reviewRequests,reviews,statusCheckRollup,url
+  number,title,author,autoMergeRequest,body,isDraft,baseRefName,headRefName,headRefOid,additions,deletions,files,mergeable,reviewDecision,reviewRequests,reviews,statusCheckRollup,url
 ```
 
 `--mine` swaps the search for `--author @me`; explicit numbers take `gh pr view
@@ -242,6 +242,8 @@ Ask **once**, in plain text - a picker caps out at four options: reply
 with the `Ready` numbers to approve, `ready` for every one listed, and the
 `Changes` numbers to post findings on. Nothing is pre-selected. Silence, "ok",
 "looks good" or a number outside the printed list approves nothing.
+A PR whose `autoMergeRequest` is set is tagged `auto-merge` on its line:
+approving it merges it once its checks pass.
 
 An approval carries at most three low notes, the ones most worth a line; the
 rest are not posted. Write each selected PR's approval body to

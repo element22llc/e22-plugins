@@ -493,6 +493,8 @@ Delivery has **two modes**, keyed to the product `CLAUDE.md` marker
   the current request asked for is done, in that turn. Watch every run that follows - a ready PR's, a trunk push's -
   to conclusion and fix a red build before the work counts as complete. **Merge and deploy stay human-gated in every mode** -
   never `gh pr merge`, never deploy, never push to a protected `prod` branch.
+  The one exception is arming: `/steer:work` arms auto-merge on a Trivial PR it
+  opens ready, so the approval it still needs merges it (`/steer:reference gates`).
 
 ### Deployment & environments
 
