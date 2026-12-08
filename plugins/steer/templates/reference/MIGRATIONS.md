@@ -108,7 +108,7 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
-### [Unreleased] - `allow_auto_merge` returns, so an approval merges a Trivial PR
+### v7.37.0 - `allow_auto_merge` returns, so an approval merges a Trivial PR
 
 - **What & why:** `/steer:work` now arms GitHub auto-merge on a Trivial PR it
   opens ready on the default branch, so the approval the PR still needs merges
@@ -138,7 +138,7 @@ Name the file and say what to carry forward.
 
   **No history entry is earned.**
 
-### [Unreleased] - `/steer:setup protect` writes repository rulesets only; classic protection is converted
+### v7.37.0 - `/steer:setup protect` writes repository rulesets only; classic protection is converted
 
 - **What & why:** protect wrote classic branch protection for every field it
   could express, plus two rulesets for the rest. It now writes every protected

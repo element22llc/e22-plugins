@@ -3,6 +3,117 @@
 All notable changes to the `e22-plugins` marketplace. Each plugin is versioned
 in its own `.claude-plugin/plugin.json`; this file records what changed and when.
 
+## 7.37.0
+
+- **Changed: `/steer:setup protect` applies branch protection through
+  repository rulesets only.** It wrote classic branch protection for every
+  field it could express plus two rulesets for the rest, so each protected
+  repo had two layers to read and keep in step. It now writes one ruleset
+  per protected branch: `steer: default branch` (new), `steer: prod
+  approvals` (now carrying every `prod` field), `steer: <name>` for any other
+  declared branch, and `steer: release branches` (unchanged). The default
+  and named-branch rulesets always block force pushes and deletion, which
+  classic protection blocked implicitly. `verify` reads the rulesets and each
+  branch's effective rules, so a ruleset of the repo's own or its
+  organization that already meets the policy counts as compliant; it asserts
+  from the ruleset read that an admin cannot bypass, and reports a classic
+  rule still on a branch as `legacy`. To convert: run `/steer:setup protect`
+  as a repo admin; it writes the rulesets on a yes, reads them back active
+  and compliant, and only then offers to delete each classic rule on a yes of
+  its own. Until that delete both layers enforce together, so no branch is
+  weaker in between, and a classic setting stricter than the policy keeps
+  binding. `policy/branch-protection.yml` keeps its schema and fields; only
+  its comments changed. Rulesets need the same GitHub plan as protected
+  branches: public repos on Free, every repo on Pro, Team and Enterprise
+  Cloud. `/steer:setup sync` names the conversion and changes no GitHub
+  setting itself.
+
+- **Changed: `/steer:work finish` attaches before/after screenshots on a
+  visible UI change, without being asked.** Until now only the opt-in
+  `/steer:work qa` captured them, so a UI PR that never ran `qa` reached
+  review with an empty *Visual changes* table. `finish` now photographs each
+  changed screen (six at most) at desktop and narrow width when the diff
+  changes what a user sees, and hosts the images as `qa` did, on
+  `refs/steer-assets/<branch>`. Both sides boot in throwaway worktrees, the
+  default branch and `HEAD`, so the session's own stack and its data are
+  never reset. The agent looks at every image before it is pushed, in a
+  `queue` or `drive` worker too. The capture never holds the push or the
+  PR's ready state: with no Docker, no browser driver or a stack that will
+  not boot, the section reads `Screenshots: not captured`, quoting the
+  command that failed and what it printed, and the next `finish` that can
+  capture replaces it. `finish` first states `Visual change: yes - <screens>`
+  or `Visual change: no`, and on a yes finds out whether it can capture by
+  running the steps: in the eval runs, a version that let it write a free
+  reason recorded "not attempted" two times out of three. A Trivial change,
+  `--hotfix` and `--handoff` are the only skips, each with a fixed
+  `Screenshots: skipped - ...` line, and solo-trunk, which has no PR body,
+  captures nothing. A new e2e eval case,
+  `e2e-ui-change-records-screenshots`, measures it. On a diff that changes
+  nothing a user sees, `finish` ticks the section's *N/A* box itself, which
+  settles who ticks it. The procedure moves to a new
+  `skills/work/modes/screenshots.md`, shared by `finish` and `qa`; `qa`'s
+  browser hunt stays opt-in. This reverses the #1006 decision to capture
+  only once `qa` runs. Prose alone held in about two eval runs out of three,
+  so `scripts/finish-preflight.sh` gains a `visual` check, run with the
+  others before the push: it compares the files a browser renders that the
+  branch changes (markup, components and styles, by extension) with the
+  body's *Visual changes* section, and reports `visual missing` when the
+  section holds no image, no ticked *N/A* and no accepted `Screenshots:`
+  line. A free-form reason is not accepted, and `finish` runs the capture
+  before pushing. It reports *N/A* ticked on such a diff (`visual na`) and a
+  blank section on a diff with no such file (`visual empty`), and run
+  without the body it still says that rendered files changed (`visual
+  due`). It only
+  reports, runs on `finish` and never on another author's PR, and cannot
+  tell whether a capture was attempted.
+
+- **Changed: `/steer:work` pre-approves the commands its screenshot capture
+  runs on throwaway worktrees.** The skill's `allowed-tools` gain `Bash(git
+  worktree add --detach *)`, `Bash(git worktree remove --force *)` and
+  `Bash(mise -C * run *)`, so a UI `finish` no longer prompts at each step of
+  booting and tearing down its two stacks. The last two are broad: while the
+  skill is active, any worktree can be force-removed and any mise task run in
+  any directory without a prompt. `mise trust` is not granted: a throwaway
+  worktree is trusted only when the primary checkout already is. A headless
+  probe on Claude Code confirmed that all three rules match their commands,
+  the mid-pattern wildcard included, and that the same commands ask for
+  approval without them.
+
+- **Added: an approved Trivial PR merges itself.** A typo or wording fix
+  `/steer:work` opened used to sit approved until someone clicked merge. On a
+  Trivial PR it opens ready, `finish` now arms GitHub auto-merge through the
+  new `scripts/auto-merge.sh`, so the approval the PR still needs merges it
+  (squash) once its checks pass, and the PR body says so. The approval stays
+  the decision: the helper arms only a PR on the default branch that is not
+  a draft or a hotfix, is headed by the commit just pushed, still awaits a
+  required review on a branch whose ruleset dismisses an approval on a new
+  push, and whose merge `policy/delivery.yml` does not deploy to production.
+  So it never arms in a `solo` repo or on an unprotected branch, and
+  otherwise reports why in one line. It uses the GraphQL mutation pinned to
+  that head, because `gh pr merge --auto` merges on the spot when nothing is
+  pending; the merge gate still denies that and every other merge path. A
+  later push that makes an armed PR more than Trivial disarms it first, and
+  `/steer:work review` tags an armed PR so approving it is known to merge
+  it. `policy/branch-protection.yml` declares the repo setting
+  `allow_auto_merge: true` again (schema 8), and `/steer:setup protect`
+  verifies and applies it; run `/steer:setup sync`, then `/steer:setup
+  protect`. Until the setting is on, PRs are reported as not armed and wait
+  for the reviewer's merge as before.
+
+- **Fixed: the merge gate no longer denies `gh pr merge --help`.** Asking
+  for the usage of `gh pr merge` or `gh stack merge` was refused as a merge,
+  so a session could not read the flags it was about to describe. A merge
+  command whose only argument is `-h` or `--help`, with output redirections
+  (`> /dev/null` or `>/dev/null`) or a pipe after it, now passes. A help
+  flag next to any other argument (`gh pr merge 5 --help`, `gh pr merge -b
+  -h 5`), or a real merge chained after a help call, is still denied.
+
+- **Docs: the scaffold README names the auto-merge exception.** Its
+  delivery section said an open PR is inert until you merge it; it now says
+  a Trivial PR `/steer:work` armed for auto-merge is merged by your
+  approval once its checks pass.
+
+
 ## 7.36.0
 
 - **Changed: reversal cost is the only bar for an ADR, and the `adr` skill
