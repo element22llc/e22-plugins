@@ -151,6 +151,8 @@ system, and **asking is not authorization**:
   branch, where nothing would stand between the PR and the merge. It calls the
   GraphQL mutation pinned to that head, never `gh pr merge --auto`, which
   merges on the spot when nothing is pending; the hook still denies that.
+  GitHub credits the merge to the account that armed it, so the PR's approval
+  review, not its `mergedBy`, is the record of who decided.
 - **Deploy** - including a hotfix whose deploy is policy-permitted (rule
   `61-gates` -> Hotfix). Permitted != auto-executed.
 - **Real secrets and credentials**, and **`/infra`** - never relaxed, not even

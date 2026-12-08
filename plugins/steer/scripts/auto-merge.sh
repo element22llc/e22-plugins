@@ -101,6 +101,7 @@ if ! out="$(gh api graphql -f id="${id}" -f oid="${oid}" \
 		refuse "\"Allow auto-merge\" is off for this repository; /steer:setup protect turns it on"
 		;;
 	*"clean status"*) refuse "nothing is left to wait for; the merge is the reviewer's" ;;
+	*"expected head oid"*) refuse "the PR head moved since it was read" ;;
 	esac
 	die 1 "arming #${PR} failed: ${out}"
 fi

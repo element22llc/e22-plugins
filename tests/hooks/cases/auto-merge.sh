@@ -95,6 +95,10 @@ assert_rc "auto-merge: a repo that deploys nowhere arms" "${rc}" 0
 reset && echo 'GraphQL: Pull request Auto merge is not allowed for this repository (enablePullRequestAutoMerge)' >"${GHS}/graphql-err" && am arm 12 && :
 assert_rc "auto-merge: repo setting off is a refusal" "${rc}" 3
 assert_has "auto-merge: names protect" "${out}" "/steer:setup protect"
+reset && echo 'GraphQL: Failed to add PR #12: expected head oid does not match the current head oid' >"${GHS}/graphql-err" && am arm 12 && :
+assert_rc "auto-merge: a head that moved is a refusal" "${rc}" 3
+reset && echo 'GraphQL: Pull request Pull request is in clean status' >"${GHS}/graphql-err" && am arm 12 && :
+assert_rc "auto-merge: a clean PR is a refusal" "${rc}" 3
 reset && echo 'GraphQL: Something broke' >"${GHS}/graphql-err" && am arm 12 && :
 assert_rc "auto-merge: other API error fails" "${rc}" 1
 
