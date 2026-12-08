@@ -114,7 +114,8 @@ Name the file and say what to carry forward.
   could express, plus two rulesets for the rest. It now writes every protected
   branch as a repository ruleset (`steer: default branch`, `steer: prod
   approvals`, `steer: <name>`, `steer: release branches`), so one read and one
-  diff cover the whole policy and a non-admin can read it. A classic rule still
+  diff cover the whole policy and its rules are readable without admin (the
+  bypass list is not). A classic rule still
   on a branch is reported `legacy`: it keeps enforcing until protect converts
   it. The policy file is unchanged.
 - **Precondition:** prints a line -
