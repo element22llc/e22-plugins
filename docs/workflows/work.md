@@ -416,9 +416,12 @@ body, so nothing is captured there. On a diff that changes nothing a user sees, 
 box itself. A later `finish` re-captures only the "after" side, and only when
 its new commits change what a user sees.
 
-Capturing boots two stacks, so it adds minutes to a UI `finish`. `git worktree
-add` / `remove` and `mise run docker:clean` are not pre-approved by the skill:
-outside auto mode, each asks once per capture.
+Capturing boots two stacks, so it adds minutes to a UI `finish`; it checks for
+Docker and a browser driver first, and boots nothing when either is missing.
+The commands that create, boot and remove the two throwaway stacks (`git
+worktree add` / `remove`, `mise trust`, `mise -C <worktree> run ...`) are not
+pre-approved by the skill, and the scaffold's `mise run dev:*` allow rule does
+not match the `-C` form: outside auto mode, each of them prompts.
 
 ## Walkthrough - show the feature working
 

@@ -28,6 +28,7 @@ body: |
     settles who ticks it. The procedure moves to a new
     `skills/work/modes/screenshots.md`, shared by `finish` and `qa`; `qa`'s
     browser hunt stays opt-in. This reverses the #1006 decision to capture
-    only once `qa` runs. `git worktree add` / `remove` and `mise run
-    docker:clean` are not pre-approved by the skill, so outside auto mode each
-    prompts once per capture.
+    only once `qa` runs. The commands that create, boot and remove the two
+    throwaway stacks (`git worktree add` / `remove`, `mise trust`, `mise -C
+    <worktree> run ...`) are not pre-approved by the skill, so outside auto
+    mode each of them prompts.

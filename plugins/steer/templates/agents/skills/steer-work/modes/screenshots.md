@@ -54,9 +54,16 @@ reason.
    state that shows the change. `qa` takes the changed screens of the flows it
    drove. At `finish`, at most six - the ones the diff changes most - and name
    the rest in the record.
-2. **Boot both sides, each from a fresh seed.**
+2. **Probe before booting anything.** Run the driver's version check (under
+   Orca, open the tab), and `docker info` where the repo has a compose file.
+   One that fails is the record: boot nothing. A hosted or unattended run
+   probes the same way, and none installs a driver or a runtime to make a
+   capture possible.
+3. **Boot both sides, each from a fresh seed.** Every path below carries
+   `<slug>`, the branch name with slashes as underscores: workers share one
+   scratchpad, and a worktree's directory name is its compose project's.
    - **Before:** `git fetch origin <default>`, then `git worktree add --detach
-     <scratchpad>/shots-before origin/<default>`. Copy the files
+     <scratchpad>/<slug>-before origin/<default>`. Copy the files
      `.worktreeinclude` lists from the primary checkout, since a hand-made
      worktree gets none - only git-ignored regular files inside the checkout,
      never an absolute path, a `..` path or a symlink. Run `mise trust -C
@@ -67,25 +74,25 @@ reason.
      gets its own ports, so read its URL from that dev server's output, not
      from `orca ports`. When it cannot boot, capture "after" only and say why.
    - **After, at `finish`:** commit first, then a second throwaway worktree,
-     `git worktree add --detach <scratchpad>/shots-after HEAD`, booted the
+     `git worktree add --detach <scratchpad>/<slug>-after HEAD`, booted the
      same way. Never reset the session's own stack for a capture nobody asked
      for: its data is the dev's.
    - **After, in `qa`:** its own stack, reset first - `mise run docker:clean`,
      then `mise run dev:setup` - since the seed is idempotent and keeps what
      driving changed.
-3. **Capture** each screen in the same state on both sides, at desktop (1280
+4. **Capture** each screen in the same state on both sides, at desktop (1280
    wide) and narrow (390 wide). Name each file
-   `<screen>-<before|after>-<desktop|narrow>.png` and keep it in its own
-   `<scratchpad>/pr-shots/` directory, apart from sign-in state, never in the
-   repo.
-4. **Look at every image before it leaves the machine** - you, in every kind
+   `<screen>-<before|after>-<desktop|narrow>.png` and keep it in
+   `<scratchpad>/<slug>-shots/`, created empty for this run - the host step
+   takes every image in it - apart from sign-in state, never in the repo.
+5. **Look at every image before it leaves the machine** - you, in every kind
    of run, a `queue` or `drive` worker included. A pushed image stays readable
    after a prune until GitHub garbage-collects it, so skip or crop any screen
    showing a key, a token (a URL bar, a magic-link toast), an email or other
    personal data. Seeded data only, never a stack wired to a real service. A
    leaked image is a leaked secret: delete the ref and rotate the secret.
-5. **Host them:**
-   `sh "${STEER_PLUGIN_ROOT}/scripts/pr-assets.sh" <repo-url> <branch> <scratchpad>/pr-shots/*.png`.
+6. **Host them:**
+   `sh "${STEER_PLUGIN_ROOT}/scripts/pr-assets.sh" <repo-url> <branch> <scratchpad>/<slug>-shots/*.png`.
    `<repo-url>` is the repo `origin` points at, from `gh repo view --json url
    -q .url`; with no `gh`, it is the PR URL cut to
    `https://<host>/<owner>/<repo>`. The helper pushes the images to
@@ -94,7 +101,7 @@ reason.
    repo-relative path or a `raw.githubusercontent.com` link shows a broken
    image to reviewers of a private repo. A non-zero exit (a push ruleset, no
    push rights, no git identity) means no images. Never commit them instead.
-6. **Tear down every stack this started**, on every exit, the stop paths
+7. **Tear down every stack this started**, on every exit, the stop paths
    included: the dev server, then `mise -C <worktree> run docker:clean` and
    `git worktree remove --force <worktree>`, since the copied boot files are
    untracked; check the directory is gone, else delete it. Close the browser,

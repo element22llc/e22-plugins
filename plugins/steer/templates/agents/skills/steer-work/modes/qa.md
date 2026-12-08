@@ -76,7 +76,7 @@ or no UI in the diff, say there is nothing to drive and stop.
 
 **Every exit tears down what `qa` started**, the stop paths included (no driver,
 fixes that do not converge): the dev server, and the before stack as
-`screenshots.md` step 6 says.
+`screenshots.md` step 7 says.
 
 ## Gotchas
 
