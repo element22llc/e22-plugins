@@ -193,6 +193,24 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   `https://raw.githubusercontent.com/element22llc/e22-plugins/main/plugins/steer/templates/spec/learning.md`, updating a matching
   learning over adding one (`/steer-reference traceability` section 3). Writing
   nothing is the normal outcome; whatever is written ships in this delivery.
+  **Show a visible UI change** (pr-flow) - once the fixes above are in and
+  before the PR body is composed, decide whether the diff changes what a user
+  sees in the running app (a page, a layout, a component, a style, an asset;
+  a refactor that renders the same screen does not), and say so in one line:
+  `Visual change: yes - <screens>` or `Visual change: no`. On a yes, Read
+  [`screenshots.md`](screenshots.md) now and run its steps - each changed
+  screen before and after, the photograph only, never `qa`'s hunt, which
+  stays opt-in. That file owns what the body's *Visual changes* section says
+  afterwards, a capture that failed included: the section cannot be written
+  for a visible UI change without having run it, and "not attempted" is not
+  an outcome. Nobody is asked first, and nothing here holds the push or the
+  ready state. On a no, tick *N/A - no visible UI change* yourself. Only
+  three runs attempt no capture, and the section then reads, in place of the
+  table, exactly `Screenshots: skipped - Trivial change`, `Screenshots:
+  skipped - hotfix` or `Screenshots: skipped - handed over`. No other reason
+  skips it: a missing browser, Docker or `gh`, a static page or a small diff
+  is found out by running the steps, and recorded as they say. An empty
+  table with the box unticked is the one state the section never keeps.
   **Check the drift flags** (pr-flow) - compose the whole PR body first, the
   one you will open or update the PR with (Spec delta and *Notes for the
   reviewer* included; on an open PR, start from its live body, so a box
@@ -280,6 +298,22 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   draft like any `ARCHITECTURE.md` change. A line that is a URL route, not a
   path, is left and named under *Notes for the reviewer*. `clean`,
   `unchecked` or no helper: carry on; a `map` line never stops the push.
+  **Visual** - the same run compares the files a browser renders that this
+  branch changes (markup, components, styles) with the body's *Visual
+  changes* section. `visual missing <path> <count>`: such files changed and
+  the section holds no image, no ticked *N/A* and no accepted `Screenshots:`
+  line - a free-form reason is not one. Resolve it before the push: Read
+  [`screenshots.md`](screenshots.md), run it, rewrite the section, then
+  check again (`--body <file> visual`). It always resolves, since a capture
+  that fails ends in an accepted line. `visual na <path> <count>`: *N/A* is
+  ticked though such files changed - keep it only when the change renders
+  the same screens, and say so in one line under *Notes for the reviewer*,
+  record like the `Screenshots:` line; otherwise capture. `visual empty`: no
+  such file changed and the section is blank - tick *N/A*, unless the change
+  is visible anyway (an image, copy in a file the check does not read); then
+  capture. `visual due <path> <count>`: such files changed and the run was
+  given no body - compose it and run the check with `--body <file>`.
+  `clean`, `unchecked` or no helper: carry on.
   Then update progress (`update-state` on the managed block + `comment`);
   commit, push, and open-or-update the PR (autonomous - Commit
   autonomy; merge is not yours), writing its **Spec delta** when the branch
@@ -313,7 +347,8 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   design question is left unanswered, nor a follow-up that meets the bar left
   unfiled, under *Notes for the reviewer* (a vetted
   plan, findings already resolved, a default taken, a note its author answered
-  in-session and the `Code gate:` line are record, not reading); no drift class is
+  in-session, the `Code gate:` line and a `Screenshots:` line are record, not
+  reading); no drift class is
   flagged, nor left unticked against a `drift unticked` line; and no
   question awaits its owner's confirmation. Anything else
   stays a draft: its author reads it and marks it ready, which starts CI

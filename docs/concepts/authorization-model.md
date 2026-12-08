@@ -416,7 +416,11 @@ the fix never varies: wrap the reads in a bundled script and grant that.
     merging. To support this without a prompt per poll, the `work` skill
     pre-approves **read-only** CI status (`gh pr checks`, `gh run view`,
     `gh run watch`) alongside its delivery grants, `gh pr ready` among them. `gh pr merge`, `gh api`, and
-    anything that deploys stay gated exactly as before.
+    anything that deploys stay gated exactly as before. It also pre-approves
+    what the before/after screenshot capture needs for its two throwaway
+    stacks: `git worktree add --detach`, `git worktree remove --force` and
+    `mise -C <worktree> run`. The last two are broad - any worktree, any mise
+    task - and were granted so a UI `finish` does not prompt at each step.
 
 !!! note "The local boundary is advisory - the server enforces it"
     Rule `00-router.md` -> You are not the gate is explicit that this in-session discipline cannot

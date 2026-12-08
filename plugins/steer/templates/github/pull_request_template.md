@@ -118,8 +118,8 @@ is no global coverage threshold and no test-file-naming gate in either case.
 ## Visual changes
 
 When this PR changes what a user sees, show it: before/after screenshots of each
-changed screen at desktop and narrow width (`/steer:work qa` captures and hosts
-them).
+changed screen at desktop and narrow width (`/steer:work` captures and hosts
+them when it finishes the change).
 
 | Flow | Viewport | Before | After |
 |---|---|---|---|

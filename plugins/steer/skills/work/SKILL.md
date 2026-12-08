@@ -41,6 +41,9 @@ allowed-tools:
   - Bash(git push origin *)
   - Bash(git merge --no-edit origin/*)
   - Bash(git merge --abort)
+  - Bash(git worktree add --detach *)
+  - Bash(git worktree remove --force *)
+  - Bash(mise -C * run *)
   - Bash(gh auth status *)
   - Bash(gh pr create *)
   - Bash(gh pr edit *)
@@ -151,7 +154,9 @@ commit, push, and open/update the PR - the full delivery loop up to the merge
 > **Pre-approved shell scope.** `allowed-tools` covers read-only git/PR/CI
 > inspection, `git fetch`, branch create/switch, `git add` / `git commit` / `git push`, and
 > `gh pr create` / `edit` / `ready` / `view` / `diff` / `comment` (the MCP PR tools when `gh` is not
-> authenticated), so the CI watch runs without a prompt per poll. It does **not**
+> authenticated), so the CI watch runs without a prompt per poll, plus the
+> screenshot capture's throwaway worktrees (`git worktree add --detach`,
+> `remove --force`, `mise -C <worktree> run`). It does **not**
 > pre-approve `gh pr merge`, `gh pr review`, `gh api`, `gh workflow
 > run`, or destructive git (`push --force` flag-first, `reset --hard`, `clean -fdx`,
 > `branch -D`) - merge and approval stay human; tracker I/O routes through
@@ -192,7 +197,7 @@ modes**; they differ only in the branch/PR ceremony.
 | **`drive [--max N] [--label <l>]`** | One autonomous cycle: your PRs with change requests or red CI, then the review queue (cards only), then up to N ready issues, each to a fresh worker. Ends on `Drive: idle` or `Drive: work remains` for `/goal` or `/loop` to repeat. Never merges, approves or creates an issue. -> [`modes/drive.md`](${CLAUDE_PLUGIN_ROOT}/skills/work/modes/drive.md) |
 | **`debug [#N \| <symptom>]`** | Cause before fix; symptom only -> diagnosis only, not issue-scoped. Read `modes/debug.md` first. |
 | **`spike [<question>]`** | **Not issue-scoped** - answer one named question with time-boxed, disposable code in the git-ignored `spikes/<slug>/`; only the findings land, in the spine. Never ships its code. Read `modes/spike.md` first. |
-| **`qa [#N]`** | Opt-in: click through the flows the diff touches in a real browser, then attach before/after screenshots to the PR. Read `modes/qa.md` first. |
+| **`qa [#N]`** | Opt-in: click through the flows the diff touches in a real browser, fix what breaks, then refresh the PR's before/after screenshots. Read `modes/qa.md` first. |
 | **`promote`** | **Not issue-scoped** - opens the `release/*` -> `prod` Release PR from what is merged; **merging it deploys production and is the human's gate.** -> `modes/promote.md` |
 | **`review [#PR ...] [--mine]`** | **Not issue-scoped** - batch-reviews the PR queue, approves only the PRs the human names; `--mine` readies your own. Never merges. -> `modes/review.md` |
 | **`tidy`** | **Not issue-scoped** - file loose root documents into `/spec/reference`, `/spec/design`; renames and deletes wait for a yes. Never changes behavior. |
@@ -214,6 +219,11 @@ Two or more issues -> `queue` (Multiple issues).
 
 **Read the full procedure before executing one:**
 [`modes/subcommands.md`](${CLAUDE_PLUGIN_ROOT}/skills/work/modes/subcommands.md).
+
+**`finish` shows a visible UI change** (pr-flow): before the PR body, state
+`Visual change: yes - <screens>` or `Visual change: no`. On a yes, Read
+`modes/screenshots.md` and run it, unless Trivial, `--hotfix` or `--handoff`.
+Whether this session can capture is found by trying, never assumed.
 
 ## Optional flags - read the procedure only when the flag is passed
 

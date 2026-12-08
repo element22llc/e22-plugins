@@ -239,6 +239,27 @@ unchecked. The first line naming a box counts, even inside an HTML comment or
 an example above the checklist, and a path holding a TAB, `"` or `\` is not
 matched; in review, a diff holding a quoted path is not checked at all.
 
+## Visual changes: which files count as rendered
+
+`/steer:work finish` checks the PR body's *Visual changes* section against the
+files a browser renders that the branch changes. A file counts by its
+extension: `.tsx`, `.jsx`, `.vue`, `.svelte`, `.astro`, `.css`, `.scss`,
+`.sass`, `.less`, `.html`, `.htm`, `.jinja`, `.jinja2`, `.j2`, `.erb`, `.hbs`.
+It does not count under `spec/`, `openspec/`, `docs/`, a `test`, `tests`,
+`__tests__`, `e2e` or `fixtures` directory, or when named `*.test.*`,
+`*.spec.*` or `*.stories.*`.
+
+Paths are a floor, not the verdict. An image, a copy change in a `.ts` or
+`.json` file, a server-rendered template in another language and a native
+mobile screen are visible changes the check does not see: `finish` decides
+those from the diff. A `.tsx` refactor that renders the same screen does
+count, and `finish` keeps the *N/A* box with a line saying why. The check runs
+on `finish` only, never on another author's PR in `/steer:work review`, and it
+cannot tell whether a capture was attempted: it accepts an image, the ticked
+*N/A* box, a failure line that quotes a command, or one of the three fixed
+skip lines, and reports anything else. A body without the section (a repo
+whose template predates it) is reported unchecked.
+
 ## Pins-only diffs in review
 
 `/steer:work review` keeps a High-risk PR out of *Look* when its whole diff
