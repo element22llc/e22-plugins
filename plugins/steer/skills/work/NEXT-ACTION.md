@@ -22,7 +22,8 @@ without redefining the subcommands in `SKILL.md`:
 | Required validation failing | Blocking now | Fix failures, then `/steer:work finish #N` |
 | Implemented, PR not opened | Blocking now (next transition) | `/steer:work finish #N` |
 | `qa` added fix commits | Blocking now | Re-run the gates on them - `/steer:work finish #N` |
-| PR open, diff touches UI paths, `qa` not run this branch | Recommended | Drive the changed flows in a browser before review - `/steer:work qa #N` (opt-in, never auto-run) |
+| PR open, visible UI change, `qa` not run this branch | Recommended | Drive the changed flows in a browser before review - `/steer:work qa #N` (opt-in, never auto-run; `finish` attaches the screenshots, not this) |
+| PR open, *Visual changes* reads `Screenshots: not captured` | Recommended | Fix what the reason names (Docker down, no browser driver), then capture - `/steer:work finish #N` |
 | Draft PR open, in `validate`, held only by reviewer notes the author deferred or was not here for | Human decision required | Its author answers them when ready - `/steer:work finish #N` asks them, then readies it (a draft's skipped checks are not green) |
 | Draft PR open, in `validate`, held by an open high or medium finding, a drift flag or a question awaiting its owner | Human decision required | Name the hold: `/steer:work resume #N` for the finding, the reviewer for a drift flag, the owner for the question - never ready it |
 | Draft PR open, issue `in-progress`, handed over (`--handoff`) | Human decision required | Whoever takes over works the PR's *Handed over - not verified* list - `/steer:work finish #N` runs the full loops |

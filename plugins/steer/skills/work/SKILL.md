@@ -186,12 +186,12 @@ modes**; they differ only in the branch/PR ceremony.
 | **`start #N`** | Validate and **claim** the issue, branch + work marker (pr-flow), load linked specs, implement. |
 | **`resume #N`** | Rebuild context from the issue, recorded branch/PR and tree; continue from the real lifecycle state. |
 | **`status #N`** | **Read-only** execution state - claimant, branch, PR, blockers, validation. Mutates nothing. |
-| **`finish #N`** | Validate, code gate (non-Trivial), commit, push, PR (**ready** only on a clean gate - notes its author answered in-session count - CI watched; else a **draft**), -> `validate`, **stop**. Never `done` because a PR opened, never on a *skipped* check. `--handoff`: one pass, a draft, no CI watch. |
+| **`finish #N`** | Validate, code gate (non-Trivial), before/after screenshots on a visible UI change, commit, push, PR (**ready** only on a clean gate - notes its author answered in-session count - CI watched; else a **draft**), -> `validate`, **stop**. Never `done` because a PR opened, never on a *skipped* check. `--handoff`: one pass, a draft, no CI watch. |
 | **`queue #A #B ...`** | Several independent issues, one fresh worker each running `start` -> `finish`; ends at PRs. Automatic for two or more. -> [`modes/queue.md`](${CLAUDE_PLUGIN_ROOT}/skills/work/modes/queue.md) |
 | **`drive [--max N] [--label <l>]`** | One autonomous cycle: your PRs with change requests or red CI, then the review queue (cards only), then up to N ready issues, each to a fresh worker. Ends on `Drive: idle` or `Drive: work remains` for `/goal` or `/loop` to repeat. Never merges, approves or creates an issue. -> [`modes/drive.md`](${CLAUDE_PLUGIN_ROOT}/skills/work/modes/drive.md) |
 | **`debug [#N \| <symptom>]`** | Cause before fix; symptom only -> diagnosis only, not issue-scoped. Read `modes/debug.md` first. |
 | **`spike [<question>]`** | **Not issue-scoped** - answer one named question with time-boxed, disposable code in the git-ignored `spikes/<slug>/`; only the findings land, in the spine. Never ships its code. Read `modes/spike.md` first. |
-| **`qa [#N]`** | Opt-in: click through the flows the diff touches in a real browser, then attach before/after screenshots to the PR. Read `modes/qa.md` first. |
+| **`qa [#N]`** | Opt-in: click through the flows the diff touches in a real browser, fix what breaks, then refresh the PR's before/after screenshots. Read `modes/qa.md` first. |
 | **`promote`** | **Not issue-scoped** - opens the `release/*` -> `prod` Release PR from what is merged; **merging it deploys production and is the human's gate.** -> `modes/promote.md` |
 | **`review [#PR ...] [--mine]`** | **Not issue-scoped** - batch-reviews the PR queue, approves only the PRs the human names; `--mine` readies your own. Never merges. -> `modes/review.md` |
 | **`tidy`** | **Not issue-scoped** - file loose root documents into `/spec/reference`, `/spec/design`; renames and deletes wait for a yes. Never changes behavior. |

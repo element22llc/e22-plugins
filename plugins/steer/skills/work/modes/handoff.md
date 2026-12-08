@@ -49,10 +49,13 @@ PR says so.
    **draft**, whatever the pass found - a clean one included, since the person
    taking over reads it and marks it ready, which starts CI. There is no CI
    watch and no red-build loop - not even on a PR that was already ready and
-   stays ready (above), whose push starts CI.
+   stays ready (above), whose push starts CI. No before/after capture either:
+   on a visible UI change, *Visual changes* reads `Screenshots: skipped -
+   handed over`.
 6. **Say what was not verified.** *Notes for the reviewer* opens with a
    `Handed over - not verified` list: the pre-flight lines first, then each
-   failing local gate, each open code-gate finding, each open note, and `CI
+   failing local gate, each open code-gate finding, each open note,
+   `Screenshots not captured` on a visible UI change, and `CI
    not run (draft)` (`CI not watched` on a PR that stayed ready), ending with one line that these Definition of Done items
    now belong to whoever takes the PR over.
 7. **The issue stays `in-progress`.** Record the PR with `link-delivery`, note

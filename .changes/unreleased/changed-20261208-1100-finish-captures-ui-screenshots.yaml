@@ -1,0 +1,27 @@
+kind: Changed
+time: 2026-12-08T11:00:00.000000-05:00
+custom:
+  Slug: finish-captures-ui-screenshots
+body: |
+  - **Changed: `/steer:work finish` attaches before/after screenshots on a
+    visible UI change, without being asked.** Until now only the opt-in
+    `/steer:work qa` captured them, so a UI PR that never ran `qa` reached
+    review with an empty *Visual changes* table. `finish` now photographs each
+    changed screen (six at most) at desktop and narrow width when the diff
+    changes what a user sees, and hosts the images as `qa` did, on
+    `refs/steer-assets/<branch>`. Both sides boot in throwaway worktrees, the
+    default branch and `HEAD`, so the session's own stack and its data are
+    never reset. The agent looks at every image before it is pushed, in a
+    `queue` or `drive` worker too. The capture never holds the push or the
+    PR's ready state: with no Docker, no browser driver or a stack that will
+    not boot, the section reads `Screenshots: not captured - <reason>` and the
+    next `finish` that can capture replaces it. A Trivial change, `--hotfix`
+    and `--handoff` skip it with a `Screenshots: skipped - <why>` line, and
+    solo-trunk, which has no PR body, captures nothing. On a diff that changes
+    nothing a user sees, `finish` ticks the section's *N/A* box itself, which
+    settles who ticks it. The procedure moves to a new
+    `skills/work/modes/screenshots.md`, shared by `finish` and `qa`; `qa`'s
+    browser hunt stays opt-in. This reverses the #1006 decision to capture
+    only once `qa` runs. `git worktree add` / `remove` and `mise run
+    docker:clean` are not pre-approved by the skill, so outside auto mode each
+    prompts once per capture.
