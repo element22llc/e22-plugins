@@ -311,7 +311,9 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   record like the `Screenshots:` line; otherwise capture. `visual empty`: no
   such file changed and the section is blank - tick *N/A*, unless the change
   is visible anyway (an image, copy in a file the check does not read); then
-  capture. `clean`, `unchecked` or no helper: carry on.
+  capture. `visual due <path> <count>`: such files changed and the run was
+  given no body - compose it and run the check with `--body <file>`.
+  `clean`, `unchecked` or no helper: carry on.
   Then update progress (`update-state` on the managed block + `comment`);
   commit, push, and open-or-update the PR (autonomous - Commit
   autonomy; merge is not yours), writing its **Spec delta** when the branch

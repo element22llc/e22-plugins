@@ -77,7 +77,9 @@
 #         cites that HEAD lacks, a directory it never names. Silent when HEAD
 #         has no ARCHITECTURE.md, or with --diff (another author's PR). The
 #         whole-repo sweep is /steer:audit code's.
-#   visual  Runs only with --body, never with --diff. Compares the files a
+#   visual  Never with --diff. Without --body it only says that rendered
+#         files changed (`due`), so a run that skipped the body still hears
+#         it. With --body it compares the files a
 #         browser renders that this branch changes since its merge base with
 #         the fetched --base (else the default branch) - markup, components
 #         and styles by extension, outside spec/, openspec/, docs/, test and
@@ -127,6 +129,7 @@
 #   visual  missing  <first path>\t<number of paths>   (rendered files changed, the section holds nothing accepted)
 #   visual  na       <first path>\t<number of paths>   (rendered files changed, N/A ticked)
 #   visual  empty                              (no rendered file changed, the section holds nothing)
+#   visual  due      <first path>\t<number of paths>   (rendered files changed, no --body to check)
 #   visual  clean
 #   visual  unchecked  <reason>
 #   Anything it cannot determine (no remote, offline, no gh, git < 2.38) is
@@ -806,7 +809,14 @@ v_state() { # stdin: a PR body -> none | shown | recorded | na | empty
 }
 
 check_visual() {
-	[ -n "${BODY}" ] && [ -z "${DIFF}" ] || return 0
+	[ -z "${DIFF}" ] || return 0
+	if [ -z "${BODY}" ]; then
+		target_mb visual >/dev/null || return 0
+		v_p="$(git -c core.quotePath=false diff --name-status --no-renames "${T_MB}" HEAD | v_paths)"
+		[ -z "${v_p}" ] ||
+			emit visual due "$(printf '%s\n' "${v_p}" | sed -n 1p)	$(printf '%s\n' "${v_p}" | wc -l | tr -d ' ')"
+		return 0
+	fi
 	[ -f "${BODY}" ] && [ -r "${BODY}" ] || {
 		emit visual unchecked "PR body not readable: ${BODY}"
 		return

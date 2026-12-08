@@ -125,7 +125,14 @@ assert_eq "finish-preflight-visual: every rendered extension, and a deleted file
 git -C "${R}" switch -q issue/1-ui
 cp "${TPL}" "${B}"
 fp visual
-assert_eq "finish-preflight-visual: no --body -> silent" "${out}" ""
+assert_eq "finish-preflight-visual: no --body, rendered files changed -> due" "${out}" \
+	"visual${T}due${T}apps/web/app/globals.css${T}2"
+git -C "${R}" switch -q issue/2-logic
+fp visual
+assert_eq "finish-preflight-visual: no --body, no rendered file changed -> silent" "${out}" ""
+fp --remote nope visual
+assert_eq "finish-preflight-visual: no --body, no remote -> silent" "${out}" ""
+git -C "${R}" switch -q issue/1-ui
 fp --body "${B}" drift
 case "${out}" in *"visual${T}"*) bad "finish-preflight-visual: drift alone printed a visual line" ;; *) ok ;; esac
 fp --body "${B}"

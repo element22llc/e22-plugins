@@ -416,7 +416,8 @@ Nobody is asked, and it never starts `qa`.
   is reported as `visual missing`, and `finish` runs the capture before the
   push; a free-form reason is not accepted. *N/A* ticked on such a diff is
   kept only when the change renders the same screens, with a line saying so.
-  Which paths count:
+  Run without the body, the helper still says that rendered files changed
+  (`visual due`). Which paths count:
   [known limitations](../reference/known-limitations.md#visual-changes-which-files-count-as-rendered).
 
 It is skipped for three reasons only, each with its own line - `Screenshots:
