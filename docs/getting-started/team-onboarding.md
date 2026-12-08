@@ -127,7 +127,9 @@ it maps everyday intents to the skill that handles them.
   denies image/runtime pins below the supported floor (`policy/versions.yml`).
 - **Hard-blocks a PR merge** - `gh pr merge`, a `gh api` merge or the GitHub
   MCP merge tool is denied even when you ask for it directly; the merge is
-  left to the reviewer in GitHub.
+  left to the reviewer in GitHub. The one exception: on a Trivial PR it opens,
+  `/steer:work` arms GitHub auto-merge, so the approval the PR still needs
+  merges it - never in a repo where no approval is required.
 - **Asks before a trunk push once a repo shows graduation signals** - in a
   solo-trunk repo that has grown a deploy workflow, an `infra/` tree, or a
   `prod`/`production` branch, the session's **first** `git push` surfaces as a

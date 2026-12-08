@@ -207,7 +207,8 @@ Plus the repo-level settings the policy declares, read from
 
 - secret scanning + push protection and Dependabot security updates (the
   `security_and_analysis` block);
-- `delete_branch_on_merge` and `allow_merge_commit`.
+- `delete_branch_on_merge`, `allow_merge_commit` and `allow_auto_merge` (schema
+  8; absent in older policies, so not diffed there).
 
 **Secret scanning is free only on a public repo.** Elsewhere it is paid Secret
 Protection (`APPLY.md` step 3): report `disabled` as **`licensed - not
@@ -223,7 +224,7 @@ Read `can_approve_pull_request_reviews` from `.../actions/permissions/workflow`.
 it. Report
 it as drift (`true -> false`) unless the dev names a workflow of their own that
 approves PRs. Ignore `actions_can_approve_pull_requests` and `allow_auto_merge`
-in a v4/v5 policy - `/steer:setup sync` removes them.
+in a v4/v5 policy - `/steer:setup sync` migrates them.
 
 Produce a **per-rule diff table** - for each policy field: `compliant` /
 `compliant (via <ruleset>)` / `legacy` / `drifted (actual -> desired)` /

@@ -190,7 +190,9 @@ classic rule as it was.
 
 It also turns on the repo settings `delete_branch_on_merge`, so a merged release,
 hotfix or merge-back branch is deleted and the release snapshot lives only as
-long as its Release PR, and `allow_merge_commit`, which the merge-back PR needs.
+long as its Release PR, `allow_merge_commit`, which the merge-back PR needs,
+and `allow_auto_merge`, which lets an approval merge a Trivial PR `/steer:work`
+armed.
 Linear history is off on the default branch for the same reason: features still
 squash, and the merge-back is the one merge commit `main` takes.
 

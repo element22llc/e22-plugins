@@ -108,6 +108,36 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
+### [Unreleased] - `allow_auto_merge` returns, so an approval merges a Trivial PR
+
+- **What & why:** `/steer:work` now arms GitHub auto-merge on a Trivial PR it
+  opens ready on the default branch, so the approval the PR still needs merges
+  it, and an approved typo fix no longer waits for someone to click merge. It
+  arms only where a ruleset requires an approval and dismisses it on a new
+  push, so a `solo` repo is unaffected. The repo-wide "Allow auto-merge"
+  setting has to be on: `policy/branch-protection.yml` declares it again as
+  `allow_auto_merge: true` (schema 8).
+- **Precondition:** prints a line -
+
+  ```sh
+  grep -q '^allow_auto_merge:' policy/branch-protection.yml 2>/dev/null ||
+    { test -f policy/branch-protection.yml && echo stale; }
+  ```
+
+  No output => already migrated, or the repo has no policy file => no-op.
+- **Action:** read-then-propose; show the diff.
+  - `policy/branch-protection.yml`: add the template's `allow_auto_merge:
+    true` and the comment above it after `allow_merge_commit`, replace the
+    last sentence of the `# Review-gate exception:` comment with the
+    template's, and set `schema: 8` when the file says 7 or lower. A repo that
+    wants no auto-merge writes `allow_auto_merge: false` with a `#
+    steer:allow-weaker` line above it instead.
+  - Name `/steer:setup protect` as the follow-up: it turns the setting on.
+    Until then `/steer:work` reports each Trivial PR as not armed and leaves
+    the merge to the reviewer, as before.
+
+  **No history entry is earned.**
+
 ### [Unreleased] - `/steer:setup protect` writes repository rulesets only; classic protection is converted
 
 - **What & why:** protect wrote classic branch protection for every field it
