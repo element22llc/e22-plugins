@@ -77,6 +77,17 @@
 #         cites that HEAD lacks, a directory it never names. Silent when HEAD
 #         has no ARCHITECTURE.md, or with --diff (another author's PR). The
 #         whole-repo sweep is /steer:audit code's.
+#   visual  Runs only with --body, never with --diff. Compares the files a
+#         browser renders that this branch changes since its merge base with
+#         the fetched --base (else the default branch) - markup, components
+#         and styles by extension, outside spec/, openspec/, docs/, test and
+#         fixture directories, and not a *.test.*, *.spec.* or *.stories.*
+#         file - with what the body's `## Visual changes` section holds: an
+#         image, the N/A box ticked, or an accepted `Screenshots:` line (a
+#         failure quoting its command, ``not captured - `<command>`: <output>``,
+#         or `skipped - Trivial change | hotfix | handed over`). A free-form
+#         reason is not accepted. Paths cannot prove a change invisible, nor
+#         an image-only or copy-only one visible: the caller judges those.
 #
 # WHETHER IT MODIFIES ANYTHING
 #   Never HEAD, a branch, the index or the working tree. It fetches the base,
@@ -113,6 +124,11 @@
 #   map   unmapped   <dir>
 #   map   clean
 #   map   unchecked  <reason>
+#   visual  missing  <first path>\t<number of paths>   (rendered files changed, the section holds nothing accepted)
+#   visual  na       <first path>\t<number of paths>   (rendered files changed, N/A ticked)
+#   visual  empty                              (no rendered file changed, the section holds nothing)
+#   visual  clean
+#   visual  unchecked  <reason>
 #   Anything it cannot determine (no remote, offline, no gh, git < 2.38) is
 #   `unchecked`, never a conflict. A finding is never a nonzero exit.
 #
@@ -126,7 +142,7 @@ GIT_TERMINAL_PROMPT=0
 GH_PROMPT_DISABLED=1
 export GIT_TERMINAL_PROMPT GH_PROMPT_DISABLED
 
-CHECKS="base numbers drift pins map"
+CHECKS="base numbers drift pins map visual"
 # shellcheck source=../hooks/lib/classify.sh
 . "$(dirname -- "$0")/../hooks/lib/classify.sh"
 
@@ -766,6 +782,56 @@ check_map() {
 	else
 		printf '%s\n' "${m_new}" | while IFS='	' read -r m_kind m_path; do emit map "${m_kind}" "${m_path}"; done
 	fi
+}
+
+v_paths() { # stdin: `git diff --name-status` lines -> the paths a browser renders
+	awk -F '\t' '{
+		p = $2; b = p; sub(/.*\//, "", b)
+		if (p ~ /(^|\/)(spec|openspec|docs|tests?|__tests__|e2e|fixtures)\//) next
+		if (b ~ /\.(test|spec|stories)\.[^.]+$/) next
+		if (b ~ /\.(tsx|jsx|vue|svelte|astro|css|scss|sass|less|html?|jinja2?|j2|erb|hbs)$/) print p
+	}'
+}
+
+v_state() { # stdin: a PR body -> none | shown | recorded | na | empty
+	tr -d '\r' | awk '
+		/^##[ \t]+Visual changes[ \t]*$/ { ins = 1; seen = 1; next }
+		ins && /^##[ \t]/ { ins = 0 }
+		!ins { next }
+		/!\[[^]]*\]\(https?:\/\/[^)]+\)/ || /<img[ \t][^>]*src=/ { shown = 1 }
+		/^[ \t]*[-*+] \[[xX]\] N\/A/ { na = 1 }
+		/Screenshots: not captured - `[^`]+`: [^ \t]/ { rec = 1 }
+		/Screenshots: skipped - (Trivial change|hotfix|handed over)[ \t.`]*$/ { rec = 1 }
+		END { print (!seen ? "none" : shown ? "shown" : rec ? "recorded" : na ? "na" : "empty") }'
+}
+
+check_visual() {
+	[ -n "${BODY}" ] && [ -z "${DIFF}" ] || return 0
+	[ -f "${BODY}" ] && [ -r "${BODY}" ] || {
+		emit visual unchecked "PR body not readable: ${BODY}"
+		return
+	}
+	v_s="$(v_state <"${BODY}")"
+	[ "${v_s}" != none ] || {
+		emit visual unchecked "no Visual changes section in the PR body"
+		return
+	}
+	target_mb visual || return 0
+	v_p="$(git -c core.quotePath=false diff --name-status --no-renames "${T_MB}" HEAD | v_paths)"
+	if [ -z "${v_p}" ]; then
+		if [ "${v_s}" = empty ]; then
+			emit visual empty
+		else
+			emit visual clean
+		fi
+		return
+	fi
+	v_d="$(printf '%s\n' "${v_p}" | sed -n 1p)	$(printf '%s\n' "${v_p}" | wc -l | tr -d ' ')"
+	case "${v_s}" in
+	empty) emit visual missing "${v_d}" ;;
+	na) emit visual na "${v_d}" ;;
+	*) emit visual clean ;;
+	esac
 }
 
 for c in "$@"; do

@@ -40,6 +40,9 @@ allowed-tools:
   - Bash(git push origin *)
   - Bash(git merge --no-edit origin/*)
   - Bash(git merge --abort)
+  - Bash(git worktree add --detach *)
+  - Bash(git worktree remove --force *)
+  - Bash(mise -C * run *)
   - Bash(gh auth status *)
   - Bash(gh pr create *)
   - Bash(gh pr edit *)
@@ -150,7 +153,9 @@ commit, push, and open/update the PR - the full delivery loop up to the merge
 > **Pre-approved shell scope.** `allowed-tools` covers read-only git/PR/CI
 > inspection, `git fetch`, branch create/switch, `git add` / `git commit` / `git push`, and
 > `gh pr create` / `edit` / `ready` / `view` / `diff` / `comment` (the MCP PR tools when `gh` is not
-> authenticated), so the CI watch runs without a prompt per poll. It does **not**
+> authenticated), so the CI watch runs without a prompt per poll, plus the
+> screenshot capture's throwaway worktrees (`git worktree add --detach`,
+> `remove --force`, `mise -C <worktree> run`). It does **not**
 > pre-approve `gh pr merge`, `gh pr review`, `gh api`, `gh workflow
 > run`, or destructive git (`push --force` flag-first, `reset --hard`, `clean -fdx`,
 > `branch -D`) - merge and approval stay human; tracker I/O routes through

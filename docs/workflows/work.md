@@ -409,19 +409,30 @@ Nobody is asked, and it never starts `qa`.
   static page, a small diff or a guess that the session has no browser is not a
   reason: `finish` first states `Visual change: yes - <screens>` or `Visual
   change: no`, and on a yes runs the capture steps to find out.
+- **The pre-flight checks the section.** `scripts/finish-preflight.sh` compares
+  the files a browser renders that the branch changes (markup, components and
+  styles, by extension) with what *Visual changes* holds. A UI diff whose
+  section holds no image, no ticked *N/A* and no accepted `Screenshots:` line
+  is reported as `visual missing`, and `finish` runs the capture before the
+  push; a free-form reason is not accepted. *N/A* ticked on such a diff is
+  kept only when the change renders the same screens, with a line saying so.
+  Which paths count:
+  [known limitations](../reference/known-limitations.md#visual-changes-which-files-count-as-rendered).
 
 It is skipped for three reasons only, each with its own line - `Screenshots:
 skipped - Trivial change`, `- hotfix` or `- handed over`. Solo-trunk has no PR
-body, so nothing is captured there. On a diff that changes nothing a user sees, `finish` ticks the section's *N/A*
-box itself. A later `finish` re-captures only the "after" side, and only when
-its new commits change what a user sees.
+body, so nothing is captured there. On a diff that changes nothing a user
+sees, `finish` ticks the section's *N/A* box itself. A later `finish`
+re-captures only the "after" side, and only when its new commits change what a
+user sees.
 
 Capturing boots two stacks, so it adds minutes to a UI `finish`; it checks for
 Docker and a browser driver first, and boots nothing when either is missing.
-The commands that create, boot and remove the two throwaway stacks (`git
-worktree add` / `remove`, `mise trust`, `mise -C <worktree> run ...`) are not
-pre-approved by the skill, and the scaffold's `mise run dev:*` allow rule does
-not match the `-C` form: outside auto mode, each of them prompts.
+The skill pre-approves the commands that create, boot and remove the two
+throwaway stacks - `git worktree add --detach`, `git worktree remove --force`
+and `mise -C <worktree> run` - so they do not prompt. `mise trust` is not among
+them: a throwaway worktree is trusted only when the primary checkout already
+is.
 
 ## Walkthrough - show the feature working
 

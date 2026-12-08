@@ -28,7 +28,14 @@ body: |
     settles who ticks it. The procedure moves to a new
     `skills/work/modes/screenshots.md`, shared by `finish` and `qa`; `qa`'s
     browser hunt stays opt-in. This reverses the #1006 decision to capture
-    only once `qa` runs. The commands that create, boot and remove the two
-    throwaway stacks (`git worktree add` / `remove`, `mise trust`, `mise -C
-    <worktree> run ...`) are not pre-approved by the skill, so outside auto
-    mode each of them prompts.
+    only once `qa` runs. Prose alone held in about two eval runs out of three,
+    so `scripts/finish-preflight.sh` gains a `visual` check, run with the
+    others before the push: it compares the files a browser renders that the
+    branch changes (markup, components and styles, by extension) with the
+    body's *Visual changes* section, and reports `visual missing` when the
+    section holds no image, no ticked *N/A* and no accepted `Screenshots:`
+    line. A free-form reason is not accepted, and `finish` runs the capture
+    before pushing. It reports *N/A* ticked on such a diff (`visual na`) and a
+    blank section on a diff with no such file (`visual empty`). It only
+    reports, runs on `finish` and never on another author's PR, and cannot
+    tell whether a capture was attempted.

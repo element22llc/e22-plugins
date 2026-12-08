@@ -298,6 +298,20 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   draft like any `ARCHITECTURE.md` change. A line that is a URL route, not a
   path, is left and named under *Notes for the reviewer*. `clean`,
   `unchecked` or no helper: carry on; a `map` line never stops the push.
+  **Visual** - the same run compares the files a browser renders that this
+  branch changes (markup, components, styles) with the body's *Visual
+  changes* section. `visual missing <path> <count>`: such files changed and
+  the section holds no image, no ticked *N/A* and no accepted `Screenshots:`
+  line - a free-form reason is not one. Resolve it before the push: Read
+  [`screenshots.md`](screenshots.md), run it, rewrite the section, then
+  check again (`--body <file> visual`). It always resolves, since a capture
+  that fails ends in an accepted line. `visual na <path> <count>`: *N/A* is
+  ticked though such files changed - keep it only when the change renders
+  the same screens, and say so in one line under *Notes for the reviewer*,
+  record like the `Screenshots:` line; otherwise capture. `visual empty`: no
+  such file changed and the section is blank - tick *N/A*, unless the change
+  is visible anyway (an image, copy in a file the check does not read); then
+  capture. `clean`, `unchecked` or no helper: carry on.
   Then update progress (`update-state` on the managed block + `comment`);
   commit, push, and open-or-update the PR (autonomous - Commit
   autonomy; merge is not yours), writing its **Spec delta** when the branch
