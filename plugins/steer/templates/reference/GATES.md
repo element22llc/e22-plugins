@@ -140,6 +140,19 @@ system, and **asking is not authorization**:
   diff is not what was shown. On Claude Code, `check-bash-actions.sh` denies
   every merge path (`gh pr merge`, `gh stack merge`, a `gh api` merge, the
   MCP `merge_pull_request` tool).
+  **Arming auto-merge on a Trivial PR is the one exception**, and it moves the
+  click, not the decision: `/steer:work` runs `scripts/auto-merge.sh arm` on a
+  Trivial PR it opens ready, so the approval the PR still needs merges it once
+  its checks pass. The helper refuses unless the PR targets the default
+  branch, is not a draft or a hotfix, is headed by the commit just pushed, and
+  still awaits a required review, on a branch whose ruleset dismisses an
+  approval on a new push, in a repo whose `policy/delivery.yml` does not deploy
+  that merge to production. So it never arms under `solo` or on an unprotected
+  branch, where nothing would stand between the PR and the merge. It calls the
+  GraphQL mutation pinned to that head, never `gh pr merge --auto`, which
+  merges on the spot when nothing is pending; the hook still denies that.
+  GitHub credits the merge to the account that armed it, so the PR's approval
+  review, not its `mergedBy`, is the record of who decided.
 - **Deploy** - including a hotfix whose deploy is policy-permitted (rule
   `61-gates` -> Hotfix). Permitted != auto-executed.
 - **Real secrets and credentials**, and **`/infra`** - never relaxed, not even

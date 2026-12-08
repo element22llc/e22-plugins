@@ -245,13 +245,13 @@ narrow slice**, each for a different transport:
 
 - The `protect` skill carries `Bash(gh api repos/*)`, so *reading* live protection settings
   is silent in a `protect` session. Its **writes** stay prompted, but only because the
-  grant is a path prefix and every write in the skill puts `-X PUT`/`-X PATCH` **before**
-  the endpoint path, so it falls outside the prefix; a write with the flag after the path
+  grant is a path prefix and every write in the skill puts its `-X` flag (`POST`, `PUT`,
+  `PATCH` or `DELETE`) **before** the endpoint path, so it falls outside the prefix; a write with the flag after the path
   would match the read grant and apply with no prompt. Argument order is load-bearing
   there - the same discipline, inverted, as `/steer:report` keeping `--repo` first to
   *stay inside* its grant. **Nothing enforces either half mechanically.** The discipline
-  lives in the skills' own prose - `skills/protect/SKILL.md` ("Keep `-X PUT` / `-X PATCH`
-  as the first argument, before the endpoint path") and `skills/report/SKILL.md`
+  lives in the skills' own prose - `skills/protect/SKILL.md` ("Keep `-X POST` / `-X PUT` /
+  `-X PATCH` / `-X DELETE` as the first argument, before the endpoint path") and `skills/report/SKILL.md`
   (`--repo ...` "as the **first** flag") - and a reordered write would pass every gate in
   this repo. Treat it as a review obligation, not a guardrail.
 - `/steer:tracker-sync` carries `Bash(gh api graphql:*)` as a scoped carve-out, so a
@@ -353,6 +353,10 @@ the fix never varies: wrap the reads in a bundled script and grant that.
   and the GitHub MCP `merge_pull_request` tool - even when the user asks
   directly. The scaffold's `ask` entry stays as the backstop where hooks do not
   run. In a protected repo the server wall enforces the review regardless.
+  On a Trivial PR it opens, `/steer:work` arms GitHub auto-merge through
+  `scripts/auto-merge.sh`, which refuses wherever no approval is still
+  required: the approval stays the decision, auto-merge only removes the click
+  after it.
 - **Deploying**, in every mode - including the hotfix lane, where a deploy is
   policy-permitted but never auto-executed.
 - **Trunk pushes in a solo-trunk repo that has outgrown pre-MVP** - the

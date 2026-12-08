@@ -24,6 +24,7 @@ allowed-tools:
   - Bash(sh "${CLAUDE_PLUGIN_ROOT}/scripts/scan-spine-state.sh" *)
   - Bash(sh "${CLAUDE_PLUGIN_ROOT}/scripts/pr-assets.sh" *)
   - Bash(sh "${CLAUDE_PLUGIN_ROOT}/scripts/finish-preflight.sh" *)
+  - Bash(sh "${CLAUDE_PLUGIN_ROOT}/scripts/auto-merge.sh" *)
   - Bash(git status *)
   - Bash(git switch *)
   - Bash(git checkout -b *)

@@ -22,7 +22,8 @@ committing or pushing to `main` (`00-router`, "You are not the gate - the dev is
 the issue-first Stop hook explicitly *reports, does not enforce*). The hard wall
 is **GitHub branch protection** on the default branch: a required PR, a required
 review, a green `ci` check, no admin bypass. That wall is only real if it is
-actually configured on the repo - this skill verifies it is, and helps set it up.
+actually configured on the repo - this skill verifies it is, and helps set it up
+as **repository rulesets**, the only mechanism it writes.
 
 **The declared mode is what defines the delivery mode** (Commit autonomy): the
 `CLAUDE.md` `<!-- steer:delivery-mode=solo-trunk -->` marker is what makes a repo
@@ -72,10 +73,12 @@ dev asks for it.
 A "protect main" / "check branch protection" request authorizes, without extra
 confirmation: reading `gh auth status`, the repo's live protection settings, and
 `.github/workflows/ci.yml`. **Writing repo settings is a privileged change and is
-NOT pre-authorized** - the `gh api` PUT/PATCH that applies protection is proposed
-and runs only after the dev confirms. Default mode is `verify` (read-only).
+NOT pre-authorized** - every `gh api` POST/PUT/PATCH/DELETE that applies
+protection is proposed and runs only after the dev confirms. Default mode is
+`verify` (read-only).
 
-**Keep `-X PUT` / `-X PATCH` as the first argument, before the endpoint path.** The
+**Keep `-X POST` / `-X PUT` / `-X PATCH` / `-X DELETE` as the first argument,
+before the endpoint path.** The
 pre-approval is the prefix `Bash(gh api repos/*)`, which matches on the *path* and
 cannot express "reads only" - so `gh api repos/O/R/vulnerability-alerts -X PUT`
 prefix-matches the read grant and would apply a privileged write with **no** prompt,
@@ -136,11 +139,15 @@ Read the policy, **consumer-first then plugin default** (same precedence as
   branch deliberately. What `production_gate` changes is what steer *proposes* and
   what it reports as missing - never the gate itself, which stays human in every
   model.
-- **Ruleset fields (schema 7).** A policy carrying `required_reviewers`,
-  `allowed_merge_methods` or `release_branches` resolves them to two
-  repository rulesets protect owns by name - read
-  [`RULESETS.md`](RULESETS.md) for how to
-  resolve, verify and report them.
+- **Rulesets.** Each branch in scope resolves to one repository ruleset protect
+  owns by name, never renamed (protect and the migration ledger find them by
+  name): `steer: default branch` (`~DEFAULT_BRANCH`, the top-level fields),
+  `steer: prod approvals` (`refs/heads/prod`), `steer: <name>` (any other
+  `protected_branches` entry) and `steer: release branches` (the
+  `release_branches` pattern). The field mapping, team resolution and the
+  release ruleset are in
+  [`RULESETS.md`](RULESETS.md). **Read it
+  before Verify diffs anything**, and again before `APPLY.md` builds a body.
 - **Profile.** Read `profile:` (schema 3 - `team` when absent, as in older
   policies). For any profile other than `team`, overlay that profile's map from
   `profiles:` onto **every** branch in scope - `release_branches` included -
@@ -153,26 +160,55 @@ Read the policy, **consumer-first then plugin default** (same precedence as
 
 ## Verify (default mode)
 
-Read live state **for each branch in scope** (the default branch, plus every
-declared `protected_branches` entry), tolerating `404` = no protection at all:
-
-```sh
-gh api repos/${OWNER}/${REPO}/branches/${BRANCH}/protection
-```
+Read whether the caller is a repo admin once
+(`gh api repos/${OWNER}/${REPO} --jq .permissions.admin`): two reads below mean
+something only for an admin.
 
 For a **declared additional branch** (e.g. `prod`), first confirm the branch
 exists - `gh api repos/${OWNER}/${REPO}/branches/${BRANCH}` (`404` = not
-created). You cannot protect a branch that doesn't exist, so report a missing
+created). Its ruleset is not written until it does, so report a missing
 `prod` as **"not created yet"** (informational - create it when adopting the
 branch-based prod gate: `git branch prod main && git push -u origin prod`), not as
 drift, and move on without failing.
+
+Then read live state **for each branch in scope** (the default branch, every
+declared `protected_branches` entry that exists, and the `release_branches`
+pattern - which takes steps 1 and 2 only):
+
+1. **The `steer:` ruleset.** Find it by name among the repo's own
+   (`source_type: Repository`) in `gh api repos/${OWNER}/${REPO}/rulesets`, read
+   it with `gh api repos/${OWNER}/${REPO}/rulesets/<id>`, and diff it field by
+   field against `RULESETS.md`: `enforcement: active`, the `ref_name`
+   condition, every mapped rule and parameter, and `bypass_actors`. A missing
+   ruleset is `absent`; a differing field is `drifted`. A read without
+   `bypass_actors` makes that field `unreadable`, never compliant.
+2. **Admin bypass.** Under `enforce_admins: true`, assert it from the same
+   read: for an admin caller, `current_user_can_bypass` must be `never`, and any
+   other value is `drifted (admins can bypass)` whatever `bypass_actors` lists;
+   a read without the field is `unreadable`.
+   A non-admin's value says nothing about admins: report the row `not asserted
+   (needs an admin)`.
+3. **Effective rules.** `gh api repos/${OWNER}/${REPO}/rules/branches/${BRANCH}`
+   returns every active rule on the branch, from any ruleset of the repo or its
+   organization. A field the `steer:` ruleset lacks or carries weaker, but an
+   effective rule from another ruleset meets, is `compliant (via <ruleset>)`,
+   not `absent` or `drifted` - never propose doubling it. Read that ruleset by
+   its `ruleset_id` as in 1 and 2, for its name and its bypass.
+4. **Classic protection**, admin caller only:
+   `gh api repos/${OWNER}/${REPO}/branches/${BRANCH}/protection`. `404` with
+   `Branch not protected` = none. A rule that exists is **`legacy`**: still
+   enforced, to be converted by `apply`; a field only it meets is `legacy`, and
+   a classic value stricter than the policy keeps binding until the rule is
+   deleted - say which. For a non-admin caller, or any other error, the
+   branch's classic state is `unreadable`, never "none".
 
 Plus the repo-level settings the policy declares, read from
 `gh api repos/${OWNER}/${REPO}`:
 
 - secret scanning + push protection and Dependabot security updates (the
   `security_and_analysis` block);
-- `delete_branch_on_merge` and `allow_merge_commit`.
+- `delete_branch_on_merge`, `allow_merge_commit` and `allow_auto_merge` (schema
+  8; absent in older policies, so not diffed there).
 
 **Secret scanning is free only on a public repo.** Elsewhere it is paid Secret
 Protection (`APPLY.md` step 3): report `disabled` as **`licensed - not
@@ -188,18 +224,24 @@ Read `can_approve_pull_request_reviews` from `.../actions/permissions/workflow`.
 it. Report
 it as drift (`true -> false`) unless the dev names a workflow of their own that
 approves PRs. Ignore `actions_can_approve_pull_requests` and `allow_auto_merge`
-in a v4/v5 policy - `/steer-setup sync` removes them.
+in a v4/v5 policy - `/steer-setup sync` migrates them.
 
 Produce a **per-rule diff table** - for each policy field: `compliant` /
-`drifted (actual -> desired)` / `absent`. With more than one branch in scope, give
-**one table per branch** (default branch first, then each declared branch),
-labelled by branch name. If every rule on every present branch is compliant, say
-**"branch protection is compliant - nothing to do"** and stop. This is the
-idempotent path: re-running on a protected repo writes nothing.
+`compliant (via <ruleset>)` / `legacy` / `drifted (actual -> desired)` /
+`absent` / `unreadable`, plus the branch's classic state. With more than one
+branch in scope, give **one table per branch** (default branch first, then each
+declared branch, then the release pattern), labelled by branch name. If every
+rule on every present branch is compliant and no branch carries a `legacy`
+classic rule, say **"branch protection is compliant - nothing to do"** and
+stop; with `unreadable` rows, say that much is compliant and name what needs an
+admin to confirm. This is the idempotent path: re-running on a protected repo
+writes nothing.
 
 **Check the delivery-mode cache against what you observed** (it may be stale in
-either direction). `verify` **writes nothing** - it reports the drift and names
-the fix; the marker flip itself is `apply`'s job:
+either direction). "`main` is protected" means an active ruleset requiring a
+pull request on the default branch (a `pull_request` rule in its effective
+rules) or a `legacy` classic rule. `verify` **writes nothing** - it reports the
+drift and names the fix; the marker flip itself is `apply`'s job:
 
 - Marker says **solo-trunk** but `main` **is protected** -> the repo already
   graduated (someone applied protection outside this skill). Report that the
@@ -212,7 +254,7 @@ the fix; the marker flip itself is `apply`'s job:
   wall the mode assumes is missing. Do **not** silently flip to solo-trunk (that
   would grant trunk autonomy nobody chose): report the gap and recommend `apply`.
   If protection is genuinely unavailable - a private repo on a GitHub plan
-  without branch protection, or no admin rights - recommend recording the
+  without rulesets, or no admin rights - recommend recording the
   exception as a dated `# steer:allow-weaker` note at the top of
   `policy/branch-protection.yml` (`/steer-reference conventions` -> Policy
   deviations) so `verify` and `/steer-audit` keep the gap visible instead of it
@@ -232,18 +274,17 @@ waiver and the profile finding alongside the diff, as
 
 ## Apply (only on confirmation)
 
-When rules are drifted or absent, the write procedure - the exact protection
-`PUT` (every *policy* value read from `policy/branch-protection.yml`, never from
-an example), the repo-level security calls, the post-apply re-verify, and the
-`403`/plan-limit failure paths - is in
+When rules are drifted, absent or `legacy`, the write procedure - the exact
+ruleset `POST`/`PUT` (every *policy* value read from
+`policy/branch-protection.yml`, never from an example), the repo-level security
+calls, the post-apply re-verify, the conversion that deletes a classic rule,
+and the `403`/`422`/plan-limit failure paths - is in
 [`APPLY.md`](APPLY.md). **Read it when the
 dev has confirmed, and follow it there.** Nothing is written before that
 confirmation.
 
 ## Notes
 
-- If the repo already governs a branch through a ruleset of its own that meets
-  the policy, report it as compliant rather than forcing a second one.
 - This skill never opens PRs, never pushes, never runs `gh auth login`. On a yes it
   changes repo **settings** via `gh api`; `apply --solo` / `--team` sets
   `profile:` in the repo's own `policy/branch-protection.yml` (`APPLY.md` step

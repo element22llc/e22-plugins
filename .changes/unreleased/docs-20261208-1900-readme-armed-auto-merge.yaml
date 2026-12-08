@@ -1,0 +1,9 @@
+kind: Docs
+time: 2026-12-08T19:00:00.000000-05:00
+custom:
+  Slug: readme-armed-auto-merge
+body: |
+  - **Docs: the scaffold README names the auto-merge exception.** Its
+    delivery section said an open PR is inert until you merge it; it now says
+    a Trivial PR `/steer:work` armed for auto-merge is merged by your
+    approval once its checks pass.
