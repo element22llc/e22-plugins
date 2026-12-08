@@ -308,11 +308,15 @@ if [ -z "${MERGE}" ] && [ "${TOOL}" = "Bash" ] &&
 	printf '%s' "${CMD}" | grep -q 'gh[[:space:]]' &&
 	printf '%s' "${CMD}" | grep -q '[Mm]erge'; then
 	steer_bare
+	# A merge whose only argument is -h/--help prints usage and merges nothing.
+	# Only that exact shape is blanked, so a help flag riding a real merge's
+	# arguments (`-b -h`) still denies.
+	MERGE_SCAN="$(printf '%s' "${STEER_BARE}" | sed -E 's#'"${STEER_CMD_START}"'gh[[:space:]]+(pr([[:space:]]+(-R|--repo)([[:space:]]+|=)[^[:space:]]+)?|(ext(ension)?[[:space:]]+exec[[:space:]]+)?stack)[[:space:]]+merge[[:space:]]+(--help|-h)([[:space:]]+[0-9]*>>?&?[^[:space:];&|)]*)*[[:space:]]*([;&|)]|$)#\1 ;#g')"
 	# gh accepts `-R/--repo <repo>` between `pr` and its subcommand.
-	if printf '%s' "${STEER_BARE}" |
+	if printf '%s' "${MERGE_SCAN}" |
 		grep -Eq "${STEER_CMD_START}"'gh[[:space:]]+pr([[:space:]]+(-R|--repo)([[:space:]]+|=)[^[:space:]]+)?[[:space:]]+merge([[:space:];&|)]|$)'; then
 		MERGE="gh pr merge"
-	elif printf '%s' "${STEER_BARE}" |
+	elif printf '%s' "${MERGE_SCAN}" |
 		grep -Eq "${STEER_CMD_START}"'gh[[:space:]]+(ext(ension)?[[:space:]]+exec[[:space:]]+)?stack[[:space:]]+merge([[:space:];&|)]|$)'; then
 		MERGE="gh stack merge"
 	elif printf '%s' "${STEER_BARE}" | grep -Eq "${STEER_CMD_START}"'gh[[:space:]]+api([[:space:]]|$)' &&
