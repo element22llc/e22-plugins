@@ -25,6 +25,28 @@ not boot, a push the remote refuses: stop capturing, tear down, write the
 note its author must answer, so it holds neither the push nor the PR's ready
 state.
 
+**Not captured means tried.** Run the steps until one fails; the record then
+quotes the command that failed and what it printed. A sparse page, a static
+page, an empty state or a small change is still a screen: a guess that the
+images would show little, or that the environment cannot do it, is not a
+reason.
+
+## Browser and data
+
+- **A browser driver**, chosen by the tool table in
+  `${CLAUDE_PLUGIN_ROOT}/templates/demo/README.md` -> Choosing the tool: the
+  Playwright CLI where there is a shell, the Playwright MCP where there is none.
+  **Under Orca** (`ORCA_WORKTREE_ID` set, `orca` on the PATH), **drive Orca's
+  built-in browser instead**, so the dev can watch the run in the IDE: read
+  `orca skills get orca-cli --reference references/browser.md` once, then
+  `orca tab create --url <app-url> --json`, and pass its `browserPageId` as
+  `--page` to every later `snapshot`, `click`, `fill`, `console`, `network`
+  and `screenshot`. Close only that tab (`orca tab close --page <id>`) when
+  done. If the tab cannot open, fall back to the table's driver.
+- **Local and seeded only.** Never a deployed environment, a real account or a
+  real third-party call. Saved sign-in state holds tokens: keep it in the
+  scratchpad or the anchored, ignored `demo/.auth/`, never a committed path.
+
 ## Steps
 
 1. **Pick the screens.** From `git diff origin/<default>...HEAD`: each screen
@@ -32,24 +54,22 @@ state.
    state that shows the change. `qa` takes the changed screens of the flows it
    drove. At `finish`, at most six - the ones the diff changes most - and name
    the rest in the record.
-2. **Boot both sides, each from a fresh seed**, by `qa.md` -> Preconditions
-   (read that section only): the stack through `mise run`, the browser driver,
-   local and seeded data only.
+2. **Boot both sides, each from a fresh seed.**
    - **Before:** `git fetch origin <default>`, then `git worktree add --detach
      <scratchpad>/shots-before origin/<default>`. Copy the files
      `.worktreeinclude` lists from the primary checkout, since a hand-made
      worktree gets none - only git-ignored regular files inside the checkout,
      never an absolute path, a `..` path or a symlink. Run `mise trust -C
      <worktree>` only when `mise trust --show`, run in the primary checkout,
-     says `trusted`; otherwise ask when someone is in the session, else record
-     it as the reason - never create trust. Boot it with `mise -C <worktree>
+     says `trusted`; otherwise never create trust - `qa` asks, `finish`
+     records it as the reason. Boot it with `mise -C <worktree>
      run dev:setup`, then the repo's dev task the same way; a linked worktree
      gets its own ports, so read its URL from that dev server's output, not
      from `orca ports`. When it cannot boot, capture "after" only and say why.
-   - **After, at `finish`:** a second throwaway worktree, `git worktree add
-     --detach <scratchpad>/shots-after HEAD`, booted the same way. Never
-     reset the session's own stack for a capture nobody asked for: its data is
-     the dev's.
+   - **After, at `finish`:** commit first, then a second throwaway worktree,
+     `git worktree add --detach <scratchpad>/shots-after HEAD`, booted the
+     same way. Never reset the session's own stack for a capture nobody asked
+     for: its data is the dev's.
    - **After, in `qa`:** its own stack, reset first - `mise run docker:clean`,
      then `mise run dev:setup` - since the seed is idempotent and keeps what
      driving changed.
@@ -89,9 +109,12 @@ The PR body's *Visual changes* section ends in exactly one of these:
   URL.
 - **The N/A box ticked** - the diff changes nothing a user sees. `finish` ticks
   it; nobody is asked.
-- **One line in place of the table** - `Screenshots: not captured - <reason>`
-  when a capture was due and failed, or `Screenshots: skipped - <why>` where
-  `finish` rules it out (a Trivial change, `--hotfix`, `--handoff`).
+- **One line in place of the table.** A capture that failed:
+  ``Screenshots: not captured - `<command>`: <what it printed>``, the command
+  being the one you ran that failed (`docker info`, the driver's version
+  check, the dev task). Where `finish` rules the capture out, exactly
+  `Screenshots: skipped - Trivial change`, `- hotfix` or `- handed over`,
+  and for no other reason.
 
 A later `finish` on the same PR captures again only when the commits since the
 last capture change what a user sees, and then the after side only: the before

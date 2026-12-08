@@ -146,7 +146,7 @@ modes**; they differ only in the branch/PR ceremony.
 | **`start #N`** | Validate and **claim** the issue, branch + work marker (pr-flow), load linked specs, implement. |
 | **`resume #N`** | Rebuild context from the issue, recorded branch/PR and tree; continue from the real lifecycle state. |
 | **`status #N`** | **Read-only** execution state - claimant, branch, PR, blockers, validation. Mutates nothing. |
-| **`finish #N`** | Validate, code gate (non-Trivial), before/after screenshots on a visible UI change, commit, push, PR (**ready** only on a clean gate - notes its author answered in-session count - CI watched; else a **draft**), -> `validate`, **stop**. Never `done` because a PR opened, never on a *skipped* check. `--handoff`: one pass, a draft, no CI watch. |
+| **`finish #N`** | Validate, code gate (non-Trivial), commit, push, PR (**ready** only on a clean gate - notes its author answered in-session count - CI watched; else a **draft**), -> `validate`, **stop**. Never `done` because a PR opened, never on a *skipped* check. `--handoff`: one pass, a draft, no CI watch. |
 | **`queue #A #B ...`** | Several independent issues, one fresh worker each running `start` -> `finish`; ends at PRs. Automatic for two or more. -> [`modes/queue.md`](modes/queue.md) |
 | **`drive [--max N] [--label <l>]`** | One autonomous cycle: your PRs with change requests or red CI, then the review queue (cards only), then up to N ready issues, each to a fresh worker. Ends on `Drive: idle` or `Drive: work remains` for `/goal` or `/loop` to repeat. Never merges, approves or creates an issue. -> [`modes/drive.md`](modes/drive.md) |
 | **`debug [#N \| <symptom>]`** | Cause before fix; symptom only -> diagnosis only, not issue-scoped. Read `modes/debug.md` first. |
@@ -173,6 +173,11 @@ Two or more issues -> `queue` (Multiple issues).
 
 **Read the full procedure before executing one:**
 [`modes/subcommands.md`](modes/subcommands.md).
+
+**`finish` shows a visible UI change** (pr-flow): before the PR body, state
+`Visual change: yes - <screens>` or `Visual change: no`. On a yes, Read
+`modes/screenshots.md` and run it, unless Trivial, `--hotfix` or `--handoff`.
+Whether this session can capture is found by trying, never assumed.
 
 ## Optional flags - read the procedure only when the flag is passed
 

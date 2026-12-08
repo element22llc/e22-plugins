@@ -196,18 +196,21 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   **Show a visible UI change** (pr-flow) - once the fixes above are in and
   before the PR body is composed, decide whether the diff changes what a user
   sees in the running app (a page, a layout, a component, a style, an asset;
-  a refactor that renders the same screen does not). When it does, read
-  [`screenshots.md`](screenshots.md) and capture each changed screen before
-  and after - the photograph only, never `qa`'s hunt, which stays opt-in.
-  Nobody is asked first, and no outcome holds the push or the ready state.
-  The body's *Visual changes* section then ends in exactly one of three: the
-  before/after table; the *N/A - no visible UI change* box, ticked by you
-  when the diff changes nothing a user sees; or one line in place of the
-  table - `Screenshots: not captured - <reason>` when the capture failed (no
-  Docker, no browser driver, a stack that will not boot), or `Screenshots:
-  skipped - <why>` for a Trivial change, under `--hotfix` and under
-  `--handoff`, where none is attempted. An empty table with the box unticked
-  is the one state it never leaves.
+  a refactor that renders the same screen does not), and say so in one line:
+  `Visual change: yes - <screens>` or `Visual change: no`. On a yes, Read
+  [`screenshots.md`](screenshots.md) now and run its steps - each changed
+  screen before and after, the photograph only, never `qa`'s hunt, which
+  stays opt-in. That file owns what the body's *Visual changes* section says
+  afterwards, a capture that failed included: the section cannot be written
+  for a visible UI change without having run it, and "not attempted" is not
+  an outcome. Nobody is asked first, and nothing here holds the push or the
+  ready state. On a no, tick *N/A - no visible UI change* yourself. Only
+  three runs attempt no capture, and the section then reads, in place of the
+  table, exactly `Screenshots: skipped - Trivial change`, `Screenshots:
+  skipped - hotfix` or `Screenshots: skipped - handed over`. No other reason
+  skips it: a missing browser, Docker or `gh`, a static page or a small diff
+  is found out by running the steps, and recorded as they say. An empty
+  table with the box unticked is the one state the section never keeps.
   **Check the drift flags** (pr-flow) - compose the whole PR body first, the
   one you will open or update the PR with (Spec delta and *Notes for the
   reviewer* included; on an open PR, start from its live body, so a box

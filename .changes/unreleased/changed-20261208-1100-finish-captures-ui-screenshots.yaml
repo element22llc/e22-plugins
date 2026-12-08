@@ -14,10 +14,16 @@ body: |
     never reset. The agent looks at every image before it is pushed, in a
     `queue` or `drive` worker too. The capture never holds the push or the
     PR's ready state: with no Docker, no browser driver or a stack that will
-    not boot, the section reads `Screenshots: not captured - <reason>` and the
-    next `finish` that can capture replaces it. A Trivial change, `--hotfix`
-    and `--handoff` skip it with a `Screenshots: skipped - <why>` line, and
-    solo-trunk, which has no PR body, captures nothing. On a diff that changes
+    not boot, the section reads `Screenshots: not captured`, quoting the
+    command that failed and what it printed, and the next `finish` that can
+    capture replaces it. `finish` first states `Visual change: yes - <screens>`
+    or `Visual change: no`, and on a yes finds out whether it can capture by
+    running the steps: in the eval runs, a version that let it write a free
+    reason recorded "not attempted" two times out of three. A Trivial change,
+    `--hotfix` and `--handoff` are the only skips, each with a fixed
+    `Screenshots: skipped - ...` line, and solo-trunk, which has no PR body,
+    captures nothing. A new e2e eval case,
+    `e2e-ui-change-records-screenshots`, measures it. On a diff that changes
     nothing a user sees, `finish` ticks the section's *N/A* box itself, which
     settles who ticks it. The procedure moves to a new
     `skills/work/modes/screenshots.md`, shared by `finish` and `qa`; `qa`'s

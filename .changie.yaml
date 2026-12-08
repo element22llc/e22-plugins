@@ -205,3 +205,6 @@ replacements:
   - path: plugins/steer/evals/e2e/e2e-trivial-typo-no-issue/scaffold.sh
     find: '^\d+\.\d+\.\d+$'
     replace: '{{.VersionNoPrefix}}'
+  - path: plugins/steer/evals/e2e/e2e-ui-change-records-screenshots/scaffold.sh
+    find: '^\d+\.\d+\.\d+$'
+    replace: '{{.VersionNoPrefix}}'

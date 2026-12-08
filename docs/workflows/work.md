@@ -402,12 +402,17 @@ Nobody is asked, and it never starts `qa`.
   The ref is kept as review evidence; `git push origin --delete
   refs/steer-assets/<branch>` prunes it.
 - **It never holds the PR.** With no Docker, no browser driver or a stack that
-  will not boot, the section reads `Screenshots: not captured - <reason>` and
-  the push goes ahead; the next `finish` that can capture replaces the line.
+  will not boot, the section reads ``Screenshots: not captured - `<command>`:
+  <what it printed>`` and the push goes ahead; the next `finish` that can
+  capture replaces the line.
+- **Not captured means tried.** The line quotes the command that failed. A
+  static page, a small diff or a guess that the session has no browser is not a
+  reason: `finish` first states `Visual change: yes - <screens>` or `Visual
+  change: no`, and on a yes runs the capture steps to find out.
 
-It is skipped, with a `Screenshots: skipped - <why>` line, for a Trivial change,
-under `--hotfix` and under `--handoff`. Solo-trunk has no PR body, so nothing is
-captured there. On a diff that changes nothing a user sees, `finish` ticks the section's *N/A*
+It is skipped for three reasons only, each with its own line - `Screenshots:
+skipped - Trivial change`, `- hotfix` or `- handed over`. Solo-trunk has no PR
+body, so nothing is captured there. On a diff that changes nothing a user sees, `finish` ticks the section's *N/A*
 box itself. A later `finish` re-captures only the "after" side, and only when
 its new commits change what a user sees.
 
