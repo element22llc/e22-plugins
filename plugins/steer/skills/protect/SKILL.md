@@ -180,8 +180,8 @@ pattern - which takes steps 1 and 2 only):
    it with `gh api repos/${OWNER}/${REPO}/rulesets/<id>`, and diff it field by
    field against `RULESETS.md`: `enforcement: active`, the `ref_name`
    condition, every mapped rule and parameter, and `bypass_actors`. A missing
-   ruleset is `absent`; a differing field is `drifted`. A read without
-   `bypass_actors` makes that field `unreadable`, never compliant.
+   ruleset is `absent`; a differing field is `drifted`. A non-admin's read omits
+   `bypass_actors`: that field is then `unreadable`, never compliant.
 2. **Admin bypass.** Under `enforce_admins: true`, assert it from the same
    read: for an admin caller, `current_user_can_bypass` must be `never`, and any
    other value is `drifted (admins can bypass)` whatever `bypass_actors` lists;
