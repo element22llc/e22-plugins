@@ -288,7 +288,9 @@ given - `/steer:work review #12` for one PR) and does the reviewer's legwork in 
    an issue where rule `36-issue-first`'s bar is met, or say it is dropped.
 
 The approval is yours: nothing is pre-selected, an ambient "ok" approves
-nothing, and an unattended loop never approves. **It never merges.**
+nothing, and an unattended loop never approves. **It never merges** - but a PR
+with auto-merge armed is tagged `auto-merge` in the batch, because approving it
+merges it once its checks pass.
 
 `review --mine` is the author's side - your own queued PRs, which GitHub will
 not let you approve. It asks you any reviewer note left unanswered on a

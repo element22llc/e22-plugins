@@ -7,6 +7,6 @@ body: |
     for the usage of `gh pr merge` or `gh stack merge` was refused as a merge,
     so a session could not read the flags it was about to describe. A merge
     command whose only argument is `-h` or `--help`, with output redirections
-    or a pipe after it, now passes. A help flag next to any other argument
-    (`gh pr merge 5 --help`, `gh pr merge -b -h 5`), or a real merge chained
-    after a help call, is still denied.
+    (`> /dev/null` or `>/dev/null`) or a pipe after it, now passes. A help
+    flag next to any other argument (`gh pr merge 5 --help`, `gh pr merge -b
+    -h 5`), or a real merge chained after a help call, is still denied.
