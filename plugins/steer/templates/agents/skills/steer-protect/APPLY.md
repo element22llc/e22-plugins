@@ -7,7 +7,7 @@ file is only the write procedure and its failure paths.
 
 ## Steps - only after explicit confirmation
 
-When rules are drifted or absent:
+When rules are drifted, absent or `legacy`:
 
 0. **Profile selection** (`apply --solo` / `apply --team` only). Set `profile:` in
    the repo's **own** `policy/branch-protection.yml` to the requested value - the
@@ -18,19 +18,24 @@ When rules are drifted or absent:
    re-resolve the desired state with the profile overlaid (`SKILL.md` ->
    "Resolve desired state") before continuing. Never write `solo` when the
    collaborator count is known to be > 1 - say so and keep `team`.
-1. Show the **exact** request you will run - the full classic-protection body that
-   closes the gap. Pipe the JSON from `echo` into `--input -` rather than using a
-   heredoc: a heredoc's closing delimiter must sit at column 0, but these examples
-   are indented inside a list, so a copy-pasted heredoc hangs at the `heredoc>`
-   prompt. The piped form below has no terminator and pastes safely at any
-   indentation (single-quote the JSON so the shell does not expand `$`):
+1. Show the **exact** request you will run for each `steer:` ruleset with a
+   field verify left `absent`, `drifted` or `legacy` - a field another ruleset
+   already meets needs no write: create it with `gh api -X
+   POST "repos/${OWNER}/${REPO}/rulesets"`, or update the existing one with
+   `gh api -X PUT "repos/${OWNER}/${REPO}/rulesets/<id>"` and the whole body.
+   Build the body as `RULESETS.md` sets out. Pipe the JSON from `echo` into
+   `--input -` rather than using a heredoc: a heredoc's closing delimiter must
+   sit at column 0, but these examples are indented inside a list, so a
+   copy-pasted heredoc hangs at the `heredoc>` prompt. The piped form below has
+   no terminator and pastes safely at any indentation (single-quote the JSON so
+   the shell does not expand `$`):
    ```sh
-   echo '{"required_status_checks":{"strict":false,"contexts":["<resolved-ci-context>"]},"enforce_admins":true,"required_pull_request_reviews":{"required_approving_review_count":1,"dismiss_stale_reviews":true},"required_linear_history":false,"restrictions":null}' \
-     | gh api -X PUT "repos/${OWNER}/${REPO}/branches/${BRANCH}/protection" --input -
+   echo '{"name":"steer: default branch","target":"branch","enforcement":"active","bypass_actors":[],"conditions":{"ref_name":{"include":["~DEFAULT_BRANCH"],"exclude":[]}},"rules":[{"type":"deletion"},{"type":"non_fast_forward"},{"type":"pull_request","parameters":{"required_approving_review_count":1,"dismiss_stale_reviews_on_push":true,"require_last_push_approval":false,"require_code_owner_review":false,"required_review_thread_resolution":false}},{"type":"required_status_checks","parameters":{"strict_required_status_checks_policy":false,"required_status_checks":[{"context":"<resolved-ci-context>"}]}}]}' \
+     | gh api -X POST "repos/${OWNER}/${REPO}/rulesets" --input -
    ```
    **Every *policy* value in that body comes from the policy file, not from this
-   example** (`restrictions: null` is the one exception - the API requires the field
-   and the policy does not carry it) -
+   example** (the name, target, enforcement, condition and the `deletion` and
+   `non_fast_forward` rules are protect's own) -
    `policy/branch-protection.yml` is the source of truth, and the body above shows
    its *current* values only as an illustration. Read each field from the policy for
    the branch in scope (`strict`, `contexts`, the review counts, `require_last_push_approval`,
@@ -39,14 +44,15 @@ When rules are drifted or absent:
    review count is `0`, on `prod` too). Emitting a value this example hardcodes while the policy says
    otherwise makes the step-4 re-verify report permanent drift on a branch you just
    "fixed". When you emit the concrete command for a dev, substitute the resolved
-   `OWNER`/`REPO`/`BRANCH` and the real CI context inline - do not leave `${...}`
-   placeholders or a heredoc in the command you hand them to run. Run this PUT
-   **once per branch in scope** (default branch, then each declared branch that
-   exists), substituting that branch's `BRANCH` and resolved fields each time.
+   `OWNER`/`REPO` and the real CI context inline - do not leave `${...}`
+   placeholders or a heredoc in the command you hand them to run. Run one request
+   **per ruleset in scope** (the default branch, each declared branch that
+   exists, then the release pattern). A declared branch that does not exist yet
+   gets no ruleset.
 2. **Wait for the dev's explicit confirmation.** Do not apply without it.
 3. Apply the repo-level settings as **separate** calls - once for the repo, not
    per branch - surfaced and confirmed
-   the same way as the protection PUT:
+   the same way as the ruleset writes:
    - Dependabot security updates in one `gh api -X PATCH "repos/${OWNER}/${REPO}"`
      with the `security_and_analysis` block, plus `delete_branch_on_merge` and
      `allow_merge_commit` at the top level of the same body;
@@ -65,30 +71,27 @@ When rules are drifted or absent:
      own branch.
      `echo '{"can_approve_pull_request_reviews":false}' | gh api -X PUT
      "repos/${OWNER}/${REPO}/actions/permissions/workflow" --input -`.
-   - **The schema 7 rulesets** - `steer: prod approvals` and `steer: release
-     branches`, created with `gh api -X POST "repos/${OWNER}/${REPO}/rulesets"
-     --input -` or updated with `gh api -X PUT
-     "repos/${OWNER}/${REPO}/rulesets/<id>" --input -` (write flags first, as
-     above). The body is built from the policy as `RULESETS.md` -> Resolve
-     lists it: `"target":"branch"`, `"enforcement":"active"`,
-     `"bypass_actors":[]`, `conditions.ref_name.include` the branch or pattern,
-     and `rules` of type `pull_request` (with `required_reviewers` carrying each
-     team's numeric `reviewer.id`, `"type":"Team"`, plus the parameters the API
-     requires even when the policy is silent: `require_code_owner_review:
-     false`, `required_review_thread_resolution: false`),
-     `required_status_checks` (with `strict_required_status_checks_policy`
-     from the policy's `strict` and, on the release ruleset only,
-     `do_not_enforce_on_create: true`) and, for prod, `non_fast_forward` and
-     `deletion`. Show the exact JSON
-     before running it, as for the protection PUT. Under `solo`, skip the
-     `required_reviewers` entries. A `422` naming `required_reviewers` means the
-     plan or the repo owner does not support it: say so, apply the rest, and
-     keep the classic review count as the only approval gate - and say that PRs
-     into `prod` must then be merged with **Create a merge commit** by hand, so
-     prod's history stays the release's own and each merge-back merges clean.
-4. After applying, re-run the verify diff and report the new state. After the
-   first apply on a repo, ask the dev to confirm on one Release PR that a PO
-   **and** a dev approval are both required before it can merge.
+4. After applying, re-run the verify diff and report the new state: each
+   ruleset written must read back `active` and compliant. After the first apply
+   on a repo, ask the dev to confirm on one Release PR that a PO **and** a dev
+   approval are both required before it can merge.
+
+   **Then convert classic protection**, one branch at a time, only where verify
+   reported a `legacy` classic rule and every policy field on that branch now
+   reads compliant through an active ruleset (its `steer:` one or another).
+   Under `enforce_admins: true` a ruleset counts toward that only when it
+   passed verify's admin-bypass assertion: one admins can bypass, or whose
+   bypass read `unreadable` or `not asserted`, never replaces a classic rule
+   that binds them - the branch stays `legacy`, and say why.
+   Propose deleting the classic rule on a confirmation of its own:
+   `gh api -X DELETE "repos/${OWNER}/${REPO}/branches/${BRANCH}/protection"`.
+   Before asking, name what the classic rule enforces that no ruleset carries
+   (push restrictions, required signatures, conversation resolution, a stricter
+   count or check): deleting it drops them. While both layers exist GitHub
+   enforces them together, so the branch is never weaker than before the
+   apply, and a classic value stricter than the policy keeps binding until the
+   rule is deleted. A declined delete leaves the branch `legacy` in the next
+   verify.
 5. **Graduating a solo-trunk repo.** Update the product `CLAUDE.md`
    `## Delivery mode` section to `PR flow` - both the prose **and** the
    machine-readable marker on its first line, flipped to
@@ -106,16 +109,28 @@ When rules are drifted or absent:
    `solo` is the policy's own one-person profile, not a weaker per-repo policy,
    so no separate ADR is needed.
 
-**Insufficient permissions (`403`/admin required):** you cannot set protection
-without admin on the repo. Do not retry blindly - print the equivalent manual
-steps (**Settings -> Branches -> Add branch ruleset**, or **Settings -> Rules**)
-mapped to each policy field, and let the dev (or an org admin) apply them.
+**Ruleset write refused (`403` or `422`):** classic protection stays exactly as
+it was - propose no delete for that branch until a write succeeds, and say it
+stays `legacy`.
 
-**Protection unavailable (plan limit):** on some GitHub plans branch protection
-cannot be enabled on private repos at all (the API returns `403` with an
-upgrade message). The two-state model still applies - the repo runs pr-flow on
-the honor system: same branch + PR + never-merge flow (rule 45), just without
-the server wall. Recommend recording that exception as a dated
+**`422` naming `required_reviewers`:** the plan or the repo owner does not
+support it. Say so, write `steer: prod approvals` without it, and keep the
+`pull_request` rule's own count as the only approval gate - and say that PRs
+into `prod` must then be merged with **Create a merge commit** by hand, so
+prod's history stays the release's own and each merge-back merges clean.
+
+**Insufficient permissions (`403`/admin required):** you cannot write rulesets
+without admin on the repo. Do not retry blindly - print the equivalent manual
+steps (**Settings -> Rules -> Rulesets -> New branch ruleset**) mapped to each
+policy field, and let the dev (or an org admin) apply them.
+
+**Protection unavailable (plan limit):** rulesets have the same plan
+availability as protected branches - public repos on GitHub Free, public and
+private repos on Pro, Team and Enterprise Cloud. On a private repo whose plan
+lacks them, expect the write to be refused with an upgrade message or the
+ruleset not to take effect - report what the response and the re-verify show.
+The two-state model still applies - the repo runs pr-flow on the honor system:
+same branch + PR + never-merge flow (rule 45), just without the server wall. Recommend recording that exception as a dated
 `# steer:allow-weaker` note at the top of `policy/branch-protection.yml`
 (`/steer-reference conventions` -> Policy deviations) so the gap is a documented
 decision `verify` and `/steer-audit` keep visible, not an oversight. Dependabot auto-merge still works there: its

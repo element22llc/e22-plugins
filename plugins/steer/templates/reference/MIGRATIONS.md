@@ -108,6 +108,51 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
+### [Unreleased] - `/steer:setup protect` writes repository rulesets only; classic protection is converted
+
+- **What & why:** protect wrote classic branch protection for every field it
+  could express, plus two rulesets for the rest. It now writes every protected
+  branch as a repository ruleset (`steer: default branch`, `steer: prod
+  approvals`, `steer: <name>`, `steer: release branches`), so one read and one
+  diff cover the whole policy and its rules are readable without admin (the
+  bypass list is not). A classic rule still
+  on a branch is reported `legacy`: it keeps enforcing until protect converts
+  it. The policy file is unchanged.
+- **Precondition:** prints a line -
+
+  ```sh
+  if ! r="$(gh api 'repos/{owner}/{repo}' --jq '.default_branch + " " + (.permissions.admin | tostring)')"; then
+    echo unknown-protection
+  elif [ "${r#* }" = true ]; then
+    for b in "${r% *}" prod; do
+      if out="$(gh api "repos/{owner}/{repo}/branches/${b}/protection" --jq .url 2>&1)"; then
+        echo "classic-protection ${b}"
+      elif ! printf '%s\n' "${out}" | grep -q -e 'Branch not protected' -e 'Branch not found'; then
+        echo "unknown-protection ${b}"
+      fi
+    done
+  elif p="$(gh api "repos/{owner}/{repo}/branches/${r% *}" --jq .protected)" && [ "${p}" = false ]; then
+    :
+  elif ! n="$(gh api 'repos/{owner}/{repo}/rulesets' --jq '.[].name')" ||
+    ! printf '%s\n' "${n}" | grep -qx 'steer: default branch'; then
+    echo unknown-protection
+  fi
+  ```
+
+  No output => already converted, or no classic rule on the default branch or
+  `prod` => no-op. A non-admin cannot read classic protection: the check then
+  stays silent only when the default branch is unprotected or `steer: default
+  branch` exists.
+- **Action:** read-then-propose.
+  - `classic-protection`: a sync edits no GitHub setting. Tell the dev to run
+    `/steer:setup protect`, which reports the branch `legacy` and, on a yes from
+    a repo admin, writes its ruleset, reads it back active and compliant, and
+    only then proposes deleting the classic rule on a yes of its own. Until
+    then the classic rule keeps enforcing, so nothing is weaker.
+  - `unknown-protection`: classic protection could not be read (no `gh`, or
+    no admin). Say so and name `/steer:setup protect verify` as the check;
+    never report this entry as applied.
+
 ### v7.32.0 - the infra README rescans deployed images at the registry
 
 - **What & why:** `ci:image` scans an image once, when it is built, so a CVE

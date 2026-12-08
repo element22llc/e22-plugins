@@ -149,11 +149,17 @@ stand in for the deployment-environment approvals that only GitHub Enterprise
 provides. Merging it auto-deploys production, and nothing is ever pushed to
 `prod` directly.
 
-`/steer:setup protect` configures each branch's classic rules (required PR,
-required `ci` check, no direct pushes) and, from policy schema 7, two repository
-rulesets beside them, because GitHub has no classic equivalent:
+`/steer:setup protect` applies all of it as repository rulesets, one per
+branch, each owned by its name:
 
-- **`steer: prod approvals`** on `prod` - 2 approvals with one from the PO team
+- **`steer: default branch`** on the default branch - required PR, required
+  `ci` check, no force push, no deletion. A ruleset blocks only what it lists,
+  so force pushes and deletion are rules here, where classic protection blocked
+  them implicitly.
+- **`steer: <name>`** on any other branch the policy declares, with the same
+  shape.
+- **`steer: prod approvals`** on `prod` - every `prod` field, no force push, no
+  deletion: 2 approvals with one from the PO team
   **and** one from the dev team ("required reviewers"), last-push approval,
   stale-review dismissal, merge commits only, no bypass actors. The team slugs
   are per repo; protect asks for them when the policy leaves them empty. Both
@@ -170,6 +176,17 @@ rulesets beside them, because GitHub has no classic equivalent:
   opens. The gate into `prod` is unchanged. A repo whose ruleset
   predates the flag re-runs `/steer:setup protect` once - until then `promote`
   stops at the refused push and says so.
+
+`verify` reads those rulesets and each branch's effective rules, so a ruleset of
+the repo's own or its organization that already meets the policy is reported
+compliant rather than doubled. Anyone with read access can run it; whether
+admins can bypass is asserted only from an admin's read, and a bypass list the
+read omits is reported `unreadable`. A classic branch-protection rule still on a branch is
+reported `legacy`: `apply` writes the ruleset, reads it back active and
+compliant, and only then offers to delete the classic rule, on a confirmation of
+its own. Until then both layers are enforced together, and a classic setting
+stricter than the policy keeps binding. A refused ruleset write leaves the
+classic rule as it was.
 
 It also turns on the repo settings `delete_branch_on_merge`, so a merged release,
 hotfix or merge-back branch is deleted and the release snapshot lives only as

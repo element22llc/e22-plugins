@@ -110,8 +110,8 @@ flowchart LR
   A Release PR or a hotfix PR into `prod`: a member of the PO team **and** a
   member of the dev team - 2 approvals, never the author nor whoever pushed last,
   no bypass. GitHub enforces the two-team rule only through a repository ruleset
-  ("required reviewers"), which `/steer:setup protect` applies beside classic
-  branch protection; both teams need Write access. That approval *is* the
+  ("required reviewers"), which `/steer:setup protect` writes into the `prod`
+  branch's ruleset; both teams need Write access. That approval *is* the
   production gate: it stands in for the deployment-environment approvals that
   GitHub Enterprise would otherwise provide. See
   [GitHub integration](../reference/github-integration.md#production-promotion-gate)

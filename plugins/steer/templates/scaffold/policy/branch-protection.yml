@@ -1,5 +1,5 @@
 # Branch-protection policy /steer:setup protect diffs against live GitHub settings and applies.
-# Classic protection fields, plus the ruleset fields on prod and release_branches; rationale: /steer:reference conventions.
+# protect applies every field as a repository ruleset; rationale: /steer:reference conventions.
 # A value weaker than the seeded one carries `# steer:allow-weaker <date> @<who>: <why>; revisit when <condition>` on the line above it.
 # steer:allow-comments each note names why a protection setting is what it is -- deleting them loses the security rationale, not noise
 
@@ -49,9 +49,9 @@ protected_branches:
       dismiss_stale_reviews: true
       # The approver must not be whoever pushed last, so a QA fix is never self-approved.
       require_last_push_approval: true
-    # One approval from each team on every Release and hotfix PR. GitHub enforces this
-    # only through a repository ruleset, never classic protection, so protect applies
-    # one beside it. Slugs are per repo; empty asks the dev. Teams need Write access.
+    # One approval from each team on every Release and hotfix PR, a rule GitHub has only
+    # in rulesets (never classic protection). Slugs are per repo; empty asks the dev.
+    # Teams need Write access.
     required_reviewers:
       - role: po
         team: ""
@@ -67,7 +67,7 @@ protected_branches:
     required_linear_history: false
 
 # The release/* snapshots promote cuts: QA fixes reach them only by PR with a green ci.
-# A pattern, so protect applies it as a ruleset (classic protection takes names only).
+# A pattern: its one ruleset covers every matching branch.
 release_branches:
   pattern: "release/**"
   required_approving_review_count: 1
