@@ -315,6 +315,17 @@ for mc in 'gh pr -R o/r merge 5' 'gh pr --repo=o/r merge 5' 'gh pr --repo o/r me
 	out="$(run_hook check-bash-actions.sh "$(bash_json "${SP}" mg15 "${mc}")")"
 	assert_deny "merge-gate: ${mc} denied" "${out}"
 done
+for mc in 'gh pr merge --help' 'gh pr merge -h' 'gh pr -R o/r merge --help' 'gh stack merge --help' \
+	'gh pr merge --help 2>&1 | head -40' 'gh pr merge -h >/dev/null' 'gh pr checks 5; gh pr merge --help'; do
+	out="$(run_hook check-bash-actions.sh "$(bash_json "${SP}" mg17 "${mc}")")"
+	assert_empty "merge-gate: help only - ${mc} allowed" "${out}"
+done
+for mc in 'gh pr merge 5 --help' 'gh pr merge --help 5' 'gh pr merge -b -h 5' 'gh pr merge --help=false 5' \
+	'gh pr merge --help; gh pr merge 5' 'gh pr merge -h && gh pr merge 5' 'gh pr merge -h >x&&gh pr merge 5' \
+	'gh pr merge -h | gh pr merge 5' 'gh stack merge -h; gh stack merge'; do
+	out="$(run_hook check-bash-actions.sh "$(bash_json "${SP}" mg18 "${mc}")")"
+	assert_deny "merge-gate: help riding a merge - ${mc} denied" "${out}"
+done
 out="$(run_hook check-bash-actions.sh "$(bash_json_nl "${SP}" mg16 "# it's done
 gh pr merge 5")")"
 assert_deny "merge-gate: apostrophe in a comment does not hide the merge" "${out}"
