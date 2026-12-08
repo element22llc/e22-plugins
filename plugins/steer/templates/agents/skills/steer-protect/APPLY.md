@@ -79,6 +79,10 @@ When rules are drifted, absent or `legacy`:
    **Then convert classic protection**, one branch at a time, only where verify
    reported a `legacy` classic rule and every policy field on that branch now
    reads compliant through an active ruleset (its `steer:` one or another).
+   Under `enforce_admins: true` a ruleset counts toward that only when it
+   passed verify's admin-bypass assertion: one admins can bypass, or whose
+   bypass read `unreadable` or `not asserted`, never replaces a classic rule
+   that binds them - the branch stays `legacy`, and say why.
    Propose deleting the classic rule on a confirmation of its own:
    `gh api -X DELETE "repos/${OWNER}/${REPO}/branches/${BRANCH}/protection"`.
    Before asking, name what the classic rule enforces that no ruleset carries

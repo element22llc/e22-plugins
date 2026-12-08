@@ -18,6 +18,9 @@ names and `Verify` stay in `SKILL.md` and still bind.
 | `enforce_admins: true` | `bypass_actors: []` |
 | `enforce_admins: false` | `bypass_actors`: `{"actor_id":5,"actor_type":"RepositoryRole","bypass_mode":"always"}` (admin) and, on an organization-owned repo only, `{"actor_type":"OrganizationAdmin","bypass_mode":"always"}` |
 
+`actor_id: 5` is taken to be the built-in admin role: after a write that uses
+it, read the ruleset back and confirm the bypass names that role.
+
 `steer: default branch` and every named-branch ruleset also carry the
 `non_fast_forward` and `deletion` rules, and Verify diffs them like any field:
 classic protection blocked force pushes and deletion implicitly, while a
