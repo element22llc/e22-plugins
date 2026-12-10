@@ -1,0 +1,12 @@
+kind: Changed
+time: 2026-12-10T14:30:00.000000-05:00
+custom:
+  Slug: board-lists-taken-issues
+body: |
+  - **`/steer:work issues board` no longer ranks issues someone else holds.**
+    The Ranked section now holds only the issues open to you - unassigned and
+    unclaimed, or assigned to you - and shows each one's assignee. Issues
+    assigned to someone else, or claimed by a session without you among the
+    assignees, move to a new Taken section with their holder, state, and branch
+    or PR, so the board no longer presents a teammate's in-progress work as the
+    next thing to pick up.
