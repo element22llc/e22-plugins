@@ -5,7 +5,7 @@
 import { spawnSync } from "node:child_process"
 
 const hints = {
-  KIND: "pass --kind (or KIND=) Added|Changed|Fixed|Security|Docs",
+  KIND: "pass --kind (or KIND=) Breaking|Added|Changed|Fixed|Security|Docs",
   SLUG: "pass --slug (or SLUG=) 3-6 kebab-case words",
   BODY: "pass --body (or BODY=) the entry text",
 }

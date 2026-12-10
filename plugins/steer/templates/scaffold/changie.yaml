@@ -30,6 +30,8 @@ custom:
     minLength: 3
 
 kinds:
+  - label: Breaking
+    auto: major
   - label: Added
     auto: minor
   - label: Changed

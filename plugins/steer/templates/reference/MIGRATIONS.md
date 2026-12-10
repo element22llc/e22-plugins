@@ -108,6 +108,33 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
+### [Unreleased] - a `Breaking` changelog kind cuts the major version
+
+- **What & why:** no changelog kind mapped to a major bump, so a breaking
+  change was a judgment made at the release cut, by whoever read the pending
+  entries. The scaffold's `.changie.yaml` now declares `Breaking` with `auto:
+  major`: the PR that makes the breaking change records it, and `changie batch
+  auto` picks the bump from the fragments alone. A repo whose `.changie.yaml`
+  predates the kind rejects `--kind Breaking`.
+- **Precondition:** prints a line -
+
+  ```sh
+  grep -Eq 'auto:.*major' .changie.yaml 2>/dev/null ||
+    { test -f .changie.yaml && echo stale; }
+  ```
+
+  No output => a kind already cuts major, or the repo has no changelog config
+  => no-op.
+- **Action:** read-then-propose; show the diff.
+  - `.changie.yaml`: add the template's `Breaking` kind (`- label: Breaking` /
+    `auto: major`) as the first entry under `kinds:`, so breaking entries lead
+    each version. Leave every other kind and setting as the repo tuned it.
+  - A repo that wants no major kind writes the reason as a comment above
+    `kinds:` instead (`# no auto: major kind - <reason>`); the check then stays
+    quiet.
+
+  **No history entry is earned.**
+
 ### v7.37.0 - `allow_auto_merge` returns, so an approval merges a Trivial PR
 
 - **What & why:** `/steer:work` now arms GitHub auto-merge on a Trivial PR it

@@ -504,7 +504,8 @@ Refs: #123
   - `revert` - reverts a previous commit.
 - **Breaking changes** - mark with a `!` before the colon (`feat!:`, `refactor!:`)
   **and/or** a `BREAKING CHANGE:` footer describing the break and the migration.
-  Either signals a major-level change.
+  Either signals a major-level change, and its changelog fragment is kind
+  `Breaking` (see Changelog) - the fragment, not the commit, sets the version.
 - **Body & footers** - optional. Use the body for the *why* when it isn't obvious
   from the summary. Reference issues in a footer (`Refs: #123`, `Closes #123`);
   `Closes #N` on the merged commit auto-closes the issue (see Issue-first).
@@ -543,6 +544,11 @@ directly as `.changes/unreleased/<kind>-<YYYYMMDD>-<HHMM>-<slug>.yaml` with a
 lead-in, so it reads identically in the fragment and in `CHANGELOG.md`; `kind`
 is metadata driving the version bump and grouping, and is not rendered.
 
+- **Pick the kind by what the reader must do.** `Breaking` when someone who
+  uses the product, calls its API or operates it has to change something to
+  keep working - a removed or renamed endpoint, field, flag or config key, a
+  changed default, a dropped runtime - and the body says what to change.
+  Otherwise `Added`, `Changed`, `Fixed`, `Security` or `Docs`.
 - **Why fragments rather than one appended file.** Two PRs write two different
   paths, so a changelog merge conflict cannot happen. `spec/history/` is a
   directory for exactly this reason, and its README explains why the obvious
@@ -555,8 +561,10 @@ is metadata driving the version bump and grouping, and is not rendered.
   changie automates assembly and the version bump - never the prose.
 - **Cutting a release.** Every profile versions with semver, `vX.Y.Z`:
   `changie batch auto && changie merge`, where each kind's `auto:` level picks
-  the bump (no kind maps to major - cut `changie batch major` for a breaking
-  change). For an `app` / `service` the release moment is the **`prod`
+  the bump and the highest pending one wins: `Breaking` major, `Added` /
+  `Changed` minor, `Fixed` / `Security` / `Docs` patch. Below `1.0.0` a
+  breaking change is cut as a minor (`changie batch minor`), and `1.0.0` itself
+  is a deliberate `changie batch major`. For an `app` / `service` the release moment is the **`prod`
   promotion** (see Deployment & environments): the cut is a commit on the
   `release/vX.Y.Z` branch, and a production hotfix cuts `changie batch patch` in
   its own PR. Either way the cut reaches `main` through the merge-back, so
