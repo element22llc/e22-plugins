@@ -61,7 +61,8 @@ each to its numeric id (`gh api orgs/<org>/teams/<slug> --jq .id`). Verify
 diffs `reviewer.id` against those ids. Both teams need **Write** on the repo,
 or their approvals do not count. Warn when the dev team has fewer than two
 members: the Release PR's author and the last pusher cannot approve, so one dev
-and one PO can never merge. A **user-owned** repo has no teams: say required
+and one PO can merge only a release the App cut (`promote.yml`, which
+`/steer-work promote` dispatches where it is installed). A **user-owned** repo has no teams: say required
 reviewers are unavailable there and keep the `pull_request` rule's own count.
 
 ## `steer: release branches`

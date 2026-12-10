@@ -1012,7 +1012,9 @@ why in the file (Policy deviations, below).
     `scripts/promote.sh`, a read-only plan first, then the cut under a GitHub
     App token - `GITHUB_TOKEN` cannot stand in, because a branch it pushes
     starts no workflow run. The Release PR's author is then the App, so whoever
-    ran the workflow may be one of its approvers;
+    ran the workflow may be one of its approvers - which is why `promote`
+    dispatches it wherever it is installed, and cuts in the session only where
+    it is not;
   - **who approves** - a PR into `main`, a QA fix and a merge-back PR: one dev.
     A Release PR or hotfix PR into `prod`: a PO team member **and** a dev team
     member (a repository ruleset, 2 approvals, last-push approval, no bypass;
