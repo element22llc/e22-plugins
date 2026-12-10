@@ -247,30 +247,34 @@ Name the file and say what to carry forward.
   ```sh
   test -f spec/design/architecture-diagram.md &&
     grep -qF 'When on Tier 2 the blocks below' spec/design/architecture-diagram.md && echo diagram
-  test -f spec/app/README.md &&
-    grep -qx '## Operational runbook (dev-facing)' spec/app/README.md && echo runbooks
+  for f in spec/app/README.md openspec/steer/app/README.md; do
+    test -f "$f" && grep -qx '## Operational runbook (dev-facing)' "$f" && echo "runbooks $f"
+  done
   test -f spec/PRODUCTIONIZATION.md &&
     grep -qF -- '-> `/steer:spec adr` (Proposed) or' spec/PRODUCTIONIZATION.md && echo brief-adr
   test -f spec/PRODUCTIONIZATION.md &&
     grep -qF 'uv pip index versions' spec/PRODUCTIONIZATION.md && echo brief-uv
   ```
 
-  No output => already migrated, or the team rewrote the lines => no-op. A
-  polyrepo member holds none of these files, so it is a no-op there.
+  No output => already migrated, or the team rewrote the lines => no-op. An
+  OpenSpec repo keeps the app guide at `openspec/steer/app/README.md`, so the
+  `runbooks` check reads both paths and names the file it found.
 - **Action:** read-then-propose; show the diff and apply on a yes. Copy new
   text from the named template, never from memory; everything else in each
   file is left as the team has it.
   - `diagram`: replace the sentence starting `When on Tier 2 the blocks below`
     with the template's sentence of the same start
     (`templates/spec/design-architecture-diagram.md`).
-  - `runbooks`: rename the heading to `## Operational runbooks (dev-facing)`.
+  - `runbooks`: in the file the check named, rename the heading to
+    `## Operational runbooks (dev-facing)`.
     When the section still holds the old placeholder (`[Only once deployed:
     how to check health`), replace it with the template's placeholder and
     index table (`templates/spec/app-docs.md`); when it holds the team's own
     runbook, keep it and add the index table above it, its first row linking
     that runbook. If sync already added a second `## Operational runbooks
-    (dev-facing)` section, delete that one, which holds only the template
-    text.
+    (dev-facing)` section, delete it only while it still holds the
+    template's placeholder and an empty table; a team that filled it in gets
+    its rows and prose merged into the renamed section instead.
   - `brief-adr`: replace the two-line bullet starting `> - **Architectural
     choices requiring decision**` up to `(never infer a decision from code).`
     with the template's three lines (`templates/spec/productionization.md`).
