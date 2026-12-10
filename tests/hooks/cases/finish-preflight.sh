@@ -66,7 +66,11 @@ O="${WORK}/fpOther"
 git clone -q "${WORK}/fp-origin.git" "${O}" 2>/dev/null
 git -C "${O}" config user.email t@e.com
 git -C "${O}" config user.name t
-fp() { out="$(cd "${R}" && sh "${FP}" "$@" 2>/dev/null)" && rc=0 || rc=$?; }
+# A full run also prints `size`, which finish-preflight-size.sh covers.
+fp() {
+	out="$(cd "${R}" && sh "${FP}" "$@" 2>/dev/null)" && rc=0 || rc=$?
+	out="$(printf '%s\n' "${out}" | sed "/^size${T}/d")"
+}
 state() { printf '%s|%s|%s|%s' "$(git -C "${R}" rev-parse HEAD)" "$(git -C "${R}" symbolic-ref -q HEAD)" \
 	"$(git -C "${R}" for-each-ref --format='%(refname) %(objectname)' refs/heads)" "$(git -C "${R}" status --porcelain)"; }
 
