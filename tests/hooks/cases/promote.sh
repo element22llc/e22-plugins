@@ -47,7 +47,7 @@ api)
 		printf 'Branch not protected\n' >&2
 		exit 1
 		;;
-	*/check-runs) get ci success ;;
+	*/check-runs\?check_name=ci) get ci success ;;
 	esac
 	;;
 esac
@@ -98,7 +98,16 @@ printf 'feat1\n' >>"${R}/src/app.ts"
 land "chore: tidy"
 plan
 assert_eq "plan: a diff with no fragment is a promotion with no version" "$(f state)" "no-version"
-assert_eq "plan: it names the short-sha branch" "$(f branch)" "release/$(g rev-parse --short=7 HEAD)"
+SHORT="$(g rev-parse --short=7 HEAD)"
+assert_eq "plan: it names the short-sha branch" "$(f branch)" "release/${SHORT}"
+cut --base "$(tip)"
+assert_eq "cut: no version is never cut unasked" "${rc} $(f state)" "1 no-version"
+cut --base "$(tip)" --no-version
+assert_eq "cut: --no-version snapshots the base itself" "${rc} $(f state) $(git -C "${O}" rev-parse "release/${SHORT}")" "0 opened $(tip)"
+assert_has "cut: its PR says there is no version" "$(cat "${GH}/created")" "--head release/${SHORT} --title Promote ${SHORT} (no version)"
+assert_has "body: says nothing user-visible ships" "$(cat "${GH}/body")" "carries no changelog version"
+g push -q origin --delete "release/${SHORT}"
+rm -f "${GH}/created" "${GH}/body"
 
 frag Fixed login-null-pointer
 land "fix: handle a null pointer on login"

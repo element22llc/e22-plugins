@@ -21,6 +21,7 @@ body: |
     unreadable. A cut whose push succeeded and whose PR did not open is
     resumed by the next run, not cut again. The cut commit no longer runs the
     repo's commit hooks: it is generated in a throwaway worktree, and `ci` on
-    the Release PR checks it. `/steer:setup sync` installs the script
-    (`release-promote` capability) where `production_gate` is
-    `prod-branch-pr`; until then the skill runs the plugin's copy.
+    the Release PR checks it. The skill runs the plugin's copy;
+    `/steer:setup sync` installs a byte-identical one (`release-promote`
+    capability) where `production_gate` is `prod-branch-pr`, for a host that
+    ships only the skills and for a run by hand.

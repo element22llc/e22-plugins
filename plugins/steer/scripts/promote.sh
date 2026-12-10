@@ -117,7 +117,7 @@ prod_review() { # -> required | none | unknown
 }
 
 ci_state() { # -> green | red | pending | unknown, for the `ci` check on ${base}
-	if ! c="$(gh api "repos/{owner}/{repo}/commits/${base}/check-runs" \
+	if ! c="$(gh api "repos/{owner}/{repo}/commits/${base}/check-runs?check_name=ci" \
 		--jq '[.check_runs[] | select(.name == "ci")] | sort_by(.started_at) | last | (.conclusion // .status) // "none"' 2>/dev/null)"; then
 		printf unknown
 		return 0
