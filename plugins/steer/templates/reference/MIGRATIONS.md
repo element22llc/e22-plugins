@@ -224,6 +224,92 @@ Name the file and say what to carry forward.
   the comment above the offset `if` included; run the 7.31.0 `pin` action
   first if that comment is missing. **No history entry is earned.**
 
+### [Unreleased] - spine templates: three lines skills act on, rewritten without an entry
+
+- **What & why:** three spine templates rewrote an existing line between
+  7.26.0 and 7.36.0, and additive reconciliation carries none of them:
+  - `spec/design/architecture-diagram.md` (7.33.0): on Tier 2 only the blocks
+    the LikeC4 model generates are hands-off. The old sentence calls every
+    block below it generated, so it forbids editing the hand-authored Data
+    flow, Deployment and Data model sections sync adds.
+  - `spec/app/README.md` (7.33.0): `## Operational runbook (dev-facing)`
+    became `## Operational runbooks (dev-facing)`, the index of every runbook.
+    The section reconcile matches by heading, so it adds the new section
+    beside the old one instead of replacing it.
+  - `spec/PRODUCTIONIZATION.md`: the brief routes an undecided architectural
+    choice to `/steer:spec questions` first, and an ADR only once it is
+    decided and hard to reverse (7.36.0); `/steer:work issues
+    publish-adoption` reads that routing, so the old line keeps opening
+    Proposed ADRs. Its freshness check runs `uvx pip index versions` (7.26.0);
+    uv has no `uv pip index` subcommand.
+- **Precondition:** any check prints a line -
+
+  ```sh
+  test -f spec/design/architecture-diagram.md &&
+    grep -qF 'When on Tier 2 the blocks below' spec/design/architecture-diagram.md && echo diagram
+  test -f spec/app/README.md &&
+    grep -qx '## Operational runbook (dev-facing)' spec/app/README.md && echo runbooks
+  test -f spec/PRODUCTIONIZATION.md &&
+    grep -qF -- '-> `/steer:spec adr` (Proposed) or' spec/PRODUCTIONIZATION.md && echo brief-adr
+  test -f spec/PRODUCTIONIZATION.md &&
+    grep -qF 'uv pip index versions' spec/PRODUCTIONIZATION.md && echo brief-uv
+  ```
+
+  No output => already migrated, or the team rewrote the lines => no-op. A
+  polyrepo member holds none of these files, so it is a no-op there.
+- **Action:** read-then-propose; show the diff and apply on a yes. Copy new
+  text from the named template, never from memory; everything else in each
+  file is left as the team has it.
+  - `diagram`: replace the sentence starting `When on Tier 2 the blocks below`
+    with the template's sentence of the same start
+    (`templates/spec/design-architecture-diagram.md`).
+  - `runbooks`: rename the heading to `## Operational runbooks (dev-facing)`.
+    When the section still holds the old placeholder (`[Only once deployed:
+    how to check health`), replace it with the template's placeholder and
+    index table (`templates/spec/app-docs.md`); when it holds the team's own
+    runbook, keep it and add the index table above it, its first row linking
+    that runbook. If sync already added a second `## Operational runbooks
+    (dev-facing)` section, delete that one, which holds only the template
+    text.
+  - `brief-adr`: replace the two-line bullet starting `> - **Architectural
+    choices requiring decision**` up to `(never infer a decision from code).`
+    with the template's three lines (`templates/spec/productionization.md`).
+  - `brief-uv`: replace `uv pip index versions` with `uvx pip index versions`.
+
+  **No history entry is earned.**
+
+### [Unreleased] - `CLAUDE.md` and `README.md`: raw SQL and the inert-PR claim
+
+- **What & why:** two scaffold lines read every session or by every reviewer
+  were rewritten with no entry. The product `CLAUDE.md` names the baseline as
+  "Drizzle/parameterized SQL", which permits parameterized raw SQL that the
+  rules now forbid (7.26.0). The README's protection section says an open PR
+  is inert until you merge it; since 7.37.0 a Trivial PR `/steer:work` armed
+  for auto-merge merges on your approval, so a reviewer who trusts the old
+  line approves a merge without knowing it.
+- **Precondition:** either check prints a line -
+
+  ```sh
+  test -f CLAUDE.md &&
+    grep -qF 'The baseline (Drizzle/parameterized SQL,' CLAUDE.md && echo claude
+  test -f README.md &&
+    grep -qF '**your merge review is the one human gate** - an open PR is inert' README.md && echo readme
+  ```
+
+  No output => already migrated, or the team rewrote the lines => no-op.
+- **Action:** read-then-propose; show the diff and apply on a yes. Copy new
+  text from the named template, never from memory.
+  - `claude`: replace `The baseline (Drizzle/parameterized SQL,` with the
+    template's `The baseline (data access through the ORM only - never raw
+    SQL,` line, keeping the rest of the sentence
+    (`templates/scaffold/CLAUDE.template.md`).
+  - `readme`: replace the sentence from `and **your merge review is the one
+    human gate**` to `until you merge it.` with the template's sentence from
+    `and **your review is the one human gate**` to `once its checks pass.`
+    (`templates/scaffold/README.md`).
+
+  **No history entry is earned.**
+
 ### [Unreleased] - a `Breaking` changelog kind cuts the major version
 
 - **What & why:** no changelog kind mapped to a major bump, so a breaking
