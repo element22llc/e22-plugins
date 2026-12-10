@@ -10,8 +10,8 @@ body: |
     lockfiles, prose, the spec spine, build output, Drizzle's `meta/`
     snapshots and any path `.gitattributes` marks `linguist-generated`,
     `large` from 1,000 lines. `start` states a size estimate before any code
-    and plans a large change as vertical slices, one PR each, only the last
-    closing the issue. `finish` writes `Size: <lines> added source lines`
-    under the PR's *Notes for the reviewer* and, on a large branch that is
-    not a planned slice, splits it before the push or records why it was
-    kept whole. Advice only: size never stops a push or keeps a PR in draft.
+    and, for a large change, proposes one sub-issue per vertical slice
+    through `/steer:work issues decompose`, which waits for a yes. `finish`
+    writes `Size: <lines> added source lines` under the PR's *Notes for the
+    reviewer*, with why a large branch was kept whole. Advice only: size
+    never stops a push or keeps a PR in draft.

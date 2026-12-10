@@ -500,15 +500,15 @@ read as missing. A cited path the work tree's
 
 ## Size before the push
 
-`start` states a size estimate before any code; a change likely to add 1,000
-source lines or more is planned as vertical slices, one PR each, every PR
-naming `Refs #N` and only the last `Closes #N`. `finish` measures: the
+`start` states a size estimate before any code; for a change likely to add
+1,000 source lines or more it proposes one sub-issue per vertical slice through
+`/steer:work issues decompose`, which waits for a yes like any issue creation.
+`finish` measures: the
 pre-flight's `size` line counts the source lines the branch adds, leaving out
 tests, lockfiles, prose, the spec spine, build output, Drizzle's `meta/`
 snapshots and any path `.gitattributes` marks `linguist-generated`. `finish`
 writes `Size: <lines> added source lines` under the PR's *Notes for the
-reviewer*, and a large branch that is not one of the planned slices is split
-before the push or kept whole with its reason on that line. Size is advice: it
+reviewer*, and a large branch adds why it was kept whole. Size is advice: it
 never stops a push or holds a PR in draft.
 
 ## Closing refs across repositories

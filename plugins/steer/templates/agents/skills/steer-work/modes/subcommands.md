@@ -58,10 +58,11 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   even without `--reviewed`; **estimate the size**, stating one line before
   any code: `Size estimate: small`, or `Size estimate: large - <slices>` for
   a change likely to add 1,000 source lines or more (tests, lockfiles, prose
-  and generated files aside, as `finish`'s `size` line counts). A large one
-  is planned as vertical slices (rule `85-practices`), one PR each: siblings
-  off the default branch, or a stack (above) where one slice needs another's
-  code; each PR names `Refs #N` and only the last `Closes #N`. Begin
+  and generated files aside, as `finish`'s `size` line counts). On large,
+  propose one sub-issue per vertical slice (rule `85-practices`) through
+  `/steer-work issues decompose #N`, each then its own `start`; creating
+  them waits for a yes like any issue. Declined, or nobody to ask (a `queue`
+  or `drive` worker): build it as one PR, and `finish` says why. Begin
   implementation - a defect through [`debug.md`](debug.md), cause before fix.
 
   **A lagging scaffold - checked after the readiness check, before the claim
@@ -306,11 +307,10 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   `unchecked` or no helper: carry on; a `map` line never stops the push.
   **Size** - the same run prints `size small|large <lines> <files>`, the
   source lines this branch adds. Write `Size: <lines> added source lines`
-  under *Notes for the reviewer*. On `large`, add `- slice <k> of <n>` when
-  this PR is one of `start`'s slices; otherwise split now (move each
-  independent slice to a sibling branch before the push) or add `- kept
-  whole: <why>`. A `size` line never stops the push or holds the ready
-  state; `unchecked` or no helper: write `Size: unchecked`, carry on.
+  under *Notes for the reviewer*. On `large`, add `- kept whole: <why>` - a
+  split declined or never asked, or slices that cannot stand alone. A
+  `size` line never stops the push or holds the ready state; `unchecked` or
+  no helper: write `Size: unchecked`, carry on.
   **Visual** - the same run compares the files a browser renders that this
   branch changes (markup, components, styles) with the body's *Visual
   changes* section. `visual missing <path> <count>`: such files changed and
