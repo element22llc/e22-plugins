@@ -302,7 +302,7 @@ land "ci: install the promote workflow"
 plan
 assert_eq "plan: an installed promote.yml is reported" "$(f workflow)" "yes"
 g push -q origin --delete release/v2.0.0
-plan
+OUT="$(GITHUB_ACTIONS='' p plan)"
 assert_eq "plan: with the workflow, the next step is dispatch" "$(f state) $(f next)" "version-already-cut dispatch --base $(tip)"
 OUT="$(GITHUB_ACTIONS=true p plan)"
 assert_eq "plan: inside the workflow, it stays cut" "$(f next)" "cut --base $(tip)"
