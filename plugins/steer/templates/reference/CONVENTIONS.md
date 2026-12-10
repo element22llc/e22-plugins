@@ -505,7 +505,8 @@ Refs: #123
 - **Breaking changes** - mark with a `!` before the colon (`feat!:`, `refactor!:`)
   **and/or** a `BREAKING CHANGE:` footer describing the break and the migration.
   Either signals a major-level change, and its changelog fragment is kind
-  `Breaking` (see Changelog) - the fragment, not the commit, sets the version.
+  `Breaking` (see Changelog). The fragment sets the version; at a promotion,
+  a breaking commit whose fragment is not `Breaking` still raises it to major.
 - **Body & footers** - optional. Use the body for the *why* when it isn't obvious
   from the summary. Reference issues in a footer (`Refs: #123`, `Closes #123`);
   `Closes #N` on the merged commit auto-closes the issue (see Issue-first).
@@ -565,7 +566,8 @@ is metadata driving the version bump and grouping, and is not rendered.
   `Changed` minor, `Fixed` / `Security` / `Docs` patch. Below `1.0.0` a
   breaking change is cut as a minor (`changie batch minor`), and `1.0.0` itself
   is a deliberate `changie batch major`. For an `app` / `service` the release moment is the **`prod`
-  promotion** (see Deployment & environments): the cut is a commit on the
+  promotion** (see Deployment & environments): `scripts/promote.sh` picks the
+  bump by those rules and makes the cut as a commit on the
   `release/vX.Y.Z` branch, and a production hotfix cuts `changie batch patch` in
   its own PR. Either way the cut reaches `main` through the merge-back, so
   between a release's cut and its merge-back `main` still lists the fragments
@@ -1005,7 +1007,12 @@ why in the file (Policy deviations, below).
     still squash, so `main` gains only these merge commits. `ci:promotion` fails
     a PR into `prod` whose head is not `release/*` or `hotfix/*`, or a release
     that does not contain `prod` - a squashed merge-back is caught there;
-  - **who runs promote** - a dev or the PO;
+  - **who runs promote** - a dev or the PO, in a session. The opt-in
+    `promote.yml` cuts from the Actions tab instead, with no agent: the same
+    `scripts/promote.sh`, a read-only plan first, then the cut under a GitHub
+    App token - `GITHUB_TOKEN` cannot stand in, because a branch it pushes
+    starts no workflow run. The Release PR's author is then the App, so whoever
+    ran the workflow may be one of its approvers;
   - **who approves** - a PR into `main`, a QA fix and a merge-back PR: one dev.
     A Release PR or hotfix PR into `prod`: a PO team member **and** a dev team
     member (a repository ruleset, 2 approvals, last-push approval, no bypass;

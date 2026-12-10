@@ -1175,6 +1175,7 @@ def check_authorization(errors: list[str]) -> None:
 _SCAFFOLD_COPIES = [
     ("templates/scaffold/scripts/spec-questions.sh", "hooks/lib/questions.sh"),
     ("templates/scaffold/scripts/scan-version-pins.sh", "scripts/scan-version-pins.sh"),
+    ("templates/scaffold/scripts/promote.sh", "scripts/promote.sh"),
     ("templates/scaffold/scripts/version-policy.sh", "hooks/lib/version-policy.sh"),
     ("templates/scaffold/policy/versions.yml", "policy/versions.yml"),
     ("templates/scaffold/policy/branch-protection.yml", "policy/branch-protection.yml"),
