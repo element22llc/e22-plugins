@@ -195,10 +195,11 @@ fall back to sweeping the dimensions manually as specified below.
   and PR. Flag the **merged-PR-but-stale-tracker** case (PR merged to `main`, issue
   still `validate`) - an unfinished lifecycle transition, not new work. An issue
   is **someone else's** when another login is assigned or a `steer:claimed-by` is
-  set, and the invoking user (resolved as tracker-sync's `claim` resolves its
-  default subject) is not among its assignees. Report it as `in progress by
-  @<login>` (`unknown` with no assignee); it is **never a candidate to resume or
-  start**. Its open PR is still classified as a PR.
+  set, and the invoking user is not among its assignees; find yours with a read,
+  `gh issue list --assignee @me` (MCP: `get_me`'s login). Report someone else's
+  issue with its holder and state (`held by @<login>, in-progress`; `held by an
+  unassigned claim`); it **never gets a `/steer:work` command** - no `start`,
+  `resume` or `finish`. Its PR still classifies as a PR, command-less.
 - **Version drift** - compare `spec/.version` against the current plugin version;
   a stale spine routes to `/steer:setup sync`.
 - **Adoption brief** - if `spec/PRODUCTIONIZATION.md` exists, read its
