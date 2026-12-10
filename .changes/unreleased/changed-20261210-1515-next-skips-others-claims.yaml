@@ -1,0 +1,12 @@
+kind: Changed
+time: 2026-12-10T15:15:00.000000-05:00
+custom:
+  Slug: next-skips-others-claims
+body: |
+  - **`/steer:next` no longer recommends picking up someone else's issue.**
+    It used to suggest `/steer:work resume #N` for any claimed `in-progress`
+    issue, and `/steer:work start #N` for any `ready-for-dev` one, whoever held
+    them. An issue assigned to another login, or claimed by a session without
+    you among its assignees, is now reported in the state summary as
+    `in progress by @<login>` and never recommended to resume or start. Its
+    open PR is still classified as a PR, so a review you owe still surfaces.

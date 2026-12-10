@@ -193,7 +193,12 @@ fall back to sweeping the dimensions manually as specified below.
 - **Work claims** - detect in-progress work from `steer:state=in-progress` plus an
   `steer:branch=` / `steer:claimed-by=` marker, cross-checked against the live branch
   and PR. Flag the **merged-PR-but-stale-tracker** case (PR merged to `main`, issue
-  still `validate`) - an unfinished lifecycle transition, not new work.
+  still `validate`) - an unfinished lifecycle transition, not new work. An issue
+  is **someone else's** when another login is assigned or a `steer:claimed-by` is
+  set, and the invoking user (resolved as tracker-sync's `claim` resolves its
+  default subject) is not among its assignees. Report it as `in progress by
+  @<login>` (`unknown` with no assignee); it is **never a candidate to resume or
+  start**. Its open PR is still classified as a PR.
 - **Version drift** - compare `spec/.version` against the current plugin version;
   a stale spine routes to `/steer:setup sync`.
 - **Adoption brief** - if `spec/PRODUCTIONIZATION.md` exists, read its
