@@ -222,7 +222,7 @@ promotion model.
 
 `/steer:work promote` needs a session. A team that wants to cut a release
 without one installs the scaffold's `promote.yml`: a `workflow_dispatch` run
-(**Actions -> Promote -> Run workflow**, from the default branch) that runs the
+(**Actions -> Promote to prod -> Run workflow**, from the default branch) that runs the
 same `scripts/promote.sh`, with no agent.
 
 | Step | Token | What it does |

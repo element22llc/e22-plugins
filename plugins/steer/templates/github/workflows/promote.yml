@@ -1,4 +1,4 @@
-name: Promote
+name: Promote to prod
 
 # Opt-in: cuts the release branch and opens the Release PR into prod from the Actions tab, with no
 # agent. Logic: scripts/promote.sh. Needs a GitHub App with Contents and Pull requests write:
