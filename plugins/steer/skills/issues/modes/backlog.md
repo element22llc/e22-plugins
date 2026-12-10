@@ -69,15 +69,22 @@ issue fields, never labels** (`ISSUE-SCHEMA.md`) - never invent `priority:*` /
 A **read-only** backlog overview: the open issue set as one ranked,
 relationship-aware, hygiene-flagged view. **Never writes.** Reads through
 `/steer:tracker-sync` (`find`, `field-get`) and says which capability path it
-took. Four sections:
+took. Five sections:
 
-- **Ranked** - issues ordered by the **composite sort key** in `NEXT-ACTIONS.md`
+- **Ranked** - the issues open to the invoking user (no assignee and no
+  `steer:claimed-by`, or assigned to them; find theirs with a read, `gh issue
+  list --assignee @me`, MCP: `get_me`'s login), ordered by the **composite sort key** in `NEXT-ACTIONS.md`
   (safety level -> native **Priority** field -> unblock-count -> milestone proximity
-  -> lifecycle depth -> created-at/#N). Show each issue's Priority and lifecycle
-  state. The board **does not** re-derive the cross-workflow "single most critical
+  -> lifecycle depth -> created-at/#N). Show each issue's Priority, lifecycle
+  state and assignee. The board **does not** re-derive the cross-workflow "single most critical
   thing" - that is `/steer:next`'s job (locality: a board ranks *issues*; it does
   not arbitrate ADRs, PR-review gates, or secrets). Where issue fields are
   unavailable, Priority shows as unset and the remaining terms order the list.
+- **Taken** - every other open issue: assigned to someone else, or carrying a
+  `steer:claimed-by` without the invoking user among its assignees. Show each
+  one's holder (assignee, else `an unassigned claim`), lifecycle state, and branch or PR.
+  Listed, never ranked: the board never presents someone else's work as free
+  to pick up.
 - **Relationships** - dependency clusters from native blocked-by edges (and the
   `Related issues` markers where native is unavailable): what blocks what, and any
   `conflicts-with`/`supersedes` pair surfaced for a human. Never auto-resolve.
