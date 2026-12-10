@@ -13,7 +13,9 @@ environments) - never `gh pr merge` here, never deploy, never push to `prod`.
 
 **Who runs it.** A dev or the PO: it opens a PR and changes no code. With a PO,
 speak plainly and drive git and `gh` yourself; the merge still goes to its
-approvers.
+approvers. A repo that installed the opt-in `.github/workflows/promote.yml`
+can also cut from the Actions tab with no session; it runs the same script,
+so say so when someone asks for a release without you.
 
 **The shape.** The Release PR comes from a `release/vX.Y.Z` snapshot of the
 default branch, never from `main` itself, so prod receives exactly what QA

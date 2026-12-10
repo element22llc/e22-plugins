@@ -1,36 +1,71 @@
 #!/usr/bin/env sh
 # shellcheck disable=SC2016 # the backticks are Markdown in the PR body, never command substitution
 # steer - plan and cut the production release: the deterministic half of /steer:work promote.
-# Rationale: /steer:reference conventions -> "Deployment & environments".
+# Rationale: /steer:reference conventions -> "Deployment & environments". Also run, with no agent,
+# by the opt-in .github/workflows/promote.yml.
 #
 # USAGE
-#   sh scripts/promote.sh plan [--base <sha>] [--bump auto|major|minor|patch] [--allow-unprotected]
+#   sh scripts/promote.sh plan [--base <sha>] [--bump auto|major|minor|patch] [--no-version] [--allow-unprotected]
 #   sh scripts/promote.sh cut --base <sha> [--bump <level>] [--no-version] [--allow-unprotected]
 #   sh scripts/promote.sh body <release-ref>
 #
-# plan fetches, changes nothing else, and prints key=value lines: one `state=` and what led to it.
-# cut re-runs the plan at the pinned --base and acts on `ready`, `version-already-cut`,
-# `no-version` (with --no-version) and `release-unopened` alone. It never merges, deploys, forces
-# or deletes. body prints the Release PR body for a pushed release branch.
+# plan fetches, changes nothing else, and prints key=value lines: one `state=`, what led to it,
+# `cut=yes|no` (whether cut would act with these flags) and `next=` (what a human does).
+# cut re-runs the plan at the pinned --base and acts only when it says `cut=yes`. It never
+# merges, deploys, forces or deletes. body prints the Release PR body for a pushed release branch.
 # Exit: 0 done; 1 stopped on a state a human resolves; 2 a read or a tool failed, nothing was cut.
 set -eu
 
-emit() { printf '%s=%s\n' "$1" "$2"; }
+emit() {
+	printf '%s=%s\n' "$1" "$2"
+	case "$1" in
+	pr) pr="$2" ;;
+	branch) branch="$2" ;;
+	esac
+}
 
 # A read that gates the cut failed: never let it pass for "none open".
 unreadable() {
 	emit state unreadable
+	emit cut no
 	emit detail "$*"
+	emit next "fix the read that failed, then run again"
 	exit 2
+}
+
+next_step() { # <state> -> what a human does about it, in one line
+	case "$1" in
+	gate-not-pr) printf 'production is not gated by a PR into prod here (production_gate: %s); that gate is a human step' "${gate}" ;;
+	no-prod-branch) printf 'a dev creates prod (git push origin origin/%s:refs/heads/prod) and runs /steer:setup protect' "${default}" ;;
+	prod-unprotected) printf 'a dev runs /steer:setup protect, so the Release PR needs an approval' ;;
+	release-in-qa) printf 'PR #%s is the release in QA: once it is tested, a PO and a dev approve and merge it' "${pr}" ;;
+	several-releases-open) printf 'close all but one Release PR into prod' ;;
+	default-pr-open) printf 'close PR #%s: a release is a release/* snapshot, never %s itself' "${pr}" "${default}" ;;
+	not-merged-back) printf 'a dev merges prod back into %s with a merge commit%s' "${default}" "${pr:+ (PR #${pr})}" ;;
+	abandoned-release) printf 'a dev decides what becomes of the release branch that never reached prod; it may hold QA fixes' ;;
+	old-cut-pr-open) printf 'a dev merges or closes PR #%s, a changelog cut from the old two-PR flow' "${pr}" ;;
+	default-red) printf 'fix ci on %s, then promote again' "${default}" ;;
+	no-version) printf 'add the missing changelog fragments through a PR, or cut with --no-version if nothing a user sees ships' ;;
+	bump-undetermined) printf 'choose the bump: --bump major, minor or patch' ;;
+	release-unopened) printf 'cut opens the Release PR from %s; nothing is cut again' "${branch}" ;;
+	version-already-cut | ready) printf 'cut --base %s' "${base}" ;;
+	nothing-to-promote) printf 'nothing: prod already has everything' ;;
+	esac
 }
 
 stop() {
 	emit state "$1"
+	case "$1" in
+	ready | version-already-cut | release-unopened) emit cut yes ;;
+	no-version) if [ -n "${no_version}" ]; then emit cut yes; else emit cut no; fi ;;
+	*) emit cut no ;;
+	esac
+	emit next "$(next_step "$1")"
 	exit 0
 }
 
 usage() {
-	sed -n '6,9p' "$0" | sed 's/^# \{0,1\}//' >&2
+	sed -n '7,10p' "$0" | sed 's/^# \{0,1\}//' >&2
 	exit 2
 }
 
@@ -131,6 +166,8 @@ ci_state() { # -> green | red | pending | unknown, for the `ci` check on ${base}
 }
 
 plan() {
+	pr=''
+	branch=''
 	default="$(default_branch)"
 	emit default "${default}"
 	git fetch --quiet origin "+refs/heads/${default}:refs/remotes/origin/${default}" 2>/dev/null ||
@@ -366,20 +403,12 @@ cut() {
 	(plan) >"${tmp}/plan" || rc=$?
 	val() { sed -n "s/^$1=//p" "${tmp}/plan" | head -n 1; }
 	state="$(val state)"
-	case "${state}" in
-	ready | version-already-cut | release-unopened) ;;
-	nothing-to-promote)
+	if [ "$(val cut)" != yes ]; then
 		cat "${tmp}/plan"
-		exit 0
-		;;
-	no-version) [ -n "${no_version}" ] || rc=1 ;;
-	*) [ "${rc}" != 0 ] || rc=1 ;;
-	esac
-	if [ "${rc}" != 0 ]; then
-		cat "${tmp}/plan"
+		[ "${rc}" != 0 ] || [ "${state}" = nothing-to-promote ] || rc=1
 		exit "${rc}"
 	fi
-	grep -v '^state=' "${tmp}/plan"
+	grep -v -e '^state=' -e '^cut=' -e '^next=' "${tmp}/plan"
 	base="$(val base)"
 	branch="$(val branch)"
 	version="$(val version)"

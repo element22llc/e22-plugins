@@ -1,0 +1,119 @@
+name: Promote to prod
+
+# Opt-in: cuts the release branch and opens the Release PR into prod from the Actions tab, with no
+# agent. Logic: scripts/promote.sh. Needs a GitHub App with Contents and Pull requests write:
+# RELEASE_APP_CLIENT_ID (variable), RELEASE_APP_PRIVATE_KEY (secret). Rationale:
+# /steer:reference conventions -> "Deployment & environments".
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version bump. auto reads the changelog fragments and breaking-change commits."
+        type: choice
+        options: [auto, major, minor, patch]
+        default: auto
+      no_version:
+        description: "Promote with no changelog fragment pending (nothing a user sees ships; no version, no tag)."
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    name: promote
+    # A release is cut from the default branch's own copy of this workflow and script.
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read # fetches the branches the plan compares
+      pull-requests: read # lists the open PRs into prod and the default branch
+      checks: read # reads ci on the commit being promoted
+    env:
+      STEER_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      BUMP: ${{ inputs.bump }}
+      NO_VERSION: ${{ inputs.no_version }}
+    steps:
+      - name: Require the GitHub App
+        env:
+          CLIENT_ID: ${{ vars.RELEASE_APP_CLIENT_ID }}
+        run: |
+          if [ -z "$CLIENT_ID" ]; then
+            echo "::error::Set the RELEASE_APP_CLIENT_ID variable and the RELEASE_APP_PRIVATE_KEY secret: a GitHub App installed on this repo with Contents and Pull requests write. GITHUB_TOKEN cannot stand in: a branch it pushes starts no workflow run."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup mise
+        uses: jdx/mise-action@v4.3.0
+
+      - name: Plan
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          set -- --bump "$BUMP"
+          [ "$NO_VERSION" != true ] || set -- "$@" --no-version
+          rc=0
+          sh scripts/promote.sh plan "$@" >plan.txt || rc=$?
+          cat plan.txt
+          {
+            echo '### Release plan'
+            echo
+            echo '```text'
+            cat plan.txt
+            echo '```'
+          } >>"$GITHUB_STEP_SUMMARY"
+          grep -E '^(state|cut|base)=[A-Za-z0-9-]*$' plan.txt >>"$GITHUB_OUTPUT" || true
+          [ "$rc" = 0 ] || exit "$rc"
+          # Nothing to cut is a red run unless prod already has everything.
+          grep -qx -e 'cut=yes' -e 'state=nothing-to-promote' plan.txt
+
+      - name: Mint the App token
+        id: app
+        if: steps.plan.outputs.cut == 'yes'
+        uses: actions/create-github-app-token@v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Cut the release and open the Release PR
+        if: steps.plan.outputs.cut == 'yes'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+          BASE: ${{ steps.plan.outputs.base }}
+          ACTOR: ${{ github.actor }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          bot="${APP_SLUG}[bot]"
+          git config --global user.name "$bot"
+          git config --global user.email "$(gh api "/users/${bot}" --jq .id)+${bot}@users.noreply.github.com"
+          set -- --base "$BASE" --bump "$BUMP"
+          [ "$NO_VERSION" != true ] || set -- "$@" --no-version
+          rc=0
+          sh scripts/promote.sh cut "$@" >cut.txt || rc=$?
+          cat cut.txt
+          {
+            echo '### Cut'
+            echo
+            echo '```text'
+            cat cut.txt
+            echo '```'
+          } >>"$GITHUB_STEP_SUMMARY"
+          [ "$rc" = 0 ] || exit "$rc"
+          url="$(sed -n 's/^pr_url=//p' cut.txt)"
+          [ -z "$url" ] || gh pr comment "$url" --body "Cut by @${ACTOR} through the promote workflow: ${RUN_URL}"

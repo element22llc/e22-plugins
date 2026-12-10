@@ -218,6 +218,40 @@ drift. A GitHub App token is the opt-in for opening it automatically. See
 [Deployment & environments](../concepts/deployment.md#promotion) for the full
 promotion model.
 
+### `promote.yml` - the release cut as a button (opt-in)
+
+`/steer:work promote` needs a session. A team that wants to cut a release
+without one installs the scaffold's `promote.yml`: a `workflow_dispatch` run
+(**Actions -> Promote to prod -> Run workflow**, from the default branch) that runs the
+same `scripts/promote.sh`, with no agent.
+
+| Step | Token | What it does |
+|---|---|---|
+| Plan | `GITHUB_TOKEN`, read-only | `promote.sh plan`: one state, the version and why, and what a human does next, all written to the job summary |
+| Cut | a GitHub App token, minted only when the plan says a release is ready | `promote.sh cut`: pushes `release/vX.Y.Z` and opens the Release PR into `prod` |
+
+It never merges or deploys. A run that stops on a state (a release already in
+QA, prod not merged back, a red default branch, ...) is red; "nothing to
+promote" is green. The inputs are `bump` (`auto` reads the changelog fragments
+and breaking-change commits) and `no_version`.
+
+- **It needs a GitHub App**, installed on the repo with Contents and Pull
+  requests write: the client ID in the `RELEASE_APP_CLIENT_ID` variable, the
+  private key in the `RELEASE_APP_PRIVATE_KEY` secret. `GITHUB_TOKEN` cannot
+  stand in: a branch it pushes starts no workflow run, so the Release PR would
+  wait on a `ci` that never reports, and opening the PR would need the setting
+  above. The first step fails with that message when the variable is unset.
+- **The Release PR's author is the App**, so the person who ran the workflow
+  may be one of its two approvers - in a session, the person who runs `promote`
+  is the author and cannot approve. The PO-team plus dev-team requirement is
+  unchanged, and the run comments who started it.
+- **Anyone with write access can run it**, as anyone with write access can run
+  `/steer:work promote`; the production gate is still the approvals on the
+  Release PR.
+- **Not installed by `/steer:setup init` or `adopt`.** Ask for it; it installs
+  with `scripts/promote.sh` and is locked in `actions.lock` like every
+  workflow.
+
 ## Agentic workflows (`gh aw`) - optional, opt-in
 
 [GitHub Agentic Workflows](https://github.com/githubnext/gh-aw) (`gh aw`) is a
