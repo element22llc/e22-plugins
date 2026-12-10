@@ -498,6 +498,19 @@ word. A backticked URL route under a top-level directory name (`/plans`,
 read as missing. A cited path the work tree's
 `.gitignore` covers (build output, `.env.local`) is not missing.
 
+## Size before the push
+
+`start` states a size estimate before any code; for a change likely to add
+1,000 source lines or more it proposes one sub-issue per vertical slice through
+`/steer:work issues decompose`, which waits for a yes like any issue creation.
+`finish` measures: the
+pre-flight's `size` line counts the source lines the branch adds, leaving out
+tests, lockfiles, prose, the spec spine, build output, Drizzle's `meta/`
+snapshots and any path `.gitattributes` marks `linguist-generated`. `finish`
+writes `Size: <lines> added source lines` under the PR's *Notes for the
+reviewer*, and a large branch adds why it was kept whole. Size is advice: it
+never stops a push or holds a PR in draft.
+
 ## Closing refs across repositories
 
 A bare `Closes #N` names an issue in the PR's own repository. If

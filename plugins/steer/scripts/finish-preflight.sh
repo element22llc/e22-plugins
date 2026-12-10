@@ -90,6 +90,15 @@
 #         or `skipped - Trivial change | hotfix | handed over`). A free-form
 #         reason is not accepted. Paths cannot prove a change invisible, nor
 #         an image-only or copy-only one visible: the caller judges those.
+#   size  Never with --diff. The source lines this branch adds since its merge
+#         base with the fetched --base (else the default branch), and the
+#         files holding them, `large` from 1000 lines. Not counted: binary
+#         files, lockfiles, build output, prose, the spec spine, tests (a
+#         tests/, __tests__/, e2e/ or fixtures/ directory, a *.test.*,
+#         *.spec.*, test_*.py, *_test.py, *_test.go or conftest.py file),
+#         Drizzle's meta/ journal and snapshots, and any path .gitattributes
+#         marks linguist-generated. Advice for the caller: a split, never a
+#         refused push.
 #
 # WHETHER IT MODIFIES ANYTHING
 #   Never HEAD, a branch, the index or the working tree. It fetches the base,
@@ -132,6 +141,9 @@
 #   visual  due      <first path>\t<number of paths>   (rendered files changed, no --body to check)
 #   visual  clean
 #   visual  unchecked  <reason>
+#   size  small      <lines>\t<files>
+#   size  large      <lines>\t<files>             (1000 added source lines or more)
+#   size  unchecked  <reason>
 #   Anything it cannot determine (no remote, offline, no gh, git < 2.38) is
 #   `unchecked`, never a conflict. A finding is never a nonzero exit.
 #
@@ -145,7 +157,8 @@ GIT_TERMINAL_PROMPT=0
 GH_PROMPT_DISABLED=1
 export GIT_TERMINAL_PROMPT GH_PROMPT_DISABLED
 
-CHECKS="base numbers drift pins map visual"
+CHECKS="base numbers drift pins map visual size"
+SIZE_LARGE=1000
 # shellcheck source=../hooks/lib/classify.sh
 . "$(dirname -- "$0")/../hooks/lib/classify.sh"
 
@@ -842,6 +855,34 @@ check_visual() {
 	na) emit visual na "${v_d}" ;;
 	*) emit visual clean ;;
 	esac
+}
+
+s_source() { # stdin: `git diff --numstat` lines -> `<added>\t<path>` for the source files
+	while IFS='	' read -r s_add _ s_path; do
+		[ "${s_add}" != - ] || continue
+		case "$(steer_classify_path "${s_path}")" in
+		lockfile | generated | documentation | spec | spike) continue ;;
+		esac
+		printf '%s\t%s\n' "${s_add}" "${s_path}"
+	done | awk -F '\t' '{
+		p = $2; b = p; sub(/.*\//, "", b)
+		if (p ~ /(^|\/)(tests?|__tests__|e2e|fixtures)\//) next
+		if (b ~ /\.(test|spec)\.[^.]+$/ || b ~ /^test_.*\.py$/ || b ~ /_test\.(py|go)$/ || b == "conftest.py") next
+		if (p ~ /(^|\/)meta\/(_journal|[0-9]+_snapshot)\.json$/) next
+		print
+	}'
+}
+
+check_size() {
+	[ -z "${DIFF}" ] || return 0
+	target_mb size || return 0
+	s_rows="$(git -c core.quotePath=false diff --numstat --no-renames "${T_MB}" HEAD | s_source)"
+	s_gen="$(printf '%s\n' "${s_rows}" | cut -f 2 | git check-attr --stdin linguist-generated 2>/dev/null |
+		sed -n -e 's/: linguist-generated: set$//p' -e 's/: linguist-generated: true$//p')"
+	printf '%s\n' "${s_rows}" | S_GEN="${s_gen}" awk -F '\t' -v large="${SIZE_LARGE}" '
+		BEGIN { n = split(ENVIRON["S_GEN"], g, "\n"); for (i = 1; i <= n; i++) gen[g[i]] = 1 }
+		$0 != "" && !($2 in gen) { lines += $1; files++ }
+		END { printf "size\t%s\t%d\t%d\n", (lines >= large ? "large" : "small"), lines, files }'
 }
 
 for c in "$@"; do

@@ -1,0 +1,17 @@
+kind: Added
+time: 2026-12-10T16:00:00.000000-05:00
+custom:
+  Slug: size-line-split-checkpoint
+body: |
+  - **Added: `/steer:work` measures a change's size and plans a split for a
+    large one.** Nothing in `start` or `finish` weighed a change, so a branch
+    of any size went out as one PR. `finish-preflight.sh` now prints a
+    `size` line: the source lines the branch adds, leaving out tests,
+    lockfiles, prose, the spec spine, build output, Drizzle's `meta/`
+    snapshots and any path `.gitattributes` marks `linguist-generated`,
+    `large` from 1,000 lines. `start` states a size estimate before any code
+    and, for a large change, proposes one sub-issue per vertical slice
+    through `/steer:work issues decompose`, which waits for a yes. `finish`
+    writes `Size: <lines> added source lines` under the PR's *Notes for the
+    reviewer*, with why a large branch was kept whole. Advice only: size
+    never stops a push or keeps a PR in draft.

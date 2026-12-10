@@ -55,8 +55,15 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   read only the files that match (no directory, nothing to do);
   **classify the change** (rule `80-change-class`, the heavier class when
   arguable) - High-risk runs the plan gate in [`reviewed.md`](reviewed.md)
-  even without `--reviewed`; begin implementation - a defect through
-  [`debug.md`](debug.md), cause before fix.
+  even without `--reviewed`; **estimate the size**, stating one line before
+  any code: `Size estimate: small`, or `Size estimate: large - <slices>` for
+  a change likely to add 1,000 source lines or more (tests, lockfiles, prose
+  and generated files aside, as `finish`'s `size` line counts). On large,
+  propose one sub-issue per vertical slice (rule `85-practices`) through
+  `/steer:work issues decompose #N`, each then its own `start`; creating
+  them waits for a yes like any issue. Declined, or nobody to ask (a `queue`
+  or `drive` worker): build it as one PR, and `finish` says why. Begin
+  implementation - a defect through [`debug.md`](debug.md), cause before fix.
 
   **A lagging scaffold - checked after the readiness check, before the claim
   and any branch.** When the issue, as written, touches rule `60-high-risk`'s
@@ -298,6 +305,12 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   draft like any `ARCHITECTURE.md` change. A line that is a URL route, not a
   path, is left and named under *Notes for the reviewer*. `clean`,
   `unchecked` or no helper: carry on; a `map` line never stops the push.
+  **Size** - the same run prints `size small|large <lines> <files>`, the
+  source lines this branch adds. Write `Size: <lines> added source lines`
+  under *Notes for the reviewer*. On `large`, add `- kept whole: <why>` - a
+  split declined or never asked, or slices that cannot stand alone. A
+  `size` line never stops the push or holds the ready state; `unchecked` or
+  no helper: write `Size: unchecked`, carry on.
   **Visual** - the same run compares the files a browser renders that this
   branch changes (markup, components, styles) with the body's *Visual
   changes* section. `visual missing <path> <count>`: such files changed and
@@ -347,7 +360,7 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   design question is left unanswered, nor a follow-up that meets the bar left
   unfiled, under *Notes for the reviewer* (a vetted
   plan, findings already resolved, a default taken, a note its author answered
-  in-session, the `Code gate:` line and a `Screenshots:` line are record, not
+  in-session, the `Code gate:`, `Size:` and `Screenshots:` lines are record, not
   reading); no drift class is
   flagged, nor left unticked against a `drift unticked` line; and no
   question awaits its owner's confirmation. Anything else
