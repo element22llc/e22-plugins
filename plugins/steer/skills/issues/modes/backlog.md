@@ -72,8 +72,8 @@ relationship-aware, hygiene-flagged view. **Never writes.** Reads through
 took. Five sections:
 
 - **Ranked** - the issues open to the invoking user (no assignee and no
-  `steer:claimed-by`, or assigned to them; resolve them as tracker-sync's `claim`
-  resolves its default subject), ordered by the **composite sort key** in `NEXT-ACTIONS.md`
+  `steer:claimed-by`, or assigned to them; find theirs with a read, `gh issue
+  list --assignee @me`, MCP: `get_me`'s login), ordered by the **composite sort key** in `NEXT-ACTIONS.md`
   (safety level -> native **Priority** field -> unblock-count -> milestone proximity
   -> lifecycle depth -> created-at/#N). Show each issue's Priority, lifecycle
   state and assignee. The board **does not** re-derive the cross-workflow "single most critical
@@ -82,7 +82,7 @@ took. Five sections:
   unavailable, Priority shows as unset and the remaining terms order the list.
 - **Taken** - every other open issue: assigned to someone else, or carrying a
   `steer:claimed-by` without the invoking user among its assignees. Show each
-  one's holder (assignee, else `unknown`), lifecycle state, and branch or PR.
+  one's holder (assignee, else `an unassigned claim`), lifecycle state, and branch or PR.
   Listed, never ranked: the board never presents someone else's work as free
   to pick up.
 - **Relationships** - dependency clusters from native blocked-by edges (and the
