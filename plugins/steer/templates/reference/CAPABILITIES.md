@@ -572,10 +572,11 @@ and **Repair**.
 ### release-promote - the release is planned and cut by a script
 - **Files:** `scripts/promote.sh`.
 - **Conditional:** as `release-merge-back`.
-- **Wired-when:** the script is present. Nothing calls it from CI: `/steer:work
-  promote` runs the plugin's copy, and this one where the plugin's scripts are
-  not installed, or by hand (`sh scripts/promote.sh plan`).
-- **Repair:** copy it from the scaffold; propose.
+- **Wired-when:** the script is present and byte-identical to the plugin's
+  `scripts/promote.sh`; a copy that drifted is `mis-wired`. Nothing calls it
+  from CI: `/steer:work promote` runs the plugin's copy, and this one where the
+  plugin's scripts are not installed, or by hand (`sh scripts/promote.sh plan`).
+- **Repair:** copy it from the scaffold, absent or drifted; propose.
 - **Verbatim:** yes - re-copy it. The skill reads the states it prints, so a
   locally edited copy answers a different question than the skill asks.
 - **Why it matters:** the checks before a release and the cut itself are
