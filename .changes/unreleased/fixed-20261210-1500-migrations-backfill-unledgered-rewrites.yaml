@@ -1,0 +1,16 @@
+kind: Fixed
+time: 2026-12-10T15:00:00.000000-05:00
+custom:
+  Slug: migrations-backfill-unledgered-rewrites
+body: |
+  - **Fixed: `/steer:setup sync` now carries scaffold rewrites that shipped
+    without a migration.** Additive reconciliation never replaces a line, so
+    these stayed at their old wording in every synced repo: Dependabot's
+    7-day `cooldown`, the `REVIEW.md` Must-fix bullets on high-risk scoping
+    and on `steer:allow-pin` reasons, the ADR wording in the
+    `policy/versions.yml` and `policy/branch-protection.yml` headers (both
+    the one-line and the pre-6.1.0 long form), and the pre-6.1.0
+    `worktree-env.sh` advice to pin an offset in `.mise.local.toml`, which
+    now contradicts the `steer-worktree-offset` pin. Four new migration
+    entries rewrite exactly those lines, each on a check that fires only
+    while the old text is present.
