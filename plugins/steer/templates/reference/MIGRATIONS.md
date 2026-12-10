@@ -108,6 +108,212 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
+### [Unreleased] - Dependabot holds version updates for a 7-day cooldown
+
+- **What & why:** the template has given every ecosystem block `cooldown:
+  default-days: 7` since 7.1.0, so a compromised publish is usually caught
+  before auto-merge lands it. No entry carried it: additive reconciliation
+  never edits inside an existing block, so a `dependabot.yml` materialized
+  earlier still auto-merges a release the day it is published.
+- **Precondition:** an uncommented block has no `cooldown:` and no opt-out
+  comment -
+
+  ```sh
+  test -f .github/dependabot.yml && awk '
+    function close_block() { if (eco != "" && !cool) stale = 1 }
+    /^[[:space:]]*- package-ecosystem:/ { close_block(); eco = $NF; cool = 0; next }
+    /^[[:space:]]*cooldown:/ || /^[[:space:]]*# no cooldown/ { cool = 1 }
+    END { close_block(); if (stale) print "pending" }
+  ' .github/dependabot.yml
+  ```
+
+  No output => already migrated, or no config => no-op.
+- **Action:** read-then-propose; show the diff and apply on a yes. In each
+  uncommented `package-ecosystem` block without `cooldown:`, insert the
+  template's two lines (`cooldown:` / `default-days: 7`) after
+  `open-pull-requests-limit`, else after the `schedule` block. A team that
+  wants a block undelayed writes `# no cooldown - <reason>` inside it instead;
+  the check then stays quiet. Leave every other key as the product has it.
+  **No history entry is earned.**
+
+### [Unreleased] - `REVIEW.md`: a vetted plan clears a high-risk change, and a pin's reason replaces its ADR
+
+- **What & why:** two Must-fix bullets changed with no entry. 7.30.0 accepts a
+  vetted plan under the PR's *Notes for the reviewer* as scoping for a
+  high-risk change; 7.36.0 drops the ADR beside a deliberately older pin, so
+  the `steer:allow-pin` reason is the whole record. Code Review and Copilot
+  code review act on these bullets, so the old wording keeps flagging a PR the
+  rules now accept.
+- **Precondition:** either check prints a line -
+
+  ```sh
+  test -f REVIEW.md &&
+    grep -qF 'and release logic - with no scoping in the linked issue' REVIEW.md && echo high-risk
+  test -f REVIEW.md &&
+    grep -qF 'kept with `steer:allow-pin` and no ADR' REVIEW.md && echo pin
+  ```
+
+  No output => already migrated, or the team rewrote the bullets => no-op.
+- **Action:** read-then-propose; show the diff and apply on a yes. Copy the
+  new text from `templates/scaffold/REVIEW.md`, never from memory, and leave
+  every other line as the team has it.
+  - `high-risk`: replace the bullet starting `- A change to a high-risk area`
+    with the template's bullet of the same start.
+  - `pin`: replace the bullet starting `- An older image or tool major kept
+    with` with the template's bullet of the same start.
+
+  **No history entry is earned.**
+
+### [Unreleased] - policy file headers: an older pin and a weaker policy take no ADR
+
+- **What & why:** 7.36.0 moved both records next to the value: a deliberately
+  older pin says why in its `# steer:allow-pin <reason>`, and a weaker policy
+  value carries a dated `# steer:allow-weaker` note. The headers of
+  `policy/versions.yml` and `policy/branch-protection.yml` still tell the
+  reader to write an ADR, in either the one-line form or the long form the
+  scaffold carried before 6.1.0. A dev who follows them writes the record the
+  rules retired.
+- **Precondition:** any check prints a line -
+
+  ```sh
+  test -f policy/versions.yml &&
+    grep -qF 'on its line, plus an ADR.' policy/versions.yml && echo versions-short
+  test -f policy/versions.yml &&
+    grep -qF '# and record an ADR (versioning policy).' policy/versions.yml && echo versions-long
+  test -f policy/branch-protection.yml &&
+    grep -qF '# should be backed by an ADR.' policy/branch-protection.yml && echo protection-long
+  ```
+
+  No output => already migrated, or the team rewrote the headers => no-op.
+- **Action:** read-then-propose; show the diff and apply on a yes. In-file
+  rewrites of exactly these lines; values, schema and every other comment are
+  left as the team has them.
+  - `versions-short`: replace the header line ending `on its line, plus an
+    ADR.` with the template's comment line on a deliberate old pin
+    (`templates/scaffold/policy/versions.yml`).
+  - `versions-long`: replace `and record an ADR (versioning policy).` with
+    `saying what the pin waits for.` on that line.
+  - `protection-long`: on the line ending `a weaker per-repo policy`, cut
+    from `Tighten, don't quietly loosen:` to the line end and delete the next
+    line, `# should be backed by an ADR.`. If no line holds
+    `steer:allow-weaker`, add the `steer:allow-weaker` header line of
+    `templates/scaffold/policy/branch-protection.yml` in their place.
+
+  **No history entry is earned.**
+
+### [Unreleased] - `worktree-env.sh` drops the pre-6.1.0 advice to pin an offset in `.mise.local.toml`
+
+- **What & why:** the long header the scaffold carried before 6.1.0 says to
+  pin `STEER_WORKTREE_OFFSET` in your shell or `.mise.local.toml`. Since
+  7.31.0 the pin lives in `steer-worktree-offset` under the worktree's own git
+  dir, because `.worktreeinclude` copies `.mise.local.toml` into every new
+  worktree, so a pin there makes the next worktree collide. A synced file now
+  carries both pieces of advice. The 7.31.0 entry adds the new comment but
+  never removed the old paragraph.
+- **Precondition:** prints a line -
+
+  ```sh
+  test -f scripts/worktree-env.sh &&
+    grep -qF 'to pin a distinct one' scripts/worktree-env.sh && echo stale
+  ```
+
+  No output => already migrated => no-op.
+- **Action:** read-then-propose; show the diff and apply on a yes. Delete the
+  header paragraph from the line starting `# Escape hatch:` through the bare
+  `#` line that ends it. Everything else stays, the `BASELINE` port block and
+  the comment above the offset `if` included; run the 7.31.0 `pin` action
+  first if that comment is missing. **No history entry is earned.**
+
+### [Unreleased] - spine templates: three lines skills act on, rewritten without an entry
+
+- **What & why:** three spine templates rewrote an existing line between
+  7.26.0 and 7.36.0, and additive reconciliation carries none of them:
+  - `spec/design/architecture-diagram.md` (7.33.0): on Tier 2 only the blocks
+    the LikeC4 model generates are hands-off. The old sentence calls every
+    block below it generated, so it forbids editing the hand-authored Data
+    flow, Deployment and Data model sections sync adds.
+  - `spec/app/README.md` (7.33.0): `## Operational runbook (dev-facing)`
+    became `## Operational runbooks (dev-facing)`, the index of every runbook.
+    The section reconcile matches by heading, so it adds the new section
+    beside the old one instead of replacing it.
+  - `spec/PRODUCTIONIZATION.md`: the brief routes an undecided architectural
+    choice to `/steer:spec questions` first, and an ADR only once it is
+    decided and hard to reverse (7.36.0); `/steer:work issues
+    publish-adoption` reads that routing, so the old line keeps opening
+    Proposed ADRs. Its freshness check runs `uvx pip index versions` (7.26.0);
+    uv has no `uv pip index` subcommand.
+- **Precondition:** any check prints a line -
+
+  ```sh
+  test -f spec/design/architecture-diagram.md &&
+    grep -qF 'When on Tier 2 the blocks below' spec/design/architecture-diagram.md && echo diagram
+  for f in spec/app/README.md openspec/steer/app/README.md; do
+    test -f "$f" && grep -qx '## Operational runbook (dev-facing)' "$f" && echo "runbooks $f"
+  done
+  test -f spec/PRODUCTIONIZATION.md &&
+    grep -qF -- '-> `/steer:spec adr` (Proposed) or' spec/PRODUCTIONIZATION.md && echo brief-adr
+  test -f spec/PRODUCTIONIZATION.md &&
+    grep -qF 'uv pip index versions' spec/PRODUCTIONIZATION.md && echo brief-uv
+  ```
+
+  No output => already migrated, or the team rewrote the lines => no-op. An
+  OpenSpec repo keeps the app guide at `openspec/steer/app/README.md`, so the
+  `runbooks` check reads both paths and names the file it found.
+- **Action:** read-then-propose; show the diff and apply on a yes. Copy new
+  text from the named template, never from memory; everything else in each
+  file is left as the team has it.
+  - `diagram`: replace the sentence starting `When on Tier 2 the blocks below`
+    with the template's sentence of the same start
+    (`templates/spec/design-architecture-diagram.md`).
+  - `runbooks`: in the file the check named, rename the heading to
+    `## Operational runbooks (dev-facing)`.
+    When the section still holds the old placeholder (`[Only once deployed:
+    how to check health`), replace it with the template's placeholder and
+    index table (`templates/spec/app-docs.md`); when it holds the team's own
+    runbook, keep it and add the index table above it, its first row linking
+    that runbook. If sync already added a second `## Operational runbooks
+    (dev-facing)` section, delete it only while it still holds the
+    template's placeholder and an empty table; a team that filled it in gets
+    its rows and prose merged into the renamed section instead.
+  - `brief-adr`: replace the two-line bullet starting `> - **Architectural
+    choices requiring decision**` up to `(never infer a decision from code).`
+    with the template's three lines (`templates/spec/productionization.md`).
+  - `brief-uv`: replace `uv pip index versions` with `uvx pip index versions`.
+
+  **No history entry is earned.**
+
+### [Unreleased] - `CLAUDE.md` and `README.md`: raw SQL and the inert-PR claim
+
+- **What & why:** two scaffold lines read every session or by every reviewer
+  were rewritten with no entry. The product `CLAUDE.md` names the baseline as
+  "Drizzle/parameterized SQL", which permits parameterized raw SQL that the
+  rules now forbid (7.26.0). The README's protection section says an open PR
+  is inert until you merge it; since 7.37.0 a Trivial PR `/steer:work` armed
+  for auto-merge merges on your approval, so a reviewer who trusts the old
+  line approves a merge without knowing it.
+- **Precondition:** either check prints a line -
+
+  ```sh
+  test -f CLAUDE.md &&
+    grep -qF 'The baseline (Drizzle/parameterized SQL,' CLAUDE.md && echo claude
+  test -f README.md &&
+    grep -qF '**your merge review is the one human gate** - an open PR is inert' README.md && echo readme
+  ```
+
+  No output => already migrated, or the team rewrote the lines => no-op.
+- **Action:** read-then-propose; show the diff and apply on a yes. Copy new
+  text from the named template, never from memory.
+  - `claude`: replace `The baseline (Drizzle/parameterized SQL,` with the
+    template's `The baseline (data access through the ORM only - never raw
+    SQL,` line, keeping the rest of the sentence
+    (`templates/scaffold/CLAUDE.template.md`).
+  - `readme`: replace the sentence from `and **your merge review is the one
+    human gate**` to `until you merge it.` with the template's sentence from
+    `and **your review is the one human gate**` to `once its checks pass.`
+    (`templates/scaffold/README.md`).
+
+  **No history entry is earned.**
+
 ### [Unreleased] - a `Breaking` changelog kind cuts the major version
 
 - **What & why:** no changelog kind mapped to a major bump, so a breaking
