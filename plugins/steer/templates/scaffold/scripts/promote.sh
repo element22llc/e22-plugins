@@ -51,7 +51,14 @@ next_step() { # <state> -> what a human does about it, in one line
 	no-version) printf 'add the missing changelog fragments through a PR, or cut with --no-version if nothing a user sees ships' ;;
 	bump-undetermined) printf 'choose the bump: --bump major, minor or patch' ;;
 	release-unopened) printf 'cut opens the Release PR from %s; nothing is cut again' "${branch}" ;;
-	version-already-cut | ready) printf 'cut --base %s' "${base}" ;;
+	version-already-cut | ready)
+		# Inside Actions this is promote.yml's own plan, which goes on to cut.
+		if [ "${workflow}" = yes ] && [ -z "${GITHUB_ACTIONS:-}" ]; then
+			printf 'dispatch --base %s' "${base}"
+		else
+			printf 'cut --base %s' "${base}"
+		fi
+		;;
 	nothing-to-promote) printf 'nothing: prod already has everything' ;;
 	esac
 }
@@ -171,6 +178,7 @@ ci_state() { # -> green | red | pending | unknown, for the `ci` check on ${base}
 plan() {
 	pr=''
 	branch=''
+	workflow=''
 	default="$(default_branch)"
 	emit default "${default}"
 	git fetch --quiet origin "+refs/heads/${default}:refs/remotes/origin/${default}" 2>/dev/null ||
@@ -183,11 +191,9 @@ plan() {
 			unreadable "--base ${base} is not on ${default}"
 	fi
 	emit base "${base}"
-	if git cat-file -e "${base}:.github/workflows/promote.yml" 2>/dev/null; then
-		emit workflow yes
-	else
-		emit workflow no
-	fi
+	workflow=no
+	! git cat-file -e "${base}:.github/workflows/promote.yml" 2>/dev/null || workflow=yes
+	emit workflow "${workflow}"
 
 	gate="$(policy production_gate)"
 	if [ -z "${gate}" ]; then

@@ -10,6 +10,8 @@ body: |
     out of the approvers. `promote.sh plan` now reports `workflow=yes|no`,
     and a new `promote.sh dispatch` starts the workflow pinned to the
     commit the session showed, waits for it, and reports the Release PR the
-    App opened. `promote.yml` takes that commit as a new `base` input. A
-    repo with no workflow, or no App credentials yet, still cuts in the
-    session, and the handoff says the requester cannot approve.
+    App opened; `plan`'s `next=` names it. `promote.yml` takes that commit
+    as a new `base` input. A repo with no workflow still cuts in the
+    session, and the handoff says the requester cannot approve; a workflow
+    whose App is not set up stops, and cuts in the session only on an
+    explicit yes.

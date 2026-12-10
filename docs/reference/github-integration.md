@@ -248,8 +248,9 @@ to release; empty releases its tip).
   may be one of its two approvers, where whoever pushes and opens the PR
   cannot. That is why, once it is installed, `/steer:work promote` dispatches
   it (`promote.sh dispatch`, pinned to the commit the session showed) instead
-  of cutting in the session, and reports the PR the App opened; it cuts in the
-  session only when the workflow is absent or the App is not set up yet. The
+  of cutting in the session, and reports the PR the App opened. With the
+  workflow absent it cuts in the session; with the App not set up yet it
+  stops, and cuts in the session only on the requester's explicit yes. The
   PO-team plus dev-team requirement is unchanged, and the run comments who
   started it.
 - **Anyone with write access can run it**, as anyone with write access can run
