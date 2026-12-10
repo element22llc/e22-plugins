@@ -1,0 +1,15 @@
+kind: Fixed
+time: 2026-12-10T12:00:00.000000-05:00
+custom:
+  Slug: promotion-gate-unfiltered-trigger
+body: |
+  - **Fixed: `promotion-gate` is no longer reported mis-wired when `ci.yml`'s
+    `pull_request` trigger has no branch filter.** Such a trigger runs on
+    every base branch, `release/**` included, yet the capability scan looked
+    for the literal `release/**` anywhere in the file, so `/steer:setup sync`
+    proposed adding a `branches:` filter that would stop CI on PRs into
+    feature and batch branches. The scan now reads the trigger's own
+    `branches:` key: no filter, or one naming `release/**`, is wired; a filter
+    without it, `release/**` only on `push`, in `branches-ignore` or in a
+    comment, or no `pull_request` trigger at all, is not. The repair adds
+    `release/**` only to a filter that already exists.
