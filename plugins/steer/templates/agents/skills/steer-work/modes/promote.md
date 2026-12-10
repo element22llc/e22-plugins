@@ -24,172 +24,100 @@ While the Release PR is open, the held environment (`policy/delivery.yml`
 `release_hold`, default `non-prod`) runs the release branch instead of `main`,
 and QA fixes land on the release branch.
 
-## Step 1 - read the declared gate
+**A script does the checking and the cutting; you do the judging.** Every
+precondition, the version and the cut are `promote.sh`'s. Never redo one of
+its checks by hand and never run the cut's commands yourself: act on the
+`state=` it prints.
+
+## Step 1 - plan
 
 ```sh
-sed -n 's/^production_gate:[[:space:]]*//p' policy/delivery.yml
+sh "${STEER_PLUGIN_ROOT}/scripts/promote.sh" plan
 ```
 
-Absent file or value -> `prod-branch-pr` (the org default), and say you assumed
-it. Then:
+On a host with no plugin scripts, run the repo's own byte-identical copy with
+the same arguments, here and below: `sh scripts/promote.sh plan`. Neither
+exists -> stop: `/steer-setup sync` installs it.
 
-| `production_gate` | What `promote` does |
+It fetches, changes nothing else, and prints `key=value` lines. `base` is the
+default-branch commit everything below is pinned to. Relay each `warning=`
+line. `gate_assumed=yes` -> say `policy/delivery.yml` declares no
+`production_gate` and `prod-branch-pr` was assumed. Then act on `state`:
+
+| `state` | What to do |
 |---|---|
-| `prod-branch-pr` | The whole procedure below. |
-| `github-environment` | **Stop.** The gate is a deployment-environment reviewer, not a PR - there is nothing here to open. Say which environment protects prod if the repo declares one, and that approving a deployment is the human's own action. |
-| `manual` | **Stop.** Say what is unreleased (Step 3) so the human knows what they are about to ship, and name the deploy command only if the repo documents one. |
-| `none` | **Stop.** This repo declares no production to promote to. If that is wrong, the fix is one line in `policy/delivery.yml`, not a flag here. |
+| `unreadable` | A read the release depends on failed (`detail`). **Stop** and report it; never treat it as "nothing open". |
+| `gate-not-pr` | **Stop.** `gate=github-environment`: the gate is a deployment-environment reviewer, not a PR - say which environment protects prod if the repo declares one, and that approving a deployment is the human's own action. `gate=manual`: read out the pending fragments so the human knows what they are about to ship, and name the deploy command only if the repo documents one. `gate=none`: this repo declares no production; if that is wrong the fix is one line in `policy/delivery.yml`, not a flag here. |
+| `no-prod-branch` | **Stop.** The branch-based gate was declared but never adopted: a dev creates it (`git branch prod main && git push -u origin prod`) and runs `/steer-setup protect`. Do not create it yourself - an unprotected `prod` is a gate that looks real and is not. |
+| `prod-unprotected` | Say the Release PR would merge without an approval and recommend `/steer-setup protect`. Continue only if a dev says so - a PO running `promote` asks one; record who did - by running `plan` again with `--allow-unprotected`, and the cut with it too. |
+| `release-in-qa` | That release (`pr`, `branch`) is in QA: no new cut. Refresh its body - write `promote.sh body origin/<branch>` to a file, then `gh pr edit <pr> --body-file <file>` - report it and **stop**. `contains_prod=no` -> a hotfix reached prod since: name the open `merge-back/*` PR into the release branch for a dev to merge. `main` still lists the fragments this release consumed until its merge-back lands. |
+| `several-releases-open` | **Stop** and list them (`detail`): one release at a time, and which one stays is a human's call. |
+| `default-pr-open` | A PR from the default branch into `prod` is open (`pr`). **Stop** and ask to close it before a snapshot replaces it; close it (`gh pr close`) only on a yes. |
+| `not-merged-back` | Prod holds commits `main` lacks (`detail`): a release cut now would ship without a hotfix or a QA fix. **Stop.** `pr` -> name that merge-back PR for a dev to merge with **Create a merge commit**. No `pr` -> push one at prod's tip (`git push origin origin/prod:refs/heads/merge-back/<short-sha>-to-main`) and open its PR into the default branch. |
+| `abandoned-release` | A `release/*` branch that never reached `prod` is on origin with no PR (`branch`, or several in `detail`) and the default branch has moved past it. **Stop** and report it: it may hold QA fixes that exist nowhere else, so what becomes of it is a dev's call - **never force-push or delete it**, never cut beside it. One that was squashed into `prod` is listed too - say so, a dev deletes it. |
+| `old-cut-pr-open` | A `chore/release-*` changelog-cut PR from the old two-PR flow is open (`pr`). **Stop** and ask a dev: merge it, and the next plan reports `version-already-cut`; or close it, and the next plan cuts on the release branch. Never both. |
+| `default-red` | `ci` failed on `base`. A red default branch is not promotable: report it and **stop**. |
+| `nothing-to-promote` | Prod already has everything. Say so. |
+| `bump-undetermined` | `changie` could not pick a bump (`detail`) - the repo's `.changie.yaml` kinds carry no `auto:` level. Read the pending fragments, choose `major`, `minor` or `patch`, say why, and run `plan` again with `--bump <level>`. |
+| `release-unopened` | A release branch is pushed with no PR (`branch`): an earlier cut stopped after its push. Step 3 opens the PR from it; nothing is cut again. |
+| `version-already-cut` | `version` was cut on the default branch the old way or by hand (`cut_commit`). Step 2, then Step 3 snapshots that commit without cutting again - say which commit. |
+| `no-version` | Commits to ship and no pending fragment. Say so plainly rather than inventing an entry: either the merged work changes nothing a user sees (Step 3 with `--no-version`, a `release/<short-sha>` branch, no tag) or fragments were missed (the fix is to add them through a PR, not here). |
+| `ready` | Step 2. |
 
-## Step 2 - preconditions
+## Step 2 - show what would ship
 
-- **The `prod` branch exists.** `gh api repos/{owner}/{repo}/branches/prod` -
-  `404` means the branch-based gate was declared but never adopted. Stop and say
-  so: create it (`git branch prod main && git push -u origin prod`) and run
-  `/steer-setup protect`, which is what makes the merge an approval rather than a
-  formality. Do not create it yourself - an unprotected `prod` is a gate that
-  looks real and is not.
-- **`prod` is protected.** If `/steer-setup protect verify` shows no
-  required review on `prod`, say the Release PR would merge without an
-  approval, and recommend `/steer-setup protect` before continuing. Offer to
-  continue anyway only if a dev says so - it is the production gate, so a PO
-  running `promote` asks one; record who did.
-- **One release at a time.** `gh pr list --base prod --state open --json
-  number,headRefName,url`:
-  - a `release/*` head -> that release is **in QA**. Refresh its body (Step 4's
-    body, its commit list from the release branch) and run the drop check
-    below against it, report it, and **stop** - no new cut, no second
-    snapshot. `main` still lists the fragments this release consumed until its
-    merge-back lands; only the ones merged since the snapshot are the next
-    release's.
-  - a `main` head -> **stop** and ask to close it
-    before a snapshot replaces it; close it (`gh pr close`) only on a yes.
-- **Prod is merged back.** Every merge into `prod` is merged back into `main`
-  (and into a release in QA) by a merge-back PR; a release cut before that lands
-  would ship without a hotfix or a QA fix, and would cut the last release's
-  entries a second time:
+For `ready`, `version-already-cut` and `no-version`, show together, read-only
+and at `base` - what ships is what was shown:
 
-  ```sh
-  git fetch origin main prod
-  git merge-base --is-ancestor origin/prod origin/main || git log --oneline origin/main..origin/prod
-  ```
+- **The entries:** the prose of the pending fragments (`git show
+  <base>:.changes/unreleased/<file>`), not their filenames - that is what a
+  reader will get.
+- **The diff:** `git log --oneline origin/prod..<base>` and `git diff --stat
+  origin/prod..<base>`.
+- **The version:** `version`, its `bump` and the `bump_reason` the plan gave.
 
-  For a release already in QA, check its branch instead of `origin/main`.
-  Any output -> stop: name the open `merge-back/*` PR for a dev to merge with
-  **Create a merge commit**. None open -> push one at prod's tip
-  (`git push origin origin/prod:refs/heads/merge-back/<short-sha>-to-main`)
-  and open its PR into `main`. The required `ci` check runs the same test
-  (`ci:promotion`) on the Release PR.
-- **No release was left behind.** With no Release PR open, a `release/*`
-  branch on origin that `origin/prod` does not contain is an abandoned release
-  (its PR was closed unmerged), and its cut never reached the default branch.
-  One that was squashed into `prod` is listed too - say so, a dev deletes it:
+**The bump is the plan's.** The highest pending kind sets it (`Breaking`
+major, `Added`/`Changed` minor, the rest patch); a `!` or `BREAKING CHANGE:`
+commit since prod raises it to major; below `1.0.0` a breaking change stays a
+minor. Override it with `--bump <level>` only for a reason you state: a
+fragment whose prose describes a break its kind missed (`major`, or `minor`
+below `1.0.0`), or a dev who asks for `1.0.0` (`major`). Settle it now - a release cut at the wrong version leaves a
+`release/vX.Y.Z` branch the next run reports as abandoned.
 
-  ```sh
-  git fetch --prune origin 'refs/heads/release/*:refs/remotes/origin/release/*'
-  git branch -r --no-merged origin/prod --list 'origin/release/*'
-  ```
-
-  One that contains `origin/main` (`git merge-base --is-ancestor origin/main
-  <branch>`) is still the release: open the Release PR from it (Step 4's body)
-  and stop. Otherwise **stop** and report it: the default branch has moved on,
-  and the branch may hold QA fixes that exist nowhere else, so what becomes of
-  it is a dev's call - **never force-push or delete it**, and never cut a
-  second release beside it.
-- **No cut PR from the old flow is open.** `gh pr list --base <default> --state
-  open --json number,headRefName` showing a `chore/release-*` head is a
-  changelog cut opened before releases were one PR. Stop and ask a dev: merge
-  it, and Step 3 snapshots its version; or close it, and Step 4 cuts on the
-  release branch. Never both - the two cuts would collide at the merge-back.
-- **The default branch is green.** `gh pr checks` on the last merged PR, or
-  `gh run list --branch main --limit 1`. A red default branch is not promotable;
-  report it and stop.
-
-## Step 3 - pick the version, and show what would ship
-
-Pin the commit first; every view below and the cut in Step 4 use it, so what
-ships is what was shown:
+## Step 3 - cut the release branch and open the Release PR
 
 ```sh
-base="$(git rev-parse origin/main)"   # fetched in Step 2
+sh "${STEER_PLUGIN_ROOT}/scripts/promote.sh" cut --base <base>
 ```
 
-**A version already cut on the default branch wins.** A `.changes/v*.md` on
-`${base}` that `origin/prod` lacks (the newest, sorted the way `release.yml`
-sorts, `sort -V`) is a cut made the old way, through its own PR, or by hand.
-That version is the release: go to Step 4 and snapshot it without cutting again.
+Pass the plan's `base`, plus `--bump <level>`, `--no-version` or
+`--allow-unprotected` where Step 1 or 2 called for one. It re-runs the plan at
+that commit and stops on any state Step 1 stops on. Otherwise it cuts
+(`changie batch`, `changie merge`) in a temporary worktree, so your checkout
+and branch never move; pushes the cut as the first commit of `release/vX.Y.Z`
+by refspec, so a refused push leaves nothing behind; and opens the Release PR
+into `prod` with a body it writes - the entries, why this version, the
+commits, the QA rules, and that merging deploys production. Do not rewrite
+that body.
 
-Otherwise show two read-only views together:
-
-- **The entries:** the pending fragments under `.changes/unreleased/` at
-  `${base}` (their prose, not their filenames - that is what a reader will get).
-- **The diff:** `git log --oneline origin/prod.."${base}"` and
-  `git diff --stat origin/prod.."${base}"`.
-
-If there are **no pending fragments but a non-empty diff**, say so plainly rather
-than cutting an empty release: either the merged work shipped nothing
-user-visible (promote without a cut - Step 4 with no version) or fragments were
-missed (the fix is to add them, not to invent them here). If both are empty,
-there is nothing to promote.
-
-## Step 4 - cut the release branch and open the Release PR
-
-**The cut is the release branch's first commit.** From a clean working tree (a
-dirty one -> a temporary `git worktree add --detach`), every profile cuts
-semver:
-
-```sh
-git switch --detach "${base}"
-changie batch auto && changie merge
-version="$(changie latest | sed 's/^v//')"
-git add -A && git commit -m "chore(release): v${version}"
-git push origin "HEAD:refs/heads/release/v${version}"
-gh pr create --base prod --head "release/v${version}" \
-  --title "Release v${version}" --body-file <body>
-```
-
-`auto` takes the largest bump the pending kinds declare (`Breaking` major,
-`Added`/`Changed` minor, `Fixed`/`Security`/`Docs` patch). While the last
-version is below `1.0.0`, a pending `Breaking` fragment is cut as
-`changie batch minor` instead - say so; `1.0.0` is cut only when a dev asks
-for it. A `.changie.yaml` with no major kind predates `Breaking`: when a
-fragment there describes a breaking change, say so and cut
-`changie batch major`.
-
-The cut is committed on a detached `HEAD` and pushed by refspec, never through
-a local `release/*` branch: a run that stopped at a refused push leaves nothing
-behind for the next one to push by mistake.
+| It ends with | Then |
+|---|---|
+| `state=opened` | Report `pr_url` and hand off (Step 4). |
+| `state=push-refused-ci` | The repo's `steer: release branches` ruleset predates this flow and asks for a green `ci` on a commit no run has seen. **Stop**: a dev re-runs `/steer-setup protect`. Never force, never edit a ruleset here. |
+| `state=push-refused` | Report `detail` and **stop**. |
+| `state=release-unopened`, exit 2 | The branch is pushed and the PR did not open (`detail`). Run the same `cut` again: it opens the PR from that branch. |
 
 **Nothing lands on the default branch here.** Until the merge-back, `main`
 keeps the consumed fragments and the previous `CHANGELOG.md`; the merge-back
 removes the first and brings the second. Fragments merged to `main` after
-`${base}` are untouched by it and wait for the next release.
-
-**The push is refused** with `Required status check "ci" is expected` -> the
-repo's `steer: release branches` ruleset predates this flow and asks for a green
-`ci` on a commit no run has seen yet. **Stop**: a dev re-runs `/steer-setup
-protect`, which makes that ruleset check `ci` on pushes to the branch, not on
-its creation. Never force, never edit a ruleset here, and never push the
-snapshot without its cut. The next run starts again from Step 1 and cuts from
-the default branch as it stands then. Any other refusal (a `release/v<version>`
-that already exists on origin, for one) -> report its text and stop.
-
-**Step 3 found a version already cut** -> no cut here: snapshot the commit that
-added it (`git log -1 --diff-filter=A --format=%H "${base}" --
-.changes/v<version>.md`) with `git push origin <commit>:refs/heads/release/v<version>`,
-and say which commit you chose. **Promotion with no version** (Step 3 found
-nothing to cut) pushes `${base}` as `release/<short-sha>`, titled
-`Promote <short-sha> (no version)`; `release.yml` then publishes nothing.
-
-The body is the changelog section this release ships - the text a reviewer
-needs to decide - followed by `git log --oneline origin/prod..origin/release/v<version>`,
-then a short **QA** paragraph: the held environment now runs this branch, the
-PO tests it there, QA fixes come as PRs into it, and who must approve (Step 5). Then say, in one line,
-that merging it deploys production and is the human's call.
+`base` are untouched by it and wait for the next release. The cut commit runs
+no commit hook - it is generated in a checkout the toolchain does not trust -
+and `ci` on the Release PR is what checks it.
 
 Do not watch CI to green here and call the work done: on a Release PR the
 meaningful signal is the approval, not the run.
 
-## Step 5 - while the release is open (QA)
+## Step 4 - while the release is open (QA)
 
 Say this once, in the handoff, so the team knows the rules of the window:
 
@@ -212,7 +140,7 @@ Say this once, in the handoff, so the team knows the rules of the window:
 - **Who approves the Release PR**: a member of the PO team **and** a member of
   the dev team (the `prod` ruleset, `/steer-setup protect`); never its author.
 
-## Step 6 - after the merge
+## Step 5 - after the merge
 
 Merging deploys production and `release.yml` tags `vX.Y.Z`. Then
 `.github/workflows/merge-back.yml` pushes `merge-back/<pr>-to-main` at prod's
@@ -221,27 +149,29 @@ tip and comments a link on the merged PR; a dev opens that PR and merges it with
 of `main`, and the next Release PR fails `ci:promotion`. That PR is also what
 brings the cut to `main` - `CHANGELOG.md`, `.changes/vX.Y.Z.md`, the consumed
 fragments gone - so until it merges, `promote` refuses the next release
-(Step 2). A conflict is resolved on the merge-back branch by merging `main`
-into it, never on `prod`. No `merge-back.yml` installed -> push the branch by
-hand (Step 2). GitHub deletes
+(`not-merged-back`). A conflict is resolved on the merge-back branch by merging
+`main` into it, never on `prod`. No `merge-back.yml` installed -> push the
+branch by hand (Step 1, `not-merged-back`). GitHub deletes
 the merged release branch (`delete_branch_on_merge`, applied by `/steer-setup
 protect`); with that setting off, name the merged `release/*` branches for a
 human to delete - `promote` never deletes a branch.
 
 ## Recommend the next action
 
-Per `NEXT-ACTIONS.md`, derived from where the run stopped:
+Per `NEXT-ACTIONS.md`, derived from the state the run stopped on:
 
-| Observed state | Category | Action |
+| State | Category | Action |
 |---|---|---|
-| `production_gate` is not `prod-branch-pr` | Human decision required | The declared gate is the human's own step (no command) |
-| No `prod` branch, or it is unprotected | Blocking now | `/steer-setup protect` |
-| A `main -> prod` PR is open | Human decision required | Close it so a snapshot can replace it (no command) |
-| Prod is not merged back into `main` | Human decision required | A dev merges the open merge-back PR with **Create a merge commit** (no command) |
-| Default branch red | Blocking now | Fix the build before promoting |
-| The release-branch push was refused for `ci` | Blocking now | `/steer-setup protect` (a dev), then `/steer-work promote` again |
-| An abandoned `release/*` branch the default branch has moved past | Human decision required | A dev decides what becomes of that branch and its QA fixes (no command) |
-| A `chore/release-*` cut PR from the old flow is open | Human decision required | A dev merges it or closes it (no command), then `/steer-work promote` again |
-| Release PR open, in QA | Human decision required | The PO tests on the held environment and signs off; a PO and a dev approve and merge - **that merge deploys production** (no command) |
+| `unreadable` | Blocking now | Fix what `detail` names (`gh auth status`, the network, `mise install`), then `/steer-work promote` again |
+| `gate-not-pr` | Human decision required | The declared gate is the human's own step (no command) |
+| `no-prod-branch`, `prod-unprotected` | Blocking now | `/steer-setup protect` |
+| `default-pr-open`, `several-releases-open` | Human decision required | Close what is in the way so one snapshot can be the release (no command) |
+| `not-merged-back` | Human decision required | A dev merges the open merge-back PR with **Create a merge commit** (no command) |
+| `default-red` | Blocking now | Fix the build before promoting |
+| `push-refused-ci` | Blocking now | `/steer-setup protect` (a dev), then `/steer-work promote` again |
+| `abandoned-release` | Human decision required | A dev decides what becomes of that branch and its QA fixes (no command) |
+| `old-cut-pr-open` | Human decision required | A dev merges it or closes it (no command), then `/steer-work promote` again |
+| `bump-undetermined` | Human decision required | Choose the bump, then `/steer-work promote` again |
+| `opened`, `release-in-qa` | Human decision required | The PO tests on the held environment and signs off; a PO and a dev approve and merge - **that merge deploys production** (no command) |
 | Release merged, merge-back pending | Human decision required | A dev opens the merge-back PR from the bot's link and merges it with **Create a merge commit** (no command) |
-| Nothing unreleased | Complete | `No action is currently required.` |
+| `nothing-to-promote` | Complete | `No action is currently required.` |

@@ -1,0 +1,26 @@
+kind: Changed
+time: 2026-12-10T10:29:00.000000-05:00
+custom:
+  Slug: promote-script-plans-and-cuts
+body: |
+  - **Changed: `/steer:work promote` plans and cuts the release with a script.**
+    The preconditions, the version and the cut were prose the session
+    re-interpreted on every run. They are now the scaffold's
+    `scripts/promote.sh`: `plan` fetches and prints one `state=` (ready, a
+    release in QA, prod not merged back, an abandoned release, ...) with the
+    pinned base commit, the version and why that bump; `cut --base <sha>`
+    re-runs the plan there, cuts the changelog in a temporary worktree so the
+    caller's checkout never moves, pushes `release/vX.Y.Z` and opens the
+    Release PR with a body it writes. The session shows what would ship and
+    handles what the script stops on; it still never merges or deploys. The
+    bump is `changie batch auto`, raised to major by a `!` or `BREAKING
+    CHANGE:` commit since `prod`, and held at minor below `1.0.0` unless
+    `--bump major` is passed. A failed read (the PR list, a fetch) now stops
+    the release as `unreadable` instead of reading as "nothing open"; prod
+    protection and the default branch's `ci` result degrade to a warning when
+    unreadable. A cut whose push succeeded and whose PR did not open is
+    resumed by the next run, not cut again. The cut commit no longer runs the
+    repo's commit hooks: it is generated in a throwaway worktree, and `ci` on
+    the Release PR checks it. `/steer:setup sync` installs the script
+    (`release-promote` capability) where `production_gate` is
+    `prod-branch-pr`; until then the skill runs the plugin's copy.

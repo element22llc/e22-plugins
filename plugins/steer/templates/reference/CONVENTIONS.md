@@ -505,7 +505,8 @@ Refs: #123
 - **Breaking changes** - mark with a `!` before the colon (`feat!:`, `refactor!:`)
   **and/or** a `BREAKING CHANGE:` footer describing the break and the migration.
   Either signals a major-level change, and its changelog fragment is kind
-  `Breaking` (see Changelog) - the fragment, not the commit, sets the version.
+  `Breaking` (see Changelog). The fragment sets the version; at a promotion,
+  a breaking commit whose fragment is not `Breaking` still raises it to major.
 - **Body & footers** - optional. Use the body for the *why* when it isn't obvious
   from the summary. Reference issues in a footer (`Refs: #123`, `Closes #123`);
   `Closes #N` on the merged commit auto-closes the issue (see Issue-first).
@@ -565,7 +566,8 @@ is metadata driving the version bump and grouping, and is not rendered.
   `Changed` minor, `Fixed` / `Security` / `Docs` patch. Below `1.0.0` a
   breaking change is cut as a minor (`changie batch minor`), and `1.0.0` itself
   is a deliberate `changie batch major`. For an `app` / `service` the release moment is the **`prod`
-  promotion** (see Deployment & environments): the cut is a commit on the
+  promotion** (see Deployment & environments): `scripts/promote.sh` picks the
+  bump by those rules and makes the cut as a commit on the
   `release/vX.Y.Z` branch, and a production hotfix cuts `changie batch patch` in
   its own PR. Either way the cut reaches `main` through the merge-back, so
   between a release's cut and its merge-back `main` still lists the fragments

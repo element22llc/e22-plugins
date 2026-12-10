@@ -1,0 +1,272 @@
+#!/usr/bin/env sh
+# shellcheck disable=SC2015,SC2034,SC2153,SC2154 # lib.sh idioms, and names it assigns
+. "$(dirname -- "$0")/../lib.sh"
+
+# promote.sh, the deterministic half of /steer:work promote: each state `plan` reports and what
+# `cut` pushes, over two release cycles against a real origin and the real changie, gh stubbed.
+S="${PLUGIN}/templates/scaffold"
+R="${WORK}/repo"
+O="${WORK}/origin.git"
+GH="${WORK}/gh"
+mkdir -p "${R}/src" "${R}/policy" "${R}/.changes/unreleased" "${WORK}/bin" "${GH}"
+
+printf '[user]\n\tname = t\n\temail = t@example.com\n[commit]\n\tgpgsign = false\n' >"${WORK}/gitconfig"
+export GIT_CONFIG_GLOBAL="${WORK}/gitconfig" GIT_CONFIG_NOSYSTEM=1 GH_DIR="${GH}"
+
+cat >"${WORK}/bin/gh" <<'EOF'
+#!/bin/sh
+get() { cat "${GH_DIR}/$1" 2>/dev/null || printf '%s' "$2"; }
+case "$1" in
+pr)
+	case "$2" in
+	list)
+		[ ! -e "${GH_DIR}/fail-list" ] || exit 1
+		case " $* " in
+		*" --base prod "*) get prod-prs '' ;;
+		*) get main-prs '' ;;
+		esac
+		;;
+	create)
+		printf '%s\n' "$*" >>"${GH_DIR}/created"
+		while [ $# -gt 0 ]; do
+			[ "$1" != --body-file ] || cp "$2" "${GH_DIR}/body"
+			shift
+		done
+		[ ! -e "${GH_DIR}/fail-create" ] || exit 1
+		printf 'https://example.test/pull/1\n'
+		;;
+	esac
+	;;
+api)
+	case "$2" in
+	*/rules/branches/prod)
+		[ ! -e "${GH_DIR}/fail-rules" ] || exit 1
+		get rules 2
+		;;
+	*/protection)
+		printf 'Branch not protected\n' >&2
+		exit 1
+		;;
+	*/check-runs) get ci success ;;
+	esac
+	;;
+esac
+EOF
+chmod +x "${WORK}/bin/gh"
+
+g() { git -C "${R}" "$@"; }
+gh_set() { printf '%s' "$2" >"${GH}/$1"; }
+land() { # <subject> [<body>]
+	g add -A
+	g commit -qm "$1" ${2:+-m "$2"}
+	g push -q origin main
+}
+N=1
+frag() { # <Kind> <slug>
+	printf 'kind: %s\ntime: 2026-01-0%sT10:00:00.000000-05:00\ncustom:\n  Slug: %s\nbody: |\n  - **%s: %s.** Wrapped\n    onto a second line.\n' \
+		"$1" "${N}" "$2" "$1" "$2" >"${R}/.changes/unreleased/$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')-2026010${N}-1000-$2.yaml"
+	N=$((N + 1))
+}
+p() { (cd "${R}" && PATH="${WORK}/bin:${PATH}" STEER_DEFAULT_BRANCH="${DEF:-main}" sh "${PLUGIN}/scripts/promote.sh" "$@" 2>/dev/null); }
+plan() { OUT="$(p plan "$@")"; }
+cut() {
+	OUT="$(p cut "$@")"
+	rc=$?
+}
+f() { printf '%s\n' "${OUT}" | sed -n "s/^$1=//p" | head -n 1; }
+tip() { g rev-parse origin/main; }
+
+command -v changie >/dev/null 2>&1 && ok || bad "changie is on PATH (run through mise)"
+
+git init -q --bare "${O}"
+git init -q -b main "${R}"
+g remote add origin "${O}"
+cp "${S}/changie.yaml" "${R}/.changie.yaml"
+cp "${S}/changes/header.tpl.md" "${R}/.changes/header.tpl.md"
+: >"${R}/.changes/unreleased/.gitkeep"
+printf 'production_gate: prod-branch-pr # the reviewed PR into prod\nrelease_hold: non-prod\n' >"${R}/policy/delivery.yml"
+printf 'base\n' >"${R}/src/app.ts"
+land base
+
+plan
+assert_eq "plan: no prod branch" "$(f state)" "no-prod-branch"
+g push -q origin main:prod
+plan
+assert_eq "plan: prod equal to main is nothing to promote" "$(f state)" "nothing-to-promote"
+
+printf 'feat1\n' >>"${R}/src/app.ts"
+land "chore: tidy"
+plan
+assert_eq "plan: a diff with no fragment is a promotion with no version" "$(f state)" "no-version"
+assert_eq "plan: it names the short-sha branch" "$(f branch)" "release/$(g rev-parse --short=7 HEAD)"
+
+frag Fixed login-null-pointer
+land "fix: handle a null pointer on login"
+plan
+assert_eq "plan: a Fixed fragment is ready" "$(f state)" "ready"
+assert_eq "plan: Fixed cuts a patch" "$(f version) $(f bump)" "0.0.1 patch"
+assert_eq "plan: the base is the fetched default tip" "$(f base)" "$(tip)"
+
+# A read that gates the cut fails closed; protection and ci only degrade to a warning.
+: >"${GH}/fail-list"
+OUT="$(p plan)"
+assert_eq "plan: a failed PR list exits 2" "$?" "2"
+assert_eq "plan: a failed PR list is unreadable, never 'none open'" "$(f state)" "unreadable"
+rm -f "${GH}/fail-list"
+gh_set rules 0
+plan
+assert_eq "plan: prod with no required review stops" "$(f state)" "prod-unprotected"
+plan --allow-unprotected
+assert_eq "plan: --allow-unprotected plans past it" "$(f state) $(f prod_review)" "ready none"
+rm -f "${GH}/rules"
+: >"${GH}/fail-rules"
+plan
+assert_eq "plan: unreadable protection still plans" "$(f state) $(f prod_review)" "ready unknown"
+assert_has "plan: and warns" "$(f warning)" "protect verify"
+rm -f "${GH}/fail-rules"
+gh_set ci failure
+plan
+assert_eq "plan: a red default branch stops" "$(f state)" "default-red"
+gh_set ci in_progress
+plan
+assert_eq "plan: a running ci only warns" "$(f state)" "ready"
+rm -f "${GH}/ci"
+
+gh_set prod-prs "7 main"
+plan
+assert_eq "plan: a main -> prod PR stops" "$(f state) $(f pr)" "default-pr-open 7"
+gh_set prod-prs "8 release/v0.0.1
+9 release/v0.0.2"
+plan
+assert_eq "plan: two open releases stop" "$(f state)" "several-releases-open"
+gh_set prod-prs "8 hotfix/3-crash"
+plan
+assert_eq "plan: an open hotfix PR is not a release" "$(f state)" "ready"
+rm -f "${GH}/prod-prs"
+gh_set main-prs "4 chore/release-0.0.1"
+plan
+assert_eq "plan: an old-flow cut PR stops" "$(f state) $(f pr)" "old-cut-pr-open 4"
+rm -f "${GH}/main-prs"
+
+g push -q origin main:manual-gate
+g switch -q -c manual-gate
+printf 'production_gate: manual\n' >"${R}/policy/delivery.yml"
+g commit -qam "chore: manual gate"
+g push -q origin manual-gate
+g switch -q main
+DEF=manual-gate
+plan
+DEF=main
+assert_eq "plan: another production gate is not promote's" "$(f state) $(f gate)" "gate-not-pr manual"
+
+# Below 1.0.0 a breaking change is a minor; 1.0.0 is asked for.
+printf 'feat2\n' >>"${R}/src/app.ts"
+frag Added dark-mode-toggle
+land "feat!: drop the legacy flag"
+plan
+assert_eq "plan: a breaking commit below 1.0.0 is capped at minor" "$(f version) $(f bump)" "0.1.0 minor"
+assert_has "plan: the reason names the cap" "$(f bump_reason)" "below 1.0.0"
+plan --bump major
+assert_eq "plan: --bump major asks for 1.0.0" "$(f version) $(f bump_reason)" "1.0.0 chosen at the cut"
+
+# cut: the refused push leaves nothing behind.
+BASE="$(tip)"
+printf '#!/bin/sh\nwhile read -r _ _ ref; do case "${ref}" in refs/heads/release/*) echo "Required status check \\"ci\\" is expected." >&2; exit 1 ;; esac; done\n' >"${O}/hooks/pre-receive"
+chmod +x "${O}/hooks/pre-receive"
+cut --base "${BASE}" --bump major
+assert_eq "cut: a push refused for ci exits 1" "${rc} $(f state)" "1 push-refused-ci"
+assert_eq "cut: and pushes no branch" "$(git -C "${O}" for-each-ref refs/heads/release | wc -l | tr -d ' ')" "0"
+rm -f "${O}/hooks/pre-receive"
+
+gh_set rules 0
+cut --base "${BASE}" --bump major
+assert_eq "cut: an unprotected prod stops the cut" "${rc} $(f state)" "1 prod-unprotected"
+rm -f "${GH}/rules"
+
+HEAD_BEFORE="$(g rev-parse HEAD) $(g status --porcelain | wc -l | tr -d ' ')"
+cut --base "${BASE}" --bump major
+assert_eq "cut: opens the Release PR" "${rc} $(f state) $(f branch)" "0 opened release/v1.0.0"
+assert_eq "cut: the release branch is one commit on the pinned base" "$(git -C "${O}" rev-parse 'release/v1.0.0^')" "${BASE}"
+assert_eq "cut: that commit is the changelog cut" \
+	"$(git -C "${O}" ls-tree -r --name-only release/v1.0.0 .changes CHANGELOG.md | tr '\n' ' ')" \
+	".changes/header.tpl.md .changes/unreleased/.gitkeep .changes/v1.0.0.md CHANGELOG.md "
+assert_eq "cut: its message records the bump" "$(git -C "${O}" log -1 --format=%b release/v1.0.0)" "Bump: major, chosen at the cut"
+assert_has "cut: the PR goes into prod from the release branch" "$(cat "${GH}/created")" "create --base prod --head release/v1.0.0 --title Release v1.0.0"
+BODY="$(cat "${GH}/body")"
+assert_has "body: carries the entries, wraps joined" "${BODY}" "Fixed: login-null-pointer.\*\* Wrapped onto a second line."
+assert_has "body: says why the version" "${BODY}" "Version bump: major, chosen at the cut."
+assert_has "body: lists the commits" "${BODY}" "feat!: drop the legacy flag"
+assert_has "body: names the held environment" "${BODY}" 'The `non-prod` environment now runs `release/v1.0.0`'
+assert_has "body: says the merge deploys production" "${BODY}" "Merging this PR deploys production"
+assert_eq "cut: the caller's checkout is untouched" "$(g rev-parse HEAD) $(g status --porcelain | wc -l | tr -d ' ')" "${HEAD_BEFORE}"
+assert_eq "cut: no worktree is left behind" "$(g worktree list | wc -l | tr -d ' ')" "1"
+
+# A pushed branch whose PR never opened is resumed, not cut again.
+plan
+assert_eq "plan: a pushed release with no PR is unopened" "$(f state) $(f branch)" "release-unopened release/v1.0.0"
+CUT1="$(git -C "${O}" rev-parse release/v1.0.0)"
+: >"${GH}/fail-create"
+cut --base "${BASE}"
+assert_eq "cut: a PR that cannot open exits 2 and stays resumable" "${rc} $(f state)" "2 release-unopened"
+rm -f "${GH}/fail-create"
+cut --base "${BASE}"
+assert_eq "cut: the next run opens it from the same commit" "${rc} $(f state) $(git -C "${O}" rev-parse release/v1.0.0)" "0 opened ${CUT1}"
+
+gh_set prod-prs "21 release/v1.0.0"
+plan
+assert_eq "plan: an open Release PR is in QA" "$(f state) $(f pr) $(f contains_prod)" "release-in-qa 21 yes"
+rm -f "${GH}/prod-prs"
+
+# After the merge: prod must come back to main before the next release.
+g fetch -q origin
+g switch -q -c prod origin/prod
+g merge -q --no-ff --no-edit origin/release/v1.0.0
+g push -q origin prod
+g push -q origin --delete release/v1.0.0
+g switch -q main
+gh_set main-prs "22 merge-back/21-to-main"
+plan
+assert_eq "plan: prod not merged back stops, naming the merge-back PR" "$(f state) $(f pr)" "not-merged-back 22"
+rm -f "${GH}/main-prs"
+g merge -q --no-ff --no-edit prod
+g push -q origin main
+plan
+assert_eq "plan: a merged-back release leaves nothing to promote" "$(f state) $(f fragments)" "nothing-to-promote 0"
+cut --base "$(tip)"
+assert_eq "cut: nothing to promote is not a failure" "${rc} $(f state)" "0 nothing-to-promote"
+
+# From 1.0.0 on, a breaking fragment or commit is a major.
+frag Fixed search-timeout
+printf 'fix3\n' >>"${R}/src/app.ts"
+land "fix: stop the search timing out"
+plan
+assert_eq "plan: a patch after 1.0.0" "$(f version) $(f bump)" "1.0.1 patch"
+printf 'api\n' >>"${R}/src/app.ts"
+land "refactor: rename the vendor field" "BREAKING CHANGE: vendorId is now vendor_id."
+plan
+assert_eq "plan: a BREAKING CHANGE footer is a major" "$(f version) $(f bump)" "2.0.0 major"
+assert_has "plan: the reason names the commit" "$(f bump_reason)" "refactor: rename the vendor field"
+frag Breaking vendor-field-renamed
+land "docs: record the rename"
+plan
+assert_eq "plan: a Breaking fragment is a major from the kinds" "$(f version) $(f bump_reason)" "2.0.0 from the changelog kinds"
+
+# A version cut the old way on main is snapshotted, never cut twice.
+g rm -q '.changes/unreleased/*.yaml'
+printf '## 2.0.0\n\n- **Breaking: vendor-field-renamed.**\n' >"${R}/.changes/v2.0.0.md"
+land "chore(release): v2.0.0"
+OLD_CUT="$(tip)"
+printf 'later\n' >>"${R}/src/app.ts"
+land "chore: later work"
+plan
+assert_eq "plan: a version already on main wins" "$(f state) $(f version) $(f cut_commit)" "version-already-cut 2.0.0 ${OLD_CUT}"
+cut --base "$(tip)"
+assert_eq "cut: snapshots the commit that added it" "${rc} $(git -C "${O}" rev-parse release/v2.0.0)" "0 ${OLD_CUT}"
+
+# The default branch moved past a release with no PR: a dev's call.
+plan
+assert_eq "plan: a release main has moved past is abandoned" "$(f state) $(f branch)" "abandoned-release release/v2.0.0"
+cut --base "$(tip)"
+assert_eq "cut: never cuts beside an abandoned release" "${rc} $(f state)" "1 abandoned-release"
+
+finish

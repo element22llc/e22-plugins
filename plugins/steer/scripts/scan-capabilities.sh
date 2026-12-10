@@ -650,6 +650,16 @@ else
 	emit "release-merge-back" "mis-wired" "$mb_files"
 fi
 
+# --- release-promote - the release is planned and cut by a script ---
+RP="scripts/promote.sh"
+if ! $prod_pr; then
+	emit "release-promote" "n/a" "$RP"
+elif exists "$RP"; then
+	emit "release-promote" "present-wired" "$RP"
+else
+	emit "release-promote" "absent" "$RP"
+fi
+
 # --- release-hold - the held environment runs the open release branch ---
 RT="scripts/release-target.sh"
 rh_files="policy/delivery.yml,$RT"

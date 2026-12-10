@@ -569,6 +569,19 @@ and **Repair**.
 - **Why it matters:** QA fixes and hotfixes land on prod first; without a
   merge-back `main` keeps the bug and the next release fails `ci:promotion`.
 
+### release-promote - the release is planned and cut by a script
+- **Files:** `scripts/promote.sh`.
+- **Conditional:** as `release-merge-back`.
+- **Wired-when:** the script is present. Nothing calls it from CI: `/steer:work
+  promote` runs the plugin's copy, and this one where the plugin's scripts are
+  not installed, or by hand (`sh scripts/promote.sh plan`).
+- **Repair:** copy it from the scaffold; propose.
+- **Verbatim:** yes - re-copy it. The skill reads the states it prints, so a
+  locally edited copy answers a different question than the skill asks.
+- **Why it matters:** the checks before a release and the cut itself are
+  mechanical; without the script a host that ships only the skills cannot run
+  `promote`.
+
 ### release-hold - the held environment runs the open release branch
 - **Files:** `scripts/release-target.sh` and the `release_hold:` field in
   `policy/delivery.yml`.
