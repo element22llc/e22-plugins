@@ -147,9 +147,13 @@ gh pr create --base prod --head "release/v${version}" \
   --title "Release v${version}" --body-file <body>
 ```
 
-`auto` takes the largest bump the pending kinds declare (`Added`/`Changed`
-minor, `Fixed`/`Security` patch). No kind maps to major: when a fragment
-describes a breaking change, say so and cut `changie batch major` instead.
+`auto` takes the largest bump the pending kinds declare (`Breaking` major,
+`Added`/`Changed` minor, `Fixed`/`Security`/`Docs` patch). While the last
+version is below `1.0.0`, a pending `Breaking` fragment is cut as
+`changie batch minor` instead - say so; `1.0.0` is cut only when a dev asks
+for it. A `.changie.yaml` with no major kind predates `Breaking`: when a
+fragment there describes a breaking change, say so and cut
+`changie batch major`.
 
 The cut is committed on a detached `HEAD` and pushed by refspec, never through
 a local `release/*` branch: a run that stopped at a refused push leaves nothing
