@@ -142,7 +142,9 @@ aren't available on this plan): the gate is the required approvals on a PR into
    a release needs (a promotion with no version uses `release/<short-sha>`).
    The cut reaches `main` with the merge-back (step 8). `scripts/promote.sh`
    does the checking and the cutting: `sh scripts/promote.sh plan` shows the
-   state of the release and the version it would cut, changing nothing.
+   state of the release and the version it would cut, changing nothing. A repo
+   that installed the opt-in `promote.yml` runs the same script from the
+   Actions tab (**Promote** -> **Run workflow**), with a GitHub App's token.
 4. **While the Release PR is open, non-prod runs the release branch** (the
    environment `policy/delivery.yml` names in `release_hold`). Merges into
    `main` continue but do not deploy until the Release PR closes.

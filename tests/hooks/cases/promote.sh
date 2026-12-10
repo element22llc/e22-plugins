@@ -100,6 +100,9 @@ plan
 assert_eq "plan: a diff with no fragment is a promotion with no version" "$(f state)" "no-version"
 SHORT="$(g rev-parse --short=7 HEAD)"
 assert_eq "plan: it names the short-sha branch" "$(f branch)" "release/${SHORT}"
+assert_eq "plan: and would not cut it unasked" "$(f cut)" "no"
+plan --no-version
+assert_eq "plan: --no-version says cut would act" "$(f state) $(f cut)" "no-version yes"
 cut --base "$(tip)"
 assert_eq "cut: no version is never cut unasked" "${rc} $(f state)" "1 no-version"
 cut --base "$(tip)" --no-version
@@ -115,12 +118,13 @@ plan
 assert_eq "plan: a Fixed fragment is ready" "$(f state)" "ready"
 assert_eq "plan: Fixed cuts a patch" "$(f version) $(f bump)" "0.0.1 patch"
 assert_eq "plan: the base is the fetched default tip" "$(f base)" "$(tip)"
+assert_eq "plan: ready says cut would act, and how" "$(f cut) $(f next)" "yes cut --base $(tip)"
 
 # A read that gates the cut fails closed; protection and ci only degrade to a warning.
 : >"${GH}/fail-list"
 OUT="$(p plan)"
 assert_eq "plan: a failed PR list exits 2" "$?" "2"
-assert_eq "plan: a failed PR list is unreadable, never 'none open'" "$(f state)" "unreadable"
+assert_eq "plan: a failed PR list is unreadable, never 'none open'" "$(f state) $(f cut)" "unreadable no"
 rm -f "${GH}/fail-list"
 gh_set rules 0
 plan
@@ -236,6 +240,7 @@ g switch -q main
 gh_set main-prs "22 merge-back/21-to-main"
 plan
 assert_eq "plan: prod not merged back stops, naming the merge-back PR" "$(f state) $(f pr)" "not-merged-back 22"
+assert_has "plan: every stop says what a human does" "$(f next)" "merges prod back into main with a merge commit (PR #22)"
 rm -f "${GH}/main-prs"
 g merge -q --no-ff --no-edit prod
 g push -q origin main
