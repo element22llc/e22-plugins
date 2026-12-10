@@ -1,8 +1,9 @@
 name: Promote
 
 # Opt-in: cuts the release branch and opens the Release PR into prod from the Actions tab, with no
-# agent. Logic: scripts/promote.sh. Needs a GitHub App; setup and rationale: MANIFEST.md ->
-# promote.yml, /steer:reference conventions -> "Deployment & environments".
+# agent. Logic: scripts/promote.sh. Needs a GitHub App with Contents and Pull requests write:
+# RELEASE_APP_CLIENT_ID (variable), RELEASE_APP_PRIVATE_KEY (secret). Rationale:
+# /steer:reference conventions -> "Deployment & environments".
 
 on:
   workflow_dispatch:

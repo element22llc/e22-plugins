@@ -1007,7 +1007,12 @@ why in the file (Policy deviations, below).
     still squash, so `main` gains only these merge commits. `ci:promotion` fails
     a PR into `prod` whose head is not `release/*` or `hotfix/*`, or a release
     that does not contain `prod` - a squashed merge-back is caught there;
-  - **who runs promote** - a dev or the PO;
+  - **who runs promote** - a dev or the PO, in a session. The opt-in
+    `promote.yml` cuts from the Actions tab instead, with no agent: the same
+    `scripts/promote.sh`, a read-only plan first, then the cut under a GitHub
+    App token - `GITHUB_TOKEN` cannot stand in, because a branch it pushes
+    starts no workflow run. The Release PR's author is then the App, so whoever
+    ran the workflow may be one of its approvers;
   - **who approves** - a PR into `main`, a QA fix and a merge-back PR: one dev.
     A Release PR or hotfix PR into `prod`: a PO team member **and** a dev team
     member (a repository ruleset, 2 approvals, last-push approval, no bypass;
