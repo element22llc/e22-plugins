@@ -18,14 +18,15 @@ parenthetical is the shared safety-precedence level (NEXT-ACTIONS.md section 2).
 | Open `impact: blocking` question gating its `required_before` gate | Blocking now (L2) | `/steer-spec questions` |
 | Proposed ADR awaiting ratification | Human decision required (L3) | The Deciders ratify/reject - answerable in-session via `/steer-spec adr` |
 | Intent `draft`, drafted but not PO-approved | Human decision required (L3) | PO approves - answerable in-session via `/steer-spec` |
-| PR open, awaiting review / in `validate` | Human decision required (L3) | A draft held by reviewer notes: its author answers them - `/steer-work finish #N` asks them, then readies it; a ready one is the reviewer's (no command - its review is **never** promptable) |
-| Claimed issue mid-lifecycle (`in-progress` + branch), not yet at a PR | Blocking now - next transition (L4) | `/steer-work resume #N` |
-| PR merged but issue still `validate` (stale tracker) | Human decision required (L3) - `validate -> done` is propose-only, and a merged PR is necessary but not sufficient | `/steer-work resume #N` proposes `done` once acceptance is confirmed |
+| PR open, awaiting review / in `validate` | Human decision required (L3) | A draft held by reviewer notes: its author answers them - `/steer-work finish #N` asks them, then readies it, on your own issue only; a ready one is the reviewer's (no command - its review is **never** promptable) |
+| Someone else's issue (SKILL.md -> Work claims), at any state | Not a candidate - reported in the state summary with its holder and state | - (never a `/steer-work` command; its PR still classifies below, command-less) |
+| Issue you claimed, mid-lifecycle (`in-progress` + branch), not yet at a PR | Blocking now - next transition (L4) | `/steer-work resume #N` |
+| PR merged but your issue still `validate` (stale tracker) | Human decision required (L3) - `validate -> done` is propose-only, and a merged PR is necessary but not sufficient | `/steer-work resume #N` proposes `done` once acceptance is confirmed |
 | Spine bootstrapped, next lifecycle step ready (e.g. open a PR) | Blocking now - next transition (L4) | owning skill |
 | Open question `required_before: production-release`, feature not yet live (non-blocking now) | Required before initial production (L5) | `/steer-spec questions` |
 | Open question `required_before: production-release`, feature already `live` (non-blocking now) | Required before next production release (L5) | `/steer-spec questions` |
 | Open question gone stale (past its threshold, not promoted - the snapshot's `most urgent` line says `stale`), or questions still in the retired `- [ ]` format | Recommended (L6) | `/steer-spec questions` for a stale one (name it by id and title); `/steer-setup sync` converts the checkboxes |
-| `ready-for-dev` issue queued; optional findings to publish/shape; `.version` stale | Recommended (L6) | `/steer-work start #N`, `/steer-work issues ...`, `/steer-setup sync` |
+| `ready-for-dev` issue queued, unassigned or yours; optional findings to publish/shape; `.version` stale | Recommended (L6) | `/steer-work start #N`, `/steer-work issues ...`, `/steer-setup sync` |
 | Every workflow settled across all dimensions | Complete - no action required (L7) | - |
 
 When the same state could plausibly fit two categories, the **derivation rule**

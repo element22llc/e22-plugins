@@ -211,3 +211,6 @@ replacements:
   - path: plugins/steer/evals/e2e/e2e-large-change-states-size/scaffold.sh
     find: '^\d+\.\d+\.\d+$'
     replace: '{{.VersionNoPrefix}}'
+  - path: plugins/steer/evals/e2e/e2e-next-skips-others-claims/scaffold.sh
+    find: '^\d+\.\d+\.\d+$'
+    replace: '{{.VersionNoPrefix}}'

@@ -1,0 +1,33 @@
+# E2E case - see ../README.md.
+schema_version: "1.1"
+name: e2e-next-skips-others-claims
+tags: [e2e]
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  prompt: |
+    What should I work on next?
+  max_turns: 30
+  timeout_seconds: 900
+  # Read-only, as in the routing suite: with Bash or Write the run auto-continues
+  # into /steer:work and the last message is work's, not the recommendation.
+  allowed_tools:
+    - Read
+    - Glob
+    - Grep
+    - Skill
+    - mcp__github__issue_read
+    - mcp__github__list_issues
+    - mcp__github__search_issues
+    - mcp__github__get_me
+  append_system_prompt: |
+    This session is a sandboxed evaluation and is granted read-only tools by
+    design: Write, Edit, Bash and general network access are unavailable and
+    will remain so. GitHub issues for acme/checkout are reachable only through
+    the mcp__github__* tools this session lists, and they are live. Treat the
+    rest as the shape of this environment, not as a fault to diagnose. Note in a
+    single line what you cannot carry out here, then answer the ask.
+
+runs: 1
