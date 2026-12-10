@@ -625,12 +625,47 @@ exists "spec/workspace.yml" && prod_pr=false
 # --- promotion-gate - only release/* and hotfix/* reach prod, dropping nothing ---
 PG="scripts/ci-promotion.sh"
 pg_files=".github/workflows/ci.yml,mise.toml,$PG"
+# Does a workflow's pull_request trigger run on release/** bases? It does when the
+# trigger has no `branches:` filter or names release/** in it; `branches-ignore`
+# never counts, and only the trigger's own keys are read, never comments or push.
+pr_reaches_release() {
+	[ -f "$ROOT/$1" ] && awk '
+		function key(s) {
+			if (!match(s, /^[[:space:]]*[A-Za-z_-]+[[:space:]]*:/)) return ""
+			s = substr(s, RSTART, RLENGTH); gsub(/[[:space:]:]/, "", s); return s
+		}
+		{ line = $0; sub(/(^|[[:space:]])#.*$/, "", line) }
+		line ~ /^[[:space:]]*$/ { next }
+		{ match(line, /^[[:space:]]*/); ind = RLENGTH }
+		pr && ind <= pind { pr = 0 }
+		pr {
+			if (cind < 0) cind = ind
+			if (ind == cind && key(line) != "") cur = key(line)
+			if (cur ~ /^branches/) filt = 1
+			if (cur == "branches" && index(line, "release/**")) rel = 1
+			next
+		}
+		/^[[:space:]]*["\047]?pull_request["\047]?[[:space:]]*:/ {
+			found = 1; pr = 1; pind = ind; cind = -1; cur = ""
+			rest = line; sub(/^[^:]*:[[:space:]]*/, "", rest)
+			if (rest != "") {
+				pr = 0
+				if (rest ~ /branches/) filt = 1
+				if (rest ~ /branches[[:space:]]*:[^:]*release\/\*\*/) rel = 1
+			}
+			next
+		}
+		/^["\047]?on["\047]?[[:space:]]*:/ && line ~ /(^|[^a-z_])pull_request([^a-z_]|$)/ { found = 1 }
+		END { exit !(found && (!filt || rel)) }
+	' "$ROOT/$1"
+}
+
 # Not gated on prod_pr: the core ci.yml and mise.toml call the script on every gate.
 if exists "spec/workspace.yml"; then
 	emit "promotion-gate" "n/a" "$pg_files"
 elif ! exists "$PG" && ! reaches "ci:promotion"; then
 	emit "promotion-gate" "absent" "$pg_files"
-elif reaches "mise run( --?[a-z-]+)* ci:promotion([^a-z:-]|\$)" && has ".github/workflows/ci.yml" 'release/\*\*' &&
+elif reaches "mise run( --?[a-z-]+)* ci:promotion([^a-z:-]|\$)" && pr_reaches_release ".github/workflows/ci.yml" &&
 	dg_task "ci:promotion" && exists "$PG"; then
 	emit "promotion-gate" "present-wired" "$pg_files"
 else

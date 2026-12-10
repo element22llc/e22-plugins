@@ -525,6 +525,24 @@ printf "${cap_stage_tasks}" >"${CRS}/.mise/tasks/ci.toml"
 capscan_nomise "${CRS}"
 assert_eq "cap: ci:security in a task include -> security-gate present-wired" "$(capstatus "${out}" security-gate)" "present-wired"
 assert_eq "cap: ci:promotion in a task include -> promotion-gate present-wired" "$(capstatus "${out}" promotion-gate)" "present-wired"
+# promotion-gate reads the pull_request trigger's own branch filter: none reaches release/** (#1115).
+cap_pg() { # <on: block> <label> <want>
+	# shellcheck disable=SC2059
+	printf "$1"'jobs:\n  ci:\n    steps:\n      - run: mise run ci:promotion\n' >"${CRS}/.github/workflows/ci.yml"
+	capscan_nomise "${CRS}"
+	assert_eq "cap: $2 -> promotion-gate $3" "$(capstatus "${out}" promotion-gate)" "$3"
+}
+cap_pg 'on:\n  pull_request:\n    # types only, no branch filter\n    types: [opened, edited]\n  push:\n    branches: [main]\n' "unfiltered pull_request, filtered push" present-wired
+cap_pg 'on:\n  pull_request:\n  push:\n    branches: [main]\n' "bare pull_request key" present-wired
+cap_pg 'on: [push, pull_request]\n' "pull_request in an on: list" present-wired
+cap_pg "on:\n  pull_request:\n    branches:\n      - main\n      - 'release/**'\n" "release/** in a block branch list" present-wired
+cap_pg 'on:\n  pull_request:\n    branches:\n    - main\n    - "release/**"\n' "release/** in an unindented branch list" present-wired
+cap_pg 'on:\n  pull_request:\n    branches: [main]\n  push:\n    branches: ["release/**"]\n' "release/** only on push" mis-wired
+cap_pg 'on:\n  pull_request:\n    # also release/**\n    branches: [main]\n' "release/** only in a comment" mis-wired
+cap_pg 'on:\n  pull_request: {branches: [main]}\n' "inline filter without release/**" mis-wired
+cap_pg 'on:\n  pull_request:\n    branches-ignore: ["release/**"]\n' "release/** in branches-ignore" mis-wired
+cap_pg 'on:\n  pull_request_target:\n    types: [opened]\n  push:\n    branches: [main, "release/**"]\n' "no pull_request trigger" mis-wired
+printf 'on:\n  pull_request:\n    branches: [main, "release/**"]\njobs:\n  ci:\n    steps:\n      - run: mise run ci:security\n      - run: mise run ci:promotion\n' >"${CRS}/.github/workflows/ci.yml"
 rm "${CRS}/.mise/tasks/ci.toml"
 printf '[tasks.ci]\ndepends = ["ci:security", "ci:promotion"] # ci:security\n' >"${CRS}/mise.toml"
 capscan_nomise "${CRS}"

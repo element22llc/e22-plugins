@@ -537,20 +537,23 @@ and **Repair**.
 
 ### promotion-gate - only release/* and hotfix/* reach prod, dropping nothing
 - **Files:** `scripts/ci-promotion.sh`, the `ci:promotion` task in `mise.toml`
-  (inside the `ci` task's `depends`), and its step in `.github/workflows/ci.yml`
-  with `release/**` among the `pull_request` branches.
+  (inside the `ci` task's `depends`), and its step in `.github/workflows/ci.yml`,
+  whose `pull_request` trigger runs on `release/**` bases.
 - **Conditional:** not a workspace; otherwise `n/a`. Every `production_gate`
   needs it, because the core `ci.yml` and `mise.toml` call it; it no-ops off a
   PR into `prod`.
 - **Wired-when:** `ci.yml`, or a repo script it calls, runs `mise run
-  ci:promotion`, `ci.yml` triggers on `release/**`, mise defines `ci:promotion`
+  ci:promotion`, `ci.yml`'s `pull_request` trigger has no `branches:` filter or
+  names `release/**` in it, mise defines `ci:promotion`
   (in a mise config file, a task include, or a file task), and the script is
   present.
 - **Repair:** copy the script from the scaffold, add the task and its `ci`
   depends entry, splice the `Promotion` step (with its `STEER_CI_*` env,
-  `STEER_CI_HEAD_REF` included) before the spec step, and add `release/**` and
-  the `edited` type to the `pull_request` trigger - additively, never over a
-  product's own steps.
+  `STEER_CI_HEAD_REF` included) before the spec step, and add the `edited` type
+  to the `pull_request` trigger, plus `release/**` to its `branches:` filter
+  only when it has one: a trigger without one already runs on every base, and
+  a new filter would stop CI on PRs into feature and batch branches. All of it
+  additively, never over a product's own steps.
 - **Verbatim:** no
 - **Why it matters:** without it any branch can open a PR into prod, and a
   release cut before a hotfix's merge-back merges ships without that fix.

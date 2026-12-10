@@ -204,7 +204,9 @@ shipped `ci.yml` must trigger on PRs targeting them as well as `main` - its
 `pull_request.branches` is `[main, prod, "release/**"]`, and its `types` include
 `edited`, so retargeting a PR re-runs `ci`. A repo whose `ci.yml` predates that
 (or was forked from it) sees the Release PR or a QA fix wait forever on a check
-that never reports; add the missing branches to the trigger to clear it. On a PR
+that never reports; add the missing branches to the trigger to clear it. A
+trigger with no `branches:` filter already runs on every base branch and needs
+none: `/steer:setup sync` reports it wired and never adds a filter. On a PR
 into `prod`, `ci` also runs `ci:promotion`: the head must be `release/*` or
 `hotfix/*`, and a release must contain `prod`, so it never drops a hotfix or QA
 fix `prod` already ships.
