@@ -16,7 +16,8 @@
 # merges, deploys, forces or deletes. body prints the Release PR body for a pushed release branch.
 # dispatch has promote.yml cut instead, and waits for it: the App authors the Release PR, so whoever
 # dispatched it may approve it, where whoever runs cut never can.
-# Exit: 0 done; 1 stopped on a state a human resolves; 2 a read or a tool failed, nothing was cut.
+# Exit: 0 done; 1 stopped on a state a human resolves; 2 a read or a tool failed, nothing was cut -
+# except state=release-unopened, where the release branch is pushed and only its PR failed.
 set -eu
 
 emit() {
@@ -52,11 +53,12 @@ next_step() { # <state> -> what a human does about it, in one line
 	bump-undetermined) printf 'choose the bump: --bump major, minor or patch' ;;
 	release-unopened) printf 'cut opens the Release PR from %s; nothing is cut again' "${branch}" ;;
 	version-already-cut | ready)
-		# Inside Actions this is promote.yml's own plan, which goes on to cut.
-		if [ "${workflow}" = yes ] && [ -z "${GITHUB_ACTIONS:-}" ]; then
+		# Inside Actions this is promote.yml's own plan, which goes on to cut. The workflow cannot
+		# carry --allow-unprotected, so that flag keeps the cut in the session.
+		if [ "${workflow}" = yes ] && [ -z "${GITHUB_ACTIONS:-}" ] && [ -z "${allow_unprotected}" ]; then
 			printf 'dispatch --base %s' "${base}"
 		else
-			printf 'cut --base %s' "${base}"
+			printf 'cut --base %s%s' "${base}" "${allow_unprotected:+ --allow-unprotected}"
 		fi
 		;;
 	nothing-to-promote) printf 'nothing: prod already has everything' ;;

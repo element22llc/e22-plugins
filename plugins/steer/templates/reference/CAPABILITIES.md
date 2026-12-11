@@ -576,9 +576,10 @@ and **Repair**.
 - **Files:** `scripts/promote.sh`.
 - **Conditional:** as `release-merge-back`.
 - **Wired-when:** the script is present and byte-identical to the plugin's
-  `scripts/promote.sh`; a copy that drifted is `mis-wired`. Nothing calls it
-  from CI: `/steer:work promote` runs the plugin's copy, and this one where the
-  plugin's scripts are not installed, or by hand (`sh scripts/promote.sh plan`).
+  `scripts/promote.sh`; a copy that drifted is `mis-wired`. `/steer:work
+  promote` runs the plugin's copy, and this one where the plugin's scripts are
+  not installed; the opt-in `promote.yml` workflow runs this one in Actions,
+  and a person can run it by hand (`sh scripts/promote.sh plan`).
 - **Repair:** copy it from the scaffold, absent or drifted; propose.
 - **Verbatim:** yes - re-copy it. The skill reads the states it prints, so a
   locally edited copy answers a different question than the skill asks.
