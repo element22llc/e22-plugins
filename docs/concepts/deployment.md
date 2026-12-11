@@ -65,7 +65,9 @@ flowchart LR
   version and the cut are the scaffold's `scripts/promote.sh` - `plan` prints
   one state, `cut` acts only on a release that is ready - so a release is cut
   the same way whoever runs it; a read it cannot make stops the release instead
-  of passing for "nothing open". Prod receives exactly what QA
+  of passing for "nothing open". Where the opt-in `promote.yml` is installed,
+  `promote` has it cut under a GitHub App, so whoever asked for the release can
+  approve it; a PR's author never can. Prod receives exactly what QA
   tested while `main` keeps taking merges. **Never push directly to `prod`.**
 - **While the Release PR is open, non-prod runs the release branch**, and the
   PO tests it there for as long as QA needs. Merges into `main` continue but deploy only once the Release PR closes. The

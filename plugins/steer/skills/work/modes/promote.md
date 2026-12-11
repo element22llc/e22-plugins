@@ -15,7 +15,8 @@ environments) - never `gh pr merge` here, never deploy, never push to `prod`.
 speak plainly and drive git and `gh` yourself; the merge still goes to its
 approvers. A repo that installed the opt-in `.github/workflows/promote.yml`
 can also cut from the Actions tab with no session; it runs the same script,
-so say so when someone asks for a release without you.
+so say so when someone asks for a release without you. Where it is installed,
+this mode has it cut too (Step 3), so whoever asked can approve the release.
 
 **The shape.** The Release PR comes from a `release/vX.Y.Z` snapshot of the
 default branch, never from `main` itself, so prod receives exactly what QA
@@ -87,6 +88,37 @@ below `1.0.0`), or a dev who asks for `1.0.0` (`major`). Settle it now - a relea
 `release/vX.Y.Z` branch the next run reports as abandoned.
 
 ## Step 3 - cut the release branch and open the Release PR
+
+**`workflow=yes` -> dispatch, unless Step 1 called for `--allow-unprotected`.**
+GitHub never lets a PR's author approve it, and the `prod` ruleset bars its last
+pusher too, so whoever runs `cut` cannot approve their own release.
+`promote.yml` cuts under its GitHub App instead, and the person who asked can
+then be one of the approvers:
+
+```sh
+sh "${CLAUDE_PLUGIN_ROOT}/scripts/promote.sh" dispatch --base <base>
+```
+
+Pass the same `--bump` and `--no-version` as the cut would take. It starts the
+run on the default branch, pinned to `base`, and waits for it, so give the
+command your longest timeout. Cut off before it ends, the run goes on: once it
+ends, run `plan` again - `release-in-qa` names the PR it opened.
+
+| It ends with | Then |
+|---|---|
+| `state=opened` | Report `pr_url` and `run_url`, then hand off (Step 4). |
+| `state=workflow-failed`, `failed_step=Require the GitHub App` | The workflow is installed and its App is not set up (`RELEASE_APP_CLIENT_ID`, `RELEASE_APP_PRIVATE_KEY`). **Stop** and say so: setting it up is the fix. Cut here instead only on the asker's explicit yes, after saying they then cannot approve the release - on a one-dev team, nobody can. |
+| `state=workflow-failed`, any other step | Report `run_url` and `failed_step`, and **stop**: its job summary says what the plan saw. Run `plan` again before anything else. |
+| `state=dispatched` | This `gh` prints no run link. Name the Actions tab, run `plan` again once the run ends, and act on its state. |
+| `state=dispatch-failed` | Report `detail` and **stop**. |
+| `state=nothing-to-promote` | Say so. |
+
+A release branch a session already pushed (`release-unopened`) keeps that
+pusher out of the approvers either way.
+
+`workflow=no`, or `--allow-unprotected`: cut here (the plan's `next=` names
+the right command either way), and say in the handoff that whoever asked for it
+cannot approve it.
 
 ```sh
 sh "${CLAUDE_PLUGIN_ROOT}/scripts/promote.sh" cut --base <base>

@@ -8,11 +8,14 @@
 #   sh scripts/promote.sh plan [--base <sha>] [--bump auto|major|minor|patch] [--no-version] [--allow-unprotected]
 #   sh scripts/promote.sh cut --base <sha> [--bump <level>] [--no-version] [--allow-unprotected]
 #   sh scripts/promote.sh body <release-ref>
+#   sh scripts/promote.sh dispatch --base <sha> [--bump <level>] [--no-version]
 #
 # plan fetches, changes nothing else, and prints key=value lines: one `state=`, what led to it,
 # `cut=yes|no` (whether cut would act with these flags) and `next=` (what a human does).
 # cut re-runs the plan at the pinned --base and acts only when it says `cut=yes`. It never
 # merges, deploys, forces or deletes. body prints the Release PR body for a pushed release branch.
+# dispatch has promote.yml cut instead, and waits for it: the App authors the Release PR, so whoever
+# dispatched it may approve it, where whoever runs cut never can.
 # Exit: 0 done; 1 stopped on a state a human resolves; 2 a read or a tool failed, nothing was cut.
 set -eu
 
@@ -48,7 +51,14 @@ next_step() { # <state> -> what a human does about it, in one line
 	no-version) printf 'add the missing changelog fragments through a PR, or cut with --no-version if nothing a user sees ships' ;;
 	bump-undetermined) printf 'choose the bump: --bump major, minor or patch' ;;
 	release-unopened) printf 'cut opens the Release PR from %s; nothing is cut again' "${branch}" ;;
-	version-already-cut | ready) printf 'cut --base %s' "${base}" ;;
+	version-already-cut | ready)
+		# Inside Actions this is promote.yml's own plan, which goes on to cut.
+		if [ "${workflow}" = yes ] && [ -z "${GITHUB_ACTIONS:-}" ]; then
+			printf 'dispatch --base %s' "${base}"
+		else
+			printf 'cut --base %s' "${base}"
+		fi
+		;;
 	nothing-to-promote) printf 'nothing: prod already has everything' ;;
 	esac
 }
@@ -65,7 +75,7 @@ stop() {
 }
 
 usage() {
-	sed -n '7,10p' "$0" | sed 's/^# \{0,1\}//' >&2
+	sed -n '7,11p' "$0" | sed 's/^# \{0,1\}//' >&2
 	exit 2
 }
 
@@ -168,6 +178,7 @@ ci_state() { # -> green | red | pending | unknown, for the `ci` check on ${base}
 plan() {
 	pr=''
 	branch=''
+	workflow=''
 	default="$(default_branch)"
 	emit default "${default}"
 	git fetch --quiet origin "+refs/heads/${default}:refs/remotes/origin/${default}" 2>/dev/null ||
@@ -180,6 +191,9 @@ plan() {
 			unreadable "--base ${base} is not on ${default}"
 	fi
 	emit base "${base}"
+	workflow=no
+	! git cat-file -e "${base}:.github/workflows/promote.yml" 2>/dev/null || workflow=yes
+	emit workflow "${workflow}"
 
 	gate="$(policy production_gate)"
 	if [ -z "${gate}" ]; then
@@ -447,6 +461,40 @@ cut() {
 	esac
 }
 
+dispatch() {
+	[ -n "${base}" ] || usage
+	set -- -f "base=${base}" -f "bump=${bump}"
+	[ -z "${no_version}" ] || set -- "$@" -f no_version=true
+	if ! gh workflow run promote.yml --ref "$(default_branch)" "$@" >"${tmp}/run.out" 2>&1; then
+		emit detail "$(grep -m 1 . "${tmp}/run.out" || true)"
+		emit state dispatch-failed
+		exit 2
+	fi
+	url="$(grep -o 'https://[^[:space:]]*/actions/runs/[0-9]*' "${tmp}/run.out" | head -n 1 || true)"
+	if [ -z "${url}" ]; then
+		emit state dispatched
+		emit next "follow the run in the Actions tab, then plan again"
+		exit 0
+	fi
+	emit run_url "${url}"
+	if ! gh run watch "${url##*/}" --exit-status >/dev/null 2>&1; then
+		emit failed_step "$(gh run view "${url##*/}" --json jobs \
+			--jq '[.jobs[].steps[] | select(.conclusion == "failure") | .name] | first // ""' 2>/dev/null || true)"
+		emit state workflow-failed
+		exit 1
+	fi
+	if ! url="$(gh pr list --base prod --state open --limit 100 --json url,headRefName \
+		--jq '.[] | select(.headRefName | startswith("release/")) | .url' 2>/dev/null)"; then
+		unreadable "the run passed and the open PRs into prod cannot be listed"
+	fi
+	if [ -z "${url}" ]; then
+		emit state nothing-to-promote
+	else
+		emit pr_url "$(printf '%s\n' "${url}" | head -n 1)"
+		emit state opened
+	fi
+}
+
 cmd="${1:-}"
 [ $# -eq 0 ] || shift
 base=''
@@ -486,6 +534,7 @@ trap cleanup EXIT
 case "${cmd}" in
 plan) (plan) ;;
 cut) cut ;;
+dispatch) dispatch ;;
 body)
 	[ -n "${ref}" ] || usage
 	body "${ref}"

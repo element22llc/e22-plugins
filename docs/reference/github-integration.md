@@ -235,7 +235,8 @@ same `scripts/promote.sh`, with no agent.
 It never merges or deploys. A run that stops on a state (a release already in
 QA, prod not merged back, a red default branch, ...) is red; "nothing to
 promote" is green. The inputs are `bump` (`auto` reads the changelog fragments
-and breaking-change commits) and `no_version`.
+and breaking-change commits), `no_version` and `base` (a default-branch commit
+to release; empty releases its tip).
 
 - **It needs a GitHub App**, installed on the repo with Contents and Pull
   requests write: the client ID in the `RELEASE_APP_CLIENT_ID` variable, the
@@ -244,9 +245,14 @@ and breaking-change commits) and `no_version`.
   wait on a `ci` that never reports, and opening the PR would need the setting
   above. The first step fails with that message when the variable is unset.
 - **The Release PR's author is the App**, so the person who ran the workflow
-  may be one of its two approvers - in a session, the person who runs `promote`
-  is the author and cannot approve. The PO-team plus dev-team requirement is
-  unchanged, and the run comments who started it.
+  may be one of its two approvers, where whoever pushes and opens the PR
+  cannot. That is why, once it is installed, `/steer:work promote` dispatches
+  it (`promote.sh dispatch`, pinned to the commit the session showed) instead
+  of cutting in the session, and reports the PR the App opened. With the
+  workflow absent it cuts in the session; with the App not set up yet it
+  stops, and cuts in the session only on the requester's explicit yes. The
+  PO-team plus dev-team requirement is unchanged, and the run comments who
+  started it.
 - **Anyone with write access can run it**, as anyone with write access can run
   `/steer:work promote`; the production gate is still the approvals on the
   Release PR.

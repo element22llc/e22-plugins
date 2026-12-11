@@ -17,6 +17,10 @@ on:
         description: "Promote with no changelog fragment pending (nothing a user sees ships; no version, no tag)."
         type: boolean
         default: false
+      base:
+        description: "Default-branch commit to release. Empty releases its tip."
+        type: string
+        default: ""
 
 permissions: {}
 
@@ -39,6 +43,7 @@ jobs:
       STEER_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       BUMP: ${{ inputs.bump }}
       NO_VERSION: ${{ inputs.no_version }}
+      BASE_INPUT: ${{ inputs.base }}
     steps:
       - name: Require the GitHub App
         env:
@@ -63,8 +68,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh auth setup-git
+          case "$BASE_INPUT" in
+          *[!0-9a-f]*)
+            echo "::error::base must be a commit SHA"
+            exit 1
+            ;;
+          esac
           set -- --bump "$BUMP"
           [ "$NO_VERSION" != true ] || set -- "$@" --no-version
+          [ -z "$BASE_INPUT" ] || set -- "$@" --base "$BASE_INPUT"
           rc=0
           sh scripts/promote.sh plan "$@" >plan.txt || rc=$?
           cat plan.txt

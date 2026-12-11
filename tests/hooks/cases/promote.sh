@@ -50,6 +50,17 @@ api)
 	*/check-runs\?check_name=ci) get ci success ;;
 	esac
 	;;
+workflow)
+	printf '%s\n' "$*" >>"${GH_DIR}/dispatched"
+	[ ! -e "${GH_DIR}/fail-dispatch" ] || exit 1
+	get run-out 'https://example.test/o/r/actions/runs/42'
+	;;
+run)
+	case "$2" in
+	watch) [ ! -e "${GH_DIR}/run-red" ] ;;
+	view) get failed-step 'Require the GitHub App' ;;
+	esac
+	;;
 esac
 EOF
 chmod +x "${WORK}/bin/gh"
@@ -117,6 +128,7 @@ land "fix: handle a null pointer on login"
 plan
 assert_eq "plan: a Fixed fragment is ready" "$(f state)" "ready"
 assert_eq "plan: Fixed cuts a patch" "$(f version) $(f bump)" "0.0.1 patch"
+assert_eq "plan: no promote.yml, no workflow" "$(f workflow)" "no"
 assert_eq "plan: the base is the fetched default tip" "$(f base)" "$(tip)"
 assert_eq "plan: ready says cut would act, and how" "$(f cut) $(f next)" "yes cut --base $(tip)"
 
@@ -282,5 +294,40 @@ plan
 assert_eq "plan: a release main has moved past is abandoned" "$(f state) $(f branch)" "abandoned-release release/v2.0.0"
 cut --base "$(tip)"
 assert_eq "cut: never cuts beside an abandoned release" "${rc} $(f state)" "1 abandoned-release"
+
+# dispatch: promote.yml cuts, so the App authors the Release PR and the dispatcher may approve it.
+mkdir -p "${R}/.github/workflows"
+cp "${PLUGIN}/templates/github/workflows/promote.yml" "${R}/.github/workflows/promote.yml"
+land "ci: install the promote workflow"
+plan
+assert_eq "plan: an installed promote.yml is reported" "$(f workflow)" "yes"
+g push -q origin --delete release/v2.0.0
+OUT="$(GITHUB_ACTIONS='' p plan)"
+assert_eq "plan: with the workflow, the next step is dispatch" "$(f state) $(f next)" "version-already-cut dispatch --base $(tip)"
+OUT="$(GITHUB_ACTIONS=true p plan)"
+assert_eq "plan: inside the workflow, it stays cut" "$(f next)" "cut --base $(tip)"
+dispatch() {
+	OUT="$(p dispatch "$@")"
+	rc=$?
+}
+gh_set prod-prs "https://example.test/pull/30"
+dispatch --base "$(tip)" --bump minor --no-version
+assert_eq "dispatch: a green run reports its Release PR" "${rc} $(f state) $(f pr_url) $(f run_url)" \
+	"0 opened https://example.test/pull/30 https://example.test/o/r/actions/runs/42"
+assert_eq "dispatch: pins the base on the default branch's workflow" "$(cat "${GH}/dispatched")" \
+	"workflow run promote.yml --ref main -f base=$(tip) -f bump=minor -f no_version=true"
+: >"${GH}/run-red"
+dispatch --base "$(tip)"
+assert_eq "dispatch: a red run names its failed step" "${rc} $(f state) $(f failed_step)" \
+	"1 workflow-failed Require the GitHub App"
+rm -f "${GH}/run-red"
+gh_set run-out "Created workflow_dispatch event for promote.yml at main"
+dispatch --base "$(tip)"
+assert_eq "dispatch: no run link leaves the run to the Actions tab" "${rc} $(f state)" "0 dispatched"
+rm -f "${GH}/run-out"
+: >"${GH}/fail-dispatch"
+dispatch --base "$(tip)"
+assert_eq "dispatch: a refused dispatch exits 2" "${rc} $(f state)" "2 dispatch-failed"
+rm -f "${GH}/fail-dispatch" "${GH}/prod-prs"
 
 finish
