@@ -3,6 +3,144 @@
 All notable changes to the `e22-plugins` marketplace. Each plugin is versioned
 in its own `.claude-plugin/plugin.json`; this file records what changed and when.
 
+## 7.38.0
+
+- **Added: a `Breaking` changelog kind that cuts the major version.** No
+  kind mapped to a major bump, so whether a release was breaking was decided
+  at the cut, by whoever read the pending entries. The scaffold's
+  `.changie.yaml` now declares `Breaking` with `auto: major`, listed first
+  so breaking entries lead each version: the PR that makes the change
+  records it (`mise run changelog:new --kind Breaking ...`), and `changie
+  batch auto` picks the bump from the fragments alone. Below `1.0.0` a
+  breaking change is still cut as a minor, and `1.0.0` is a deliberate
+  `changie batch major`; `/steer:work promote` follows that. The conventions
+  reference says when to pick the kind. An existing repo gets it from
+  `/steer:setup sync`, which proposes adding the kind to `.changie.yaml`.
+
+- **Changed: `/steer:work promote` plans and cuts the release with a script.**
+  The preconditions, the version and the cut were prose the session
+  re-interpreted on every run. They are now the scaffold's
+  `scripts/promote.sh`: `plan` fetches and prints one `state=` (ready, a
+  release in QA, prod not merged back, an abandoned release, ...) with the
+  pinned base commit, the version and why that bump; `cut --base <sha>`
+  re-runs the plan there, cuts the changelog in a temporary worktree so the
+  caller's checkout never moves, pushes `release/vX.Y.Z` and opens the
+  Release PR with a body it writes. The session shows what would ship and
+  handles what the script stops on; it still never merges or deploys. The
+  bump is `changie batch auto`, raised to major by a `!` or `BREAKING
+  CHANGE:` commit since `prod`, and held at minor below `1.0.0` unless
+  `--bump major` is passed. A failed read (the PR list, a fetch) now stops
+  the release as `unreadable` instead of reading as "nothing open"; prod
+  protection and the default branch's `ci` result degrade to a warning when
+  unreadable. A cut whose push succeeded and whose PR did not open is
+  resumed by the next run, not cut again. The cut commit no longer runs the
+  repo's commit hooks: it is generated in a throwaway worktree, and `ci` on
+  the Release PR checks it. The skill runs the plugin's copy;
+  `/steer:setup sync` installs a byte-identical one (`release-promote`
+  capability) where `production_gate` is `prod-branch-pr`, for a host that
+  ships only the skills and for a run by hand.
+
+- **Added: an opt-in `promote.yml` workflow that cuts a release from the
+  Actions tab, with no agent.** A `workflow_dispatch` run on the default
+  branch runs the same `scripts/promote.sh` as `/steer:work promote`:
+  `plan` with the read-only `GITHUB_TOKEN`, written to the job summary,
+  then `cut` with a GitHub App token, minted only when the plan says a
+  release is ready. It pushes `release/vX.Y.Z` and opens the Release PR
+  into `prod`; it never merges or deploys. A run that stops on a state is
+  red, "nothing to promote" is green. Inputs: `bump` (`auto` by default)
+  and `no_version`. It needs a GitHub App with Contents and Pull requests
+  write (`RELEASE_APP_CLIENT_ID` variable, `RELEASE_APP_PRIVATE_KEY`
+  secret): a branch pushed with `GITHUB_TOKEN` starts no workflow run, so
+  the Release PR would get no `ci`. The Release PR's author is then the
+  App, so the person who ran the workflow may be one of its approvers; the
+  run comments who that was. Not installed by `/steer:setup init` or
+  `adopt`. To serve the job summary, `promote.sh plan` now also prints
+  `cut=yes|no` (whether `cut` would act) and `next=` (what a human does
+  about the state), and accepts `--no-version`.
+
+- **Fixed: `promotion-gate` is no longer reported mis-wired when `ci.yml`'s
+  `pull_request` trigger has no branch filter.** Such a trigger runs on
+  every base branch, `release/**` included, yet the capability scan looked
+  for the literal `release/**` anywhere in the file, so `/steer:setup sync`
+  proposed adding a `branches:` filter that would stop CI on PRs into
+  feature and batch branches. The scan now reads the trigger's own
+  `branches:` key: no filter, or one naming `release/**`, is wired; a filter
+  without it, `release/**` only on `push`, in `branches-ignore` or in a
+  comment, or no `pull_request` trigger at all, is not. The repair adds
+  `release/**` only to a filter that already exists.
+
+- **`/steer:work issues board` no longer ranks issues someone else holds.**
+  The Ranked section now holds only the issues open to you - unassigned and
+  unclaimed, or assigned to you - and shows each one's assignee. Issues
+  assigned to someone else, or claimed by a session without you among the
+  assignees, move to a new Taken section with their holder, state, and branch
+  or PR, so the board no longer presents a teammate's in-progress work as the
+  next thing to pick up.
+
+- **Fixed: `/steer:setup sync` now carries scaffold and spine rewrites that
+  shipped without a migration.** Additive reconciliation never replaces a
+  line, so these kept their old wording in every synced repo: Dependabot's
+  7-day `cooldown`; the `REVIEW.md` Must-fix bullets on high-risk scoping
+  and `steer:allow-pin` reasons; the ADR wording in the
+  `policy/versions.yml` and `policy/branch-protection.yml` headers; the
+  pre-6.1.0 `worktree-env.sh` advice to pin an offset in
+  `.mise.local.toml`, which contradicts the `steer-worktree-offset` pin;
+  the Tier 2 "do not hand-edit" sentence in the architecture diagram; the
+  app guide's renamed `## Operational runbooks` index; the adoption
+  brief's ADR routing and its `uvx pip index versions` command; the
+  product `CLAUDE.md` line that allowed parameterized raw SQL; and the
+  README's claim that an open PR is inert until merged, which no longer
+  holds for an auto-merge-armed Trivial PR. Six new migration entries
+  rewrite exactly those lines, each on a check that fires only while the
+  old text is present.
+
+- **`/steer:next` no longer recommends picking up someone else's issue.**
+  It used to suggest `/steer:work resume`, `start` or `finish` on an issue
+  whoever held it. An issue assigned to another login, or claimed by a session
+  without you among its assignees, is now reported in the state summary with
+  its holder and state (`held by @<login>, in-progress`) and never gets a
+  `/steer:work` command. Its open PR is still classified as a PR, so a review
+  you owe still surfaces. Your own issues are found with a read
+  (`gh issue list --assignee @me`), so no new permission is needed.
+
+- **Added: `/steer:work` measures a change's size and plans a split for a
+  large one.** Nothing in `start` or `finish` weighed a change, so a branch
+  of any size went out as one PR. `finish-preflight.sh` now prints a
+  `size` line: the source lines the branch adds, leaving out tests,
+  lockfiles, prose, the spec spine, build output, Drizzle's `meta/`
+  snapshots and any path `.gitattributes` marks `linguist-generated`,
+  `large` from 1,000 lines. `start` states a size estimate before any code
+  and, for a large change, proposes one sub-issue per vertical slice
+  through `/steer:work issues decompose`, which waits for a yes. `finish`
+  writes `Size: <lines> added source lines` under the PR's *Notes for the
+  reviewer*, with why a large branch was kept whole. Advice only: size
+  never stops a push or keeps a PR in draft.
+
+- **Changed: `/steer:work promote` has `promote.yml` cut the release where
+  the repo installed it, so whoever asked for the release can approve
+  it.** GitHub never lets a PR's author approve it, and the `prod` ruleset
+  bars its last pusher, so a release cut in a session left its requester
+  out of the approvers. `promote.sh plan` now reports `workflow=yes|no`,
+  and a new `promote.sh dispatch` starts the workflow pinned to the
+  commit the session showed, waits for it, and reports the Release PR the
+  App opened; `plan`'s `next=` names it. `promote.yml` takes that commit
+  as a new `base` input. A repo with no workflow still cuts in the
+  session, and the handoff says the requester cannot approve; a workflow
+  whose App is not set up stops, and cuts in the session only on an
+  explicit yes.
+
+- **Fixed: `promote.sh plan --allow-unprotected` names the cut, not a
+  dispatch, where `promote.yml` is installed.** The workflow cannot carry
+  that flag, so a dispatched run would re-plan without it and stop at
+  `prod-unprotected`; `next=` now reads `cut --base <sha>
+  --allow-unprotected`, as `/steer:work promote` already said it would. The
+  script's exit-code header now says that `state=release-unopened` exits 2
+  with the release branch already pushed. The conventions reference, the
+  scaffold manifest and the `release-promote` capability now name the cases
+  where promote still cuts in the session with the workflow installed, and
+  the workflow as a caller of the repo's `scripts/promote.sh`.
+
+
 ## 7.37.0
 
 - **Changed: `/steer:setup protect` applies branch protection through
