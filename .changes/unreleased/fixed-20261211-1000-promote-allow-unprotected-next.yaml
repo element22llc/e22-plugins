@@ -1,0 +1,15 @@
+kind: Fixed
+time: 2026-12-11T10:00:00.000000-05:00
+custom:
+  Slug: promote-allow-unprotected-next
+body: |
+  - **Fixed: `promote.sh plan --allow-unprotected` names the cut, not a
+    dispatch, where `promote.yml` is installed.** The workflow cannot carry
+    that flag, so a dispatched run would re-plan without it and stop at
+    `prod-unprotected`; `next=` now reads `cut --base <sha>
+    --allow-unprotected`, as `/steer:work promote` already said it would. The
+    script's exit-code header now says that `state=release-unopened` exits 2
+    with the release branch already pushed. The conventions reference, the
+    scaffold manifest and the `release-promote` capability now name the cases
+    where promote still cuts in the session with the workflow installed, and
+    the workflow as a caller of the repo's `scripts/promote.sh`.

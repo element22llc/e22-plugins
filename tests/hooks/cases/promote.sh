@@ -306,6 +306,8 @@ OUT="$(GITHUB_ACTIONS='' p plan)"
 assert_eq "plan: with the workflow, the next step is dispatch" "$(f state) $(f next)" "version-already-cut dispatch --base $(tip)"
 OUT="$(GITHUB_ACTIONS=true p plan)"
 assert_eq "plan: inside the workflow, it stays cut" "$(f next)" "cut --base $(tip)"
+OUT="$(GITHUB_ACTIONS='' p plan --allow-unprotected)"
+assert_eq "plan: --allow-unprotected keeps the cut in the session" "$(f next)" "cut --base $(tip) --allow-unprotected"
 dispatch() {
 	OUT="$(p dispatch "$@")"
 	rc=$?

@@ -86,7 +86,8 @@ flowchart LR
   accumulated since the last one - `changie batch auto` then `changie merge`,
   a semver `vX.Y.Z` whose bump the fragments' kinds decide (every profile
   versions this way): a `Breaking` fragment cuts a major, `Added` or `Changed`
-  a minor, anything else a patch. Below `1.0.0` a breaking change is cut as a
+  a minor, anything else a patch, and a `!` or `BREAKING CHANGE:` commit since
+  `prod` raises the bump to major. Below `1.0.0` a breaking change is cut as a
   minor. The cut is the first commit on the release branch, so a
   release is one PR: nothing goes to `main` up front. The merge-back brings the
   cut to `main` afterwards - until then `main` still lists the fragments the

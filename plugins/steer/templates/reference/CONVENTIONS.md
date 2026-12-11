@@ -1013,8 +1013,9 @@ why in the file (Policy deviations, below).
     App token - `GITHUB_TOKEN` cannot stand in, because a branch it pushes
     starts no workflow run. The Release PR's author is then the App, so whoever
     ran the workflow may be one of its approvers - which is why `promote`
-    dispatches it wherever it is installed, and cuts in the session only where
-    it is not;
+    dispatches it wherever it is installed. It cuts in the session where the
+    workflow is not installed, under `--allow-unprotected`, or, when the
+    workflow's App is not set up, on the asker's explicit yes;
   - **who approves** - a PR into `main`, a QA fix and a merge-back PR: one dev.
     A Release PR or hotfix PR into `prod`: a PO team member **and** a dev team
     member (a repository ruleset, 2 approvals, last-push approval, no bypass;
