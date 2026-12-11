@@ -108,7 +108,7 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
-### [Unreleased] - Dependabot holds version updates for a 7-day cooldown
+### v7.38.0 - Dependabot holds version updates for a 7-day cooldown
 
 - **What & why:** the template has given every ecosystem block `cooldown:
   default-days: 7` since 7.1.0, so a compromised publish is usually caught
@@ -136,7 +136,7 @@ Name the file and say what to carry forward.
   the check then stays quiet. Leave every other key as the product has it.
   **No history entry is earned.**
 
-### [Unreleased] - `REVIEW.md`: a vetted plan clears a high-risk change, and a pin's reason replaces its ADR
+### v7.38.0 - `REVIEW.md`: a vetted plan clears a high-risk change, and a pin's reason replaces its ADR
 
 - **What & why:** two Must-fix bullets changed with no entry. 7.30.0 accepts a
   vetted plan under the PR's *Notes for the reviewer* as scoping for a
@@ -164,7 +164,7 @@ Name the file and say what to carry forward.
 
   **No history entry is earned.**
 
-### [Unreleased] - policy file headers: an older pin and a weaker policy take no ADR
+### v7.38.0 - policy file headers: an older pin and a weaker policy take no ADR
 
 - **What & why:** 7.36.0 moved both records next to the value: a deliberately
   older pin says why in its `# steer:allow-pin <reason>`, and a weaker policy
@@ -201,7 +201,7 @@ Name the file and say what to carry forward.
 
   **No history entry is earned.**
 
-### [Unreleased] - `worktree-env.sh` drops the pre-6.1.0 advice to pin an offset in `.mise.local.toml`
+### v7.38.0 - `worktree-env.sh` drops the pre-6.1.0 advice to pin an offset in `.mise.local.toml`
 
 - **What & why:** the long header the scaffold carried before 6.1.0 says to
   pin `STEER_WORKTREE_OFFSET` in your shell or `.mise.local.toml`. Since
@@ -224,7 +224,7 @@ Name the file and say what to carry forward.
   the comment above the offset `if` included; run the 7.31.0 `pin` action
   first if that comment is missing. **No history entry is earned.**
 
-### [Unreleased] - spine templates: three lines skills act on, rewritten without an entry
+### v7.38.0 - spine templates: three lines skills act on, rewritten without an entry
 
 - **What & why:** three spine templates rewrote an existing line between
   7.26.0 and 7.36.0, and additive reconciliation carries none of them:
@@ -282,7 +282,7 @@ Name the file and say what to carry forward.
 
   **No history entry is earned.**
 
-### [Unreleased] - `CLAUDE.md` and `README.md`: raw SQL and the inert-PR claim
+### v7.38.0 - `CLAUDE.md` and `README.md`: raw SQL and the inert-PR claim
 
 - **What & why:** two scaffold lines read every session or by every reviewer
   were rewritten with no entry. The product `CLAUDE.md` names the baseline as
@@ -314,7 +314,7 @@ Name the file and say what to carry forward.
 
   **No history entry is earned.**
 
-### [Unreleased] - a `Breaking` changelog kind cuts the major version
+### v7.38.0 - a `Breaking` changelog kind cuts the major version
 
 - **What & why:** no changelog kind mapped to a major bump, so a breaking
   change was a judgment made at the release cut, by whoever read the pending
