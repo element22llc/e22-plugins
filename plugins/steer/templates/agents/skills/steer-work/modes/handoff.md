@@ -32,8 +32,8 @@ PR says so.
    --fix`), then run the gate once more to record what is left. Do not fix a
    test, type or build failure: list each failing check with its first error.
 2. **Code gate, one round.** Unless the change is Trivial, run one round as
-   `finish` specifies - the reviewers, then the refute pass on their high
-   findings - and stop there: no fix, no re-review. This replaces the stop rule
+   `finish` specifies - its code-gate steps 1 to 3, the reviewers, then the
+   refute pass on their high findings - and stop there: no fix, no re-review. This replaces the stop rule
    in `REVIEW-LOOP.md` section 2. List the findings, confirmed and unconfirmed.
 3. **Notes stay open.** Apply no default and ask the author nothing: every
    medium finding and design question goes under *Notes for the reviewer* as an

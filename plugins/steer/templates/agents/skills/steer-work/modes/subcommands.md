@@ -119,33 +119,62 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   gates are green (a WIP checkpoint, a backup) always goes to a draft, and
   leaves the issue `in-progress`. **Then commit and run the code gate**
   before the first push, unless the change is Trivial (rule
-  `80-change-class`, the heavier class when arguable; a `--hotfix` never is):
-  fresh read-only reviewer subagents, never this context and not
-  `steer-reviewer` (no git), read `git diff origin/<default>...HEAD` and score
-  it against the code-gate rubric in
+  `80-change-class`, the heavier class when arguable; a `--hotfix` never is).
+  Its reviewers are fresh read-only subagents, never this context and never
+  `steer-reviewer` (no git); each reads `git diff origin/<default>...HEAD`
+  and scores it against the code-gate rubric in
   [`REVIEW-LOOP.md`](https://raw.githubusercontent.com/element22llc/e22-plugins/main/plugins/steer/templates/reference/REVIEW-LOOP.md) section 4,
-  handing each its absolute path to Read - the
-  general reviewer (a fresh general-purpose subagent on the session model,
-  briefed diff-first to about 80 tool calls, `REVIEW-LOOP.md` section 6) plus
-  one `steer-pr-reviewer` per specialist
-  lens the diff triggers, in one message, then the refute pass on their high
-  findings, its verifiers `steer-pr-reviewer` too; every reviewer and the
-  refute pass report back before anything is pushed. Under Orca, only when the
-  dev asks for a second opinion from another agent, and only in a top-level
-  session whose checkout is the Orca workspace (never a `queue` worker, which
-  cannot end its turn to be woken), add one Codex reviewer to the first round
-  through Orca orchestration: read `orca skills get orchestration`, run `orca
-  orchestration worker-start --worktree current --agent codex` with the
-  general reviewer's brief as its `--spec`, marked read-only since it shares
-  this working tree, and end the turn until Orca delivers its `worker_done`.
-  It never replaces a gate reviewer; its high findings go through the same
-  refute pass and count toward the round. A later
-  `finish` on an open PR re-runs it on the commits since the last gate only.
-  Fix every confirmed high finding and every medium one (`REVIEW-LOOP.md`
-  section 4 -> Severity, with the extra round medium fixes get), re-run the
-  local gates, and re-review; stop on a round with no confirmed high finding,
-  on one whose count did not drop from the round before, or after 4 rounds
-  (`REVIEW-LOOP.md` section 2), and name any high or medium finding left open
+  handed its absolute path to Read. Run the gate as these steps, a round at
+  a time, writing each step's line before the next step - the lines show
+  the gate ran as written, and every reviewer and verifier reports back
+  before anything is pushed:
+
+  1. **Spawn the round, in one message.** The **general reviewer** - a fresh
+     general-purpose subagent on the session model (in Claude Code
+     `subagent_type: general-purpose`), briefed diff-first to about 80 tool
+     calls (`REVIEW-LOOP.md` section 6), described `Code gate general
+     reviewer round <n>` - plus one `steer-pr-reviewer` per specialist lens
+     the diff triggers (section 4; a pricing or charging change is billing,
+     the Security lens). `steer-pr-reviewer` is only ever a lens or a
+     verifier, never the general reviewer: a round of one reviewer is a
+     general reviewer whose diff triggers no lens. First write `Gate round
+     <n>: general reviewer + <the lenses, or no lens>`. Under Orca, only
+     when the dev asks for a second opinion from another agent, and only in
+     a top-level session whose checkout is the Orca workspace (never a
+     `queue` worker, which cannot end its turn to be woken), add one Codex
+     reviewer to the first round through Orca orchestration: read `orca
+     skills get orchestration`, run `orca orchestration worker-start
+     --worktree current --agent codex` with the general reviewer's brief as
+     its `--spec`, marked read-only since it shares this working tree, and
+     end the turn until Orca delivers its `worker_done`. It never replaces a
+     gate reviewer; its high findings go through the same refute pass and
+     count toward the round.
+  2. **Wait for every card.** Change nothing in the tree while a reviewer
+     reads it: a defect you notice meanwhile waits for the cards and is fixed
+     with them. A reviewer that errors, times out or returns no card is
+     retried once; only one that fails twice is `not run: <reviewer>` in the
+     record line - never a lens folded into another reviewer, or left out.
+  3. **Refute pass.** When any card holds a high finding, spawn the
+     verifiers in one message: a `steer-pr-reviewer` per reviewer that raised
+     one, described `Refute pass round <n>`, given that reviewer's high
+     findings as bare claims (`REVIEW-LOOP.md` section 4 -> Refute pass).
+     Reading a finding yourself and agreeing with it is not a refute pass.
+     Write `Refute pass round <n>: <k> verifier(s); confirmed <c>, refuted
+     <r>, unsure <u>`, or `Refute pass round <n>: no high finding`.
+  4. **Fix** every confirmed high finding and every medium one
+     (`REVIEW-LOOP.md` section 4 -> Severity, with the extra round medium
+     fixes get), commit, and get the local gates green.
+  5. **Close the round.** Write `Round <n> exit: <reason>`, the first of
+     these that holds (`REVIEW-LOOP.md` section 2): `clean` - no confirmed
+     high finding, and no medium fix still owed its one extra round;
+     `cap of 4`; `count did not drop` - confirmed high findings no fewer
+     than the round before; else `next round`, so a round 1 with a fix always
+     gets a round 2. No other reason closes the gate - leaving the PR a
+     draft is not one. On `next round`, go back to step 1 for round `<n+1>`,
+     its reviewers given the refuted findings with their evidence.
+
+  A later `finish` on an open PR runs these steps on the commits since the
+  last gate only. Name any high or medium finding left open
   under the PR's *Notes for the reviewer* (in solo-trunk, the trunk commit
   body), unconfirmed high ones as their own list. Each design question with
   the decision taken, and each finding contested or recorded, with its
