@@ -11,6 +11,8 @@ body: |
     sentence is now five numbered steps, and each step has a line the run
     must write: the round's reviewers, then the refute pass, then the round's
     exit reason, from a closed list. The general reviewer is spawned as
-    `general-purpose` and never as `steer-pr-reviewer`. No file is edited
-    while a reviewer reads it. `not run:` in the record line now means only
-    a reviewer that failed twice. The gate requires nothing new.
+    `general-purpose` and never as `steer-pr-reviewer`. Reproducing a
+    finding yourself does not replace the refute pass. `not run:` in the
+    record line now means only a reviewer that failed twice. Two rules are
+    now stated in `REVIEW-LOOP.md`: every round spawns its lenses again,
+    and no file is edited while a reviewer reads it.

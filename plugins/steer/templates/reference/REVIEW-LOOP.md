@@ -41,7 +41,9 @@ The loop degrades into theater without all three.
    fresh general reviewer subagent - not "re-read your own work." section 3 says what
    else the code gate may add, and why `steer-reviewer` cannot do the plan gate.
    The refute pass (section 4) is independent too: the verifier gets the
-   bare claim, never the reviewer's reasoning or transcript.
+   bare claim, never the reviewer's reasoning or transcript. The author
+   leaves the tree alone until every card is back: a fix made while a
+   reviewer reads changes what it reviews.
 2. **Explicit rubric.** The reviewer scores against the **restated requirements**
    (what success means, spelled out) plus the **relevant steer rules** - not a
    vague "is this good?". A reviewer with no rubric emits generic feedback that
@@ -136,7 +138,7 @@ the first finding, to try inputs and paths the tests skip, and, when it finds
 nothing, to name what it tried. "Looks good" with no list is not a review.
 
 **Specialist lenses - spawned from what the diff does.** Alongside the general
-reviewer, in the same message, spawn one fresh `steer-pr-reviewer` per lens
+reviewer, in the same message and in every round, spawn one fresh `steer-pr-reviewer` per lens
 the diff triggers, each given the same requirement, diff and repo access plus its lens
 below. Trigger on what the change does, not on a path list: the examples are
 the app profile's, and an infra or library repo maps them to its own layout.
