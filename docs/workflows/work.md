@@ -219,7 +219,20 @@ ordinary `resume` or `start` -> `finish` flow.
 
 Each cycle ends on `Drive: idle` or `Drive: work remains`, so `/goal` can drain
 the backlog (`/goal run /steer:work drive until a report ends with "Drive:
-idle"`) and a self-paced `/loop /steer:work drive` keeps watching. A run nobody
+idle"`) and a self-paced `/loop /steer:work drive` keeps watching. Neither
+enforces a spend limit. For one, run a single cycle headless, from cron or CI:
+
+```sh
+CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 claude -p "/steer:work drive" \
+  --permission-mode auto --max-budget-usd <n>
+```
+
+The run ends at the estimated spend, its workers' included, and stops them. The
+estimate can be passed, so leave headroom; a worker stopped mid-issue leaves
+the issue claimed for `/steer:work resume #N`. The variable lifts print mode's
+10-minute wait on background workers, and `--bare` would skip the plugin.
+
+A run nobody
 watches needs the `policy/automation.yml` opt-in, which `drive` asks for and
 writes on a branch with its PR. It refuses solo-trunk, and it **never merges,
 approves, creates an issue or deploys**.

@@ -139,10 +139,27 @@ stop check reads:
   "Drive: idle", or after 10 cycles`. Setting the goal starts the first turn.
   The goal's evaluator reads only the conversation, which is why the status
   line is exact; the cycle cap stops a backlog that keeps refilling. Gates
-  waiting on the human do not keep it running: they count toward idle.
+  waiting on the human do not keep it running: they count toward idle. The cap
+  is a count the evaluator reads from the conversation, not a spend limit:
+  neither `/goal` nor `/loop` enforces one.
 - **Keep watching while the session stays open** - `/loop /steer:work drive`
   (self-paced) picks up new reviews and CI results between cycles. It stops when
   the session exits, and it is an unattended run (the opt-in above).
+- **One cycle with a spend stop** - the only repeat that enforces one. From
+  cron or CI, set up by the dev, an unattended run (the opt-in above):
+
+  ```sh
+  CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 claude -p "/steer:work drive" \
+    --permission-mode auto --max-budget-usd <n>
+  ```
+
+  At the estimated spend, the workers' included, the run ends and stops its
+  workers. The estimate is client-side and a run can pass it, so leave
+  headroom, and set it above a cycle's usual spend: a worker stopped mid-issue
+  leaves the issue claimed on its branch, for `/steer:work resume #N`. The
+  variable lifts print mode's 10-minute wait on background workers, which
+  would otherwise drop them. Never `--bare`: it skips plugins, so steer would
+  not load.
 - **On a schedule, under Orca** - an Orca automation (Under Orca, below). It
   runs your local Claude with your plugins, so steer loads.
 - **On a schedule, in the cloud** - a cloud scheduled task (`/schedule`) with the prompt
