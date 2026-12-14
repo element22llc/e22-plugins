@@ -7,10 +7,12 @@ body: |
     The mode file offered `/goal ... or after 10 cycles` and `/loop` as the ways
     to repeat a cycle, and neither enforces a spend limit: the goal's cycle
     clause is a count its evaluator reads from the conversation. `drive.md` now
-    says so and adds a headless recipe, `claude -p "/steer:work drive"
-    --permission-mode auto --max-budget-usd <n>`, which ends the run and stops
-    its workers at the estimated spend. It sets
-    `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`, because print mode otherwise
-    drops background workers after 10 minutes, and it warns off `--bare`,
-    which skips plugins. The estimate is client-side and can be passed, and a
-    worker stopped mid-issue leaves the issue claimed for `resume`.
+    says so and adds a headless recipe for a scheduler on the dev's machine,
+    `claude -p "/steer:work drive" --permission-mode auto --max-budget-usd
+    <n>`, which ends the run and stops its workers at the estimated spend. It
+    sets `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` to two hours, because print
+    mode otherwise drops background workers after 10 minutes, while a hung
+    worker still ends; and it warns off `--bare`, which skips plugins, and
+    hosted CI runners, which have neither steer nor the dev's `gh` identity.
+    The estimate is client-side and can be passed, and a worker stopped
+    mid-issue leaves the issue claimed for `resume`.
