@@ -137,8 +137,9 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
      the diff triggers (section 4; a pricing or charging change is billing,
      the Security lens). `steer-pr-reviewer` is only ever a lens or a
      verifier, never the general reviewer: a round of one reviewer is a
-     general reviewer whose diff triggers no lens. First write `Gate round
-     <n>: general reviewer + <the lenses, or no lens>`. Under Orca, only
+     general reviewer whose diff triggers no lens. Every round spawns the
+     same set, its lenses included. First write `Gate round <n>: general
+     reviewer + <the lenses, or no lens>`. Under Orca, only
      when the dev asks for a second opinion from another agent, and only in
      a top-level session whose checkout is the Orca workspace (never a
      `queue` worker, which cannot end its turn to be woken), add one Codex
@@ -158,9 +159,11 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
      verifiers in one message: a `steer-pr-reviewer` per reviewer that raised
      one, described `Refute pass round <n>`, given that reviewer's high
      findings as bare claims (`REVIEW-LOOP.md` section 4 -> Refute pass).
-     Reading a finding yourself and agreeing with it is not a refute pass.
-     Write `Refute pass round <n>: <k> verifier(s); confirmed <c>, refuted
-     <r>, unsure <u>`, or `Refute pass round <n>: no high finding`.
+     Agreeing with a finding, or reproducing it yourself with a failing
+     input, is not a refute pass: you wrote the code, and the verifier runs
+     even when you are sure the finding holds. Write `Refute pass round <n>:
+     <k> verifier(s); confirmed <c>, refuted <r>, unsure <u>`, with `<k>`
+     at least 1, or `Refute pass round <n>: no high finding`.
   4. **Fix** every confirmed high finding and every medium one
      (`REVIEW-LOOP.md` section 4 -> Severity, with the extra round medium
      fixes get), commit, and get the local gates green.
