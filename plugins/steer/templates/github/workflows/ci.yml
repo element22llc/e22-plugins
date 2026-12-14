@@ -76,7 +76,7 @@ jobs:
       - name: Lint + format check (Biome / Ruff)
         run: mise run ci:lint
 
-      - name: Type check (Node/TS)
+      - name: Type check (TypeScript / mypy, pyright or ty)
         run: mise run ci:typecheck
 
       # A detected stack with no test contract FAILS - green must mean tests ran.

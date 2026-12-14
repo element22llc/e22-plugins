@@ -1201,7 +1201,7 @@ Anti-patterns to avoid:
 
 For the Python/FastAPI path the same principles map: SQLAlchemy 2.x + Alembic
 (parameterized, migration-tracked), Pydantic v2 for boundary validation, type
-hints checked with a type checker (mypy or pyright), Ruff for lint/format.
+hints checked with a type checker (mypy, pyright or ty - `ci:typecheck` runs the one the repo names, and fails without one), Ruff for lint/format.
 
 ## Windows: use WSL
 

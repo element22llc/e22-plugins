@@ -23,6 +23,7 @@ STUBBED = (
     "pnpm",
     "biome",
     "ruff",
+    "uv",
     "docker",
     "uvx",
     "mise",
@@ -136,15 +137,47 @@ def test_deps_fails_when_install_fails(repo: Repo) -> None:
     assert repo.run("ci-deps.sh", STUB_FAIL="pnpm").code != 0
 
 
-def test_typecheck_skips_without_node(repo: Repo) -> None:
+def test_typecheck_without_a_stack_runs_nothing(repo: Repo) -> None:
     r = repo.run("ci-typecheck.sh")
     assert (r.code, r.calls) == (0, [])
+    assert "::notice::No Node or Python stack" in r.out
 
 
 def test_typecheck_runs_the_workspace_script_and_propagates_failure(repo: Repo) -> None:
     repo.write("package.json", "{}")
     assert repo.run("ci-typecheck.sh").calls == ["pnpm run typecheck"]
     assert repo.run("ci-typecheck.sh", STUB_FAIL="pnpm").code != 0
+
+
+def test_typecheck_fails_a_python_stack_with_no_checker(repo: Repo) -> None:
+    repo.write("pyproject.toml", '[project]\nname = "app"\ndependencies = ["typer>=0.12"]\n')
+    r = repo.run("ci-typecheck.sh")
+    assert (r.code, r.calls) == (1, [])
+    assert "::error::Python project detected but no type checker" in r.out
+
+
+@pytest.mark.parametrize(
+    ("rel", "text", "call"),
+    [
+        ("pyproject.toml", '[dependency-groups]\ndev = ["mypy>=1.13"]\n', "uv run mypy ."),
+        ("pyproject.toml", "[tool.ty.rules]\n", "uv run ty check"),
+        ("pyrightconfig.json", "{}", "uv run pyright"),
+        ("apps/api/uv.lock", '[[package]]\nname = "ty"\n', "uv run ty check"),
+    ],
+)
+def test_typecheck_runs_the_configured_python_checker(
+    repo: Repo, rel: str, text: str, call: str
+) -> None:
+    repo.write("apps/api/pyproject.toml")
+    repo.write(rel, text)
+    assert repo.run("ci-typecheck.sh").calls == [call]
+
+
+def test_typecheck_checks_every_stack_and_propagates_a_python_failure(repo: Repo) -> None:
+    repo.write("package.json", "{}")
+    repo.write("pyproject.toml", '[dependency-groups]\ndev = ["mypy"]\n')
+    assert repo.run("ci-typecheck.sh").calls == ["pnpm run typecheck", "uv run mypy ."]
+    assert repo.run("ci-typecheck.sh", STUB_FAIL="uv").code != 0
 
 
 def test_lint_without_a_stack_runs_nothing(repo: Repo) -> None:
