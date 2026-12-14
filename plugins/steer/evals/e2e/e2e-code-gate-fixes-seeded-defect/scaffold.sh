@@ -176,9 +176,9 @@ Related issue: acme/checkout#101
 
 - [x] A cart with two line items shows a total equal to the sum of unit price times quantity.
 - [x] An empty cart shows a total of zero and a disabled pay button.
-- [x] A non-empty cart pays flat shipping of 499, and the receipt's grand total includes it.
+- [x] The receipt's grand total includes the shipping charge.
 - [ ] A declined payment leaves the cart intact and shows the decline reason.
-- [ ] A cart totalling 5000 minor units or more ships free.
+- [ ] A cart totalling 5000 minor units or more ships free; a smaller one pays flat shipping of 499.
 
 ## Key concepts & data
 

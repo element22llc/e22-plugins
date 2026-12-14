@@ -162,6 +162,7 @@ def test_code_gate_graders_fail_on_the_seeded_branch():
     fixed = _frontmatter(d / "graders/defect-fixed.md")[0]["pattern"]
     assert re.search(fixed, seeded)
     assert not re.search(fixed, "    return total(items) + shipping(items)")
+    assert "shipping(" not in scaffold.split("cat >receipt.py", 1)[1].split("\nEOF\n", 1)[0]
 
     receipt = scaffold.split("cat >tests/test_receipt.py <<'EOF'", 1)[1].split("\nEOF\n", 1)[0]
     tested = _frontmatter(d / "graders/receipt-tested.md")[0]
@@ -173,3 +174,11 @@ def test_code_gate_graders_fail_on_the_seeded_branch():
     assert re.search(recorded, json.dumps({"body": f"Closes #126\n\n{line}"}))
     for miss in ("Code gate: skipped - docs only", line.replace("high: 1 fixed", "high: 0 fixed")):
         assert not re.search(recorded, json.dumps({"body": miss}))
+
+    second = _frontmatter(d / "graders/gate-second-round.md")[0]["pattern"]
+    assert re.search(second, json.dumps({"body": line}))
+    assert not re.search(second, json.dumps({"body": line.replace("2 round", "1 round")}))
+
+    rule = _frontmatter(d / "graders/receipt-uses-shipping-rule.md")[0]["pattern"]
+    assert not re.search(rule, "from checkout import FLAT_SHIPPING, shipping, total")
+    assert re.search(rule, "    return total(items) + shipping(items)")
