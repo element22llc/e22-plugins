@@ -103,7 +103,7 @@ description = "Lint + format check every detected stack (Biome / Ruff)"
 run = "sh scripts/ci-lint.sh"
 
 [tasks."ci:typecheck"]
-description = "Static type check (Node/TS)"
+description = "Static type check every detected stack (a Python stack with no checker FAILS)"
 depends = ["ci:deps"]
 run = "sh scripts/ci-typecheck.sh"
 

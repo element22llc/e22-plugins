@@ -108,6 +108,33 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
+### [Unreleased] - `ci:typecheck` checks Python and fails a Python stack with no checker
+
+- **What & why:** `scripts/ci-typecheck.sh` checked only a Node workspace and
+  exited 0 in a Python-only repo, so `mise run ci` reported a type check that
+  never ran. It now runs each Python checker the repo names (mypy, pyright or
+  ty, in a `pyproject.toml`, `uv.lock` or the checker's own config file) and
+  fails a Python stack that names none, as `ci-test.sh` fails one with no tests.
+- **Precondition:** this prints `stale` -
+
+  ```sh
+  test -f scripts/ci-typecheck.sh && ! grep -q steer_ci_has_python scripts/ci-typecheck.sh && echo stale
+  ```
+
+  No output => already migrated, or no stage script (a workspace) => no-op.
+- **Action:** read-then-propose; show the diff and apply on a yes.
+  - `scripts/ci-typecheck.sh`: **whole-file re-take** from the template. Carry
+    forward any check the product added to it, keeping it beside the Node and
+    Python blocks.
+  - `mise.toml`: a repo-owned task that already runs a Python type checker for
+    `ci:typecheck` (in its `depends`) now runs twice. Offer to remove it from
+    the `depends` and delete the task.
+  - A Python repo that names no checker goes red on `ci:typecheck` once this
+    lands. Say so before applying, and offer `uv add --dev <checker>` with the
+    checker the team uses; never pick one silently.
+
+  **No history entry is earned.**
+
 ### v7.38.0 - Dependabot holds version updates for a 7-day cooldown
 
 - **What & why:** the template has given every ecosystem block `cooldown:

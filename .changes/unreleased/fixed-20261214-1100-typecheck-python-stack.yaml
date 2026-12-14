@@ -1,0 +1,15 @@
+kind: Fixed
+time: 2026-12-14T11:00:00.000000-05:00
+custom:
+  Slug: typecheck-python-stack
+body: |
+  - **Fixed: `ci:typecheck` no longer passes a Python repo it never checked.**
+    The scaffold's `scripts/ci-typecheck.sh` handled only a Node workspace and
+    exited 0 elsewhere. It now runs each Python type checker the repo names -
+    mypy, pyright or ty, in a `pyproject.toml`, `uv.lock` or the checker's own
+    config file - through `uv run`, beside `pnpm run typecheck` in a mixed
+    repo. A Python stack that names none fails the stage, as `ci:test` fails
+    one with no tests. **A Python consumer with no checker goes red on sync
+    until it adds one** (`uv add --dev mypy`); the migration entry says so
+    before applying, and offers to drop a repo-owned Python type-check task
+    that would now run twice.
