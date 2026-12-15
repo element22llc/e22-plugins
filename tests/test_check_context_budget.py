@@ -248,7 +248,9 @@ def test_parts_are_a_deterministic_ordered_partition(tmp_path: Path):
     for name in sizes:
         assert joined.count(f"# {name}\n") == 1, name
     assert ccb.INCOMPLETE_MARKER not in joined
-    assert "part 1/3" in outs[0] and "part 2/3" in outs[1]
+    # Headers count the parts that carry rules, not the registered ones: a
+    # "part 1/3" here sent agents hunting for a third part that is empty by design.
+    assert "part 1/2" in outs[0] and "part 2/2" in outs[1]
 
 
 def test_profile_over_the_registered_parts_fails(tmp_path: Path):

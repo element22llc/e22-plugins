@@ -181,7 +181,9 @@ IF_REPO="$(new_repo inject-small-repo)"
 out="$(inject_part "${IF_SMALL}" "${IF_REPO}" 1 3)"
 assert_has "inject parts: part 1 delivers rule A" "${out}" "Be brief."
 assert_has "inject parts: part 1 delivers rule B" "${out}" "Be correct."
-assert_has "inject parts: part 1 header names its position" "${out}" "part 1/3"
+assert_has "inject parts: a ruleset that fills one part gets the plain banner" "${out}" 'steer plugin v0.0.0-test. Run'
+printf '%s' "${out}" | grep -q 'part 1/' &&
+	bad "inject parts: one filled part of 3 registered must not be labelled part 1/3" || ok
 printf '%s' "${out}" | grep -q "RULESET INCOMPLETE" &&
 	bad "inject parts: a fitting ruleset must not carry the incomplete notice" || ok
 out="$(inject_part "${IF_SMALL}" "${IF_REPO}" 2 3)"

@@ -130,7 +130,10 @@ steer_chars() {
 }
 
 # Header text for part N. Part 1 carries the banner every session used to get;
-# the others say which part they are and that order is not meaningful.
+# the others say which part they are and that order is not meaningful. USED is
+# the count of parts that carry rules: the partition sizes headers against
+# PARTS, then emits against the real count, which is never longer - a header
+# saying "part 1/6" when five parts carry rules sent agents hunting for a sixth.
 refresh_hint() {
 	if [ "${HOST}" = "copilot" ]; then
 		printf 'Update the plugin to refresh: `copilot plugin update steer` on the CLI, Customize > Plugins in the Copilot app, the Extensions view in VS Code.'
@@ -143,10 +146,10 @@ part_header() {
 	if [ "$1" -eq 1 ]; then
 		if [ "${FLAT_CURRENT}" -eq 1 ]; then
 			printf '<!-- Engineering standards - steer plugin v%s: .github/copilot-instructions.md matches this plugin version, so its rules are not injected again; only rules it does not carry follow. If its rules are not in your context, run /steer:standards. -->\n' "${VERSION}"
-		elif [ "${PARTS}" -eq 1 ]; then
+		elif [ "${USED}" -eq 1 ]; then
 			printf '<!-- Engineering standards - steer plugin v%s. %s -->\n' "${VERSION}" "$(refresh_hint)"
 		else
-			printf '<!-- Engineering standards - steer plugin v%s, part 1/%s. The other parts arrive as separate SessionStart blocks, in any order; the numeric rule prefixes give the sequence. %s -->\n' "${VERSION}" "${PARTS}" "$(refresh_hint)"
+			printf '<!-- Engineering standards - steer plugin v%s, part 1/%s. The other parts arrive as separate SessionStart blocks, in any order; the numeric rule prefixes give the sequence. %s -->\n' "${VERSION}" "${USED}" "$(refresh_hint)"
 		fi
 		if [ "${WORK_MODE}" = "knowledge" ]; then
 			printf '\n<!-- steer: knowledge-work mode - this is a non-code folder, so the code/infra/tracker-specific rules are intentionally omitted (not missing). The router, spec, roles, output, high-risk and gates rules still apply. -->\n'
@@ -158,7 +161,7 @@ part_header() {
 			printf -- '- The org stack, delivery, tracker and Definition of Done rules are intentionally omitted (not missing). `/steer:setup advisory off` leaves the mode.\n'
 		fi
 	else
-		printf '<!-- Engineering standards - steer plugin v%s, part %s/%s (continued; parts arrive in any order). -->\n' "${VERSION}" "$1" "${PARTS}"
+		printf '<!-- Engineering standards - steer plugin v%s, part %s/%s (continued; parts arrive in any order). -->\n' "${VERSION}" "$1" "${USED}"
 	fi
 }
 
@@ -284,6 +287,7 @@ IFS="${_oifs}"
 
 # ---- Partition: lexical order, greedy fill, part after part. Deterministic, so
 # every one of the PARTS invocations computes the same assignment.
+USED="${PARTS}"
 _shard=1
 _used=$(($(part_header 1 | steer_chars) + 1))
 _assign=""
@@ -315,6 +319,7 @@ done
 IFS="${_oifs}"
 [ "${_shard}" -le "${PARTS}" ] || _shard="${PARTS}"
 # _shard is now the last part with a header; _used its fill.
+USED="${_shard}"
 
 # The notice is part of the payload, not a stderr warning: the session itself
 # has to know its ruleset is incomplete, because it is the thing acting on it.
