@@ -108,7 +108,7 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
-### [Unreleased] - `ci:lint` covers JavaScript outside a Node workspace
+### v7.39.0 - `ci:lint` covers JavaScript outside a Node workspace
 
 - **What & why:** `scripts/ci-lint.sh` linted JavaScript only in a Node
   workspace, so a Python repo shipping browser JavaScript got Ruff alone and a
@@ -138,7 +138,7 @@ Name the file and say what to carry forward.
 
   **No history entry is earned.**
 
-### [Unreleased] - `ci:typecheck` checks Python and fails a Python stack with no checker
+### v7.39.0 - `ci:typecheck` checks Python and fails a Python stack with no checker
 
 - **What & why:** `scripts/ci-typecheck.sh` checked only a Node workspace and
   exited 0 in a Python-only repo, so `mise run ci` reported a type check that

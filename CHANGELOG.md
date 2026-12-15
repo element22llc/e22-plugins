@@ -3,6 +3,125 @@
 All notable changes to the `e22-plugins` marketplace. Each plugin is versioned
 in its own `.claude-plugin/plugin.json`; this file records what changed and when.
 
+## 7.39.0
+
+- **Added: `/steer:work drive` documents a repeat with an enforced spend stop.**
+  The mode file offered `/goal ... or after 10 cycles` and `/loop` as the ways
+  to repeat a cycle, and neither enforces a spend limit: the goal's cycle
+  clause is a count its evaluator reads from the conversation. `drive.md` now
+  says so and adds a headless recipe for a scheduler on the dev's machine,
+  `claude -p "/steer:work drive" --permission-mode auto --max-budget-usd
+  <n>`, which ends the run and stops its workers at the estimated spend. It
+  sets `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` to two hours, because print
+  mode otherwise drops background workers after 10 minutes, while a hung
+  worker still ends; and it warns off `--bare`, which skips plugins, and
+  hosted CI runners, which have neither steer nor the dev's `gh` identity.
+  The estimate is client-side and can be passed, and a worker stopped
+  mid-issue leaves the issue claimed for `resume`.
+
+- **Fixed: `ci:typecheck` no longer passes a Python repo it never checked.**
+  The scaffold's `scripts/ci-typecheck.sh` handled only a Node workspace and
+  exited 0 elsewhere. It now runs each Python type checker the repo names -
+  mypy, pyright or ty, in a `pyproject.toml`, `uv.lock` or the checker's own
+  config file - through `uv run`, beside `pnpm run typecheck` in a mixed
+  repo. A Python stack that names none fails the stage, as `ci:test` fails
+  one with no tests. **A Python consumer with no checker goes red on sync
+  until it adds one** (`uv add --dev mypy`); the migration entry says so
+  before applying, and offers to drop a repo-owned Python type-check task
+  that would now run twice.
+
+- **Fixed: `/steer:work finish` runs the code gate as written.** In eval
+  runs the gate spawned a single `steer-pr-reviewer` in place of the general
+  reviewer and ran no refute pass, even on a high finding. One run also
+  skipped the second round. The finishing context never opened
+  `REVIEW-LOOP.md` and worked from one long sentence in `finish`. That
+  sentence is now five numbered steps, and each step has a line the run
+  must write: the round's reviewers, then the refute pass, then the round's
+  exit reason, from a closed list. The general reviewer is spawned as
+  `general-purpose` and never as `steer-pr-reviewer`. Reproducing a
+  finding yourself does not replace the refute pass. `not run:` in the
+  record line now means only a reviewer that failed twice. Two rules are
+  now stated in `REVIEW-LOOP.md`: every round spawns its lenses again,
+  and no file is edited while a reviewer reads it.
+
+- **Added: under Orca, `/steer:work start` nests a stacked or batched
+  branch's workspace under its base branch's.** Since 7.30.0 `queue` and
+  `drive` group an epic's children in Orca's sidebar, but that lookup follows
+  the tracker parent, so related PRs got no grouping: a branch stacked on
+  another work branch, or a sibling PR bound for `batch/<slug>`. When `start`
+  cuts such a branch and exactly one of this repo's Orca workspaces has the
+  base branch checked out, it now sets that workspace as the parent of this
+  checkout's (`orca worktree list`, then `orca worktree set
+  --parent-worktree`, both already granted), replacing a parent the
+  workspace had. It is sidebar metadata only: no branch moves and no PR base
+  changes. It runs once, when the branch is created, so a parent you set by
+  hand afterwards is kept. With no such workspace nothing changes, which is
+  the usual case for a `batch/` branch. The lookup is scoped to the repo
+  because Orca's `branch:` selector also matches another repo's branch of
+  the same name. `orca worktree rm` on a parent leaves its nested workspaces
+  in place, top-level (Orca 1.4.310). Nothing changes outside Orca.
+
+- **Fixed: `ci:lint` no longer skips JavaScript outside a Node workspace
+  without a word.** The scaffold's `scripts/ci-lint.sh` ran Biome only in a
+  Node workspace, so a Python repo shipping browser JavaScript got Ruff alone
+  and a green lint stage. It now runs `biome ci .` on tracked JavaScript or
+  TypeScript there when a root `biome.json` exists, prints a notice naming it
+  unlinted when none does, and fails when the config is committed but `biome`
+  is not installed. **A repo with that config can go red on sync**: `biome
+  ci` checks formatting as well as lint rules; the migration entry says so
+  before applying. The conventions name the hook for a repo-owned lint step:
+  a `mise.toml` task in the `depends` of `ci:lint`, which sync keeps.
+
+- **Fixed: an in-process agent-team teammate now gets the subagent digest.**
+  Such a teammate runs inside the lead's process, so it never receives the
+  SessionStart ruleset, and SubagentStart reports its name as `agent_type`,
+  never its type. The digest hook's `^general-purpose$|^steer:steer-reviewer$`
+  matcher therefore matched no teammate, and a teammate worked with no steer
+  standards at all, only the tool-call gates. The SubagentStart registration
+  now has no matcher, and `inject-subagent-digest.sh` is the boundary: the
+  same two types, plus an agent whose `agent_id` is `a<agent_type>-<hex>`,
+  the shape Claude Code gives an in-process teammate (a subagent's is
+  `a<hex>`). `Explore`, `Plan`, `steer-pr-reviewer` and every other subagent
+  still get nothing. The id shape is undocumented: if it changes, a teammate
+  falls back to no digest and the set never widens. A split-pane teammate is
+  its own session and already gets the full ruleset.
+
+- **Fixed: steer's worker and reviewer spawns stay subagents under agent
+  teams.** With `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`, an Agent call that
+  carries a `name` launches an agent-team teammate: the call returns at
+  once, the result comes back later as an idle notification, and a
+  split-pane teammate pays the whole always-on ruleset (about 39k characters)
+  where a subagent pays the 2 KB digest. The `/steer:work` queue workers,
+  the code gate's reviewers and `review` mode's reviewers now spawn with no
+  `name`, and a queue worker that needs a gate answer is reached by
+  `SendMessage` to the agent id its spawn returned. `CONTEXT-HYGIENE.md`
+  explains why, and the known-limitations page gains an agent-teams section.
+
+- **Fixed: the injected ruleset's part headers count the parts that carry
+  rules.** `inject-standards.sh` numbered every part against the registered
+  count, so a session whose in-scope rules filled five of the six parts read
+  `part 1/6` ... `part 5/6` and no sixth. Agents reported part 6 as missing,
+  though it is empty by design. The headers now use the number of filled
+  parts (`part 1/5`), and a ruleset that fits one part gets the plain
+  single-part banner. Headers are still sized against the registered count
+  during the partition, and the real count is never longer, so no part can
+  pass the 10,000-character cap.
+
+- **Changed: `/steer:work review` states number collisions and unticked
+  drift boxes from the script, not from a reviewer.** Step 4 now runs
+  `finish-preflight.sh numbers drift` on every PR it buckets, fresh each
+  run from the full PR diff and live body. An ADR or migration number the
+  default branch already holds (or, for an ADR, a lower-numbered open PR),
+  and a drift box the paths imply that the body leaves unticked with no
+  note saying why, become *script facts*: the PR goes to `Changes` and the
+  facts are listed in the same change request as the card's findings. The
+  PR is still reviewed, so a PR with both kinds of defect costs one round,
+  not two. `numbers` gains `--diff`: it reads the files a PR adds from the
+  diff and ignores the reviewer's checkout. In both modes, an ADR renamed
+  with its default-branch number kept is no longer reported as taken by
+  an open PR reusing that number: the open PR is the one to renumber.
+
+
 ## 7.38.0
 
 - **Added: a `Breaking` changelog kind that cuts the major version.** No
