@@ -207,6 +207,25 @@ delivers the plugin through server-managed settings: cloud sessions install
 neither a repo's `enabledPlugins` nor the plugins on your machine. That is why
 `/steer:work drive` offers a cloud task only where the org has done so.
 
+## Agent teams (Claude Code)
+
+With agent teams on (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`), what a teammate
+receives depends on its display mode:
+
+- **Split panes** (tmux, iTerm2, Orca): each teammate is its own session. It
+  gets the full always-on ruleset at SessionStart, and every hook fires as in
+  a single session.
+- **In-process** (the default outside tmux and iTerm2): a teammate lives in the
+  lead's process and gets no SessionStart ruleset; see the `SubagentStart` row
+  of the [hooks reference](hooks.md) for what reaches it. The tool-call gates
+  (merge gate, write checks) still fire.
+
+An Agent call that carries a `name` launches a teammate rather than a subagent,
+so steer's skills spawn their workers and reviewers with no `name`. A named
+spawn would return at once, with its result arriving later as an idle
+notification, and a split-pane teammate pays the whole ruleset (about 39k
+characters) where a subagent pays the 2 KB digest.
+
 ## Drift flags: which paths imply a box
 
 `/steer:work finish` checks five boxes of the PR template's drift checklist

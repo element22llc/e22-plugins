@@ -133,7 +133,9 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
 
   1. **Spawn the round, in one message.** The **general reviewer** - a fresh
      general-purpose subagent on the session model (in Claude Code
-     `subagent_type: general-purpose`), briefed diff-first to about 80 tool
+     `subagent_type: general-purpose`, every spawn of the round with no
+     `name`: `CONTEXT-HYGIENE.md` -> Leave the spawn unnamed), briefed
+     diff-first to about 80 tool
      calls (`REVIEW-LOOP.md` section 6), described `Code gate general
      reviewer round <n>` - plus one `steer-pr-reviewer` per specialist lens
      the diff triggers (section 4; a pricing or charging change is billing,

@@ -84,6 +84,14 @@ One caveat: a cheaper model inside a **budget-capped agentic loop** can take mor
 iterations and burn both the wall-clock and the saving - keep those on the session
 model, or cap turns tightly. A pure read-and-return fan-out has no such loop.
 
+**Leave the spawn unnamed.** In Claude Code with agent teams on
+(`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`), an Agent call that carries a `name`
+launches an agent-team teammate, not a subagent: the call returns at once, the
+result arrives later as the teammate's idle notification, and a split-pane
+teammate is a full session that pays the whole always-on ruleset (about 39k
+characters) where a subagent pays the 2 KB digest. So give no `name`; to
+message the agent later (`SendMessage`), use the agent id its spawn returned.
+
 **The canonical steer examples to follow (reviewer delegations):**
 
 - `/steer:audit` fans out one read-only `steer-reviewer` subagent per dimension on

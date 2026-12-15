@@ -1,0 +1,15 @@
+kind: Fixed
+time: 2026-12-15T15:10:00.000000-05:00
+custom:
+  Slug: spawn-agents-unnamed
+body: |
+  - **Fixed: steer's worker and reviewer spawns stay subagents under agent
+    teams.** With `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`, an Agent call that
+    carries a `name` launches an agent-team teammate: the call returns at
+    once, the result comes back later as an idle notification, and a
+    split-pane teammate pays the whole always-on ruleset (about 39k characters)
+    where a subagent pays the 2 KB digest. The `/steer:work` queue workers,
+    the code gate's reviewers and `review` mode's reviewers now spawn with no
+    `name`, and a queue worker that needs a gate answer is reached by
+    `SendMessage` to the agent id its spawn returned. `CONTEXT-HYGIENE.md`
+    explains why, and the known-limitations page gains an agent-teams section.
