@@ -321,7 +321,9 @@ open PRs. They do not check Alembic revisions (hash ids, so a duplicate shows
 as two heads, not as a number), Flyway's `V<n>__` files, Prisma's timestamped
 directories, or Django `_squashed_` migrations. Open PRs are read with `gh`:
 without it only the default branch is checked, and past 200 open PRs or 100
-files in one PR the rest is reported unchecked.
+files in one PR the rest is reported unchecked. `/steer:work review` runs the
+same check on another author's PR, reading the files it adds from the PR's
+full diff rather than from your checkout.
 
 ## GitHub Projects automation
 

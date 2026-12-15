@@ -1,0 +1,18 @@
+kind: Changed
+time: 2026-12-15T16:00:00.000000-05:00
+custom:
+  Slug: review-script-facts
+body: |
+  - **Changed: `/steer:work review` states number collisions and unticked
+    drift boxes from the script, not from a reviewer.** Step 4 now runs
+    `finish-preflight.sh numbers drift` on every PR it buckets, fresh each
+    run from the full PR diff and live body. An ADR or migration number the
+    default branch already holds (or, for an ADR, a lower-numbered open PR),
+    and a drift box the paths imply that the body leaves unticked with no
+    note saying why, become *script facts*: the PR goes to `Changes` and the
+    facts are listed in the same change request as the card's findings. The
+    PR is still reviewed, so a PR with both kinds of defect costs one round,
+    not two. `numbers` gains `--diff`: it reads the files a PR adds from the
+    diff and ignores the reviewer's checkout. In both modes, an ADR renamed
+    with its default-branch number kept is no longer reported as taken by
+    an open PR reusing that number: the open PR is the one to renumber.

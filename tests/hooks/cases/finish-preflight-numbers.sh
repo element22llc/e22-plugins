@@ -175,8 +175,10 @@ assert_eq "numbers: a pair the branch adds itself (inherited from a parent PR) i
 cut_branch issue/7-rename
 git -C "${R}" mv spec/decisions/0001-init.md spec/decisions/0001-start.md
 git -C "${R}" commit -q -m "rename slug"
+printf '%s\n' "count${T}1" "file${T}70${T}feat/late${T}false${T}spec/decisions/0001-late.md" >"${GHS}/prs"
 fp numbers
-assert_eq "numbers: a slug-only rename keeps its number" "${out}" "numbers${T}clean${T}"
+assert_eq "numbers: a slug-only rename keeps its number, an open PR reusing it is that PR's to fix" "${out}" "numbers${T}clean${T}"
+: >"${GHS}/prs"
 git -C "${R}" mv spec/decisions/0001-start.md spec/decisions/0002-moved.md
 git -C "${R}" commit -q -m "renumber"
 fp numbers
@@ -203,6 +205,43 @@ fp numbers
 assert_eq "numbers: a file missing only from the work tree (sparse, unstaged rm) still holds its number" "${out}" \
 	"numbers${T}taken${T}spec/decisions/0002-again.md${T}origin/main${T}spec/decisions/0002-theirs.md"
 git -C "${R}" checkout -q -- spec/decisions/0002-theirs.md
+
+# --diff: another author's PR, read from its diff, never from this checkout.
+D="${WORK}/np-diff"
+mkdir -p "${D}"
+cut_branch pr/a
+add "${R}" spec/decisions/0002-pr.md
+add "${R}" spec/decisions/0005-pr.md
+add "${R}" notes.txt
+git -C "${R}" diff origin/main...pr/a >"${D}/a.diff"
+cut_branch pr/b
+git -C "${R}" mv spec/decisions/0002-theirs.md spec/decisions/0002-renamed.md
+git -C "${R}" commit -q -m "rename onto its own number"
+git -C "${R}" diff origin/main...pr/b >"${D}/b.diff"
+git -C "${R}" diff origin/main...issue/1-none >"${D}/none.diff"
+cut_branch issue/10-reviewer
+add "${R}" spec/decisions/0006-reviewer.md
+printf 'x\n' >"${R}/spec/decisions/0007-local.md"
+printf '%s\n' "count${T}3" \
+	"file${T}60${T}pr/a${T}false${T}spec/decisions/0002-pr.md" \
+	"file${T}60${T}pr/a${T}false${T}spec/decisions/0005-pr.md" \
+	"file${T}61${T}issue/10-reviewer${T}false${T}spec/decisions/0005-mine.md" \
+	"file${T}62${T}feat/z${T}false${T}spec/decisions/0007-other.md" \
+	"file${T}62${T}feat/z${T}false${T}spec/decisions/0006-other.md" >"${GHS}/prs"
+before="$(state)"
+fp --diff "${D}/a.diff" numbers
+assert_eq "numbers --diff: the diff's ADRs, its own PR skipped, the checked-out branch's PR not, this checkout ignored" "${out}" \
+	"numbers${T}taken${T}spec/decisions/0002-pr.md${T}origin/main${T}spec/decisions/0002-theirs.md
+numbers${T}taken${T}spec/decisions/0005-pr.md${T}#61${T}spec/decisions/0005-mine.md"
+assert_eq "numbers --diff: HEAD, branches, index and tree untouched" "$(state)" "${before}"
+fp --diff "${D}/b.diff" numbers
+assert_eq "numbers --diff: a rename keeps its default-branch number, open #60 reusing it is #60's to fix" "${out}" "numbers${T}clean${T}"
+fp --diff "${D}/none.diff" numbers
+assert_eq "numbers --diff: no numbered file in the diff -> silent, whatever this checkout adds" "${out}" ""
+fp --diff "${D}/missing.diff" numbers
+assert_eq "numbers --diff: an unreadable diff -> unchecked" "${out}" \
+	"numbers${T}unchecked${T}diff not readable: ${D}/missing.diff"
+rm -f "${R}/spec/decisions/0007-local.md"
 
 git -C "${R}" switch -q --orphan issue/8-orphan
 add "${R}" spec/decisions/0009-alone.md

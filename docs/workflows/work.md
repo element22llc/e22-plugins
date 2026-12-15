@@ -287,7 +287,13 @@ given - `/steer:work review #12` for one PR) and does the reviewer's legwork in 
    a High-risk PR whose diff only moves version pins or lockfiles, and drift
    flags that are exactly the boxes the changed paths imply
    ([which paths imply a box](../reference/known-limitations.md#drift-flags-which-paths-imply-a-box)).
-   Its *Ready* line names the exemption.
+   Its *Ready* line names the exemption. The same script, run fresh on every
+   PR each time, states two facts the author's `finish` would have fixed
+   before pushing: an ADR or migration number the default branch already
+   holds (or, for an ADR, a lower-numbered open PR), and a drift box the
+   changed paths imply that the body leaves unticked with no note saying
+   why. Either puts the PR in *Changes*, listed in the same change request
+   as the card's findings, so no reviewer read is spent stating it.
 5. **One question, one command.** You reply with the *Ready* PRs to approve
    (or `ready` for all of them); the approvals post in a single command, each
    carrying at most three low notes, and a PR pushed to since its card was
