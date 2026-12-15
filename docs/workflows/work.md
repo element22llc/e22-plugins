@@ -604,6 +604,19 @@ reference add`; a URL Orca only saw in a terminal does not count. Only the
 direct parent is looked up. With no parent, or zero or several matches, the
 workspace is created as before.
 
+`start` groups related PRs too. When it cuts a new branch that builds on
+another work branch (a stacked PR's parent) or whose PR will target a
+`batch/<slug>` branch, and one of this repo's Orca workspaces has that branch
+checked out, it nests this checkout's workspace under that one (`orca worktree
+set --parent-worktree`), replacing a parent the workspace already had. Nesting
+is sidebar grouping only: it changes neither the branch's base nor the PR's. It
+runs once, when the branch is created, so a parent you set yourself afterwards
+is kept. With no such workspace - usual for a `batch/` branch, which rarely has
+one - nothing happens. The lookup stays inside this repo, since Orca's own
+`branch:` selector also matches another repo's branch of the same name. A
+stacked PR's parent usually merges first: `orca worktree rm` on the parent's
+workspace left the nested one in place, top-level, on Orca 1.4.310.
+
 ## Native Claude Code delivery features
 
 Claude Code's own delivery tools fit this flow without moving the merge gate.

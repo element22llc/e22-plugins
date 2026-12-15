@@ -1,0 +1,21 @@
+kind: Added
+time: 2026-12-15T08:33:00.000000-05:00
+custom:
+  Slug: orca-base-workspace-lineage
+body: |
+  - **Added: under Orca, `/steer:work start` nests a stacked or batched
+    branch's workspace under its base branch's.** Since 7.30.0 `queue` and
+    `drive` group an epic's children in Orca's sidebar, but that lookup follows
+    the tracker parent, so related PRs got no grouping: a branch stacked on
+    another work branch, or a sibling PR bound for `batch/<slug>`. When `start`
+    cuts such a branch and exactly one of this repo's Orca workspaces has the
+    base branch checked out, it now sets that workspace as the parent of this
+    checkout's (`orca worktree list`, then `orca worktree set
+    --parent-worktree`, both already granted), replacing a parent the
+    workspace had. It is sidebar metadata only: no branch moves and no PR base
+    changes. It runs once, when the branch is created, so a parent you set by
+    hand afterwards is kept. With no such workspace nothing changes, which is
+    the usual case for a `batch/` branch. The lookup is scoped to the repo
+    because Orca's `branch:` selector also matches another repo's branch of
+    the same name. `orca worktree rm` on a parent leaves its nested workspaces
+    in place, top-level (Orca 1.4.310). Nothing changes outside Orca.

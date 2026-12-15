@@ -36,7 +36,9 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   close <n> --comment "<pointer>"`) only on a yes, and in a `queue` or
   `drive` worker or an unattended run, report it on the card instead;
   prune the markers of closed issues (`WORK-MARKER.md` -> Removal); under
-  Orca, link the issue to the workspace (Orca workspace links, below); load
+  Orca, link the issue to the workspace (Orca workspace links, below) and nest
+  a new branch's workspace under its base branch's (Orca base workspace,
+  below); load
   linked specs (`steer:spec-path`, acceptance criteria) - a `draft` intent is
   enough to build on once it holds no open `impact: blocking` question gated at
   `implementation` or earlier (the readiness check above; its `Status:` clears
@@ -499,6 +501,32 @@ tracker parent, so an epic's workspace groups its children in Orca's sidebar.
 
 No parent leaves the mode's own command as it was. Best-effort: an `orca`
 failure means no parent, said in one line.
+
+## Orca base workspace
+
+Under Orca, as for the links above, when `start` cuts a **new** branch that
+builds on another one - a dependent branch's parent, or the `batch/<slug>` its
+PR will target: nest this checkout's workspace under the one that has that
+branch checked out, so Orca's sidebar groups the related PRs.
+
+1. `orca worktree list --repo "id:<repo id>" --json`, the repo id being
+   `ORCA_WORKTREE_ID` up to its `::`. Never a `branch:` selector: it matches
+   across every repo Orca knows, so another repo's branch of the same name
+   would become the parent.
+2. Exactly one row whose `branch` is `refs/heads/<base branch>` -> the parent
+   is `"id:<row id>"`, quoted since the id holds a path. None (usual for a
+   `batch/` branch), several, or a `truncated` list -> stop, saying nothing.
+3. Set it, on one line:
+
+```sh
+orca worktree set --worktree path:<git rev-parse --show-toplevel> --parent-worktree "id:<row id>" --json
+```
+
+Lineage is sidebar metadata: it moves no branch and sets no PR base. It
+replaces a parent the workspace already had, the branch it builds on being the
+closer relation, and it runs once - never on a reused branch or a `resume`, so
+a parent the dev sets afterwards stays. Best-effort: an `orca` failure is said
+in one line and never blocks `start`.
 
 ## Spec delta - derived, never staged
 
