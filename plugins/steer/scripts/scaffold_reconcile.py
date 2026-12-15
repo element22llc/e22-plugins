@@ -8,7 +8,7 @@ anchors. It cannot parse the structured-config formats the scaffold also ships,
 so merging those into a repo that already has its own copy (during /steer:adopt
 or /steer:sync) was prose-only. This helper closes that gap for:
 
-  * JSON   - .claude/settings.json, biome.json, tsconfig, ...
+  * JSON   - .claude/settings.json, biome.json / biome.jsonc, tsconfig, ...
   * gitignore (and the same line-based .worktreeinclude / .gitattributes)
 
 CONTRACT (mirrors template-reconcile.sh)
@@ -59,6 +59,11 @@ CONTRACT (mirrors template-reconcile.sh)
   `~` prefix so the owning skill (init/adopt/sync) resolves and writes the real
   value instead. A delta consisting only of `~` lines writes nothing.
 
+  JSONC - reported, never written. An existing file with comments or trailing
+  commas is compared like any other, but a rewrite through `json` would delete
+  the comments. Its delta is printed with a `~` prefix for the owning skill to
+  edit in by hand, and --apply leaves the file alone.
+
   If the existing file is absent, --apply writes the template verbatim (a safe
   install - placeholders included, since bootstrap resolves them right after)
   and check reports the whole template as missing.
@@ -69,13 +74,14 @@ stdout, not a nonzero code, so a skill's Bash wrapper doesn't read a normal
   0  ran OK. check: empty stdout = already current; any output = additive delta
      to review. --apply: empty stdout = nothing written; output = what was added.
   2  usage error.
-  3  an input file is missing/unreadable, or the existing file is not valid JSON
+  3  an input file is missing/unreadable, or the existing file is not valid JSON/JSONC
      (fail loud - never clobber a file we cannot parse).
 """
 
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -107,6 +113,22 @@ def _infer_kind(existing: Path) -> str | None:
 
 def _fmt_path(path: list[str]) -> str:
     return ".".join(path) if path else "(root)"
+
+
+# Strings match first, so a `//` in a URL is never read as a comment.
+_JSONC_COMMENT = re.compile(r'("(?:\\.|[^"\\])*")|//[^\n]*|/\*.*?\*/', re.DOTALL)
+_TRAILING_COMMA = re.compile(r'("(?:\\.|[^"\\])*")|,(?=\s*[}\]])')
+
+
+def _load_json(text: str) -> tuple[object, bool]:
+    """Parse JSON, else JSONC; the flag is True when only the JSONC parse worked."""
+    try:
+        return json.loads(text), False
+    except json.JSONDecodeError:
+        # Blanked rather than removed, so an error still reports its real position.
+        for pattern in (_JSONC_COMMENT, _TRAILING_COMMA):
+            text = pattern.sub(lambda m: m[1] or re.sub(r"\S", " ", m[0]), text)
+        return json.loads(text), True
 
 
 # Unresolved template placeholders (the /steer:init documented scan set). A
@@ -215,9 +237,10 @@ def _dedupe_permission_tiers(merged: object, added: list[str]) -> None:
 
 
 def _reconcile_json(existing_path: Path, template: object, apply: bool) -> int:
+    is_jsonc = False
     if existing_path.exists():
         try:
-            existing = json.loads(existing_path.read_text(encoding="utf-8"))
+            existing, is_jsonc = _load_json(existing_path.read_text(encoding="utf-8"))
         except (json.JSONDecodeError, UnicodeDecodeError) as exc:
             return _die(
                 3, f"scaffold_reconcile: existing file is not valid JSON: {existing_path}: {exc}"
@@ -243,6 +266,15 @@ def _reconcile_json(existing_path: Path, template: object, apply: bool) -> int:
 
     if not added and not skipped:
         return 0  # already current - no output, exit 0
+
+    if is_jsonc and added:
+        skipped = [
+            f"~ {existing_path.name} is JSONC and a rewrite would delete its comments - "
+            "nothing is written, make these edits by hand:",
+            *(f"~   {line}" for line in added),
+            *skipped,
+        ]
+        added = []
 
     if apply and added:
         # Write only when something actually merged - a placeholder-only delta

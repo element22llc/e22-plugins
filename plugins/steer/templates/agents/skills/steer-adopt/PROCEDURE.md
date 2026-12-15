@@ -375,9 +375,11 @@ own CI, compose, or config, merge into it rather than overwriting, and **never
 clobber working app code**: diff and ask before touching anything that exists. For
 the structured-config files an existing repo most often already owns - the
 line-based `.gitignore`, `.gitattributes` and `.worktreeinclude`,
-and the JSON configs (`.claude/settings.json`, `biome.json`) -
+and the JSON configs (`.claude/settings.json`, `biome.json` or the repo's
+`biome.jsonc`) -
 reconcile with the additive helper rather than by hand, which never overwrites an
-existing value or line (`check` first, show the delta, then `--apply`):
+existing value or line (`check` first, show the delta, then `--apply`; make a
+JSONC file's `~` edits by hand, since a rewrite would delete its comments):
 `python3 "${STEER_PLUGIN_ROOT}/scripts/scaffold_reconcile.py" auto <repo-file> <scaffold-template> [--apply]`. The
 scaffold carries a `DESIGN.md` stub - **do not overwrite the `DESIGN.md` Phase 7
 already reverse-engineered**; only bring in the stub for a UI repo where Phase 7

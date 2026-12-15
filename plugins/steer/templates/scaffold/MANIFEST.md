@@ -235,7 +235,7 @@ Every Node profile is a **pnpm workspace** (monorepo-by-default) - `library` and
 |---|---|---|
 | `profiles/_node/package.json` | `package.json` | Root workspace scripts. The skill adapts per profile (`library`: publishable, drop `private`; `cli`: add `bin`). |
 | `profiles/_node/pnpm-workspace.yaml` | `pnpm-workspace.yaml` | Workspace globs + **catalog** (centralized dependency versions). |
-| `profiles/_node/biome.json` | `biome.json` | Lint + format - org house style (width 100, double quotes, semicolons as-needed). Python-only products use Ruff via `pyproject.toml` instead. |
+| `profiles/_node/biome.json` | `biome.json` | Lint + format - org house style (width 100, double quotes, semicolons as-needed). A repo with a root `biome.jsonc` keeps that file: reconcile into it, never add a `biome.json` beside it. Python-only products use Ruff via `pyproject.toml` instead. |
 | `profiles/_node/configs/*` | `configs/*` | Shared tooling config (base tsconfig). |
 | `profiles/_node/packages/README.md` | `packages/README.md` | What belongs in `/packages`. |
 
