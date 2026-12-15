@@ -2,8 +2,8 @@
 # finish-preflight.sh - the deterministic checks /steer:work finish runs on the
 # committed HEAD before the push, so a defect a script can see never costs a
 # review round (issue #1025). /steer:spec adr runs `numbers` alone; that check
-# reads uncommitted files too. /steer:work review runs `pins` and `drift` on
-# another author's PR diff, to keep a PR out of its Look bucket (issue #1028).
+# reads uncommitted files too. /steer:work review runs `pins`, `drift` and
+# `numbers` on another author's PR diff (issues #1028, #1098).
 #
 # USAGE
 #   sh "${CLAUDE_PLUGIN_ROOT}/scripts/finish-preflight.sh" [--remote <name>] [--base <branch>] [--body <file>] [--diff <file>] [<check>...]
@@ -11,8 +11,8 @@
 #   parent, batch/<slug>, prod); without it an open PR's base is read, else
 #   the default branch. --body is the PR body finish is about to push.
 #   --diff is a PR's full unified diff (`gh pr diff`), for /steer:work review:
-#   `drift` reads the changed paths from it instead of this branch, and `pins`
-#   reads it.
+#   `drift` and `numbers` read the changed paths from it instead of this
+#   branch, and `pins` reads it.
 #
 # CHECKS
 #   drift  Runs only with --body. Derives, from the paths this branch changes
@@ -62,7 +62,8 @@
 #         sequence) and numbered migrations (a file `<digits>_` or
 #         `<digits>-` directly in a `migrations` or `drizzle` directory) this
 #         branch adds since its merge base with the default branch - committed
-#         or not, so /steer:spec adr can check a file it just wrote - against
+#         or not, so /steer:spec adr can check a file it just wrote; with
+#         --diff, the ones the diff adds, and nothing of this checkout - against
 #         the same number in the same sequence on the fetched default branch
 #         and in the files of open PRs. Always the default branch, whatever
 #         --base says. Silent when the branch adds none (an unreadable base
@@ -695,7 +696,16 @@ n_added() { # <commit> - numbered files added since it, committed or not
 
 check_numbers() {
 	n_top="$(git rev-parse --show-toplevel)"
-	[ -n "$({ n_git ls-files && n_git ls-files --others --exclude-standard; } | numbered L)" ] || return 0
+	if [ -n "${DIFF}" ]; then
+		scan || {
+			emit numbers unchecked "${SCAN_ERR}"
+			return
+		}
+		n_ours="$(printf '%s\n' "${SCAN}" | sed -n 's/^ns	A	//p' | numbered O)"
+		[ -n "${n_ours}" ] || return 0
+	else
+		[ -n "$({ n_git ls-files && n_git ls-files --others --exclude-standard; } | numbered L)" ] || return 0
+	fi
 	git remote get-url -- "${REMOTE}" >/dev/null 2>&1 || {
 		emit numbers unchecked "no remote named ${REMOTE}"
 		return
@@ -708,22 +718,27 @@ check_numbers() {
 	n_ref="refs/remotes/${REMOTE}/${n_def}"
 	# A stale local copy of the base only widens what counts as added, so
 	# nothing added against it means nothing to fetch for - offline included.
-	if n_mb="$(git merge-base HEAD "${n_ref}" 2>/dev/null)"; then
+	if [ -z "${DIFF}" ] && n_mb="$(git merge-base HEAD "${n_ref}" 2>/dev/null)"; then
 		[ -n "$(n_added "${n_mb}")" ] || return 0
 	fi
 	{ fetch "${n_def}" && git rev-parse -q --verify "${n_ref}^{commit}" >/dev/null; } || {
 		emit numbers unchecked "fetch of ${REMOTE}/${n_def} failed"
 		return
 	}
-	n_mb="$(git merge-base HEAD "${n_ref}" 2>/dev/null)" || {
-		emit numbers unchecked "no merge base with ${REMOTE}/${n_def}"
-		return
-	}
-	n_ours="$(n_added "${n_mb}")"
-	[ -n "${n_ours}" ] || return 0
+	n_branch=""
+	if [ -z "${DIFF}" ]; then
+		n_mb="$(git merge-base HEAD "${n_ref}" 2>/dev/null)" || {
+			emit numbers unchecked "no merge base with ${REMOTE}/${n_def}"
+			return
+		}
+		n_ours="$(n_added "${n_mb}")"
+		[ -n "${n_ours}" ] || return 0
+		# With --diff the checked-out branch is the reviewer's, never the PR's:
+		# the PR's own files are skipped by path below.
+		n_branch="$(git symbolic-ref -q --short HEAD)"
+	fi
 
 	n_prs=""
-	n_branch="$(git symbolic-ref -q --short HEAD)"
 	if have_gh && n_out="$(gh pr list --state open --limit 200 \
 		--json number,headRefName,isCrossRepository,changedFiles,files \
 		--jq '"count\t\(length)", (.[] | . as $p | (if .changedFiles > (.files | length) then "partial\t\(.number)\t\(.headRefName)\t\(.isCrossRepository)" else empty end), ((.files // [])[] | "file\t\($p.number)\t\($p.headRefName)\t\($p.isCrossRepository)\t\(.path)"))' 2>/dev/null)"; then
@@ -761,8 +776,12 @@ check_numbers() {
 		[ -n "${n_where}" ] || continue
 		if [ "${n_where}" = M ]; then
 			# Deleted or renamed by this branch itself: its number is free here.
-			n_git cat-file -e "${n_mb}:${n_q}" 2>/dev/null && ! n_git cat-file -e "HEAD:${n_q}" 2>/dev/null &&
-				[ ! -e "${n_top}/${n_q}" ] && continue
+			if [ -n "${DIFF}" ]; then
+				printf '%s\n' "${SCAN}" | grep -qxF -- "ns	D	${n_q}" && continue
+			else
+				n_git cat-file -e "${n_mb}:${n_q}" 2>/dev/null && ! n_git cat-file -e "HEAD:${n_q}" 2>/dev/null &&
+					[ ! -e "${n_top}/${n_q}" ] && continue
+			fi
 			n_where="${REMOTE}/${n_def}"
 		fi
 		emit numbers taken "${n_p}	${n_where}	${n_q}"
