@@ -1,0 +1,18 @@
+kind: Fixed
+time: 2026-12-15T15:00:00.000000-05:00
+custom:
+  Slug: digest-in-process-teammates
+body: |
+  - **Fixed: an in-process agent-team teammate now gets the subagent digest.**
+    Such a teammate runs inside the lead's process, so it never receives the
+    SessionStart ruleset, and SubagentStart reports its name as `agent_type`,
+    never its type. The digest hook's `^general-purpose$|^steer:steer-reviewer$`
+    matcher therefore matched no teammate, and a teammate worked with no steer
+    standards at all, only the tool-call gates. The SubagentStart registration
+    now has no matcher, and `inject-subagent-digest.sh` is the boundary: the
+    same two types, plus an agent whose `agent_id` is `a<agent_type>-<hex>`,
+    the shape Claude Code gives an in-process teammate (a subagent's is
+    `a<hex>`). `Explore`, `Plan`, `steer-pr-reviewer` and every other subagent
+    still get nothing. The id shape is undocumented: if it changes, a teammate
+    falls back to no digest and the set never widens. A split-pane teammate is
+    its own session and already gets the full ruleset.
