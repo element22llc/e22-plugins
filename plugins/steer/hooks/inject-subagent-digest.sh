@@ -21,16 +21,21 @@
 #   merge or deploy. Anything more
 #   specific it can read from rules/ - which the digest says.
 #
-#   MATCHERS ARE THE SAFETY BOUNDARY, and they live in hooks.json: only
-#   `^general-purpose$` (the one that edits) and `^steer:steer-reviewer$` (a
-#   plugin-scoped id, so it is anchored - the colon puts it on the regex path).
-#   Explore and Plan are deliberately excluded: they read and propose, they pay
-#   nothing today, and they must stay that way. steer:steer-pr-reviewer is
-#   excluded too: its own body carries the read-only discipline and the command
-#   shape, so the digest would cost every reviewer spawn and add nothing.
-#   This script re-checks the type
-#   rather than trusting the matcher, so a future hooks.json edit that widens a
-#   matcher cannot silently start injecting into every subagent.
+#   THIS SCRIPT IS THE SAFETY BOUNDARY, not a hooks.json matcher: only
+#   `general-purpose` (the one that edits) and `steer:steer-reviewer` get the
+#   digest. Explore and Plan are deliberately excluded: they read and propose,
+#   they pay nothing today, and they must stay that way. steer:steer-pr-reviewer
+#   is excluded too: its own body carries the read-only discipline and the
+#   command shape, so the digest would cost every reviewer spawn and add nothing.
+#
+#   IN-PROCESS AGENT-TEAM TEAMMATES are the one other case. Such a teammate lives
+#   in the lead's process, so it gets no SessionStart ruleset either, and
+#   SubagentStart reports its NAME as agent_type, never its type - no matcher on
+#   a type can reach it, which is why the registration has none. Its agent_id is
+#   `a<name>-<hex>`, where a subagent's is `a<hex>`; that shape is undocumented
+#   (observed on Claude Code 2.1.347), so if it changes a teammate falls back to
+#   no digest - the old state - and never widens the set. A split-pane teammate
+#   is a separate session: it gets the full ruleset and never reaches this hook.
 #
 # CONSTRAINTS (per repo CLAUDE.md): POSIX sh, no jq, fail-open - a subagent that
 # starts without the digest is worse off, but a subagent that fails to start is
@@ -43,7 +48,17 @@ STEER_INPUT="$(cat)"
 AGENT="$(steer_field agent_type)"
 case "${AGENT}" in
 general-purpose | steer:steer-reviewer) ;;
-*) exit 0 ;;
+'') exit 0 ;;
+*)
+	AGENT_ID="$(steer_field agent_id)"
+	case "${AGENT_ID}" in
+	"a${AGENT}-"*) ;;
+	*) exit 0 ;;
+	esac
+	case "${AGENT_ID#"a${AGENT}-"}" in
+	'' | *[!0-9a-f]*) exit 0 ;;
+	esac
+	;;
 esac
 
 DIGEST="${CLAUDE_PLUGIN_ROOT}/hooks/subagent-digest.md"

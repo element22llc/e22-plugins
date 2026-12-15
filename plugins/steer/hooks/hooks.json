@@ -62,7 +62,6 @@
     ],
     "SubagentStart": [
       {
-        "matcher": "^general-purpose$|^steer:steer-reviewer$",
         "hooks": [
           {
             "type": "command",

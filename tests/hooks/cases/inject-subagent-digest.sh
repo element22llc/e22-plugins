@@ -7,8 +7,8 @@
 # digest of the standards that bind it. A subagent inherits none of the session's
 # SessionStart context, so without this it edits or reviews rule-less (#515).
 # ---------------------------------------------------------------------------
-sa_json() { # <agent_type>
-	printf '{"session_id":"s","transcript_path":"/t","cwd":"%s","hook_event_name":"SubagentStart","agent_id":"agent-1","agent_type":"%s"}' "${WORK}" "$1"
+sa_json() { # <agent_type> [agent_id] - the default id has a subagent's shape, a<hex>
+	printf '{"session_id":"s","transcript_path":"/t","cwd":"%s","hook_event_name":"SubagentStart","agent_id":"%s","agent_type":"%s"}' "${WORK}" "${2:-a543369c2dbbb56e8}" "$1"
 }
 sa_ctx() { printf '%s' "$1" | sed -n 's/.*"additionalContext":"\(.*\)"}}$/\1/p'; }
 
@@ -58,16 +58,32 @@ assert_empty "subagent-digest: missing digest file is silent" "${out}"
 out="$(run_hook inject-subagent-digest.sh "")"
 assert_empty "subagent-digest: empty payload is silent" "${out}"
 
-# (e) registration: matched types are anchored, and the plugin-scoped id must be -
-# the colon puts it on the regex path, so an unanchored form would match wider.
+# (e) registration: no matcher. A matcher filters on agent_type, and an
+# in-process teammate reports its name there, so any type matcher would miss it;
+# the script's own check (a) / (b) / (f) is the boundary.
 SA_MANIFEST="$(tr -d '\\' <"${HOOKS}/hooks.json")"
 printf '%s' "${SA_MANIFEST}" | grep -q '"SubagentStart"' && ok ||
 	bad "hooks.json: inject-subagent-digest.sh must be registered under SubagentStart"
-printf '%s' "${SA_MANIFEST}" | grep -q '\^general-purpose\$' && ok ||
-	bad "hooks.json: the general-purpose matcher must be anchored"
-printf '%s' "${SA_MANIFEST}" | grep -q '\^steer:steer-reviewer\$' && ok ||
-	bad "hooks.json: the plugin-scoped reviewer matcher must be anchored"
+printf '%s' "${SA_MANIFEST}" | sed -n '/"SubagentStart"/,/"PreToolUse"/p' | grep -q '"matcher"' &&
+	bad "hooks.json: SubagentStart must carry no matcher - it would filter out in-process teammates" || ok
 printf '%s' "${SA_MANIFEST}" | grep -q 'sh "${CLAUDE_PLUGIN_ROOT}/hooks/inject-subagent-digest.sh"' && ok ||
 	bad "hooks.json: inject-subagent-digest.sh must be registered with the sh prefix"
+
+# (f) an in-process agent-team teammate: agent_type is its NAME and agent_id is
+# a<name>-<hex>. It gets the digest; anything short of that exact shape does not,
+# and the name is matched literally, never as a glob.
+out="$(run_hook inject-subagent-digest.sh "$(sa_json inproc-probe ainproc-probe-4533b22d89431621)")"
+assert_has "subagent-digest: an in-process teammate gets the digest" "${out}" 'Stay in the scope'
+out="$(run_hook inject-subagent-digest.sh "$(sa_json a.b aa.b-1234abcd)")"
+assert_has "subagent-digest: a teammate name with regex characters still matches" "${out}" 'Stay in the scope'
+for _pair in 'inproc-probe aother-4533b22d' 'inproc-probe ainproc-probe-' 'inproc-probe ainproc-probe-xyz' \
+	'inproc-probe inproc-probe-4533b22d' 'a* axyz-1234abcd' 'Explore a543369c2dbbb56e8'; do
+	set -f
+	# shellcheck disable=SC2086 # split the pair into type and id; -f keeps 'a*' literal
+	set -- ${_pair}
+	set +f
+	out="$(run_hook inject-subagent-digest.sh "$(sa_json "$1" "$2")")"
+	assert_empty "subagent-digest: type '$1' with id '$2' gets nothing" "${out}"
+done
 
 finish
