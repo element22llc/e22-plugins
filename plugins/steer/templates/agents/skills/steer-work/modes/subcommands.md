@@ -36,7 +36,9 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   close <n> --comment "<pointer>"`) only on a yes, and in a `queue` or
   `drive` worker or an unattended run, report it on the card instead;
   prune the markers of closed issues (`WORK-MARKER.md` -> Removal); under
-  Orca, link the issue to the workspace (Orca workspace links, below); load
+  Orca, link the issue to the workspace (Orca workspace links, below) and nest
+  a new branch's workspace under its base branch's (Orca base workspace,
+  below); load
   linked specs (`steer:spec-path`, acceptance criteria) - a `draft` intent is
   enough to build on once it holds no open `impact: blocking` question gated at
   `implementation` or earlier (the readiness check above; its `Status:` clears
@@ -499,6 +501,25 @@ tracker parent, so an epic's workspace groups its children in Orca's sidebar.
 
 No parent leaves the mode's own command as it was. Best-effort: an `orca`
 failure means no parent, said in one line.
+
+## Orca base workspace
+
+Under Orca, as for the links above, when `start` cuts a **new** branch that
+builds on another one - a dependent branch's parent, or the `batch/<slug>` its
+PR will target: nest this checkout's workspace under the one that has that
+branch checked out, so Orca's sidebar groups the related PRs.
+
+```sh
+orca worktree set --worktree path:<git rev-parse --show-toplevel> \
+  --parent-worktree "branch:<base branch>" --json
+```
+
+Lineage is sidebar metadata: it moves no branch and sets no PR base. It
+replaces a parent the workspace already had, the branch it builds on being the
+closer relation, and it runs once - never on a reused branch or a `resume`, so
+a parent the dev sets afterwards stays. `LINEAGE_PARENT_NOT_FOUND` (no
+workspace has that branch) and `selector_ambiguous` change nothing and are not
+reported; any other failure is said in one line. It never blocks `start`.
 
 ## Spec delta - derived, never staged
 
