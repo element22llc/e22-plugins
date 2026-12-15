@@ -219,13 +219,15 @@ When `/steer:setup init`, `/steer:setup adopt`, or `/steer:setup sync` install a
 already exists in the target repo, they **merge additively and never clobber**:
 Markdown spec files reconcile on heading/checklist anchors (`template-reconcile.sh`),
 and the structured-config files - the line-based `.gitignore` / `.gitattributes` /
-`.worktreeinclude` and the JSON configs `.claude/settings.json`, `biome.json` and `tsconfig` -
+`.worktreeinclude` and the JSON configs `.claude/settings.json`, `biome.json` (or the
+repo's `biome.jsonc`) and `tsconfig` -
 reconcile with `scaffold_reconcile.py`, which unions
 JSON arrays and adds missing keys/lines without overwriting, reordering, or
 removing any existing value. In `.gitattributes`, where the last matching line
 wins, the missing lines go above the repo's own so its rules keep deciding; a
 `.gitignore` re-include under a directory the repo ignores whole is reported, not
-written, since git could not honour it.
+written, since git could not honour it. A JSON config that carries comments is
+reported the same way, since a rewrite would delete them.
 
 `.changie.yaml` and `.changes/` follow the same dot-stripping (`changie.yaml`,
 `changes/` in the plugin - `changes/` being the first stripped *directory* beyond
@@ -236,8 +238,8 @@ exactly as it is rather than merged into.
 The committed editor configs (`.vscode/extensions.json`, `.vscode/settings.json`,
 and `.vscode/mcp.json` - the last being how Copilot/VS Code teammates get the same
 MCP servers) are **merged by hand**, not by that script: all three templates carry
-`//` comments, and `scaffold_reconcile.py` parses with strict JSON, so it refuses
-them. They are yours once installed - merge additively, drop what you don't use.
+`//` comments, and `scaffold_reconcile.py` parses a template as strict JSON, so it
+refuses them. They are yours once installed - merge additively, drop what you don't use.
 VS Code is the default editor; see the Stack rule / `/steer:reference conventions`.
 
 The exception is the `.claude/settings.json` `permissions` block, which

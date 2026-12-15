@@ -1,0 +1,13 @@
+kind: Fixed
+time: 2026-12-15T18:30:00.000000-05:00
+custom:
+  Slug: reconcile-jsonc-comments
+body: |
+  - **Fixed: sync and adopt reconcile a JSON config that carries comments.**
+    `scaffold_reconcile.py` accepted a `.jsonc` name but parsed strict JSON,
+    so a `biome.jsonc` or `tsconfig` with comments or trailing commas stopped
+    it with exit 3 and no delta. It now reads JSONC and lists what is missing
+    as `~` lines. It never writes such a file, because a rewrite would delete
+    the comments; the skill makes those edits by hand. Sync and adopt now
+    point the helper at the repo's `biome.jsonc`, and the scaffold manifest
+    says not to add a `biome.json` beside it.

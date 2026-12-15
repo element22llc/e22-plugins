@@ -157,6 +157,61 @@ def test_invalid_existing_json_exits_3_without_clobber(tmp_path: Path):
     assert existing.read_text(encoding="utf-8") == before
 
 
+_JSONC = """{
+  // house style, see https://example.com/style
+  "$schema": "https://biomejs.dev/schemas/2.4.16/schema.json",
+  /* multi
+     line */
+  "formatter": { "note": "keep // and /* this */, ]", "lineWidth": 120, },
+  "files": { "includes": ["src/**", "!dist/**", /* last */ ] }, // end
+}
+"""
+
+
+def test_jsonc_delta_is_reported_and_never_written(tmp_path: Path, capsys):
+    existing = tmp_path / "biome.jsonc"
+    existing.write_text(_JSONC, encoding="utf-8")
+    template = tmp_path / "t.json"
+    template.write_text(
+        json.dumps({"formatter": {"lineWidth": 100, "enabled": True}, "linter": {}}),
+        encoding="utf-8",
+    )
+
+    for mode in ([], ["--apply"]):
+        assert sr.main(["auto", str(existing), str(template), *mode]) == 0
+        lines = capsys.readouterr().out.splitlines()
+        assert all(line.startswith("~ ") for line in lines)
+        assert lines[1:] == ["~   + formatter.enabled", "~   + linter"]
+        assert existing.read_text(encoding="utf-8") == _JSONC
+
+
+def test_jsonc_in_sync_is_silent(tmp_path: Path, capsys):
+    existing = tmp_path / "biome.jsonc"
+    existing.write_text(_JSONC, encoding="utf-8")
+    template = tmp_path / "t.json"
+    template.write_text(
+        json.dumps(
+            {
+                "$schema": "https://biomejs.dev/schemas/2.4.16/schema.json",
+                "formatter": {"note": "keep // and /* this */, ]"},
+                "files": {"includes": ["src/**", "!dist/**"]},
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert sr.main(["auto", str(existing), str(template), "--apply"]) == 0
+    assert capsys.readouterr().out == ""
+
+
+def test_invalid_jsonc_exits_3_at_its_real_position(tmp_path: Path, capsys):
+    existing = tmp_path / "biome.jsonc"
+    existing.write_text('{\n  // note\n  "a": 1 "b": 2\n}\n', encoding="utf-8")
+    template = tmp_path / "t.json"
+    template.write_text("{}", encoding="utf-8")
+    assert sr.main(["auto", str(existing), str(template)]) == 3
+    assert "line 3 column 10" in capsys.readouterr().err
+
+
 # --- permission-tier de-confliction ---------------------------------------
 
 

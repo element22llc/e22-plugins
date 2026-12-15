@@ -101,8 +101,8 @@ is visible rather than silent.
    For the **non-Markdown** scaffold files the heading/checklist convention can't
    parse - the line-based `.gitignore`, `.gitattributes` and `.worktreeinclude`,
    and the JSON configs (`.claude/settings.json`,
-   `biome.json`, `configs/tsconfig.base.json`) - reconcile with the
-   structured helper instead, which is additive and never overwrites an existing
+   `biome.json` or the repo's `biome.jsonc`, `configs/tsconfig.base.json`) -
+   reconcile with the structured helper instead, which is additive and never overwrites an existing
    value or line:
 
    ```
@@ -124,10 +124,11 @@ is visible rather than silent.
    never flips an existing value, so a deliberate `"steer@e22-plugins": false`
    opt-off is preserved.
 
-   A `~` line in the delta is never written. It is either a placeholder to
-   resolve to the real value, or a `.gitignore` re-include (`!path`) under a
-   directory the repo ignores whole, which git cannot honour: name it to the dev
-   and propose switching that directory ignore to its `/*` form.
+   A `~` line in the delta is never written. It is a placeholder to resolve to
+   the real value; an edit to a JSONC file, whose comments a rewrite would
+   delete, to make by hand from the template once shown; or a `.gitignore`
+   re-include (`!path`) under a directory the repo ignores whole, which git
+   cannot honour: name it to the dev and propose switching that directory ignore to its `/*` form.
 
    **No `.mcp.json` reconcile.** The `github` and `context7` MCP
    servers ship with the **plugin** (`plugins/steer/.claude-plugin/mcp.json`), not the scaffold - so they
