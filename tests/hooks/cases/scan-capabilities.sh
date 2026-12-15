@@ -210,6 +210,10 @@ assert_eq "cap: node without biome -> absent" "$(capstatus "${out}" node-tooling
 printf '{}\n' >"${CR4}/biome.json"
 capscan "${CR4}"
 assert_eq "cap: node with biome -> present-wired" "$(capstatus "${out}" node-tooling)" "present-wired"
+mv "${CR4}/biome.json" "${CR4}/biome.jsonc"
+capscan "${CR4}"
+assert_eq "cap: node with biome.jsonc -> present-wired" "$(capstatus "${out}" node-tooling)" "present-wired"
+assert_has "cap: node-tooling names the biome.jsonc it found" "${out}" "biome.jsonc,configs/tsconfig.base.json"
 
 # github-issue-forms: gated on the tracker system in spec/tracker.md.
 CR5="${WORK}/cap5"

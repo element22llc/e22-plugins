@@ -415,13 +415,14 @@ and **Repair**.
   pinned yet.
 
 ### node-tooling - Node lint/format baseline
-- **Files:** `biome.json`, `configs/tsconfig.base.json` (+ `package.json`,
-  `pnpm-workspace.yaml` as the stack signal)
+- **Files:** `biome.json` or `biome.jsonc`, `configs/tsconfig.base.json`
+  (+ `package.json`, `pnpm-workspace.yaml` as the stack signal)
 - **Conditional:** Node stack only - applies when `package.json` or
   `pnpm-workspace.yaml` is present (polyglot counts; the predicate is "Node
   present", inclusive). Python-only / pre-app repos report `n/a`.
-- **Wired-when:** `biome.json` present - that file alone is the wired test; the
-  shared tsconfig is part of the baseline but is not probed.
+- **Wired-when:** a root `biome.json` or `biome.jsonc` present, as `ci-lint.sh`
+  accepts - that file alone is the wired test; the shared tsconfig is part of
+  the baseline but is not probed.
 - **Repair:** create the missing Node config from the scaffold; adapt to the
   repo's real layout.
 - **Verbatim:** no

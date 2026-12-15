@@ -517,10 +517,14 @@ else
 fi
 
 # --- node-tooling - lint/format baseline (Node stack only) ---
-nt_files="biome.json,configs/tsconfig.base.json"
+nt_biome="biome.json"
+if ! exists "biome.json" && exists "biome.jsonc"; then
+	nt_biome="biome.jsonc"
+fi
+nt_files="$nt_biome,configs/tsconfig.base.json"
 if [ "$stack" = "python" ] || [ "$stack" = "none" ]; then
 	emit "node-tooling" "n/a" "$nt_files"
-elif exists "biome.json"; then
+elif exists "$nt_biome"; then
 	emit "node-tooling" "present-wired" "$nt_files"
 else
 	emit "node-tooling" "absent" "$nt_files"
