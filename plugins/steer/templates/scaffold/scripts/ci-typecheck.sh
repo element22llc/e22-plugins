@@ -24,6 +24,24 @@ python_declares() {
 		xargs -0 grep -qE "[\"'.]${name}([]\"'<>=!~ ;.[]|\$)" 2>/dev/null
 }
 
+# A path on mypy's command line overrides the targets its config names, and with
+# neither it exits 2. mypy reads only the first of these files that configures it.
+mypy_config_names_targets() {
+	for f in mypy.ini .mypy.ini pyproject.toml setup.cfg; do
+		[ -f "${f}" ] || continue
+		if [ "${f}" = pyproject.toml ] && ! grep -qE '^\[+tool\.mypy[].]' "${f}"; then
+			continue
+		fi
+		awk '
+			/^\[/ { in_mypy = /^\[(tool\.)?mypy\]/; next }
+			in_mypy && /^(files|packages|modules)[[:space:]]*[=:]/ { found = 1 }
+			END { exit !found }
+		' "${f}"
+		return
+	done
+	return 1
+}
+
 ran=0
 
 if steer_ci_has_node; then
@@ -39,7 +57,11 @@ if steer_ci_has_python; then
 	if python_declares mypy mypy.ini .mypy.ini; then
 		checked=1
 		steer_ci_group 'mypy'
-		uv run mypy .
+		if mypy_config_names_targets; then
+			uv run mypy
+		else
+			uv run mypy .
+		fi
 		steer_ci_endgroup
 	fi
 	if python_declares pyright pyrightconfig.json; then
