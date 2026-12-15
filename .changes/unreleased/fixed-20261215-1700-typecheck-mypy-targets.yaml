@@ -1,0 +1,13 @@
+kind: Fixed
+time: 2026-12-15T17:00:00.000000-05:00
+custom:
+  Slug: typecheck-mypy-targets
+body: |
+  - **Fixed: `ci:typecheck` honours the targets mypy's config names.** The
+    scaffold's `scripts/ci-typecheck.sh` ran `uv run mypy .`, and a path on
+    the command line overrides `files`, `packages` and `modules` in the
+    config, so a repo that scopes mypy to a subtree went red on the 7.39.0
+    re-take (#1143). The script now passes no path when the root config mypy
+    reads (`mypy.ini`, `.mypy.ini`, `pyproject.toml`, then `setup.cfg`) names
+    targets, and `.` otherwise. A migration entry carries the fix to repos
+    already on 7.39.0.

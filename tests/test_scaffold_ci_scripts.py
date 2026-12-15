@@ -173,6 +173,43 @@ def test_typecheck_runs_the_configured_python_checker(
     assert repo.run("ci-typecheck.sh").calls == [call]
 
 
+_MYPY_DEP = '[dependency-groups]\ndev = ["mypy"]\n'
+_MYPY_FILES = '[tool.mypy]\nstrict = true\nfiles = ["src"]\n'
+
+
+@pytest.mark.parametrize(
+    ("configs", "call"),
+    [
+        ({"pyproject.toml": _MYPY_DEP + _MYPY_FILES}, "uv run mypy"),
+        ({"pyproject.toml": _MYPY_DEP + '[tool.mypy]\npackages = ["app"]\n'}, "uv run mypy"),
+        ({".mypy.ini": "[mypy]\nfiles =\n    src\n"}, "uv run mypy"),
+        ({"pyproject.toml": _MYPY_DEP, "setup.cfg": "[mypy]\nfiles = src\n"}, "uv run mypy"),
+        # mypy.ini wins the lookup, so the pyproject's files are never read.
+        ({"mypy.ini": "[mypy]\nstrict = True\n", "pyproject.toml": _MYPY_FILES}, "uv run mypy ."),
+        (
+            {
+                "pyproject.toml": '[[tool.mypy.overrides]]\nmodule = "x"\n',
+                "setup.cfg": "[mypy]\nfiles = src\n",
+            },
+            "uv run mypy .",
+        ),
+        (
+            {"pyproject.toml": '[tool.mypy]\nstrict = true\n[tool.x]\npackages = ["app"]\n'},
+            "uv run mypy .",
+        ),
+        ({"apps/api/pyproject.toml": _MYPY_FILES}, "uv run mypy ."),
+    ],
+)
+def test_typecheck_leaves_the_target_to_the_mypy_config_that_names_one(
+    repo: Repo, configs: dict[str, str], call: str
+) -> None:
+    repo.write("pyproject.toml")
+    for rel, text in configs.items():
+        repo.write(rel, text)
+    r = repo.run("ci-typecheck.sh")
+    assert (r.code, r.calls) == (0, [call])
+
+
 def test_typecheck_checks_every_stack_and_propagates_a_python_failure(repo: Repo) -> None:
     repo.write("package.json", "{}")
     repo.write("pyproject.toml", '[dependency-groups]\ndev = ["mypy"]\n')

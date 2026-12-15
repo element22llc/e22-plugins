@@ -108,6 +108,28 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
+### [Unreleased] - `ci:typecheck` checks the targets mypy's config names
+
+- **What & why:** `scripts/ci-typecheck.sh` ran `uv run mypy .`, and a path on
+  the command line overrides the `files`, `packages` or `modules` mypy's config
+  names. A repo that scopes mypy to a subtree went red on code it never meant
+  to check. The script now passes no path when the root config names targets,
+  and `.` otherwise.
+- **Precondition:** this prints `stale` -
+
+  ```sh
+  test -f scripts/ci-typecheck.sh && grep -q 'uv run mypy \.' scripts/ci-typecheck.sh &&
+    ! grep -q mypy_config_names_targets scripts/ci-typecheck.sh && echo stale
+  ```
+
+  No output => already migrated, the product names its own mypy target, or no
+  stage script (a workspace) => no-op.
+- **Action:** read-then-propose; show the diff and apply on a yes.
+  - `scripts/ci-typecheck.sh`: **whole-file re-take** from the template. Carry
+    forward any check the product added to it.
+
+  **No history entry is earned.**
+
 ### v7.39.0 - `ci:lint` covers JavaScript outside a Node workspace
 
 - **What & why:** `scripts/ci-lint.sh` linted JavaScript only in a Node
