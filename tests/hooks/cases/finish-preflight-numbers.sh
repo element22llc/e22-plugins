@@ -175,8 +175,10 @@ assert_eq "numbers: a pair the branch adds itself (inherited from a parent PR) i
 cut_branch issue/7-rename
 git -C "${R}" mv spec/decisions/0001-init.md spec/decisions/0001-start.md
 git -C "${R}" commit -q -m "rename slug"
+printf '%s\n' "count${T}1" "file${T}70${T}feat/late${T}false${T}spec/decisions/0001-late.md" >"${GHS}/prs"
 fp numbers
-assert_eq "numbers: a slug-only rename keeps its number" "${out}" "numbers${T}clean${T}"
+assert_eq "numbers: a slug-only rename keeps its number, an open PR reusing it is that PR's to fix" "${out}" "numbers${T}clean${T}"
+: >"${GHS}/prs"
 git -C "${R}" mv spec/decisions/0001-start.md spec/decisions/0002-moved.md
 git -C "${R}" commit -q -m "renumber"
 fp numbers
@@ -232,9 +234,8 @@ assert_eq "numbers --diff: the diff's ADRs, its own PR skipped, the checked-out 
 	"numbers${T}taken${T}spec/decisions/0002-pr.md${T}origin/main${T}spec/decisions/0002-theirs.md
 numbers${T}taken${T}spec/decisions/0005-pr.md${T}#61${T}spec/decisions/0005-mine.md"
 assert_eq "numbers --diff: HEAD, branches, index and tree untouched" "$(state)" "${before}"
-: >"${GHS}/prs"
 fp --diff "${D}/b.diff" numbers
-assert_eq "numbers --diff: a rename the diff makes frees its old number" "${out}" "numbers${T}clean${T}"
+assert_eq "numbers --diff: a rename keeps its default-branch number, open #60 reusing it is #60's to fix" "${out}" "numbers${T}clean${T}"
 fp --diff "${D}/none.diff" numbers
 assert_eq "numbers --diff: no numbered file in the diff -> silent, whatever this checkout adds" "${out}" ""
 fp --diff "${D}/missing.diff" numbers

@@ -68,7 +68,8 @@
 #         and in the files of open PRs. Always the default branch, whatever
 #         --base says. Silent when the branch adds none (an unreadable base
 #         is still `unchecked`). A file the branch itself also adds, or one
-#         it deleted or renamed, is not a collision.
+#         it deleted or renamed, is not a collision, and a number a rename
+#         keeps from the default branch is never one with an open PR.
 #         Not covered: Alembic hash revisions, Flyway `V1__`, Prisma's
 #         timestamped directories, Django `_squashed_` migrations, a file at
 #         the very path this branch adds, and paths holding a TAB, `"` or `\`.
@@ -772,17 +773,28 @@ check_numbers() {
 			}
 		}')"
 	n_found=""
+	n_kept=""
 	while IFS='	' read -r n_where n_p n_q; do
 		[ -n "${n_where}" ] || continue
 		if [ "${n_where}" = M ]; then
 			# Deleted or renamed by this branch itself: its number is free here.
+			n_gone=""
 			if [ -n "${DIFF}" ]; then
-				printf '%s\n' "${SCAN}" | grep -qxF -- "ns	D	${n_q}" && continue
+				printf '%s\n' "${SCAN}" | grep -qxF -- "ns	D	${n_q}" && n_gone=1
 			else
 				n_git cat-file -e "${n_mb}:${n_q}" 2>/dev/null && ! n_git cat-file -e "HEAD:${n_q}" 2>/dev/null &&
-					[ ! -e "${n_top}/${n_q}" ] && continue
+					[ ! -e "${n_top}/${n_q}" ] && n_gone=1
+			fi
+			if [ -n "${n_gone}" ]; then
+				n_kept="${n_kept}${n_p}
+"
+				continue
 			fi
 			n_where="${REMOTE}/${n_def}"
+		# A number the default branch already holds is the open PR's to give
+		# up; the awk prints a path's M pairs before its PR pairs.
+		elif printf '%s' "${n_kept}" | grep -qxF -- "${n_p}"; then
+			continue
 		fi
 		emit numbers taken "${n_p}	${n_where}	${n_q}"
 		n_found=1
