@@ -509,17 +509,24 @@ builds on another one - a dependent branch's parent, or the `batch/<slug>` its
 PR will target: nest this checkout's workspace under the one that has that
 branch checked out, so Orca's sidebar groups the related PRs.
 
+1. `orca worktree list --repo "id:<repo id>" --json`, the repo id being
+   `ORCA_WORKTREE_ID` up to its `::`. Never a `branch:` selector: it matches
+   across every repo Orca knows, so another repo's branch of the same name
+   would become the parent.
+2. Exactly one row whose `branch` is `refs/heads/<base branch>` -> the parent
+   is `"id:<row id>"`, quoted since the id holds a path. None (usual for a
+   `batch/` branch), several, or a `truncated` list -> stop, saying nothing.
+3. Set it, on one line:
+
 ```sh
-orca worktree set --worktree path:<git rev-parse --show-toplevel> \
-  --parent-worktree "branch:<base branch>" --json
+orca worktree set --worktree path:<git rev-parse --show-toplevel> --parent-worktree "id:<row id>" --json
 ```
 
 Lineage is sidebar metadata: it moves no branch and sets no PR base. It
 replaces a parent the workspace already had, the branch it builds on being the
 closer relation, and it runs once - never on a reused branch or a `resume`, so
-a parent the dev sets afterwards stays. `LINEAGE_PARENT_NOT_FOUND` (no
-workspace has that branch) and `selector_ambiguous` change nothing and are not
-reported; any other failure is said in one line. It never blocks `start`.
+a parent the dev sets afterwards stays. Best-effort: an `orca` failure is said
+in one line and never blocks `start`.
 
 ## Spec delta - derived, never staged
 
