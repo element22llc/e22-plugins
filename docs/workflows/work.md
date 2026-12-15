@@ -26,7 +26,9 @@ while the subcommands below read an issue and deliver it.
     and never runs more than 4 rounds. Severity is judged by effect: the gate
     fixes every confirmed high finding and every medium one - any other wrong
     behavior someone can reach - and medium fixes get one more read before
-    the push. Each run leaves one `Code gate:` record line under the PR's
+    the push. The gate runs as numbered steps, and the session writes one
+    line per step: the round's reviewers, the refute pass, and why the round
+    closed. Each run leaves one `Code gate:` record line under the PR's
     *Notes for the reviewer*. Under Orca you can ask for a Codex
     second opinion in the first round, through Orca orchestration; it never
     replaces a gate reviewer.
