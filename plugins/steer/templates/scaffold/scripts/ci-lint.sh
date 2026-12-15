@@ -19,7 +19,7 @@ if steer_ci_has_node; then
 elif git ls-files '*.js' '*.jsx' '*.cjs' '*.mjs' '*.ts' '*.tsx' '*.cts' '*.mts' | grep -q .; then
 	ran=1
 	if [ ! -f biome.json ] && [ ! -f biome.jsonc ]; then
-		steer_ci_notice 'JavaScript or TypeScript is tracked outside a Node workspace and is not linted. Commit a root biome.json to lint it with Biome, or list a repo-owned lint task in the depends of ci:lint in mise.toml.'
+		steer_ci_notice 'JavaScript or TypeScript is tracked outside a Node workspace and this stage does not lint it. Commit a root biome.json to lint it with Biome, or list a repo-owned lint task in the depends of ci:lint in mise.toml.'
 	elif ! command -v biome >/dev/null 2>&1; then
 		steer_ci_error 'A root biome.json is committed but biome is not installed. Add biome to [tools] in mise.toml.'
 		exit 1

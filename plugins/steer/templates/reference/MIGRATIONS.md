@@ -126,13 +126,15 @@ Name the file and say what to carry forward.
 - **Action:** read-then-propose; show the diff and apply on a yes.
   - `scripts/ci-lint.sh`: **whole-file re-take** from the template. Carry
     forward any check the product added to it.
-  - `mise.toml`: a repo-owned task in the `depends` of `ci:lint` that runs the
-    same Biome check now runs twice; offer to remove it. Keep one that adds
-    something, such as `--error-on-warnings`.
-  - A repo with a root `biome.json`, JavaScript outside a Node workspace and no
-    `biome` in `[tools]` goes red on `ci:lint` once this lands. Say so before
-    applying, and offer to add `biome` to `[tools]` (lock it by name beside a
-    committed `mise.lock`).
+  - A repo with a root `biome.json` and JavaScript outside a Node workspace
+    can go red on `ci:lint` once this lands: `biome ci` checks formatting and
+    assists as well as lint rules, and fails when `biome` is not in `[tools]`.
+    Say so before applying; offer `biome check --write .` for the formatting and
+    adding `biome` to `[tools]` (lock it by name beside a committed
+    `mise.lock`).
+  - `mise.toml`: a repo-owned Biome task in the `depends` of `ci:lint` now
+    overlaps this stage. Offer to remove it only when `biome ci` covers it; keep
+    one that adds something, such as `--error-on-warnings`.
 
   **No history entry is earned.**
 

@@ -9,5 +9,7 @@ body: |
     and a green lint stage. It now runs `biome ci .` on tracked JavaScript or
     TypeScript there when a root `biome.json` exists, prints a notice naming it
     unlinted when none does, and fails when the config is committed but `biome`
-    is not installed. The conventions name the hook for a repo-owned lint step:
+    is not installed. **A repo with that config can go red on sync**: `biome
+    ci` checks formatting as well as lint rules; the migration entry says so
+    before applying. The conventions name the hook for a repo-owned lint step:
     a `mise.toml` task in the `depends` of `ci:lint`, which sync keeps.
