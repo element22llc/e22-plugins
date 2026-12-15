@@ -108,6 +108,34 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
+### [Unreleased] - `ci:lint` covers JavaScript outside a Node workspace
+
+- **What & why:** `scripts/ci-lint.sh` linted JavaScript only in a Node
+  workspace, so a Python repo shipping browser JavaScript got Ruff alone and a
+  green lint stage that said nothing about it. It now runs `biome ci .` on
+  tracked JavaScript or TypeScript outside a Node workspace when a root
+  `biome.json` or `biome.jsonc` exists, and prints a notice naming it unlinted
+  when none does.
+- **Precondition:** this prints `stale` -
+
+  ```sh
+  test -f scripts/ci-lint.sh && ! grep -q biome.jsonc scripts/ci-lint.sh && echo stale
+  ```
+
+  No output => already migrated, or no stage script (a workspace) => no-op.
+- **Action:** read-then-propose; show the diff and apply on a yes.
+  - `scripts/ci-lint.sh`: **whole-file re-take** from the template. Carry
+    forward any check the product added to it.
+  - `mise.toml`: a repo-owned task in the `depends` of `ci:lint` that runs the
+    same Biome check now runs twice; offer to remove it. Keep one that adds
+    something, such as `--error-on-warnings`.
+  - A repo with a root `biome.json`, JavaScript outside a Node workspace and no
+    `biome` in `[tools]` goes red on `ci:lint` once this lands. Say so before
+    applying, and offer to add `biome` to `[tools]` (lock it by name beside a
+    committed `mise.lock`).
+
+  **No history entry is earned.**
+
 ### [Unreleased] - `ci:typecheck` checks Python and fails a Python stack with no checker
 
 - **What & why:** `scripts/ci-typecheck.sh` checked only a Node workspace and

@@ -99,7 +99,7 @@ run = "sh scripts/ci-deps.sh"
 sources = ["package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "apps/*/package.json", "packages/*/package.json"]
 
 [tasks."ci:lint"]
-description = "Lint + format check every detected stack (Biome / Ruff)"
+description = "Lint + format check every detected stack (Biome / Ruff; JS outside a Node workspace once biome.json exists)"
 run = "sh scripts/ci-lint.sh"
 
 [tasks."ci:typecheck"]

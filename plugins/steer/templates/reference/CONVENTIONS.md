@@ -815,7 +815,9 @@ they fit the lockfile model above):
 - **Node / TypeScript -> [Biome](https://biomejs.dev).** One tool for both lint
   and format. Prefer it over ESLint + Prettier; don't run them alongside Biome.
   Init per workspace with `biome init`, then `biome check` (lint) and
-  `biome format`. Pinned in the root `mise.toml`.
+  `biome format`. Pinned in the root `mise.toml`. JavaScript in a repo with no
+  Node workspace (a Python app's static files) is linted once a root
+  `biome.json` is committed; until then `ci:lint` reports it as unlinted.
 - **Python -> [Ruff](https://docs.astral.sh/ruff/).** One tool for both lint
   (`ruff check`) and format (`ruff format`). Prefer it over Flake8 / Black /
   isort. Uncomment `ruff` in the root `mise.toml` for Python products.
@@ -823,6 +825,9 @@ they fit the lockfile model above):
 These are the defaults, not mandates - swap one only with an ADR under
 `/spec/decisions`. Wire them into the CI `lint` step (see
 `.github/workflows/ci.yml`) once the stack exists so a green `ci` enforces them.
+A lint step the scaffold does not run goes in a repo-owned `mise.toml` task
+listed in the `depends` of `ci:lint`: sync splices additively, so it survives,
+and CI runs it through `mise run ci:lint`.
 
 ### Testing
 

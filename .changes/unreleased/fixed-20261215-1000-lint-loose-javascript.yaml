@@ -1,0 +1,13 @@
+kind: Fixed
+time: 2026-12-15T10:00:00.000000-05:00
+custom:
+  Slug: lint-loose-javascript
+body: |
+  - **Fixed: `ci:lint` no longer skips JavaScript outside a Node workspace
+    without a word.** The scaffold's `scripts/ci-lint.sh` ran Biome only in a
+    Node workspace, so a Python repo shipping browser JavaScript got Ruff alone
+    and a green lint stage. It now runs `biome ci .` on tracked JavaScript or
+    TypeScript there when a root `biome.json` exists, prints a notice naming it
+    unlinted when none does, and fails when the config is committed but `biome`
+    is not installed. The conventions name the hook for a repo-owned lint step:
+    a `mise.toml` task in the `depends` of `ci:lint`, which sync keeps.

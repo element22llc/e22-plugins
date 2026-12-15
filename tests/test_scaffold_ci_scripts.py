@@ -197,6 +197,40 @@ def test_lint_detects_a_nested_tracked_pyproject(repo: Repo) -> None:
     assert repo.run("ci-lint.sh").calls == ["ruff check .", "ruff format --check ."]
 
 
+def test_lint_reports_unlinted_javascript_outside_a_node_workspace(repo: Repo) -> None:
+    repo.write("pyproject.toml")
+    repo.write("app/static/js/main.mjs")
+    r = repo.run("ci-lint.sh")
+    assert (r.code, r.calls) == (0, ["ruff check .", "ruff format --check ."])
+    assert "::notice::JavaScript or TypeScript is tracked outside a Node workspace" in r.out
+
+
+@pytest.mark.parametrize("config", ["biome.json", "biome.jsonc"])
+def test_lint_runs_biome_on_javascript_outside_a_node_workspace(repo: Repo, config: str) -> None:
+    repo.write("pyproject.toml")
+    repo.write(config, "{}")
+    repo.write("app/static/main.js")
+    r = repo.run("ci-lint.sh")
+    assert r.calls == ["biome ci .", "ruff check .", "ruff format --check ."]
+    assert repo.run("ci-lint.sh", STUB_FAIL="biome").code != 0
+
+
+def test_lint_fails_when_biome_is_configured_but_not_installed(repo: Repo) -> None:
+    repo.write("biome.json", "{}")
+    repo.write("app/main.ts")
+    (repo.bin / "biome").unlink()
+    r = repo.run("ci-lint.sh", PATH=f"{repo.bin}{os.pathsep}/usr/bin{os.pathsep}/bin")
+    assert (r.code, r.calls) == (1, [])
+    assert "::error::A root biome.json is committed but biome is not installed" in r.out
+
+
+def test_lint_runs_biome_once_in_a_node_workspace(repo: Repo) -> None:
+    repo.write("package.json", "{}")
+    repo.write("biome.json", "{}")
+    repo.write("src/a.ts")
+    assert repo.run("ci-lint.sh").calls == ["biome ci ."]
+
+
 def test_lint_stops_at_the_first_failing_linter(repo: Repo) -> None:
     repo.write("package.json", "{}")
     repo.write("pyproject.toml")
