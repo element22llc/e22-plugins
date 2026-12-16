@@ -478,7 +478,11 @@ pins; on the CLI they run but fail open, because they cannot parse its file-tool
 payload, a gap steer does not plan to close - and the SessionStart and Stop
 hooks run too: the ruleset injector recognises the Copilot payload shape and
 answers with the JSON envelope (see [Why the surfaces differ](#why-the-surfaces-differ)),
-and so do the advisory notices (`session-checks.sh`, `orient-session.sh`). None of that is a promise - it is what the surfaces
+and so do the advisory notices (`session-checks.sh`, `orient-session.sh`).
+The comment-density notice (`check-comment-density.sh`) reaches the model on the
+CLI after a `create` or `edit` call (verified on 1.0.122-1 and 1.0.128-2). GPT
+models write through `apply_patch` instead, whose payload is the bare patch text
+with no path field, so the notice stays silent there. None of that is a promise - it is what the surfaces
 happen to do today, and a Copilot change could stop it without steer being at
 fault.
 
@@ -513,7 +517,8 @@ the standards in `.github/copilot-instructions.md`.
   version pins rather than anything tuned for it; on the CLI the gate fails
   open, and steer does not plan to change that. The advisory nudges live in the
   standards text, not as hooks. The advisory SessionStart notices arrive, except
-  the changes-requested line, which is Claude Code only.
+  the changes-requested line, which is Claude Code only. The comment-density
+  notice reaches the CLI too, but not after an `apply_patch` write (GPT models).
 - **Invocation form differs by surface, and the instructions file is shared.**
   `.github/copilot-instructions.md` carries the rules verbatim, so every skill
   cross-reference in them reads `/steer:<skill>`. In VS Code the invocable form is

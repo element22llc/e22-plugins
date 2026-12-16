@@ -1,0 +1,12 @@
+kind: Fixed
+time: 2026-12-16T10:00:00.000000-05:00
+custom:
+  Slug: copilot-comment-density
+body: |
+  - **Fixed: the comment-density notice reaches the model on the Copilot CLI.**
+    `check-comment-density.sh` never spoke there, for two reasons: the CLI names
+    the written file `path` where Claude Code says `file_path`, and it reads only
+    a top-level `additionalContext`. The hook now handles both. A write through
+    `apply_patch`, the edit tool the CLI gives GPT models, names no path field
+    and stays silent. Claude Code output is unchanged, and the version-pin gate
+    still fails open on the CLI. (#1152)

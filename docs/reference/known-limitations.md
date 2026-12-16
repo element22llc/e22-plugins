@@ -42,7 +42,8 @@ surfaces get the skills and the standards; no gate there is one you can count on
   plugin's `hooks/hooks.json` incidentally. The ruleset injector answers in the
   shape Copilot reads, but the version-pin gate fails open on the CLI's
   file-tool payload, and the CLI skips the events it does not know (`CwdChanged`,
-  `WorktreeRemove`).
+  `WorktreeRemove`). The comment-density notice arrives after a `create` or
+  `edit` call, not after the `apply_patch` call GPT models write with.
 - **Copilot in VS Code** runs `hooks/hooks.json` as-is and ignores matchers, so
   the version-pin gate's hard `deny` happens to fire there - with no parity
   promise.
