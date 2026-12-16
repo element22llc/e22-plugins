@@ -61,6 +61,7 @@ line. `gate_assumed=yes` -> say `policy/delivery.yml` declares no
 | `old-cut-pr-open` | A `chore/release-*` changelog-cut PR from the old two-PR flow is open (`pr`). **Stop** and ask a dev: merge it, and the next plan reports `version-already-cut`; or close it, and the next plan cuts on the release branch. Never both. |
 | `default-red` | `ci` failed on `base`. A red default branch is not promotable: report it and **stop**. |
 | `nothing-to-promote` | Prod already has everything. Say so. |
+| `fragment-unreadable` | `changie` cannot read a pending fragment (`detail` names each file and why), so no bump can cut it. **Stop.** Offer to fix the named files through a PR into the default branch, then run `plan` again once it merges - never `--bump`, never a fix on a release branch. |
 | `bump-undetermined` | `changie` could not pick a bump (`detail`) - the repo's `.changie.yaml` kinds carry no `auto:` level. Read the pending fragments, choose `major`, `minor` or `patch`, say why, and run `plan` again with `--bump <level>`. |
 | `release-unopened` | A release branch is pushed with no PR (`branch`): an earlier cut stopped after its push. Step 3 opens the PR from it; nothing is cut again. |
 | `version-already-cut` | `version` was cut on the default branch the old way or by hand (`cut_commit`). Step 2, then Step 3 snapshots that commit without cutting again - say which commit. |
@@ -205,6 +206,7 @@ Per `NEXT-ACTIONS.md`, derived from the state the run stopped on:
 | `push-refused-ci` | Blocking now | `/steer-setup protect` (a dev), then `/steer-work promote` again |
 | `abandoned-release` | Human decision required | A dev decides what becomes of that branch and its QA fixes (no command) |
 | `old-cut-pr-open` | Human decision required | A dev merges it or closes it (no command), then `/steer-work promote` again |
+| `fragment-unreadable` | Blocking now | Fix the files `detail` names through a PR, then `/steer-work promote` again |
 | `bump-undetermined` | Human decision required | Choose the bump, then `/steer-work promote` again |
 | `opened`, `release-in-qa` | Human decision required | The PO tests on the held environment and signs off; a PO and a dev approve and merge - **that merge deploys production** (no command) |
 | Release merged, merge-back pending | Human decision required | A dev opens the merge-back PR from the bot's link and merges it with **Create a merge commit** (no command) |

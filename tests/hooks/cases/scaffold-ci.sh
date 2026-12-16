@@ -98,6 +98,44 @@ assert_eq "ci-changelog: a Dependabot PR needs no fragment" "$?" "0"
 (cd "${CC}" && STEER_CI_BASE=probe~1 STEER_CI_PR_AUTHOR='dependabot[bot]' STEER_CI_ACTOR=someone sh scripts/ci-changelog.sh >/dev/null 2>&1)
 assert_eq "ci-changelog: a human push onto a Dependabot PR still needs one" "$?" "1"
 
+# A pending fragment changie cannot read fails the gate and is named (#1161).
+CF="${WORK}/cifragment"
+mkdir -p "${CF}/scripts" "${CF}/.changes/unreleased"
+cp "${CC}/scripts/"*.sh "${CF}/scripts/"
+cp "${PLUGIN}/templates/scaffold/changie.yaml" "${CF}/.changie.yaml"
+cf_frag() { # <slug> <kind> <body, as YAML>
+	printf 'kind: %s\nbody: %s\ntime: 2026-01-01T00:00:00Z\ncustom:\n    Slug: %s\n' "$2" "$3" "$1" >"${CF}/.changes/unreleased/$1.yaml"
+}
+cf_commit() { (cd "${CF}" && git add -A && git -c user.name=t -c user.email=t@t commit -qm x); }
+cf_gate() { # [<base>] -> out, rc
+	out="$(cd "${CF}" && STEER_CI_BASE="${1:-HEAD~1}" sh scripts/ci-changelog.sh 2>&1)"
+	rc=$?
+}
+(cd "${CF}" && git init -q)
+cf_frag good Fixed "'- **Fixed: the provider''s message.**'"
+cf_commit
+: >"${CF}/app.ts"
+cf_frag second Added "'- **Added: a thing.**'"
+cf_commit
+cf_gate
+assert_eq "ci-changelog: readable fragments pass" "${rc} ${out}" "0 ci:changelog - fragment present."
+cf_frag good Fixed "'- **Fixed: the provider's message.**'"
+cf_commit
+cf_gate
+assert_eq "ci-changelog: an edit that breaks a fragment fails" "${rc}" "1"
+assert_has "ci-changelog: and names it with changie's reason" "${out}" "unreleased/good.yaml (yaml: "
+assert_eq "ci-changelog: never a readable neighbour" "$(printf '%s' "${out}" | grep -c second.yaml)" "0"
+cf_gate nope
+assert_eq "ci-changelog: an unreadable fragment fails even with no base" "${rc}" "1"
+cf_frag third Bogus x
+cf_gate
+assert_has "ci-changelog: every unreadable fragment is named at once" "${out}" "good.yaml .*third.yaml (kind not found"
+rm -f "${CF}/.changes/unreleased/good.yaml" "${CF}/.changes/unreleased/third.yaml"
+printf 'projects:\n  - label: Web\n    key: web\n    changelog: web.md\n' >>"${CF}/.changie.yaml"
+cf_gate
+assert_eq "ci-changelog: a config changie refuses blames no fragment" "${rc}" "0"
+assert_has "ci-changelog: and says the fragments went unchecked" "${out}" "::notice::Pending changelog fragments were not checked"
+
 # ci-coverage: per-package lcov paths reach diff-cover rebased onto the package.
 CV="${WORK}/cicoverage"
 mkdir -p "${CV}/scripts" "${CV}/bin" "${CV}/apps/web/coverage" "${CV}/coverage"

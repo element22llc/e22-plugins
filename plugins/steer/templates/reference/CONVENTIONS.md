@@ -579,7 +579,9 @@ is metadata driving the version bump and grouping, and is not rendered.
   runs from (`prod` by default, else `main`); nobody runs `gh release create`.
 - **CI enforces it.** `ci:changelog` fails a PR that changes shipping code
   without *adding* a fragment. Editing an existing fragment is amending someone
-  else's pending entry, not recording yours. Paths that ship nothing - `spec/`,
+  else's pending entry, not recording yours. It also fails while any pending
+  fragment is one changie cannot read (malformed YAML, an unknown `kind`), and
+  names the file: the release would stop on it. Paths that ship nothing - `spec/`,
   `docs/`, `.github/`, test directories, colocated test files (`*.test.ts`,
   `*.spec.tsx`, `test_*.py`, ...), and Markdown anywhere - are exempt;
   `scripts/ci-changelog.sh` is the authoritative list. A Dependabot PR is exempt
