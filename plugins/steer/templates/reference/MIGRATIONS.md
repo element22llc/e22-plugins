@@ -108,7 +108,7 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
-### [Unreleased] - `ci:typecheck` checks the targets mypy's config names
+### v7.39.1 - `ci:typecheck` checks the targets mypy's config names
 
 - **What & why:** `scripts/ci-typecheck.sh` ran `uv run mypy .`, and a path on
   the command line overrides the `files`, `packages` or `modules` mypy's config
