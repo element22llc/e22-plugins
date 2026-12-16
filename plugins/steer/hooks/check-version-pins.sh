@@ -25,7 +25,8 @@
 # F13 - tool-aware: only introduced content is inspected (Write->content,
 # Edit->new_string, MultiEdit->new_strings). old_string is NEVER inspected, so an
 # upgrade edit is not falsely blocked. Bash command text is skipped (documented
-# bypass); the CI scanner covers committed Bash-mediated writes.
+# bypass); the CI scanner covers committed Bash-mediated writes. Copilot hosts name
+# these fields differently: see steer_copilot_patch in lib/json.sh.
 #
 # Bypass a deliberate old/denied pin: append `# steer:allow-pin <reason>` (legacy:
 # `# pin-ok: <reason>`) on the same line; the reason is the record (versioning policy).
@@ -40,41 +41,55 @@ steer_have_jq || : # cache the probe in this shell, not per $(...) read
 . "${CLAUDE_PLUGIN_ROOT}/hooks/lib/repo-root.sh"
 . "${CLAUDE_PLUGIN_ROOT}/hooks/lib/version-policy.sh"
 
-FILE="$(steer_field file_path)"
+DENY=""
+
+check_write() { # <path> <introduced content>
+	# A justification marker exempts its own line only, as in the CI scanner
+	# (scan-version-pins.sh): one annotated occurrence must not excuse the others.
+	PINS="$(printf '%s' "$2" | grep -vE '(steer:allow-pin|pin-ok)' |
+		grep -Eo '(postgres|node|python|redis|valkey|nginx|mysql|mariadb|mongo):[0-9]+(\.[0-9]+)?' | sort -u)"
+	[ -n "${PINS}" ] || return 0
+
+	CWD="$(steer_field cwd)"
+	[ -n "${CWD}" ] || CWD="."
+	# Resolve the work-tree root so a repo-local policy/versions.yml is honored even
+	# when editing from a subdir (e.g. apps/web); fall back to CWD when not inside a
+	# work tree. steer_policy_resolve then prefers that repo-local file, else the
+	# plugin-bundled default - so enforcement works regardless.
+	ROOT="$(steer_action_root "${CWD}" "${1:-$(steer_target_path)}")" || ROOT="${CWD}"
+	# Docs legitimately mention old versions -> exempt. Classified repo-relative, so a
+	# clone that happens to sit under a `docs/` dir is still enforced.
+	[ -n "$1" ] && [ "$(steer_classify_path "${1#"${ROOT}/"}")" = "documentation" ] && return 0
+	POLICY="$(steer_policy_resolve "${ROOT}")"
+	[ -n "${POLICY}" ] || return 0 # no policy available -> cannot enforce, stay silent
+
+	for PIN in ${PINS}; do
+		VERDICT="$(steer_policy_verdict "${POLICY}" "${PIN%%:*}" "${PIN#*:}")"
+		case "${VERDICT}" in
+		deny\ *) DENY="${DENY}${VERDICT#deny }; " ;;
+		*) : ;; # ok / unknown -> silent
+		esac
+	done
+}
 
 # F13: inspect only the introduced content (empty for Bash / unknown tools).
+# Claude's shape is read first, so its gate never rests on detecting the host.
 CONTENT="$(steer_mutation_content)"
-[ -z "${CONTENT}" ] && exit 0
-
-# A justification marker exempts its own line only, as in the CI scanner
-# (scan-version-pins.sh): one annotated occurrence must not excuse the others.
-PINS="$(printf '%s' "${CONTENT}" | grep -vE '(steer:allow-pin|pin-ok)' |
-	grep -Eo '(postgres|node|python|redis|valkey|nginx|mysql|mariadb|mongo):[0-9]+(\.[0-9]+)?' | sort -u)"
-[ -z "${PINS}" ] && exit 0
-
-CWD="$(steer_field cwd)"
-[ -n "${CWD}" ] || CWD="."
-# Resolve the work-tree root so a repo-local policy/versions.yml is honored even
-# when editing from a subdir (e.g. apps/web); fall back to CWD when not inside a
-# work tree. steer_policy_resolve then prefers that repo-local file, else the
-# plugin-bundled default - so enforcement works regardless.
-ROOT="$(steer_action_root "${CWD}" "$(steer_target_path)")" || ROOT="${CWD}"
-# Docs legitimately mention old versions -> exempt. Classified repo-relative, so a
-# clone that happens to sit under a `docs/` dir is still enforced.
-[ -n "${FILE}" ] && [ "$(steer_classify_path "${FILE#"${ROOT}/"}")" = "documentation" ] && exit 0
-POLICY="$(steer_policy_resolve "${ROOT}")"
-[ -n "${POLICY}" ] || exit 0 # no policy available -> cannot enforce, stay silent
-
-DENY=""
-for PIN in ${PINS}; do
-	PRODUCT="${PIN%%:*}"
-	VERSION="${PIN#*:}"
-	VERDICT="$(steer_policy_verdict "${POLICY}" "${PRODUCT}" "${VERSION}")"
-	case "${VERDICT}" in
-	deny\ *) DENY="${DENY}${VERDICT#deny }; " ;;
-	*) : ;; # ok / unknown -> silent
-	esac
-done
+if [ -n "${CONTENT}" ]; then
+	check_write "$(steer_field file_path)" "${CONTENT}"
+else
+	# One Copilot call can write several files: judge each on its own path, so a
+	# docs mention never blocks the code file beside it.
+	PATCH="$(steer_copilot_patch)"
+	[ -n "${PATCH}" ] || exit 0
+	while IFS= read -r FILE; do
+		check_write "${FILE}" "$(printf '%s\n' "${PATCH}" | F="${FILE}" awk '
+			/^\*\*\* (Add|Update|Delete) File: / { on = (substr($0, index($0, ": ") + 2) == ENVIRON["F"]); next }
+			on && /^\+/ { print substr($0, 2) }')"
+	done <<EOF
+$(printf '%s\n' "${PATCH}" | sed -n -e 's/^\*\*\* Add File: //p' -e 's/^\*\*\* Update File: //p' | sort -u)
+EOF
+fi
 
 # Deny dominates: any below-floor / denied pin is a hard deny.
 if [ -n "${DENY}" ]; then

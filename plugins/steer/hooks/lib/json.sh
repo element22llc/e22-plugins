@@ -144,6 +144,49 @@ steer_mutation_content() {
 	esac
 }
 
+# steer_copilot_patch - a Copilot host's write, normalized to apply_patch text: a
+# `*** Update File: <path>` header, then each introduced line behind a `+`. Two
+# tool vocabularies arrive here: the Copilot runtime's (CLI, app, VS Code's
+# Copilot harness), under Claude tool names but with its own keys, and VS Code's
+# Local harness. Empty for any other tool. Notebook cells are not covered.
+steer_copilot_patch() {
+	case "$(steer_tool)" in
+	Write) _cp_keys="path file_text" ;;
+	Edit)
+		# apply_patch arrives as `Edit` with the patch itself as tool_input.
+		_cp_raw="$(_steer_field_grep tool_input "${STEER_INPUT}")"
+		if [ -n "${_cp_raw}" ]; then
+			printf '%s' "${_cp_raw}" | steer_json_unescape
+			return
+		fi
+		_cp_keys="path new_str"
+		;;
+	create_file) _cp_keys="filePath content" ;;
+	replace_string_in_file) _cp_keys="filePath newString" ;;
+	insert_edit_into_file) _cp_keys="filePath code" ;;
+	multi_replace_string_in_file)
+		printf '%s' "${STEER_INPUT}" |
+			grep -oE '"(filePath|newString)"[[:space:]]*:[[:space:]]*"([^"\\]|\\.)*"' |
+			while IFS= read -r _cp_pair; do
+				_cp_val="$(printf '%s' "${_cp_pair}" |
+					sed -E 's/^"[A-Za-z]+"[[:space:]]*:[[:space:]]*"//; s/"$//' | steer_json_unescape)"
+				case "${_cp_pair}" in
+				'"filePath"'*) printf '*** Update File: %s\n' "${_cp_val}" ;;
+				*) printf '%s\n' "${_cp_val}" | sed 's/^/+/' ;;
+				esac
+			done
+		return
+		;;
+	apply_patch)
+		steer_field input
+		return
+		;;
+	*) return ;;
+	esac
+	printf '*** Update File: %s\n' "$(steer_field "${_cp_keys% *}")"
+	steer_field "${_cp_keys#* }" | sed 's/^/+/'
+}
+
 # steer_json_safe <value> - sanitize a value for embedding in a hand-built JSON
 # string: strip double quotes and backslashes, flatten newlines/tabs/CRs to
 # spaces, drop the other control bytes JSON forbids raw. The shared idiom behind
