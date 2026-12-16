@@ -1,0 +1,14 @@
+kind: Fixed
+time: 2026-12-16T09:05:00.000000-05:00
+custom:
+  Slug: has-iac-member-clones
+body: |
+  - **Fixed: a polyrepo workspace no longer reads a member clone as its own.**
+    A workspace clones its members inside itself, git-ignored. A member at
+    `infra` therefore switched on `has-iac` and injected the infrastructure
+    stack rule into a repo with no infrastructure code, and only on the
+    checkouts where that member was cloned. In a solo-trunk workspace the same
+    directory also raised the graduation notice and the trunk-push question.
+    The `has-iac`, `has-infra` and `has-apps` traits and the graduation signal
+    now skip a directory that `spec/workspace.yml` declares as a member
+    `path:`. An `infra/` the manifest does not name still counts. (#1149)

@@ -126,6 +126,11 @@ delivered by a SessionStart note rather than an always-on rule, so the existence
 of the `polyrepo` token is not evidence that a `21-polyrepo` rule exists. The
 composites in use are the `&` and `|` above.
 
+In a polyrepo workspace, `has-iac`, `has-infra` and `has-apps` skip a directory
+that `spec/workspace.yml` declares as a member `path:`. The clone there is
+git-ignored and belongs to the member repo, so the traits do not depend on which
+members are checked out.
+
 A monorepo that *also* has a nested `/infra` dir stays profile `app` and gets
 the infra-stack rule when it is on the e22 org pack, since `has-iac` holds and
 `org-e22` is what an absent `policy/org.yml` means. Deployment guidance reaches
