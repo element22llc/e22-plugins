@@ -20,6 +20,10 @@
 #   registration), stderr passes through untouched, and every non-empty
 #   notice is emitted with exactly one trailing newline so notices never glue
 #   together. Always exits 0: a broken check must not break session start.
+#   The combined text leaves through steer_emit_context (lib/json.sh), which
+#   wraps it for the Copilot hosts. The wrap belongs here, not in the checks: a
+#   host reads one JSON object per command, and check-worktree-trust.sh also runs
+#   on CwdChanged.
 #
 #   The individual check scripts stay authoritative and individually testable
 #   (the repo's tests/hooks/run.sh drives them directly); this file must contain NO check
@@ -45,7 +49,9 @@ set -u
 
 HERE="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 
-STEER_SESSION_INPUT="$(cat 2>/dev/null || :)"
+. "${HERE}/lib/json.sh"
+
+STEER_INPUT="$(cat 2>/dev/null || :)"
 
 for _check in \
 	check-template-drift.sh \
@@ -56,8 +62,8 @@ for _check in \
 	check-worktree-trust.sh \
 	check-worktree-orphans.sh \
 	check-changes-requested.sh; do
-	_out="$(printf '%s' "${STEER_SESSION_INPUT}" | sh "${HERE}/${_check}")" || :
+	_out="$(printf '%s' "${STEER_INPUT}" | sh "${HERE}/${_check}")" || :
 	[ -n "${_out}" ] && printf '%s\n' "${_out}"
-done
+done | steer_emit_context
 
 exit 0

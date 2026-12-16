@@ -48,8 +48,8 @@ surfaces get the skills and the standards; no gate there is one you can count on
   promise.
 - **Codex** registers only the rule injector (`hooks/codex-hooks.json`), once
   each user trusts steer's hooks in `/hooks`; no gate runs.
-- On both Copilot surfaces the advisory SessionStart notices emit raw text that
-  is discarded, and neither has the `SessionEnd` / `WorktreeRemove` events the
+- Neither Copilot surface gets the changes-requested SessionStart line (Claude
+  Code only), and neither has the `SessionEnd` / `WorktreeRemove` events the
   worktree Docker teardown runs on.
 
 The committed `.github/copilot-instructions.md` is the reliable standards path

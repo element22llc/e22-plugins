@@ -58,7 +58,8 @@ CWD="$(steer_field cwd)"
 # Cheapest gates first: each jq spawn here costs every session ~40 ms.
 ROOT="$(steer_repo_root "${CWD}")" || exit 0
 steer_tracker_is_github "${ROOT}" || exit 0
-# Copilot hosts run this hooks.json too but discard SessionStart raw text.
+# Claude Code only: this check starts a background `gh` call, which the Copilot
+# hosts, where hooks run incidentally, have not been opted into.
 [ "$(steer_hook_host)" = claude ] || exit 0
 case "$(steer_field source)" in
 clear | compact | fork) exit 0 ;;

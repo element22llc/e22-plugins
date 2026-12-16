@@ -50,4 +50,29 @@ _ss_fork="$(grep -c '"matcher": "startup|[a-z|]*fork"' "${_hj}")"
 [ "${_ss_total}" -ge 3 ] && ok || bad "hooks.json: expected >=3 SessionStart matchers, found ${_ss_total}"
 assert_eq "hooks.json: every SessionStart matcher carries fork" "${_ss_fork}" "${_ss_total}"
 
+# (f) Copilot hosts read one JSON object per hook command and drop raw text
+#     (#1148): every notice must arrive in a single envelope, self-faults
+#     included, and the decoded text must be what Claude Code gets.
+SC3="$(new_repo scCopilot)"
+mkdir -p "${SC3}/spec/features/f" "${SC3}/.claude"
+printf '# Some feature\n\njust a title\n' >"${SC3}/spec/features/f/intent.md"
+for _host in cp_cli_json cp_vscode_json; do
+	printf '7.0.0|some-hook.sh|a "quoted" fault\n' >"${SC3}/.claude/steer-faults.log"
+	rm -f "${SC3}/.claude/steer-faults.surfaced"
+	out="$(run_hook session-checks.sh "$(${_host} "${SC3}")")"
+	assert_envelope "session-checks: ${_host} gets one envelope" "${out}"
+	assert_has "session-checks: ${_host} envelope carries the first notice" "${out}" "## Open questions"
+	assert_has "session-checks: ${_host} envelope carries the unmanaged-repo notice" "${out}" "no spec-spine marker"
+	assert_has "session-checks: ${_host} envelope carries the self-fault notice" "${out}" "steer: self-fault notice"
+done
+rm -f "${SC3}/.claude/steer-faults.surfaced"
+raw="$(run_hook session-checks.sh "$(session_json "${SC3}" sc3)")"
+case "${raw}" in '{'*) bad "session-checks: Claude payload must stay raw text" ;; *) ok ;; esac
+if command -v python3 >/dev/null 2>&1; then
+	assert_eq "session-checks: the envelope holds exactly the raw notices" \
+		"$(printf '%s' "${out}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["additionalContext"])')" "${raw}"
+fi
+out="$(run_hook session-checks.sh "$(cp_cli_json "${SC2}")")"
+assert_empty "session-checks: nothing to say emits no envelope on Copilot" "${out}"
+
 finish

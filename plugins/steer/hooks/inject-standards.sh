@@ -105,21 +105,6 @@ if [ "${HOST}" = "copilot" ]; then
 	STEER_INJECT_CAP=2000000
 fi
 
-# emit_context - stdin is the context text; on Claude it is the hook's stdout as
-# is, on Copilot it is wrapped in one envelope carrying the CLI's top-level key
-# and VS Code's nested one - each surface ignores the key it does not read.
-# Empty context emits nothing rather than an envelope around "".
-emit_context() {
-	if [ "${HOST}" = "copilot" ]; then
-		_ctx="$(steer_json_string)"
-		[ "${_ctx}" != '""' ] || return 0
-		printf '{"additionalContext":%s,"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":%s}}\n' \
-			"${_ctx}" "${_ctx}"
-	else
-		cat
-	fi
-}
-
 # Best-effort version read (no jq dependency): grab the first "version" string.
 VERSION="$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "${PLUGIN_JSON}" 2>/dev/null | head -n 1)"
 [ -z "${VERSION}" ] && VERSION="unknown"
@@ -190,7 +175,7 @@ fi
 if [ ! -d "${RULES_DIR}" ]; then
 	# Only part 1 speaks for a missing rules dir - one notice, not PARTS copies.
 	if [ "${PART}" -eq 1 ]; then
-		printf '# Engineering standards\n\nThe steer rules directory was not found at %s. Reinstall or update the plugin (`/plugin`).\n' "${RULES_DIR}" | emit_context
+		printf '# Engineering standards\n\nThe steer rules directory was not found at %s. Reinstall or update the plugin (`/plugin`).\n' "${RULES_DIR}" | steer_emit_context
 		# A vanished rules dir is a steer install defect, not a user error - record it
 		# (path-free, stable signature) so surface-faults.sh can offer `/steer:report`.
 		# Guarded with `if` (never a bare `&&` chain at branch end): SessionStart
@@ -364,7 +349,7 @@ fi
 
 # ---- Emit this part. A part past the last used one has nothing to say and
 # stays silent (empty stdout adds no context). Part 1 always speaks. The text is
-# produced by emit_part and shaped for the host by emit_context (raw on Claude,
+# produced by emit_part and shaped for the host by steer_emit_context (raw on Claude,
 # the JSON envelope on a Copilot surface).
 _has_rows=0
 case "${NL}${_assign}" in *"${NL}${PART} "*) _has_rows=1 ;; esac
@@ -408,6 +393,6 @@ emit_part() {
 	fi
 }
 
-emit_part | emit_context
+emit_part | steer_emit_context
 
 exit 0
