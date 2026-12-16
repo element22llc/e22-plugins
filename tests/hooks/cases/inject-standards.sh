@@ -357,29 +357,11 @@ done
 CP_REPO="$(new_repo inject-copilot)"
 mkdir -p "${CP_REPO}/infra" "${CP_REPO}/apps" "${CP_REPO}/spec"
 printf 'system: github\n' >"${CP_REPO}/spec/tracker.md"
-cp_vscode_json() { # <cwd>  -> the payload VS Code Copilot Chat sends (observed 1.135)
-	printf '{"timestamp":"2026-09-02T16:03:56.200Z","hook_event_name":"SessionStart","session_id":"s","transcript_path":"/t","source":"new","model":"auto","cwd":"%s"}' "$1"
-}
-cp_cli_json() { # <cwd>  -> the Copilot CLI's payload to a PascalCase registration (observed 1.0.92)
-	printf '{"hook_event_name":"SessionStart","session_id":"s","timestamp":"2026-10-20T13:03:25.381Z","cwd":"%s","source":"new","initial_prompt":"hi"}' "$1"
-}
 cp_camel_json() { # <cwd>  -> the CLI's camelCase payload, sent only to a camelCase registration
 	printf '{"sessionId":"s","timestamp":1788363641659,"cwd":"%s","source":"new"}' "$1"
 }
 cp_claude_json() { # <cwd>  -> a Claude Code payload (carries permission_mode)
 	printf '{"session_id":"s","transcript_path":"/t","cwd":"%s","permission_mode":"default","hook_event_name":"SessionStart","source":"startup"}' "$1"
-}
-# JSON envelope shape: exactly one object opening with the top-level key and
-# carrying the nested VS Code key; a strict parser confirms it where one exists.
-assert_envelope() { # <label> <out>
-	case "$2" in
-	'{"additionalContext":"'*'"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"'*'"}}') ok ;;
-	*) bad "$1 (expected the two-key envelope, got: $(printf '%s' "$2" | head -c 160))" ;;
-	esac
-	if command -v python3 >/dev/null 2>&1; then
-		printf '%s' "$2" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["additionalContext"]==d["hookSpecificOutput"]["additionalContext"]' 2>/dev/null &&
-			ok || bad "$1 (envelope is not valid JSON with equal halves)"
-	fi
 }
 # How many parts hooks.json really registers, read from the manifest rather than
 # written here a second time: a literal would keep passing after the

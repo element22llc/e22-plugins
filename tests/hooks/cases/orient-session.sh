@@ -4,8 +4,8 @@
 
 # ---------------------------------------------------------------------------
 # orient-session.sh - natural-language orientation (SessionStart, managed only)
-# (emits plain markdown wrapped into additionalContext by the harness - assert on
-#  content, not JSON shape.)
+# (emits plain markdown on Claude Code and a JSON envelope on Copilot hosts; the
+#  Claude cases assert on content, the Copilot cases at the end on the shape too.)
 # ---------------------------------------------------------------------------
 # Managed, version-stamped spine -> orient.
 OR1="$(new_repo orient1)"
@@ -85,5 +85,21 @@ printf '1.0.0\n' >"${OR4}/spec/.version"
 printf 'x\n' >"${OR4}/spec/vision.md"
 out="$(run_hook orient-session.sh "$(session_json "${OR4}" or4)")"
 assert_empty "orient: damaged spine silent" "${out}"
+
+# Copilot hosts drop raw text (#1148): each branch, including the ones that exit
+# early, must leave as one envelope, and silence must stay silence.
+for _host in cp_cli_json cp_vscode_json; do
+	out="$(run_hook orient-session.sh "$(${_host} "${OR1W}")")"
+	assert_envelope "orient: ${_host} workspace note arrives in the envelope" "${out}"
+	oq_grep "orient: ${_host} envelope carries the topology" 'is the \*\*workspace\*\*' "${out}"
+	oq_grep "orient: ${_host} envelope carries the orientation too" 'need to know skill names' "${out}"
+	out="$(run_hook orient-session.sh "$(${_host} "${OR1B}")")"
+	assert_envelope "orient: ${_host} early-exit build branch is wrapped" "${out}"
+	oq_grep "orient: ${_host} envelope resumes the build" 'Resume the guided build' "${out}"
+	out="$(run_hook orient-session.sh "$(${_host} "${OR3}")")"
+	assert_empty "orient: ${_host} unmanaged repo emits no envelope" "${out}"
+done
+out="$(run_hook orient-session.sh "$(session_json "${OR1W}" or1raw)")"
+case "${out}" in '<!-- steer: polyrepo topology -->'*) ok ;; *) bad "orient: Claude payload must stay raw text" ;; esac
 
 finish

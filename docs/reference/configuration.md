@@ -242,7 +242,7 @@ re-armed at measured + ~1% rather than the 5-to-7-byte margins that had made eac
 previous raise inevitable. Then from 66,500 to 67,300, to fund six
 **surface-scoping corrections**: rules 00, 05 and 97 told the agent a SessionStart
 hook would flag a condition, which is true in Claude Code but not on Copilot
-(whose `sessionStart` discards the raw text those notices emit), and rule 10 promised a hard `deny` that is
+(whose `sessionStart` then discarded the raw text those notices emitted), and rule 10 promised a hard `deny` that is
 only an `ask` on the Copilot CLI - in each case a rule
 asserting a safety net that would not be there. Rules 24 and 99 named
 `docker:up`/`docker:clean`, which the workspace profile renamed to `ws:*`, so the

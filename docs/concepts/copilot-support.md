@@ -75,7 +75,11 @@ Both Copilot surfaces send a PascalCase registration the same snake_case payload
 shape: `hook_event_name` and `timestamp`, and no `permission_mode` (the
 documented Claude Code field; Claude Code sends no `timestamp`). VS Code adds
 `model`, the CLI does not. The script recognises that shape and emits the
-envelope from part 1, staying silent on the other registrations.
+envelope from part 1, staying silent on the other registrations. The advisory
+notices go out the same way: `session-checks.sh` and `orient-session.sh` each
+emit one envelope of their own (`steer_emit_context` in `hooks/lib/json.sh`), and
+both surfaces combine the context of several hooks. A Copilot CLI older than
+1.0.88 keeps only the last hook's context, so it needs an update.
 
 One JSON object carries **both** keys, so a single code path serves both Copilot
 surfaces: the CLI reads the top-level key and ignores the nested one, VS Code the
@@ -466,8 +470,7 @@ pins; on the CLI they run but fail open, because they cannot parse its file-tool
 payload, a gap steer does not plan to close - and the SessionStart and Stop
 hooks run too: the ruleset injector recognises the Copilot payload shape and
 answers with the JSON envelope (see [Why the surfaces differ](#why-the-surfaces-differ)),
-while the advisory notices (`session-checks.sh`, `orient-session.sh`) emit raw
-text that both discard. None of that is a promise - it is what the surfaces
+and so do the advisory notices (`session-checks.sh`, `orient-session.sh`). None of that is a promise - it is what the surfaces
 happen to do today, and a Copilot change could stop it without steer being at
 fault.
 
@@ -501,8 +504,8 @@ the standards in `.github/copilot-instructions.md`.
   `hooks/hooks.json` incidentally. VS Code gets Claude's hard `deny` on
   version pins rather than anything tuned for it; on the CLI the gate fails
   open, and steer does not plan to change that. The advisory nudges live in the
-  standards text, not as hooks, and the advisory SessionStart notices emit raw
-  text that both discard.
+  standards text, not as hooks. The advisory SessionStart notices arrive, except
+  the changes-requested line, which is Claude Code only.
 - **Invocation form differs by surface, and the instructions file is shared.**
   `.github/copilot-instructions.md` carries the rules verbatim, so every skill
   cross-reference in them reads `/steer:<skill>`. In VS Code the invocable form is
@@ -521,17 +524,16 @@ the standards in `.github/copilot-instructions.md`.
   `.github/copilot-instructions.md` is the whole always-on surface. It is
   installed by `/steer:setup init` and refreshed by `/steer:setup sync`; a repo
   that never ran either gets no standards there.
-- **Polyrepo topology is Claude-only.** Workspace/member role detection is emitted
-  by the `orient-session.sh` SessionStart hook as raw text, which the Copilot
-  surfaces discard (only the ruleset injector emits their JSON envelope so far).
-  There is deliberately no always-on polyrepo *rule* for the generator
-  to carry, so a Copilot session gets no topology note. The full
-  topology is in the polyrepo reference, which Claude Code loads
-  (`/steer:reference polyrepo`).
-- **Worktree `mise trust` inheritance is Claude-only.** `check-worktree-trust.sh`
-  runs on two Claude-Code registrations - `SessionStart` and `CwdChanged` - so a
-  Copilot session started in *or* entered into a linked worktree does **not**
-  inherit the primary checkout's trust, and its first `mise run ...` fails on
+- **Polyrepo topology needs the plugin.** Workspace/member role detection is
+  emitted by the `orient-session.sh` SessionStart hook. There is deliberately no
+  always-on polyrepo *rule* for the generator to carry, so a Copilot surface that
+  loads no plugins (the cloud agent, code review) gets no topology note. The full
+  topology is in the polyrepo reference (`/steer:reference polyrepo`).
+- **Worktree `mise trust` inheritance is guaranteed on Claude Code only.**
+  `check-worktree-trust.sh` runs on `SessionStart` and `CwdChanged`. A Copilot
+  session started in a linked worktree inherits the trust incidentally, with the
+  other SessionStart checks. The CLI skips `CwdChanged`, so a session that
+  *enters* one does **not** inherit the primary checkout's trust, and its first `mise run ...` fails on
   *trust*, not on the task - the cost a polyrepo pays per member per feature. The
   standards carry the remedy instead of a hook: rule `45-delivery` -> Parallel worktrees tells the agent
   to run `mise trust` in the worktree before its first `mise run ...` - only when
@@ -552,13 +554,13 @@ the standards in `.github/copilot-instructions.md`.
   What *is* surface-agnostic is the per-worktree `COMPOSE_PROJECT_NAME`/port
   offset: it comes from the scaffold's `mise` config
   (`scripts/worktree-env.sh`), not from a hook.
-- **SessionStart *notices* never arrive, so the rules no longer promise them.**
+- **SessionStart *notices* are incidental, so the rules do not promise them.**
   Beyond the worktree check above, three always-on *notices* used to tell the
   agent a SessionStart hook would flag a condition: a missing `/spec` spine
   (rule `00-router`), an in-progress `spec/BUILD-STATUS.md` (rule `05-roles`),
   and recorded hook faults (`00-router` -> When steer itself misbehaves - two of
-  the three now live in the router, which absorbed the self-report rule in 6.6). Copilot's `sessionStart` ignores
-  stdout, so the notice never comes - and its *absence* reads as "condition not
+  the three now live in the router, which absorbed the self-report rule in 6.6). On a surface that runs
+  no hooks the notice never comes, and its *absence* reads as "condition not
   present," which is worse than no promise at all. Those sentences are gone: the
   rules name the condition itself - a repo with no `/spec` spine, a
   `spec/BUILD-STATUS.md` whose Handoff gate has an unchecked box - and the

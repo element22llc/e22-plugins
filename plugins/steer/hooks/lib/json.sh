@@ -213,3 +213,19 @@ steer_hook_host() {
 	esac
 	printf 'claude'
 }
+
+# steer_emit_context - stdin is a SessionStart hook's whole context text. On
+# Claude it passes through as is; on Copilot it is wrapped in one envelope
+# carrying the CLI's top-level key and VS Code's nested one (each ignores the key
+# it does not read). Call it once per hook command: a host reads one JSON object
+# from stdout. Empty context emits nothing rather than an envelope around "".
+steer_emit_context() {
+	if [ "$(steer_hook_host)" = "copilot" ]; then
+		_ctx="$(steer_json_string)"
+		[ "${_ctx}" != '""' ] || return 0
+		printf '{"additionalContext":%s,"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":%s}}\n' \
+			"${_ctx}" "${_ctx}"
+	else
+		cat
+	fi
+}

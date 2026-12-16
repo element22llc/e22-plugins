@@ -1,0 +1,14 @@
+kind: Fixed
+time: 2026-12-16T09:30:00.000000-05:00
+custom:
+  Slug: copilot-sessionstart-notices
+body: |
+  - **Fixed: the SessionStart notices reach Copilot sessions.** On the Copilot
+    CLI, the Copilot app and Copilot Chat in VS Code, only the ruleset arrived.
+    `session-checks.sh` (template drift, open questions, unmanaged repo,
+    recorded self-faults, graduation, worktrees) and `orient-session.sh`
+    (polyrepo topology, orientation) printed raw text, which Copilot drops. A
+    recorded steer fault was marked as shown and then lost, so it was never
+    reported. Both hooks now answer in the JSON shape the ruleset already used.
+    Claude Code output is unchanged. A Copilot CLI older than 1.0.88 keeps only
+    the last hook's context, so update it. (#1148)

@@ -100,6 +100,24 @@ assert_copilot_ask() {
 		bad "$1 (expected flat copilot ask, got: $2)"
 }
 assert_ctx() { printf '%s' "$2" | grep -q '"additionalContext"' && ok || bad "$1 (expected additionalContext, got: $2)"; }
+cp_vscode_json() { # <cwd>  -> the payload VS Code Copilot Chat sends (observed 1.135)
+	printf '{"timestamp":"2026-09-02T16:03:56.200Z","hook_event_name":"SessionStart","session_id":"s","transcript_path":"/t","source":"new","model":"auto","cwd":"%s"}' "$1"
+}
+cp_cli_json() { # <cwd>  -> the Copilot CLI's payload to a PascalCase registration (observed 1.0.92)
+	printf '{"hook_event_name":"SessionStart","session_id":"s","timestamp":"2026-10-20T13:03:25.381Z","cwd":"%s","source":"new","initial_prompt":"hi"}' "$1"
+}
+# JSON envelope shape: exactly one object opening with the top-level key and
+# carrying the nested VS Code key; a strict parser confirms it where one exists.
+assert_envelope() { # <label> <out>
+	case "$2" in
+	'{"additionalContext":"'*'"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"'*'"}}') ok ;;
+	*) bad "$1 (expected the two-key envelope, got: $(printf '%s' "$2" | head -c 160))" ;;
+	esac
+	if command -v python3 >/dev/null 2>&1; then
+		printf '%s' "$2" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["additionalContext"]==d["hookSpecificOutput"]["additionalContext"]' 2>/dev/null &&
+			ok || bad "$1 (envelope is not valid JSON with equal halves)"
+	fi
+}
 # SessionStart raw-text hooks print directly to stdout (the runtime wraps it as
 # additionalContext); assert the emitted text contains a marker substring.
 assert_has() { printf '%s' "$2" | grep -q -- "$3" && ok || bad "$1 (expected to contain '$3', got: $2)"; }
