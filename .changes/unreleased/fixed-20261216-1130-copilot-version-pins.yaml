@@ -1,0 +1,15 @@
+kind: Fixed
+time: 2026-12-16T11:30:00.000000-05:00
+custom:
+  Slug: copilot-version-pins
+body: |
+  - **Fixed: the version-pin gate now works in VS Code and on the Copilot CLI.**
+    The docs said VS Code denied a pin below `policy/versions.yml`, but the hook
+    knew only Claude Code's field names and let every Copilot write through. It
+    now reads the Copilot runtime's `create`, `edit` and `apply_patch` calls
+    (CLI, app, VS Code's Copilot harness) and the file tools of VS Code's older
+    Local harness. Each file in a patch is judged on its own path, so a docs
+    mention never blocks the code beside it. **Copilot users will now see a hard
+    deny where a write used to pass**; `# steer:allow-pin <reason>` on the line
+    still exempts it. Notebook edits are not covered there, and hook enforcement
+    stays guaranteed on Claude Code only. (#1157)

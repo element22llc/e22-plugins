@@ -40,13 +40,13 @@ surfaces get the skills and the standards; no gate there is one you can count on
 
 - **Copilot CLI and the Copilot app** (which runs the CLI runtime) run the
   plugin's `hooks/hooks.json` incidentally. The ruleset injector answers in the
-  shape Copilot reads, but the version-pin gate fails open on the CLI's
-  file-tool payload, and the CLI skips the events it does not know (`CwdChanged`,
+  shape Copilot reads, and the version-pin gate denies a `create`, `edit` or
+  `apply_patch` write, but not a notebook edit. The CLI skips the events it does not know (`CwdChanged`,
   `WorktreeRemove`). The comment-density notice arrives after a `create` or
   `edit` call, not after the `apply_patch` call GPT models write with.
 - **Copilot in VS Code** runs `hooks/hooks.json` as-is and ignores matchers, so
-  the version-pin gate's hard `deny` happens to fire there - with no parity
-  promise.
+  the version-pin gate sees every tool call. It reads VS Code's write payloads
+  and denies a below-policy pin, with no parity promise; not run live there.
 - **Codex** registers only the rule injector (`hooks/codex-hooks.json`), once
   each user trusts steer's hooks in `/hooks`; no gate runs.
 - Neither Copilot surface gets the changes-requested SessionStart line (Claude

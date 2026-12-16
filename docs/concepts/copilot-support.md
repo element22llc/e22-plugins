@@ -31,7 +31,7 @@ truth and how to install and refresh the Copilot side.
 | MCP servers | plugin `.claude-plugin/mcp.json` (named by the Claude manifest) | plugin `.github/mcp.json` (named by the Copilot manifest), signed in with your GitHub account | `.vscode/mcp.json` |
 | Language servers | `lspServers` in `.claude-plugin/plugin.json` | `lspServers` in the Copilot manifest (Copilot's `fileExtensions` form) | not verified |
 | Cloud coding agent | - (Claude `@claude` workflow) | - | `.github/workflows/copilot-setup-steps.yml` (opt-in) |
-| Gate hooks | `hooks/hooks.json` (`deny` on version pins and merges, `ask` on the trunk-push and stacked-PR gates) | `hooks/hooks.json` runs, but gates nothing: the version-pin gate fails open on the CLI's tool payload, out of scope because hook enforcement is guaranteed on Claude Code only | `hooks/hooks.json` as-is, incidentally - VS Code runs the Claude-format hooks (hard `deny` on version pins), with no parity promise |
+| Gate hooks | `hooks/hooks.json` (`deny` on version pins and merges, `ask` on the trunk-push and stacked-PR gates) | `hooks/hooks.json`, incidentally - the hard `deny` on version pins and merges fires, with no parity promise | `hooks/hooks.json` as-is, incidentally - the version-pin gate reads VS Code's write payloads and answers with a hard `deny`; not run live there, and no parity promise |
 | Status band and `/steer_snapshot` | the read-only mod `hooks/register.tsx` (`modules` in `hooks.json`; terminal and Desktop Code tab, v2.1.287+) | **none** - Copilot loads no mods; the CLI ignores the `modules` key | **none** - no mods; use `/steer-next` for the workspace state |
 | Source of truth | `rules/*.md` + `skills/` + `agents/` | the **same** `rules/` + `skills/` + `agents/` | the **same** `rules/` + `skills/` + `agents/` |
 
@@ -473,10 +473,13 @@ detects steer as a Claude-format plugin, and the Copilot CLI loads
 export `CLAUDE_PLUGIN_ROOT`. VS Code ignores matchers, so every hook runs on
 every matching event; the CLI applies Claude's matcher semantics to PascalCase
 events and skips events it does not know (`CwdChanged`, `WorktreeRemove`). So the
-`PreToolUse` gates fire - in VS Code as Claude's hard **`deny`** on version
-pins; on the CLI they run but fail open, because they cannot parse its file-tool
-payload, a gap steer does not plan to close - and the SessionStart and Stop
-hooks run too: the ruleset injector recognises the Copilot payload shape and
+`PreToolUse` gates fire. The version-pin gate reads each surface's own write
+payload - `create`, `edit` and `apply_patch` from the Copilot runtime (the CLI,
+the app and VS Code's Copilot harness), and the `create_file` family from VS
+Code's deprecated Local harness - and answers with a hard **`deny`**. That is
+verified live on CLI 1.0.122-1 and 1.0.128-2; the Local payloads are read from the
+code bundled with VS Code 1.144, not run live. Notebook edits are not covered on
+Copilot. The SessionStart and Stop hooks run too: the ruleset injector recognises the Copilot payload shape and
 answers with the JSON envelope (see [Why the surfaces differ](#why-the-surfaces-differ)),
 and so do the advisory notices (`session-checks.sh`, `orient-session.sh`).
 The comment-density notice (`check-comment-density.sh`) reaches the model on the
@@ -513,9 +516,8 @@ the standards in `.github/copilot-instructions.md`.
   shows, so it is never mistaken for a missing skill; `/steer-next` reports the
   same workspace state there.
 - **No hook guarantee off Claude Code.** The CLI and VS Code run
-  `hooks/hooks.json` incidentally. VS Code gets Claude's hard `deny` on
-  version pins rather than anything tuned for it; on the CLI the gate fails
-  open, and steer does not plan to change that. The advisory nudges live in the
+  `hooks/hooks.json` incidentally. The version-pin gate
+  denies on both, except in a notebook edit. The advisory nudges live in the
   standards text, not as hooks. The advisory SessionStart notices arrive, except
   the changes-requested line, which is Claude Code only. The comment-density
   notice reaches the CLI too, but not after an `apply_patch` write (GPT models).
@@ -580,8 +582,7 @@ the standards in `.github/copilot-instructions.md`.
   self-report rule lists a recorded hook fault as one kind of steer defect,
   with no promise that a hook announces it.
   Likewise rule `10-stack` no longer claims a hook **denies** stale image-major
-  pins: the gate fails open on the Copilot CLI (VS Code, which runs the Claude
-  hooks as-is, does deny), so the rule states the pin policy - an older image
+  pins: that deny is guaranteed on Claude Code only, so the rule states the pin policy - an older image
   major says why on its line with `# steer:allow-pin <reason>` - without naming a hook.
 - **One further rule scoped, two whose detail moved out, plus one skill.** The same
   sweep, finished. Rule `90-design-sources` pointed at the `frontend-design`

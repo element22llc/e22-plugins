@@ -8,5 +8,4 @@ body: |
     the written file `path` where Claude Code says `file_path`, and it reads only
     a top-level `additionalContext`. The hook now handles both. A write through
     `apply_patch`, the edit tool the CLI gives GPT models, names no path field
-    and stays silent. Claude Code output is unchanged, and the version-pin gate
-    still fails open on the CLI. (#1152)
+    and stays silent. Claude Code output is unchanged. (#1152)

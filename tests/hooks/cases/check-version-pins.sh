@@ -92,4 +92,65 @@ assert_deny "version-pins: repo-local policy enforced from a subdir" "${out}"
 out="$(run_hook check-version-pins.sh "$(json_write /tmp s1 compose.yaml "image: $(pin python 3.9) # steer:allow-pin vendor LTS")")"
 assert_empty "version-pins: dotted pin still honors its own allow-pin marker" "${out}"
 
+# Copilot hosts (#1157). The runtime shapes were observed on Copilot CLI 1.0.128-2;
+# the VS Code Local ones come from the code bundled with VS Code 1.144.
+cp_write() { # <tool> <tool_input-json>
+	printf '{"hook_event_name":"PreToolUse","session_id":"s","timestamp":"2026-12-16T14:34:06.267Z","cwd":"/tmp","tool_use_id":"call_0","tool_name":"%s","tool_input":%s}' "$1" "$2"
+}
+cp_shape() { # <label> <path> <old> <new>  -> sets CP_IN
+	case "$1" in
+	create) CP_IN="$(cp_write Write "{\"path\":\"$2\",\"file_text\":\"$4\"}")" ;;
+	edit) CP_IN="$(cp_write Edit "{\"path\":\"$2\",\"old_str\":\"$3\",\"new_str\":\"$4\"}")" ;;
+	patch) CP_IN="$(cp_write Edit "\"*** Begin Patch\\n*** Update File: $2\\n@@\\n-$3\\n+$4\\n*** End Patch\\n\"")" ;;
+	local-create) CP_IN="$(cp_write create_file "{\"filePath\":\"$2\",\"content\":\"$4\"}")" ;;
+	local-replace) CP_IN="$(cp_write replace_string_in_file "{\"filePath\":\"$2\",\"oldString\":\"$3\",\"newString\":\"$4\"}")" ;;
+	local-multi) CP_IN="$(cp_write multi_replace_string_in_file "{\"explanation\":\"e\",\"replacements\":[{\"filePath\":\"$2\",\"oldString\":\"$3\",\"newString\":\"$4\"}]}")" ;;
+	local-insert) CP_IN="$(cp_write insert_edit_into_file "{\"explanation\":\"e\",\"filePath\":\"$2\",\"code\":\"$4\"}")" ;;
+	local-patch) CP_IN="$(cp_write apply_patch "{\"input\":\"*** Begin Patch\\n*** Update File: $2\\n@@\\n-$3\\n+$4\\n*** End Patch\\n\",\"explanation\":\"e\"}")" ;;
+	esac
+}
+CP_NOJQ="${WORK}/nojq"
+mkdir -p "${CP_NOJQ}"
+printf '#!/bin/sh\nexit 1\n' >"${CP_NOJQ}/jq"
+chmod +x "${CP_NOJQ}/jq"
+CP_OLD="image: $(pin postgres 11)"
+CP_NEW="image: $(pin postgres 18)"
+for _cp_jq in jq jq-less; do
+	ENV=""
+	[ "${_cp_jq}" = jq ] || ENV="PATH=${CP_NOJQ}:/usr/bin:/bin"
+	for _cp in create edit patch local-create local-replace local-multi local-insert local-patch; do
+		cp_shape "${_cp}" /tmp/compose.yaml a "${CP_OLD}"
+		out="$(run_hook check-version-pins.sh "${CP_IN}")"
+		assert_deny "version-pins: Copilot ${_cp} denied (${_cp_jq})" "${out}"
+		cp_shape "${_cp}" /tmp/compose.yaml "${CP_OLD}" "${CP_NEW}"
+		out="$(run_hook check-version-pins.sh "${CP_IN}")"
+		assert_empty "version-pins: Copilot ${_cp} upgrade silent (${_cp_jq})" "${out}"
+		cp_shape "${_cp}" /tmp/compose.yaml a "${CP_OLD} # steer:allow-pin vendor LTS"
+		out="$(run_hook check-version-pins.sh "${CP_IN}")"
+		assert_empty "version-pins: Copilot ${_cp} allow-pin bypass (${_cp_jq})" "${out}"
+		cp_shape "${_cp}" /tmp/NOTES.md a "${CP_OLD}"
+		out="$(run_hook check-version-pins.sh "${CP_IN}")"
+		assert_empty "version-pins: Copilot ${_cp} docs exempt (${_cp_jq})" "${out}"
+	done
+	# Several files in one call: each is judged on its own path.
+	CP_IN="$(cp_write Edit "\"*** Begin Patch\\n*** Update File: /tmp/NOTES.md\\n+${CP_OLD}\\n*** Add File: /tmp/compose.yaml\\n+${CP_NEW}\\n*** End Patch\\n\"")"
+	out="$(run_hook check-version-pins.sh "${CP_IN}")"
+	assert_empty "version-pins: Copilot patch, docs mention beside a clean file (${_cp_jq})" "${out}"
+	CP_IN="$(cp_write Edit "\"*** Begin Patch\\n*** Update File: /tmp/NOTES.md\\n+x\\n*** Add File: /tmp/compose.yaml\\n+${CP_OLD}\\n*** End Patch\\n\"")"
+	out="$(run_hook check-version-pins.sh "${CP_IN}")"
+	assert_deny "version-pins: Copilot patch, denied pin in the second file (${_cp_jq})" "${out}"
+	# An unchanged context line is not introduced content.
+	CP_IN="$(cp_write Edit "\"*** Begin Patch\\n*** Update File: /tmp/compose.yaml\\n@@\\n ${CP_OLD}\\n+ports: []\\n*** End Patch\\n\"")"
+	out="$(run_hook check-version-pins.sh "${CP_IN}")"
+	assert_empty "version-pins: Copilot patch context line ignored (${_cp_jq})" "${out}"
+	CP_IN="$(cp_write multi_replace_string_in_file "{\"replacements\":[{\"filePath\":\"/tmp/NOTES.md\",\"newString\":\"${CP_OLD}\"},{\"filePath\":\"/tmp/compose.yaml\",\"newString\":\"${CP_NEW}\"}]}")"
+	out="$(run_hook check-version-pins.sh "${CP_IN}")"
+	assert_empty "version-pins: Copilot multi-replace, docs mention beside a clean file (${_cp_jq})" "${out}"
+	# VS Code's Local harness ignores matchers, so reads reach the hook too.
+	CP_IN="$(cp_write read_file "{\"filePath\":\"/tmp/compose.yaml\",\"content\":\"${CP_OLD}\"}")"
+	out="$(run_hook check-version-pins.sh "${CP_IN}")"
+	assert_empty "version-pins: Copilot non-write tool silent (${_cp_jq})" "${out}"
+done
+ENV=""
+
 finish
