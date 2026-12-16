@@ -63,8 +63,17 @@ Compute per PR, from Step 1's JSON (plus one stack lookup for a stacked PR):
   at the intent, so a later approval clears it without a PR edit. Recompute it
   every run, a recalled card included.
 
-A **draft, red or conflicting PR is not reviewed** - it goes straight to the
-`Blocked` bucket with its one blocking fact, and costs no subagent.
+A draft, red or conflicting PR has a **blocking fact**: draft, its failing
+checks by name, or the conflict. Read it from Step 1's JSON every run, never
+from a recalled card: CI can be re-run and the base can move while the head
+stands still. What it does depends on who chose the PR:
+
+- **The human named it** (`review #12`) in an attended run - it is reviewed.
+  They asked for this read, so the blocking fact never refuses it: the PR goes
+  on to Step 3 like any other and is `Look` in Step 4.
+- **The search found it, or the run is unattended or a `drive` cycle** - it is
+  not reviewed. It goes straight to the `Blocked` bucket with its blocking
+  fact, and costs no subagent.
 
 ## Step 3 - recall, then one reviewer per PR in parallel
 
@@ -151,6 +160,18 @@ for n in 12 15; do gh pr view "$n" >"<dir>/pr-$n.view"; gh pr diff "$n" >"<dir>/
 For a delta (`ahead` above), write the compare diff to `pr-<n>.diff` in place
 of `gh pr diff`, so the file holds only the delta.
 
+For a red PR, also write the log of each failing GitHub Actions job, whose id
+is the last part of the check's `detailsUrl`:
+
+```sh
+gh run view --job <job-id> --log-failed >>"<dir>/pr-<n>.ci"
+```
+
+The reviewer gets that path too, and the name of each failing check that has
+no readable log. It traces every failure: one this diff causes is a finding at
+its `path:line`; any other (the base, a flake, unknown) is stated on the card
+and is never a finding.
+
 Give it the PR number, its head SHA, those two file paths, and the absolute
 path of [`REVIEW-LOOP.md`](https://raw.githubusercontent.com/element22llc/e22-plugins/main/plugins/steer/templates/reference/REVIEW-LOOP.md), whose
 section 4 is the code-gate rubric (no copy on disk: state the rubric in the
@@ -166,6 +187,7 @@ diff. Ask it to return a compact **card**:
 - tests present for the changed behavior, and `contract.md` updated where
   behavior changed - yes / no / n/a;
 - every drift flag checked in the PR body, and any it should have checked;
+- on a red PR, each failing check and whether this diff causes it;
 - findings with `path:line`, severity-ranked, or `none`;
 - design questions the author should answer in the PR, or `none`;
 - a suggested verdict: `changes` when a high or medium finding stands
@@ -248,15 +270,16 @@ template has no drift checklist).
 Sort every PR into a bucket and print them in this order, one line per PR
 (`#n title - class - one-line reason`, plus `stacked on #m` and the card's
 `delta since @<login>'s review` where they apply). An exempted PR's reason
-names the exemption: `pins only`, or `derived drift: <box>, ...`.
+names the exemption: `pins only`, or `derived drift: <box>, ...`. A PR with a
+blocking fact prints it on its line.
 
 | Bucket | Holds | Batch-approvable |
 |---|---|---|
 | **Ready** | CI green, Trivial or Behavioral (or High-risk with `pins only`), tests + contract in place, no high or medium finding (low ones do not move it), no script fact, no drift flag (or only derived ones, `drift clean`), no PO approval pending | yes |
 | **Changes** | any high or medium finding or script fact, on a PR that is not `Look` (one that fits both is `Look`, its findings on its card) | no - post as a review |
-| **Look** | High-risk without `pins only`, a checked drift flag without `drift clean`, an implied drift box left unticked with a note saying why, or PO approval pending (Step 2: its PO approves the intent first) | no - line-by-line review |
+| **Look** | High-risk without `pins only`, a checked drift flag without `drift clean`, an implied drift box left unticked with a note saying why, PO approval pending (Step 2: its PO approves the intent first), or a blocking fact on a PR the human named | no - line-by-line review |
 | **Reviewed** | your own `APPROVED` or `CHANGES_REQUESTED` review is already posted at the current head | no - shown with that verdict, tagged `re-requested` when your login is in `reviewRequests` (your review was requested again since) |
-| **Blocked** | draft, red CI, conflicting, or another reviewer's steer change request standing at this head | no - the author's move |
+| **Blocked** | a blocking fact (draft, red CI, conflicting) on a PR the human did not name, or another reviewer's steer change request standing at this head | no - the author's move |
 
 **`Look` never batch-approves.** A High-risk change or a flagged drift class
 needs line-by-line review and an explicit resolution (rule `50-done` -> Drift
@@ -308,8 +331,10 @@ whole list.
 **Then the `Look` PRs, one at a time. Line-by-line is how the reviewer reads,
 not how you report.** Each `Look` PR gets one message: its full card, findings
 ranked across every file, its script facts, design questions, and a suggested
-verdict - `approve` only when no high or medium finding or script fact stands.
-Then ask for one
+verdict - `approve` only when no high or medium finding, script fact or
+blocking fact stands. Where only a blocking fact does, suggest approving once
+it clears, and say that its fix may add commits an approval given now has not
+read. Then ask for one
 decision on the whole PR: approve, request changes (the `Changes` body), or
 post the questions. Never split one PR into parts or wait for "next" between
 files; go deeper on one finding only when the human asks. An approval over a standing high or
