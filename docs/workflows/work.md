@@ -248,7 +248,10 @@ approves, creates an issue or deploys**.
 given - `/steer:work review #12` for one PR) and does the reviewer's legwork in parallel:
 
 1. **Triage from metadata** in one `gh pr list` call - draft, red CI and
-   conflicting PRs go straight to *Blocked* without a review. A stacked PR
+   conflicting PRs go straight to *Blocked* without a review, unless you named
+   the PR: `/steer:work review #12` reviews it whatever its state. Its reviewer
+   gets the failing jobs' logs, and a failure the diff causes becomes a
+   finding. An unattended run and `drive` never make that exception. A stacked PR
    adds one lookup for a GitHub native stack: merging it merges every PR
    below it, so its readiness is judged across the whole stack.
 2. **Recall before review.** A PR you already reviewed at its current head -
@@ -278,11 +281,12 @@ given - `/steer:work review #12` for one PR) and does the reviewer's legwork in 
    git-ignores that directory, as the scaffold does; elsewhere nothing is
    stored and your posted reviews are the only memory.
 4. **Five buckets** - *Ready* (no high or medium finding; low ones do not move
-   it), *Changes* (any high or medium finding), *Look* (High-risk, drift-flagged, or
-   built on an intent its PO has not approved yet: never batch-approved, and
+   it), *Changes* (any high or medium finding), *Look* (High-risk, drift-flagged,
+   built on an intent its PO has not approved yet, or a draft, red or
+   conflicting PR you named: never batch-approved, and
    it wins over *Changes* when both fit), *Reviewed* (your review is already
-   posted at this head) and *Blocked* (draft, red CI, conflicting, or another
-   reviewer's change request standing at this head). Two exemptions keep a PR out of *Look*, decided by
+   posted at this head) and *Blocked* (draft, red CI or conflicting and not
+   named by you, or another reviewer's change request standing at this head). Two exemptions keep a PR out of *Look*, decided by
    a script on the full PR diff, not by the reviewer:
    a High-risk PR whose diff only moves version pins or lockfiles, and drift
    flags that are exactly the boxes the changed paths imply
@@ -307,8 +311,9 @@ given - `/steer:work review #12` for one PR) and does the reviewer's legwork in 
    which is never done for them.
 6. **Then each *Look* PR, presented whole** - its full card in one message,
    one decision for the PR - never in parts. Its suggested verdict is
-   *approve* only when no high or medium finding stands; if you approve over
-   one, the closing report names it, and the next action is to capture it as
+   *approve* only when no high or medium finding stands and the PR is not a
+   draft, red or conflicting; if you approve over a
+   finding, the closing report names it, and the next action is to capture it as
    an issue where rule `36-issue-first`'s bar is met, or say it is dropped.
 
 The approval is yours: nothing is pre-selected, an ambient "ok" approves
