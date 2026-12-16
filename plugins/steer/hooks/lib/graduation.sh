@@ -12,7 +12,7 @@
 #
 # A recorded graduation WAIVER (`<!-- steer:graduation=waived -->` on the product
 # CLAUDE.md, written by /steer:setup protect waive - see steer_graduation_waived in
-# lib/repo-root.sh, which callers must have sourced) is honoured HERE, not in the
+# lib/repo-root.sh; callers source it and lib/scope.sh) is honoured HERE, not in the
 # consumers: a single dev who keeps a repo on trunk deliberately - with the
 # infra/ tree or deploy workflow the signals would otherwise flag - records the
 # decision once, and both the nudge and the push ask fall silent together. The
@@ -55,7 +55,7 @@ steer_graduation_signals() {
 			break
 		fi
 	done
-	if [ -d "${_gr_root}/infra" ]; then
+	if steer_own_dir "${_gr_root}" infra; then
 		_gr_out="${_gr_out}
 - an \`infra/\` tree is present"
 	fi

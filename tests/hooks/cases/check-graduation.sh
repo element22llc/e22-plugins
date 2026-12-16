@@ -61,6 +61,17 @@ steer_graduation_waived "${GRAD_WAIVEPROSE}" && bad "waived: prose mention must 
 steer_graduation_waived "${GRAD_NONE}" && bad "waived: no marker -> not waived" || ok
 steer_graduation_waived "${WORK}/grad_nowhere" && bad "waived: no CLAUDE.md -> not waived" || ok
 
+# A workspace's git-ignored `infra` member clone is not its own deploy target.
+GRAD_WS="$(new_repo grad_ws)"
+mkdir -p "${GRAD_WS}/infra" "${GRAD_WS}/spec"
+claude_md_mode "${GRAD_WS}" solo-trunk
+printf 'members:\n  - name: i\n    path: infra\n' >"${GRAD_WS}/spec/workspace.yml"
+out="$(run_hook check-graduation.sh "$(session_json "${GRAD_WS}" sg4x)")"
+assert_empty "graduation: workspace member clone at infra/ is no signal" "${out}"
+printf 'members:\n  - name: i\n    path: frontend\n' >"${GRAD_WS}/spec/workspace.yml"
+out="$(run_hook check-graduation.sh "$(session_json "${GRAD_WS}" sg4y)")"
+assert_has "graduation: workspace's own infra/ is still a signal" "${out}" "graduate"
+
 # pr-flow with a signal -> silent (already graduated; mode gate wins).
 GRAD_PRFLOW="$(new_repo grad_prflow)"
 mkdir -p "${GRAD_PRFLOW}/infra"

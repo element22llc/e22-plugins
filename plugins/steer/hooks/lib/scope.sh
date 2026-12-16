@@ -129,15 +129,29 @@ steer_tracker_repo() {
 # call out of this file also preserves its contract: sourced by every PreToolUse
 # hook, so no subprocess and no network.
 
+# steer_own_dir <repo-root> <dir> - true when <dir> exists and belongs to THIS
+# repo. A polyrepo workspace clones its members inside itself, git-ignored
+# (templates/reference/POLYREPO.md), so a bare `[ -d infra ]` there reads another
+# repo's tree as this one's and changes with which members are cloned. A dir that
+# spec/workspace.yml declares as a member `path:` is therefore not ours.
+# Fail-open: no manifest, or no matching `path:`, leaves the plain -d answer.
+steer_own_dir() {
+	[ -d "$1/$2" ] || return 1
+	[ -f "$1/spec/workspace.yml" ] || return 0
+	! grep -Eq "^[[:space:]]*(-[[:space:]]+)?path:[[:space:]]*[\"']?(\./)?$2/?[\"']?[[:space:]]*(#.*)?\$" \
+		"$1/spec/workspace.yml" 2>/dev/null
+}
+
 # steer_repo_does_iac <repo-root> - true when the repo does infrastructure-as-code,
 # whether as the whole repo (a root-level Terraform/OpenTofu/Ansible/Pulumi repo,
 # the infra profile) OR as a nested `/infra` dir inside an app monorepo. Broader
 # than the `has-infra` (nested-`/infra`-only) predicate: a pure Ansible repo keeps
 # its playbooks/roles at the root and has no `/infra` dir, so `has-infra` misses it.
-# Ground-truth filesystem check, subprocess-free except cheap globs.
+# Ground-truth filesystem check. A workspace's `infra` member clone does not count
+# (steer_own_dir).
 steer_repo_does_iac() {
 	_r="${1:-.}"
-	[ -d "${_r}/infra" ] && return 0
+	steer_own_dir "${_r}" infra && return 0
 	[ -f "${_r}/ansible.cfg" ] && return 0
 	[ -f "${_r}/site.yml" ] || [ -f "${_r}/site.yaml" ] && return 0
 	[ -f "${_r}/Pulumi.yaml" ] && return 0
@@ -320,9 +334,9 @@ steer_org_pack() {
 steer_inject_when_one() {
 	case "$1" in
 	tracker-github) steer_tracker_is_github "$2" ;;
-	has-infra) [ -d "$2/infra" ] ;;
+	has-infra) steer_own_dir "$2" infra ;;
 	has-iac) steer_repo_does_iac "$2" ;;
-	has-apps) [ -d "$2/apps" ] || [ -f "$2/package.json" ] || [ -f "$2/pnpm-workspace.yaml" ] ;;
+	has-apps) steer_own_dir "$2" apps || [ -f "$2/package.json" ] || [ -f "$2/pnpm-workspace.yaml" ] ;;
 	has-compose) [ -f "$2/compose.yaml" ] || [ -f "$2/compose.yml" ] ||
 		[ -f "$2/docker-compose.yaml" ] || [ -f "$2/docker-compose.yml" ] ;;
 	has-openspec) steer_has_openspec "$2" ;;

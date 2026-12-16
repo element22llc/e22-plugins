@@ -182,6 +182,29 @@ steer_inject_when_ok polyrepo "${TRAITS_WS}" && ok || bad "polyrepo: rule inject
 steer_inject_when_ok has-workspace-manifest "${TRAITS_WS}" && ok || bad "polyrepo: has-workspace-manifest true"
 steer_inject_when_ok has-product-pointer "${TRAITS_WS}" && bad "polyrepo: workspace is not a member" || ok
 
+# A member cloned inside the workspace is another repo's tree (#1149): a dir the
+# manifest declares as a member `path:` must not switch on this repo's traits.
+TRAITS_WSM="$(new_repo traits_wsm)"
+mkdir -p "${TRAITS_WSM}/spec" "${TRAITS_WSM}/infra" "${TRAITS_WSM}/apps"
+for _p in infra ./infra infra/ '"infra"' "'infra'" 'infra   # the IaC member'; do
+	printf 'members:\n  - name: i\n    path: %s\n  - path: apps\n    name: a\n' "${_p}" >"${TRAITS_WSM}/spec/workspace.yml"
+	for _t in has-iac has-infra has-apps; do
+		steer_inject_when_ok "${_t}" "${TRAITS_WSM}" && bad "scope: ${_t} must ignore the member clone at path: ${_p}" || ok
+	done
+done
+# Anything the manifest does not name is the workspace's own.
+for _p in '' frontend infra-live modules/infra; do
+	printf 'members:\n  - name: i\n    path: %s\n' "${_p}" >"${TRAITS_WSM}/spec/workspace.yml"
+	steer_inject_when_ok has-iac "${TRAITS_WSM}" && ok || bad "scope: has-iac true for an undeclared infra/ (member path: '${_p}')"
+done
+printf 'members:\n  - name: i\n    path: infra\n' >"${TRAITS_WSM}/spec/workspace.yml"
+INJ_ERR="${WORK}/inject.err"
+out="$(inject_part "${PLUGIN}" "${TRAITS_WSM}" 1 9)$(inject_part "${PLUGIN}" "${TRAITS_WSM}" 2 9)"
+assert_has "scope: workspace still gets the ruleset" "${out}" 'Stack (e22 org pack)'
+oq_ngrep "scope: workspace with an infra member gets no IaC rule" 'Stack - infrastructure / IaC' "${out}"
+printf 'terraform {}\n' >"${TRAITS_WSM}/main.tf"
+steer_inject_when_ok has-iac "${TRAITS_WSM}" && ok || bad "scope: has-iac true for a workspace's own root *.tf"
+
 TRAITS_MEM="$(new_repo traits_mem)"
 mkdir -p "${TRAITS_MEM}/spec"
 printf 'workspace:\n' >"${TRAITS_MEM}/spec/PRODUCT.md"
