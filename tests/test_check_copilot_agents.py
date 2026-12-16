@@ -8,6 +8,7 @@ already be in sync.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import check_copilot_agents
@@ -70,3 +71,21 @@ def test_real_plugin_agents_in_sync():
     out_dir = monkey_root / gen_copilot_agents.OUT_DIR
     committed = {p.name: p.read_text(encoding="utf-8") for p in out_dir.glob("*.agent.md")}
     assert committed == expected
+
+
+def test_copilot_manifest_loads_the_ports_not_the_claude_agents():
+    """The CLI warns at launch about Claude-only frontmatter such as ``maxTurns``."""
+    plugin = REPO_ROOT / "plugins/steer"
+    manifest = json.loads((plugin / ".github/plugin/plugin.json").read_text(encoding="utf-8"))
+    assert plugin / manifest["agents"] == REPO_ROOT / gen_copilot_agents.OUT_DIR
+    for text in gen_copilot_agents.render_all(REPO_ROOT / gen_copilot_agents.AGENTS_DIR).values():
+        front, _ = gen_copilot_agents._parse_frontmatter(text)
+        assert front is not None
+        assert set(front) <= {"description", "tools", "model"}
+
+
+def test_pr_reviewer_keeps_its_claude_turn_cap():
+    source = REPO_ROOT / gen_copilot_agents.AGENTS_DIR / "steer-pr-reviewer.md"
+    front, _ = gen_copilot_agents._parse_frontmatter(source.read_text(encoding="utf-8"))
+    assert front is not None
+    assert front["maxTurns"] == 60
