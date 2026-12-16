@@ -3,10 +3,10 @@
 
 steer's subagents live at ``plugins/steer/agents/<name>.md`` and reach Claude
 Code as plugin-scoped subagents (spawned by ``/steer:audit``
-and ``/steer:work --reviewed``). GitHub Copilot in
-VS Code has a native analog -
-**custom agents** (``.github/agents/<name>.agent.md``, formerly "custom chat
-modes"/``.chatmode.md``), selectable in the Chat agent picker and invocable as
+and ``/steer:work --reviewed``). GitHub Copilot has a native analog -
+**custom agents** (``.github/agents/<name>.agent.md`` in VS Code, formerly "custom
+chat modes"/``.chatmode.md``; the CLI loads the same files from the plugin, named
+by its Copilot manifest), selectable in the Chat agent picker and invocable as
 subagents. This script ports each steer subagent into that format so a Copilot
 teammate gets the same specialized, tool-restricted worker (e.g. the read-only
 ``steer-reviewer``) rather than only the always-on standards.
@@ -131,7 +131,7 @@ def _to_copilot_refs(text: str, emitted: frozenset[str]) -> str:
 
 
 def render_agent(name: str, fm: dict, body: str) -> str:
-    """Render one VS Code custom-agent artifact from a steer subagent."""
+    """Render one Copilot custom-agent artifact from a steer subagent."""
     # Rewrite `/steer:<skill>` -> `/steer-<skill>` in the description too, not just
     # the body: the description is what Copilot's agent picker shows, and this file
     # carries no `/steer:` -> `/steer-` mapping preamble. Scoped to emitted names for
@@ -177,17 +177,18 @@ def render_agent(name: str, fm: dict, body: str) -> str:
     claude_tools = [t.strip() for t in str(fm.get("tools", "")).split(",") if t.strip()]
     read_only = "" if {"edit", "execute"} & set(tools) else " (read-only)"
     tools_note = (
-        f" In VS Code its tools are {', '.join(f'`{t}`' for t in tools)}{read_only} -"
+        f" On Copilot its tools are {', '.join(f'`{t}`' for t in tools)}{read_only} -"
         f" the Claude tool names in the body below"
         f" ({'/'.join(f'`{t}`' for t in claude_tools)}) map to these."
         if tools
         else ""
     )
     preamble = (
-        "This is the GitHub Copilot (VS Code) port of steer's "
-        f"`{name}` subagent. Select it from the Chat agent picker, or a "
-        "delegating `/steer-*` prompt will hand it work. Apply the org engineering "
-        f"standards already loaded from `.github/copilot-instructions.md`.{tools_note}"
+        "This is the GitHub Copilot (CLI and VS Code) port of steer's "
+        f"`{name}` subagent. Select it from the agent picker, or a "
+        "delegating `/steer-*` skill (`/steer:*` on the CLI) will hand it work. Apply "
+        "the org engineering standards already loaded from "
+        f"`.github/copilot-instructions.md`.{tools_note}"
     )
 
     # Frontmatter must open the file: Copilot parses none behind a leading comment.

@@ -27,7 +27,7 @@ truth and how to install and refresh the Copilot side.
 | Always-on standards | SessionStart hook -> raw stdout, in parts | `SessionStart` hook (the plugin's `hooks/hooks.json`, run by the CLI) -> top-level `additionalContext`, incidental and unguaranteed; `.github/copilot-instructions.md` as the reliable path | `SessionStart` hook (the plugin's `hooks/hooks.json`, run by VS Code) -> `hookSpecificOutput.additionalContext`, incidental and unguaranteed; `.github/copilot-instructions.md` as the reliable path |
 | Path-scoped standards | rule `inject-when` traits | **not delivered** - emitted only to `.github/instructions/` (see below) | `.github/instructions/*.instructions.md` (`applyTo` glob) |
 | Skills | plugin `skills/` (`/steer:<skill>`) | plugin `skills/` via Copilot manifest | `.agents/skills/steer-*/` (`/steer-<skill>`) |
-| Subagents | plugin `agents/` | **not declared** - the Copilot manifest carries `skills`, `mcpServers` and `lspServers`, no agents | `.github/agents/*.agent.md` (agent picker) |
+| Subagents | plugin `agents/` | the generated ports in `templates/github/agents/` (named by the Copilot manifest), as `steer:<agent>` | `.github/agents/*.agent.md` (agent picker) |
 | MCP servers | plugin `.claude-plugin/mcp.json` (named by the Claude manifest) | plugin `.github/mcp.json` (named by the Copilot manifest), signed in with your GitHub account | `.vscode/mcp.json` |
 | Language servers | `lspServers` in `.claude-plugin/plugin.json` | `lspServers` in the Copilot manifest (Copilot's `fileExtensions` form) | not verified |
 | Cloud coding agent | - (Claude `@claude` workflow) | - | `.github/workflows/copilot-setup-steps.yml` (opt-in) |
@@ -326,11 +326,19 @@ bullets there as caveats you apply yourself.
 
 ## Custom agents on Copilot
 
-steer's subagents in the plugin's `agents/` reach VS Code as **custom agents** -
-`.github/agents/<name>.agent.md`, selectable from the Copilot Chat agent picker
-(this is the format formerly called "custom chat modes"/`.chatmode.md`). Today
-that is `steer-reviewer`, the read-only reviewer that `/steer-audit` and
-`/steer-work --reviewed` delegate a single bounded slice to.
+steer's subagents in the plugin's `agents/` reach Copilot as **custom agents** -
+in VS Code `.github/agents/<name>.agent.md`, selectable from the Copilot Chat
+agent picker (this is the format formerly called "custom chat
+modes"/`.chatmode.md`). Today those are `steer-reviewer`, the read-only reviewer
+that `/steer-audit` and `/steer-work --reviewed` delegate a single bounded slice
+to, and `steer-pr-reviewer`, which scores one diff for `/steer-work`.
+
+The **CLI** loads the same generated files from the plugin: the Copilot manifest
+sets `agents` to `templates/github/agents/`. Without that key the CLI falls back
+to the plugin's Claude `agents/` directory and warns about `maxTurns`, a
+Claude-only field, at every launch. Two Claude settings have no equivalent there:
+the 60-turn cap does not apply, which leaves the budget in the agent's prompt,
+and the reviewer runs on the session's model instead of `sonnet`.
 
 The build renders one `.agent.md` per subagent (`gen_copilot_agents.py`, drift
 gate `check_copilot_agents.py`). The subagent's Claude `tools` (`Read`/`Grep`/
