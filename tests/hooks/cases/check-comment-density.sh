@@ -160,5 +160,40 @@ assert_empty "comment-density: trimmed file is silent" "${out}"
 } >"${RCD}/src/recover.ts"
 out="$(run_hook check-comment-density.sh "$(json_write "${RCD}" sCD15 src/recover.ts 'x')")"
 assert_empty "comment-density: regression stays silent in the same session" "${out}"
+# (o) the Copilot CLI's PostToolUse payloads (observed 1.0.128-2): the path is
+# `tool_input.path`, and only a top-level additionalContext reaches the model.
+cd_cli_json() { # <session> <tool> <tool_input-json>
+	printf '{"hook_event_name":"PostToolUse","session_id":"%s","timestamp":"2026-12-16T14:34:06.681Z","cwd":"%s","tool_use_id":"call_0","tool_name":"%s","tool_input":%s,"tool_result":{"result_type":"success","text_result_for_llm":"ok"}}' \
+		"$1" "${RCD}" "$2" "$3"
+}
+CD_NOJQ="${WORK}/nojq"
+mkdir -p "${CD_NOJQ}"
+printf '#!/bin/sh\nexit 1\n' >"${CD_NOJQ}/jq"
+chmod +x "${CD_NOJQ}/jq"
+CD_CREATE="{\"path\":\"${RCD}/src/dense.ts\",\"file_text\":\"x\"}"
+CD_EDIT="{\"path\":\"${RCD}/src/dense.ts\",\"old_str\":\"a\",\"new_str\":\"b\"}"
+# apply_patch sends the patch text as a bare string, with no path field.
+CD_PATCH="\"*** Begin Patch\\n*** Update File: ${RCD}/src/dense.ts\\n+// x\\n*** End Patch\\n\""
+for _cd_tag in jq jq-less; do
+	ENV=""
+	[ "${_cd_tag}" = jq ] || ENV="PATH=${CD_NOJQ}:/usr/bin:/bin"
+	_cd_in="$(cd_cli_json "sCLI1${_cd_tag}" Write "${CD_CREATE}")"
+	out="$(run_hook check-comment-density.sh "${_cd_in}")"
+	assert_envelope "comment-density: Copilot CLI create advises (${_cd_tag})" "${out}" PostToolUse
+	assert_has "comment-density: Copilot CLI create carries the ratio (${_cd_tag})" "${out}" '(16 of 24'
+	_cd_in="$(cd_cli_json "sCLI2${_cd_tag}" Edit "${CD_EDIT}")"
+	out="$(run_hook check-comment-density.sh "${_cd_in}")"
+	assert_envelope "comment-density: Copilot CLI edit advises (${_cd_tag})" "${out}" PostToolUse
+	_cd_in="$(cd_cli_json "sCLI3${_cd_tag}" Edit "${CD_PATCH}")"
+	out="$(run_hook check-comment-density.sh "${_cd_in}")"
+	assert_empty "comment-density: Copilot CLI apply_patch is silent (${_cd_tag})" "${out}"
+done
+ENV=""
+# Claude Code's output keeps the nested key alone.
+out="$(run_hook check-comment-density.sh "$(json_write "${RCD}" sCD19 src/dense.ts 'x')")"
+case "${out}" in
+'{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"'*'"}}') ok ;;
+*) bad "comment-density: Claude output is the nested key only (got: ${out})" ;;
+esac
 
 finish

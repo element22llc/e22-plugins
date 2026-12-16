@@ -108,9 +108,9 @@ cp_cli_json() { # <cwd>  -> the Copilot CLI's payload to a PascalCase registrati
 }
 # JSON envelope shape: exactly one object opening with the top-level key and
 # carrying the nested VS Code key; a strict parser confirms it where one exists.
-assert_envelope() { # <label> <out>
+assert_envelope() { # <label> <out> [event=SessionStart]
 	case "$2" in
-	'{"additionalContext":"'*'"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"'*'"}}') ok ;;
+	'{"additionalContext":"'*'"hookSpecificOutput":{"hookEventName":"'"${3:-SessionStart}"'","additionalContext":"'*'"}}') ok ;;
 	*) bad "$1 (expected the two-key envelope, got: $(printf '%s' "$2" | head -c 160))" ;;
 	esac
 	if command -v python3 >/dev/null 2>&1; then

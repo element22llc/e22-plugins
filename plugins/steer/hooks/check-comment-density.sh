@@ -16,6 +16,8 @@ steer_have_jq || : # cache the probe in this shell, not per $(...) read
 . "${CLAUDE_PLUGIN_ROOT}/hooks/lib/repo-root.sh"
 
 FILE="$(steer_field file_path)"
+# The Copilot CLI names the same field `path`.
+[ -n "${FILE}" ] || FILE="$(steer_field path)"
 [ -n "${FILE}" ] || exit 0
 CWD="$(steer_field cwd)"
 [ -n "${CWD}" ] || CWD="."
@@ -82,6 +84,9 @@ PCT=$((COMMENTS * 100 / TOTAL))
 SAFE_FILE="$(steer_json_safe "${FILE}")"
 MSG="$(printf 'Comment-density check: %s is %s%% comment lines (%s of %s non-blank). The Code comments rule allows a comment only for a non-obvious why. In the code you wrote or touched, delete every comment that restates the code, narrates a step, banners a section, describes the task or its history, or keeps code commented out; keep the why-comments that name a trap, an invariant, or the reason for an escape hatch. Rationale for config belongs in the reference prose or ARCHITECTURE.md, not inline. A pre-existing dense file is not a licence to add more. If every remaining comment earns its line, record that once with `steer:allow-comments <reason>` in a comment.' "${SAFE_FILE}" "${PCT}" "${COMMENTS}" "${TOTAL}")"
 
-# Claude Code reads additionalContext nested under hookSpecificOutput.
-printf '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"%s"}}\n' "${MSG}"
+# Claude Code reads additionalContext nested under hookSpecificOutput; the
+# Copilot CLI reads only a top-level one.
+TOP=""
+[ "$(steer_hook_host)" = "copilot" ] && TOP="\"additionalContext\":\"${MSG}\","
+printf '{%s"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"%s"}}\n' "${TOP}" "${MSG}"
 exit 0
