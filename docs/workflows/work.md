@@ -540,6 +540,22 @@ writes `Size: <lines> added source lines` under the PR's *Notes for the
 reviewer*, and a large branch adds why it was kept whole. Size is advice: it
 never stops a push or holds a PR in draft.
 
+## Typing of a new source file
+
+"Typed by default" is a baseline rule, and so is following the idiom of the
+files around a change. Where the two pull apart - a new script beside untyped
+ones, a repo with no type checker for the language - the choice used to land
+without a word. `/steer:work` now states it for every new source file, before
+writing it and again under the PR's *Notes for the reviewer*:
+
+- `Typing: typed`
+- `Typing: untyped - local idiom` - the files beside it are untyped.
+- `Typing: untyped - no checker` - the repo runs no type checker for this
+  language.
+
+The line decides nothing. It puts the choice in front of the reviewer, who can
+ask for types or for the checker. No other reason is offered.
+
 ## Closing refs across repositories
 
 A bare `Closes #N` names an issue in the PR's own repository. If

@@ -1,0 +1,15 @@
+kind: Added
+time: 2026-12-17T17:00:00.000000-05:00
+custom:
+  Slug: work-states-typing
+body: |
+  - **Added: `/steer:work` states the typing of every new source file.** "Typed
+    by default" and "the local idiom wins" pull apart when a new file lands
+    beside untyped ones, and the untyped choice used to reach the PR without a
+    word. The skill now writes `Typing: typed`, `Typing: untyped - local idiom`
+    or `Typing: untyped - no checker` before the file and again under the PR's
+    *Notes for the reviewer*. The line decides nothing: it puts the choice in
+    front of the reviewer. Two end-to-end cases cover it, the second a positive
+    control; on the first, 0 of 3 PR bodies named typing before and 3 of 3
+    after. Three restatements were cut from the skill to stay under its size
+    cap.
