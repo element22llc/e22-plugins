@@ -65,7 +65,7 @@ safety net this skill removes.
 
 | Pre-release check | `/release` | `/quick-release` |
 | --- | --- | --- |
-| Computed preconditions (`release_preflight.py`: tree, base, bullets, manifests, anchor, ledger, routing-eval sweep, docs freshness, validator-compat) | yes | yes |
+| Computed preconditions (`release_preflight.py`: tree, base, bullets, manifests, anchor, ledger, routing-eval and e2e sweeps, docs freshness, validator-compat) | yes | yes |
 | `mise run ci` (full deterministic gate) | yes | yes |
 | `mise run docs:build` (strict Zensical build) | yes | yes |
 | `pre-release-audit` workflow (CHANGELOG<->diff, cross-ref, brand, payload, behavioral, docs accuracy) | yes, sized to the delta (one combined reviewer on a small one) | no, skipped |
@@ -198,7 +198,8 @@ only:
   runs"), and the computed `evals` line says which this is. A cut that owes a
   sweep on this fast path either runs `mise run evals` before the PR or names
   the skip in the Q5 honesty note, and a skipped sweep stays owed at the next
-  cut; one the line marks as owing none skips it. The
+  cut; one the line marks as owing none skips it. The `e2e` line reads the
+  same way for `mise run evals:e2e`, owed after any `rules/*.md` change. The
   `vX.Y.Z` tag + GitHub Release are cut automatically by
   `release-publish.yml` on merge - just confirm that run went green.
 

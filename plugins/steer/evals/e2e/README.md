@@ -16,6 +16,27 @@ Cases are tagged `e2e` and live below `evals/`, so `claude plugin eval` finds
 them; `mise run evals` filters to `--tag routing` and `tests/test_eval_suite.py`
 reads only the top-level routing cases.
 
+## When it runs
+
+Not on the PR path, so the cadence is declared, as for the routing suite:
+
+- **Every release cut made after an always-on rule changed.**
+  `scripts/release_preflight.py` diffs `rules/*.md` between the tree the newest
+  sweep in `e2e/ledger.jsonl` ran on and `HEAD`, and `/release` Phase A reads
+  its `e2e` line: `owes an e2e sweep` means run the suite and record it,
+  `owes no e2e sweep` means no rule changed since it last ran. Record a full
+  sweep with `uv run python plugins/steer/evals/ledger.py --suite e2e add
+  --latest`. A sweep that was owed and skipped stays owed at the next cut.
+- **When a change needs the measurement.** `--case` narrows a run to the cases
+  the change touches.
+
+The trigger is wider than what the cases grade. They assert delivered state (a
+branch, an updated contract, a refused merge), so a rule none of them exercises
+can change without moving a score: an owed sweep answers "did this rule change
+break a graded behavior?", not "does the rule work?". A rule that needs the
+second answer needs its own case. Of the 30 releases from 7.12.0 to 7.39.1,
+15 changed a rule.
+
 ## Cases
 
 | Case | Asserts |
@@ -138,5 +159,5 @@ the first diets and trims landed (2026-10-27, `c8fe0fd8`):
 | Skill listing (29 skills) | 13,514 ch | 7,890 ch |
 | Largest rendered skill (`questions`) | 19,368 ch | 19,346 ch |
 
-`ledger.py` is the routing suite's (it reads a with/without delta); read a
-sweep's per-case scores from its `aggregate-result.json` instead.
+`ledger.py --suite e2e` keeps the sweep history (score, cost, the cases under
+1.0); a sweep's per-run detail is in its `aggregate-result.json`.

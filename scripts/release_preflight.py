@@ -5,8 +5,9 @@
 is the tree clean, is the base current, is there anything to release, where is
 the last release, does the live docs site match ``main``, did the upstream
 validator-compat job pass, is anything untriaged sitting in the ledger, does
-the newest routing-eval sweep cover this candidate and did it hold, how much
-judgment review does this delta need. Until
+the newest routing-eval sweep cover this candidate and did it hold, has a rule
+changed since the newest end-to-end sweep, how much judgment review does this
+delta need. Until
 now the release skills *recalled* those checks from prose and read ``gh run
 list`` tables by eye -- which is how a piped exit status, a stale anchor, and a
 cancelled docs deploy each slipped through once.
@@ -56,9 +57,12 @@ EVAL_LEDGER = REPO_ROOT / "plugins/steer/evals/ledger.jsonl"
 # grader and still routed, 0.8 lost `routed`.
 EVAL_FLOOR = 0.85
 EVAL_RECHECK = "mise run evals -- --case <name> --runs 6"
+E2E_LEDGER = REPO_ROOT / "plugins/steer/evals/e2e/ledger.jsonl"
+E2E_RECORD = "uv run python plugins/steer/evals/ledger.py --suite e2e add --latest"
 
 ROUTER_RULE = "plugins/steer/rules/00-router.md"
 SKILL_MD = re.compile(r"^plugins/steer/skills/([^/]+)/SKILL\.md$")
+RULE_MD = re.compile(r"^plugins/steer/rules/([^/]+\.md)$")
 # An estimate of what one reviewer holds in a single context, not a natural
 # break. Replayed over the 25 cuts v7.5.0-v7.27.0 it makes eight light (the
 # largest 18 paths / 392 lines) and seventeen full (the smallest 21 / 302).
@@ -269,6 +273,52 @@ def eval_sweep(
     if aside:
         return Check("evals", "ok", f"{head}{aside}")
     return Check("evals", "ok", f"{head} after {anchor}, no case under {floor}")
+
+
+def e2e_surface(files: list[str]) -> list[str]:
+    """Delta paths that change what every session is told: the always-on rules."""
+    return [f"rules/{rule.group(1)}" for path in files if (rule := RULE_MD.match(path))]
+
+
+def e2e_sweep(rows: list[dict], surface: list[str] | None) -> Check:
+    """Does this cut owe an end-to-end sweep.
+
+    ``surface`` is ``e2e_surface`` between the tree the newest recorded sweep
+    ran on and now, ``None`` when it could not be computed. Measured from the
+    sweep, like ``eval_sweep``, so a skipped sweep stays owed. Never above
+    ``warn``: the suite grades delivered state, which covers some rules and not
+    others, so an owed sweep is a prompt to look, not a verdict on the rule.
+    """
+    if not rows:
+        return Check(
+            "e2e",
+            "warn",
+            f"no end-to-end sweep recorded -- run: mise run evals:e2e, then {E2E_RECORD}",
+        )
+    row = max(rows, key=lambda r: datetime.fromisoformat(r["started"]))
+    started = datetime.fromisoformat(row["started"])
+    head = (
+        f"sweep {started:%Y-%m-%d} ({row['cases']} cases x {row['runs']} runs) "
+        f"scored {row['score']}"
+    )
+    if surface is None:
+        return Check(
+            "e2e",
+            "warn",
+            f"{head}; whether a rule changed since it ran is not verified -- run "
+            "`mise run evals:e2e` if rules/*.md changed",
+        )
+    if surface:
+        shown = ", ".join(surface[:4]) + (f", +{len(surface) - 4} more" if surface[4:] else "")
+        return Check(
+            "e2e",
+            "warn",
+            f"{head}; {shown} changed since it ran -- this cut owes an e2e sweep: run "
+            "`mise run evals:e2e`, record it and re-run this check",
+        )
+    return Check(
+        "e2e", "ok", f"{head}; no rule changed since it ran, so this cut owes no e2e sweep"
+    )
 
 
 def audit_scope(
@@ -592,6 +642,23 @@ def check_evals(anchor: str | None) -> Check:
         return Check("evals", "warn", f"routing-eval ledger unreadable: {exc!r}")
 
 
+def e2e_surface_since(ref: str | None) -> list[str] | None:
+    if ref is None:
+        return None
+    diff = _git("diff", "--name-only", "--no-renames", f"{ref}..HEAD")
+    return e2e_surface(diff.stdout.splitlines()) if diff.returncode == 0 else None
+
+
+def check_e2e() -> Check:
+    try:
+        text = E2E_LEDGER.read_text(encoding="utf-8") if E2E_LEDGER.is_file() else ""
+        rows = [json.loads(line) for line in text.splitlines() if line.strip()]
+        newest = max((datetime.fromisoformat(r["started"]) for r in rows), default=None)
+        return e2e_sweep(rows, e2e_surface_since(sweep_commit(newest)) if newest else None)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        return Check("e2e", "warn", f"end-to-end ledger unreadable: {exc!r}")
+
+
 def check_docs_deploy() -> Check:
     runs = _gh_json(
         [
@@ -650,7 +717,7 @@ def run_all(caller: str, fetch: bool, offline: bool) -> tuple[list[Check], str |
     checks += [anchor_check, check_delta(anchor)]
     if caller == "release":
         checks.append(check_scope(anchor))
-    checks += [check_ledger(), check_evals(anchor)]
+    checks += [check_ledger(), check_evals(anchor), check_e2e()]
     if offline:
         checks += [
             Check("docs-deploy", "warn", "skipped (--offline)"),

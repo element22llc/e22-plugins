@@ -78,3 +78,28 @@ def test_committed_ledger_is_well_formed():
     for r in rows:
         assert set(r) == keys
         assert 0 <= r["meanDelta"] <= r["ceiling"] <= 1
+
+
+def _e2e_agg(names: list[str], **extra) -> dict:
+    cases = [_case(n, 1) | {"dir": f"evals/e2e/{n}"} for n in names]
+    agg = _agg(cases, **extra)
+    del agg["aggregates"]["meanDelta"]
+    return agg
+
+
+def test_an_e2e_entry_has_no_baseline_columns():
+    e = ledger.entry(_e2e_agg(["e2e-a", "e2e-b"]), "e2e")
+    assert "meanDelta" not in e
+    assert "ceiling" not in e
+    assert (e["cases"], e["runs"], e["score"]) == (2, 3, 0.9)
+
+
+def test_a_sweep_is_recorded_only_in_its_own_suite():
+    e2e = _e2e_agg(["e2e-a"])
+    assert ledger.rejection(e2e, set(), True, "e2e") is None
+    assert "not a routing sweep" in ledger.rejection(e2e, set(), True)
+    assert "not a e2e sweep" in ledger.rejection(_agg([_case("a", 1)]), set(), True, "e2e")
+    assert "not a full sweep" in ledger.rejection(e2e, set(), False, "e2e")
+    assert ledger.suite_size("e2e") == sum(
+        1 for p in (EVALS / "e2e").iterdir() if (p / "case.yaml").is_file()
+    )

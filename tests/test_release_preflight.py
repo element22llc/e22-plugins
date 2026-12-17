@@ -155,6 +155,50 @@ def test_check_evals_measures_the_surface_from_the_sweep_not_the_last_release(
     assert "owes a sweep" in check.detail
 
 
+def test_e2e_surface_is_every_always_on_rule_and_nothing_else():
+    files = [
+        "plugins/steer/rules/00-router.md",
+        "plugins/steer/rules/85-practices.md",
+        "plugins/steer/rules/README.txt",
+        "plugins/steer/skills/work/SKILL.md",
+        "plugins/steer/templates/github/instructions/rules/85-practices.md",
+    ]
+    assert rp.e2e_surface(files) == ["rules/00-router.md", "rules/85-practices.md"]
+
+
+def test_e2e_sweep_is_owed_when_a_rule_changed_since_it_ran():
+    none = rp.e2e_sweep([], None)
+    assert none.status == "warn"
+    assert "no end-to-end sweep recorded" in none.detail
+    quiet = rp.e2e_sweep([_sweep()], [])
+    assert quiet.status == "ok"
+    assert "owes no e2e sweep" in quiet.detail
+    moved = rp.e2e_sweep([_sweep()], [f"rules/{i}0-x.md" for i in range(6)])
+    assert moved.status == "warn"
+    assert "owes an e2e sweep" in moved.detail
+    assert "rules/30-x.md, +2 more" in moved.detail
+    unknown = rp.e2e_sweep([_sweep()], None)
+    assert unknown.status == "warn"
+    assert "not verified" in unknown.detail
+
+
+def test_check_e2e_measures_from_the_sweep_and_tolerates_a_missing_ledger(tmp_path, monkeypatch):
+    monkeypatch.setattr(rp, "E2E_LEDGER", tmp_path / "ledger.jsonl")
+    assert "no end-to-end sweep recorded" in rp.check_e2e().detail
+    (tmp_path / "ledger.jsonl").write_text(json.dumps(_sweep()), encoding="utf-8")
+    asked = []
+    monkeypatch.setattr(rp, "sweep_commit", lambda started: "sweep-sha")
+    monkeypatch.setattr(
+        rp, "e2e_surface_since", lambda ref: asked.append(ref) or ["rules/85-practices.md"]
+    )
+    check = rp.check_e2e()
+    assert asked == ["sweep-sha"]
+    assert check.status == "warn"
+    assert "rules/85-practices.md changed since it ran" in check.detail
+    (tmp_path / "ledger.jsonl").write_text("{not json", encoding="utf-8")
+    assert "unreadable" in rp.check_e2e().detail
+
+
 def test_sweep_commit_is_the_newest_commit_at_the_sweep_start():
     head = rp._git("rev-parse", "HEAD").stdout.strip()
     assert rp.sweep_commit(_at("2999-01-01T00:00:00Z")) == head
@@ -306,6 +350,7 @@ def test_end_to_end_offline_run_against_this_repo_produces_every_check():
         "delta",
         "ledger",
         "evals",
+        "e2e",
         "docs-deploy",
         "validator-compat",
     ]
