@@ -108,6 +108,33 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
+### [Unreleased] - `ci:changelog` fails on a fragment changie cannot read
+
+- **What & why:** `scripts/ci-changelog.sh` checked that a fragment exists, not
+  that changie can read it. A malformed one, such as an unescaped apostrophe in
+  a single-quoted `body`, merged green and then stopped the promotion to
+  production. The gate now has changie read every pending fragment and names
+  each one it cannot.
+- **Precondition:** this prints `stale` -
+
+  ```sh
+  test -f scripts/ci-changelog.sh &&
+    ! grep -q unreadable_fragments scripts/ci-changelog.sh && echo stale
+  ```
+
+  No output => already migrated, or the repo has no changelog gate => no-op.
+- **Action:** read-then-propose; show the diff and apply on a yes. In
+  `scripts/ci-changelog.sh`, splice in two template blocks and leave the rest of
+  the file, the product's own `is_exempt` paths included, as it is:
+  - the `changie_reads` and `unreadable_fragments` functions, after `is_exempt`;
+  - the `if [ -f .changie.yaml ] && ...` block that calls them, with its
+    comment, after the `strays` check and before the first early `exit 0`.
+
+  Then run `mise run ci:changelog`. A fragment it names was already broken: fix
+  that file in the same PR.
+
+  **No history entry is earned.**
+
 ### v7.39.1 - `ci:typecheck` checks the targets mypy's config names
 
 - **What & why:** `scripts/ci-typecheck.sh` ran `uv run mypy .`, and a path on

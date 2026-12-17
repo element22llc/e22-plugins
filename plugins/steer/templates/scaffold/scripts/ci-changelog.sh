@@ -30,12 +30,51 @@ is_exempt() {
 	return 1
 }
 
+changie_reads() { # <dir> -> changie's complaint on stdout, and its exit status
+	(cd "$1" && "${changie}" batch patch --dry-run >/dev/null) 2>&1
+}
+
+# changie stops at the first bad fragment and does not always name it, so read each one alone.
+# Prints nothing when it fails with no fragment at all: the config or changie is at fault.
+unreadable_fragments() {
+	alone="$(mktemp -d)"
+	mkdir -p "${alone}/.changes/unreleased"
+	cp .changie.yaml "${alone}/.changie.yaml"
+	if changie_reads "${alone}" >/dev/null; then
+		for fragment in .changes/unreleased/*.yaml; do
+			cp "${fragment}" "${alone}/.changes/unreleased/"
+			why="$(changie_reads "${alone}")" ||
+				printf '%s (%s)\n' "${fragment}" "$(printf '%s\n' "${why}" | sed -n "1s/^Error: \(unmarshaling change file '[^']*': \)\{0,1\}//p")"
+			rm -f "${alone}/${fragment}"
+		done
+	fi
+	rm -rf "${alone}"
+}
+
 # A property of the tree, not the diff, so it runs before the base fail-open:
 # changie loads only *.yaml, and drops anything else at merge without a word (#707).
 strays="$(find .changes/unreleased -type f ! -name '*.yaml' ! -name '.gitkeep' 2>/dev/null | sort | tr '\n' ' ')"
 if [ -n "${strays}" ]; then
 	steer_ci_error "Changelog fragment changie cannot read - it loads only *.yaml from .changes/unreleased/, so these would be dropped silently at merge. Recreate each with \`mise run changelog:new\`: ${strays}"
 	exit 1
+fi
+
+# Also the tree: a PR that only edits a fragment is exempt below, and a fragment changie cannot
+# parse blocks the next release (#1161).
+if [ -f .changie.yaml ] && [ -n "$(find .changes/unreleased -name '*.yaml' 2>/dev/null | head -n 1)" ]; then
+	changie="$(command -v changie 2>/dev/null || true)"
+	# A mise shim resolves its version from the directory it runs in, and the probe runs elsewhere.
+	case "${changie}" in
+	"" | */shims/*) changie="$(mise which changie 2>/dev/null || printf changie)" ;;
+	esac
+	if ! error="$(changie_reads .)"; then
+		unreadable="$(unreadable_fragments)"
+		if [ -n "${unreadable}" ]; then
+			steer_ci_error "changie cannot read these changelog fragments, so the next release would fail on them. Fix each file - inside a single-quoted body an apostrophe is doubled (''), and a \`body: |\` block needs no escaping: $(printf '%s' "${unreadable}" | tr '\n' ' ')"
+			exit 1
+		fi
+		steer_ci_notice "Pending changelog fragments were not checked - changie failed without one at fault: $(printf '%s' "${error}" | head -n 1)"
+	fi
 fi
 
 # Promotion carries changes already gated on their way into main, and the cut

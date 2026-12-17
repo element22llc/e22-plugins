@@ -233,7 +233,8 @@ same `scripts/promote.sh`, with no agent.
 | Cut | a GitHub App token, minted only when the plan says a release is ready | `promote.sh cut`: pushes `release/vX.Y.Z` and opens the Release PR into `prod` |
 
 It never merges or deploys. A run that stops on a state (a release already in
-QA, prod not merged back, a red default branch, ...) is red; "nothing to
+QA, prod not merged back, a red default branch, a changelog fragment changie
+cannot read, ...) is red; "nothing to
 promote" is green. The inputs are `bump` (`auto` reads the changelog fragments
 and breaking-change commits), `no_version` and `base` (a default-branch commit
 to release; empty releases its tip).

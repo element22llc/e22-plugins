@@ -666,6 +666,7 @@ Claude Code's own delivery tools fit this flow without moving the merge gate.
   changelog:new`, one file under `.changes/unreleased/`. `mise run ci` and the
   required check both fail without one (`ci:changelog`), and editing someone
   else's pending fragment does not count - the gate wants a file *added*.
+  A pending fragment changie cannot read fails it too, and `promote` stops on one.
   `CHANGELOG.md` itself is generated at release and never hand-edited.
 - All tracker-metadata I/O routes through `/steer:tracker-sync`, and execution
   needs only its **core** operations - `find`, `get`, `create`,

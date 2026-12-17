@@ -132,6 +132,32 @@ assert_eq "plan: no promote.yml, no workflow" "$(f workflow)" "no"
 assert_eq "plan: the base is the fetched default tip" "$(f base)" "$(tip)"
 assert_eq "plan: ready says cut would act, and how" "$(f cut) $(f next)" "yes cut --base $(tip)"
 
+# A fragment changie cannot read stops every bump; a kind with no auto level is the one --bump fixes (#1161).
+BAD=.changes/unreleased/fixed-20260101-0000-bad-quote.yaml
+printf "kind: Fixed\nbody: '- **Fixed: the provider's message.**'\ntime: 2026-01-01T00:00:00Z\n" >"${R}/${BAD}"
+land "fix: reword the entry"
+for bump in auto minor; do
+	plan --bump "${bump}"
+	assert_eq "plan: an unreadable fragment stops --bump ${bump}" "$(f state) $(f cut)" "fragment-unreadable no"
+	assert_has "plan: --bump ${bump} names the file and why" "$(f detail)" "^${BAD}: yaml: "
+	assert_eq "plan: --bump ${bump} says to fix it through a PR" "$(f next)" "fix ${BAD} through a PR into main, then promote again"
+done
+cut --base "$(tip)" --bump minor
+assert_eq "cut: an unreadable fragment is never cut" "${rc} $(f state) $(git -C "${O}" for-each-ref refs/heads/release | wc -l | tr -d ' ')" "1 fragment-unreadable 0"
+printf 'kind: Bogus\nbody: x\ntime: 2026-01-01T00:00:00Z\n' >"${R}/${BAD}"
+land "fix: reword it again"
+plan
+assert_has "plan: an unknown kind is named too" "$(f state) $(f detail)" "^fragment-unreadable ${BAD}: kind not found"
+g rm -q "${BAD}"
+sed '/^    auto:/d' "${S}/changie.yaml" >"${R}/.changie.yaml"
+land "chore: drop the auto levels"
+plan
+assert_eq "plan: kinds with no auto level still ask for the bump" "$(f state)" "bump-undetermined"
+plan --bump patch
+assert_eq "plan: and --bump settles it" "$(f state)" "ready"
+cp "${S}/changie.yaml" "${R}/.changie.yaml"
+land "chore: restore the auto levels"
+
 # A read that gates the cut fails closed; protection and ci only degrade to a warning.
 : >"${GH}/fail-list"
 OUT="$(p plan)"

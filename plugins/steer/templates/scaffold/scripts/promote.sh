@@ -50,6 +50,7 @@ next_step() { # <state> -> what a human does about it, in one line
 	old-cut-pr-open) printf 'a dev merges or closes PR #%s, a changelog cut from the old two-PR flow' "${pr}" ;;
 	default-red) printf 'fix ci on %s, then promote again' "${default}" ;;
 	no-version) printf 'add the missing changelog fragments through a PR, or cut with --no-version if nothing a user sees ships' ;;
+	fragment-unreadable) printf 'fix %s through a PR into %s, then promote again' "${broken}" "${default}" ;;
 	bump-undetermined) printf 'choose the bump: --bump major, minor or patch' ;;
 	release-unopened) printf 'cut opens the Release PR from %s; nothing is cut again' "${branch}" ;;
 	version-already-cut | ready)
@@ -117,6 +118,22 @@ find_changie() {
 }
 
 in_changes() { (cd "${tmp}/changes" && "${changie}" "$@"); }
+
+# changie stops at the first bad fragment and does not always name it, so read each one alone.
+# Prints nothing when it fails with no fragment at all: the config or changie is at fault.
+unreadable_fragments() { # -> "<file>: <why>" per fragment
+	alone="${tmp}/alone"
+	mkdir -p "${alone}/.changes/unreleased"
+	cp "${tmp}/changes/.changie.yaml" "${alone}/.changie.yaml"
+	(cd "${alone}" && "${changie}" batch patch --dry-run) >/dev/null 2>&1 || return 0
+	for f in "${tmp}"/changes/.changes/unreleased/*.yaml; do
+		cp "${f}" "${alone}/.changes/unreleased/"
+		(cd "${alone}" && "${changie}" batch patch --dry-run) >/dev/null 2>"${tmp}/alone.err" ||
+			printf '%s: %s\n' ".changes/unreleased/${f##*/}" \
+				"$(sed -n "1s/^Error: \(unmarshaling change file '[^']*': \)\{0,1\}//p" "${tmp}/alone.err")"
+		rm -f "${alone}/.changes/unreleased/${f##*/}"
+	done
+}
 
 level_between() { # <latest> <next> -> major | minor | patch
 	a="${1#v}"
@@ -322,6 +339,15 @@ plan() {
 		unreadable "cannot read .changie.yaml and .changes/ at ${base}"
 	latest="$(in_changes latest 2>/dev/null)" || unreadable "changie latest failed at ${base}"
 	emit latest "${latest#v}"
+	# `changie next <level>` never reads the fragments, so an explicit --bump would fail in the cut.
+	if ! in_changes batch patch --dry-run >/dev/null 2>"${tmp}/changie.err"; then
+		unread="$(unreadable_fragments)"
+		[ -n "${unread}" ] || unreadable "changie batch failed at ${base}: $(head -n 1 "${tmp}/changie.err")"
+		emit detail "$(printf '%s' "${unread}" | tr '\n' ';')"
+		broken="$(printf '%s\n' "${unread}" | sed 's/: .*//' | tr '\n' ' ')"
+		broken="${broken% }"
+		stop fragment-unreadable
+	fi
 	if [ "${bump}" != auto ]; then
 		level="${bump}"
 		reason="chosen at the cut"
