@@ -152,8 +152,8 @@ As the `/release` caller, you supply these pre/post-conditions around it:
   where the machine does not have it, say the cadence could not be honoured
   instead of recording a pass.
 - **End-to-end evals, when the `e2e` line says this cut owes a sweep.**
-  `mise run evals:e2e` (17 cases x 3 runs, capped at 15 USD) checks that a task
-  still reaches the state the standards require. The always-on rules are what
+  `mise run evals:e2e` (every case x 3 runs, under the task's cost cap) checks
+  that a task still reaches the state the standards require. The always-on rules are what
   every session is told, so the preflight diffs `rules/*.md` against the tree
   the newest recorded sweep ran on: a rule changed, and the line reads
   `[warn] ... this cut owes an e2e sweep`; none did, `[ok] ... owes no e2e
