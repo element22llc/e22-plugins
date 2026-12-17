@@ -363,8 +363,8 @@ $claude plugin eval plugins/steer \
 # because the comparison that matters is steer against steer across a change
 # (#786, #788), not against no plugin; --threshold 0 because a case score here
 # is a measurement, not a gate. The mocked GitHub tools still need the grant. 19 cases at
-# --runs 3; a run cost 0.28 to 0.50 USD in December 2026, so the cap is 25 USD: a sweep
-# the cap cuts short is partial.
+# --runs 3. Twelve runs of two cases averaged 0.46 USD in December 2026, so the cap is
+# 25 USD, unverified against a full sweep; a sweep the cap cuts short is partial.
 # On macOS the sandbox hides every git binary from a PATH lookup, so .eval-bin/
 # puts forwarding wrappers to Homebrew's git and python3 first on PATH.
 [tasks."evals:e2e"]

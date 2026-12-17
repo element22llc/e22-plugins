@@ -545,8 +545,8 @@ never stops a push or holds a PR in draft.
 "Typed by default" is a baseline rule, and so is following the idiom of the
 files around a change. Where the two pull apart - a new script beside untyped
 ones, a repo with no type checker for the language - the choice used to land
-without a word. `/steer:work` now states it for every new source file, before
-writing it and again under the PR's *Notes for the reviewer*:
+without a word. `/steer:work` is now asked to state it for every new source
+file, before writing it and again under the PR's *Notes for the reviewer*:
 
 - `Typing: typed`
 - `Typing: untyped - local idiom` - the files beside it are untyped.
@@ -554,7 +554,9 @@ writing it and again under the PR's *Notes for the reviewer*:
   language.
 
 The line decides nothing. It puts the choice in front of the reviewer, who can
-ask for types or for the checker. No other reason is offered.
+ask for types or for the checker. No other reason is offered. In the runs
+that measured it, the PR carried the line every time and the reply before the
+file never did.
 
 ## Closing refs across repositories
 
