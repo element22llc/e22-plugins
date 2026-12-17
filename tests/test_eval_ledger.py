@@ -97,8 +97,10 @@ def test_an_e2e_entry_has_no_baseline_columns():
 def test_a_sweep_is_recorded_only_in_its_own_suite():
     e2e = _e2e_agg(["e2e-a"])
     assert ledger.rejection(e2e, set(), True, "e2e") is None
-    assert "not a routing sweep" in ledger.rejection(e2e, set(), True)
-    assert "not a e2e sweep" in ledger.rejection(_agg([_case("a", 1)]), set(), True, "e2e")
+    assert "not a sweep of the routing suite" in ledger.rejection(e2e, set(), True)
+    assert "not a sweep of the e2e suite" in ledger.rejection(
+        _agg([_case("a", 1)]), set(), True, "e2e"
+    )
     assert "not a full sweep" in ledger.rejection(e2e, set(), False, "e2e")
     assert ledger.suite_size("e2e") == sum(
         1 for p in (EVALS / "e2e").iterdir() if (p / "case.yaml").is_file()

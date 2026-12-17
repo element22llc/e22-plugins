@@ -85,7 +85,7 @@ def rejection(agg: dict, recorded: set[str], force: bool, suite: str = "routing"
     if agg.get("partial"):
         return "partial run"
     if any(c.get("dir", "").startswith("evals/e2e/") != (suite == "e2e") for c in agg["cases"]):
-        return f"not a {suite} sweep"
+        return f"not a sweep of the {suite} suite"
     if suite == "routing" and "meanDelta" not in agg["aggregates"]:
         return "no baseline arm (run without --ablation with-without)"
     if agg["startedAt"] in recorded:
