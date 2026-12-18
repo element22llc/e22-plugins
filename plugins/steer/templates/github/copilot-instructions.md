@@ -769,8 +769,9 @@ prose: `/steer:reference conventions`.
 - **Follow the patterns already in the touched app/package** - the local idiom
   wins over a better one introduced in passing; change house style deliberately,
   in its own change.
-- **Typed by default** - static typing on wherever the language supports it;
-  model the type rather than reaching for an untyped escape hatch.
+- **Typed by default** - static typing on wherever the language supports it, a
+  new file included even beside untyped ones; model the type rather than
+  reaching for an untyped escape hatch.
 - **All data access goes through a parameterized query layer** - never raw or
   string-interpolated SQL. Schema lives in code and changes via committed,
   reviewed migrations; no ad-hoc schema edits.
