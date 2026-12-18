@@ -935,8 +935,9 @@ Name the file and say what to carry forward.
   platform tables, and keying on `linux-x64` alone keeps a platform an aqua
   tool has no build for from firing it forever.
 - **Action:** read-then-propose. Run `mise lock --platform "${platforms}"`
-  followed by each tool the precondition printed, platforms derived as in
-  `CONVENTIONS.md` -> "Adding a tool to a locked repo". Show that the
+  followed by each tool the precondition printed, with
+  `platforms="$(sed -n 's/^\[.*platforms\.\([a-z0-9_-]*\).*/\1/p' mise.lock | sort -u | paste -sd, -)"`.
+  Show that the
   `mise.lock` diff only adds lines, then commit it. **No history entry is
   earned.**
 

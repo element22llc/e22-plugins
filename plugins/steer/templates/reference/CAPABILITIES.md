@@ -405,9 +405,8 @@ and **Repair**.
   per-machine/per-platform. An empty / comment-only lock is a defect (it pins
   nothing and breaks CI's `--locked`); a populated lock must never be flagged.
 - **Repair:** create a missing `mise.toml` from the scaffold. For a missing
-  `mise.lock`, pin the toolchain (`touch mise.lock`, `mise install`,
-  `mise lock --platform linux-x64,macos-arm64`) rather than committing an empty
-  one; flag (don't auto-write) an empty / comment-only lock. Never overwrite a
+  `mise.lock`, pin the toolchain (`mise install` writes it for every platform)
+  rather than committing an empty one; flag (don't auto-write) an empty / comment-only lock. Never overwrite a
   populated lock.
 - **Verbatim:** no
 - **Why it matters:** no `mise.toml` => none of the standard tasks
@@ -509,10 +508,8 @@ and **Repair**.
   (and `uv` if the repo pruned it), the `ci:security` task and its `ci` depends
   entry to `mise.toml`, and splice the `Security scan` step into `ci.yml` after
   the image build - additively, never over a product's own steps. With a
-  committed `mise.lock`, lock the added tools by name for the platforms it
-  already covers (`CONVENTIONS.md` -> "Adding a tool to a locked repo"):
-  `mise lock --platform "${platforms}" aqua:gitleaks/gitleaks aqua:aquasecurity/trivy`,
-  and show that the lock diff only adds lines. Then run `mise run ci:security` and say in
+  committed `mise.lock`, run `mise install` and show that the lock diff only
+  adds lines (`CONVENTIONS.md` -> "Adding a tool"). Then run `mise run ci:security` and say in
   the PR what it finds: each finding is fixed, or waived in `.trivyignore.yaml`
   (with `statement` and `expired_at`), by a `# nosemgrep: <rule>` with its
   why-comment, or - for a secret - rotated and listed in `.gitleaksignore` - a

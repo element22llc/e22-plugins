@@ -96,8 +96,8 @@ is visible rather than silent.
    `.github/workflows/actions.lock` with it; when the helper fails, propose no
    workflow change and say why (MANIFEST -> "Lock every workflow you install or
    change"). When a change adds a `[tools]` entry beside a committed
-   `mise.lock`, lock that tool by name (`/steer:reference conventions` ->
-   "Adding a tool to a locked repo").
+   `mise.lock`, run `mise install` and commit its additive lock diff
+   (`/steer:reference conventions` -> "Adding a tool").
    For the **non-Markdown** scaffold files the heading/checklist convention can't
    parse - the line-based `.gitignore`, `.gitattributes` and `.worktreeinclude`,
    and the JSON configs (`.claude/settings.json`,
