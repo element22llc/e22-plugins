@@ -334,6 +334,14 @@ while [ "${k}" -le "${n_parts}" ]; do
 	out="$(inject_part "${PLUGIN}" "${IF_MAXREPO}" "${k}" "${n_parts}")"
 	n="$(inject_chars "${out}")"
 	[ "${n}" -le 9500 ] && ok || bad "inject real: part ${k} over budget (${n})"
+	# Parts reach the model in completion order, so any of them can be read
+	# first: each one that is not the router's own part repeats the instruction.
+	if [ "${k}" -eq 1 ]; then
+		printf '%s' "${out}" | grep -qF 'Route first:' &&
+			bad "inject real: part 1 holds the router rule, no reminder" || ok
+	elif [ -n "${out}" ]; then
+		assert_has "inject real: part ${k} repeats the routing instruction" "${out}" 'Route first:'
+	fi
 	all="${all}${out}"
 	k=$((k + 1))
 done

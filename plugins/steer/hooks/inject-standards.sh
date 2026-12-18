@@ -119,6 +119,9 @@ steer_chars() {
 # the count of parts that carry rules: the partition sizes headers against
 # PARTS, then emits against the real count, which is never longer - a header
 # saying "part 1/6" when five parts carry rules sent agents hunting for a sixth.
+# Every later part repeats the routing instruction: the router rule sits in
+# part 1, and a session that read another part first skipped its skill about
+# one time in ten (0 of 40 when part 1 came first).
 refresh_hint() {
 	if [ "${HOST}" = "copilot" ]; then
 		printf 'Update the plugin to refresh: `copilot plugin update steer` on the CLI, Customize > Plugins in the Copilot app, the Extensions view in VS Code.'
@@ -147,6 +150,7 @@ part_header() {
 		fi
 	else
 		printf '<!-- Engineering standards - steer plugin v%s, part %s/%s (continued; parts arrive in any order). -->\n' "${VERSION}" "$1" "${USED}"
+		printf '**Route first:** before any other tool, map the ask to its `/steer:` skill and call it with the `Skill` tool (rule "You are the router", part 1).\n'
 	fi
 }
 
