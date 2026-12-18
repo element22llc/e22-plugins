@@ -175,10 +175,10 @@ commit the bootstrap directly to `main` and skip the bootstrap PR; see step 7.)
 5. **Pin the toolchain and lock the workspace - for every CI/dev platform.** If
    `mise` (or Docker) isn't installed yet, run **`/steer:doctor`** first. Run
    the canonical pin procedure - `/steer:reference conventions` -> "Toolchain:
-   `latest` in config, pinned in the lockfile" - in each config dir (create the
-   lock, `mise install`, `mise lock --platform linux-x64,macos-arm64` + the
-   team's other platforms, verify the `platforms.linux-x64` blocks, commit; a
-   deferred pin means **no** `mise.lock`, never an empty one). On a Node stack,
+   `latest` in config, pinned in the lockfile" - in each config dir
+   (`mise install` writes the lock for every platform; check it has
+   `platforms.linux-x64` blocks, commit; a deferred pin means **no**
+   `mise.lock`, never an empty one). On a Node stack,
    also resolve the root `package.json` `packageManager` placeholder to the
    mise-pinned pnpm version (`pnpm@<major.minor.patch>` - `mise current pnpm`),
    so pnpm (e.g. in the Docker build) switches to the same pnpm that wrote

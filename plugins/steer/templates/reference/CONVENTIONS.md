@@ -106,47 +106,21 @@ template never carries stale version numbers that someone has to hand-maintain.
 
 Reproducibility comes from the **lockfile**, not from the `mise.toml` value:
 
-- `[settings] lockfile = true` is enabled, so `mise install` writes the exact
-  resolved versions to `mise.lock` (one per config dir: root and `infra/`).
-  **Caveat: mise only writes `mise.lock` if the file already exists.** The
-  template ships **no** `mise.lock` - you create it the first time you pin
-  (`touch mise.lock`, or run `mise lock`, before installing), otherwise the
-  install silently succeeds without pinning anything. Until a populated lock is
-  committed, CI runs a plain unlocked `mise install`; **never commit an empty /
-  comment-only `mise.lock`** - it pins nothing yet makes CI's `--locked` fail.
-- **Commit `mise.lock`.** It is the real pin - CI and every developer machine
-  install from it, so they always agree. `latest` in `mise.toml` only decides
-  what gets resolved the next time the lock is *regenerated*.
-- **First use:** create the lock if it doesn't exist yet (`touch mise.lock`),
-  run `mise install` (and the same in `infra/`), **then
-  `mise lock --platform linux-x64,macos-arm64`** in each directory with a
-  `mise.lock` (add `macos-x64` / `linux-arm64` / `windows-x64` for any other
-  platform the team develops on - `linux-x64` is mandatory because CI runs on
-  `ubuntu-26.04`). `mise install` only records asset URLs + checksums for the
-  **host** platform, so a lock pinned on macOS has no `linux-x64` entries and CI's
-  `mise install --locked` (mise-action enables locked mode whenever a lock exists)
-  fails with *"No lockfile URL found ... on platform linux-x64"*. **Verify** each
-  `mise.lock` now contains a `[tools.<tool>."platforms.linux-x64"]` block with
-  `url` + `checksum` (`grep -q 'platforms.linux-x64' mise.lock`) - a lock with
-  only `[[tools.*]]` version entries still fails `--locked` - and commit them.
-  This is the "pin on adoption" step; it has not happened until the
-  multi-platform lockfiles are committed.
-- **Adding a tool to a locked repo:** `mise install` records only the new tool's
-  version, no `platforms.*` tables, so CI's `--locked` install fails on it. In
-  the directory of the `mise.toml` you changed, lock it by name for every
-  platform the lock already covers:
-
-  ```sh
-  platforms="$(sed -n 's/^\[.*platforms\.\([a-z0-9_-]*\).*/\1/p' mise.lock | sort -u | paste -sd, -)"
-  mise lock --platform "${platforms}" aqua:gitleaks/gitleaks   # the tool(s) you added
-  ```
-
-  An empty `platforms` means the lock was never multi-platform: do "First use"
-  above instead. Then `mise install`, check that a tool with per-platform
-  binaries (`aqua:`, core) now has a `platforms.linux-x64` table (`npm:`,
-  `pipx:`, `cargo:` and `go:` tools never get one), and commit the purely
-  additive `mise.lock` diff. Never add a tool with a bare `mise lock`: it
-  processes every tool in the lock, not only the new one. Prefer a backend with release binaries
+- `[settings] lockfile = true` is enabled, so `mise install` creates and keeps
+  `mise.lock` (one per config dir: root and `infra/`). The template ships **no**
+  lock: the first `mise install` writes one with a URL and checksum for every
+  platform mise builds for - `linux-x64`, which CI needs, included - not only
+  the machine it ran on. The `min_version` floor guarantees a mise that does
+  this.
+- **Commit `mise.lock`.** It is the real pin - CI (`mise-action` installs
+  `--locked` whenever a lock exists) and every developer machine install from
+  it, so they always agree. `latest` in `mise.toml` only decides what resolves
+  the next time the lock moves. This is the "pin on adoption" step; it has not
+  happened until the lockfiles are committed.
+- **Adding a tool:** `mise install` adds it for every platform and leaves the
+  other entries alone; commit that additive diff. A tool with per-platform
+  binaries (`aqua:`, core) gets `platforms.*` tables; `npm:`, `pipx:`, `cargo:`
+  and `go:` tools never do. Prefer a backend with release binaries
   (`aqua:`, core); a `pipx:` tool can demand a lockfile format upgrade
   (`mise lock --upgrade`), which rewrites every entry - run a Python CLI through
   pinned `uvx --exclude-newer <date> --from <pkg>==X.Y.Z` instead (the date
@@ -186,11 +160,7 @@ This applies to **every** lockfile in the repo, not just mise's:
   incomplete change.
 - **Never delete or `.gitignore` a lockfile to make an error go away.** Fix the
   resolution problem, or regenerate the lock with the owning tool
-  (`mise install` / `mise upgrade` / `mise lock --platform ...`, `pnpm install`,
-  `uv lock`, `tofu init`). Once a `mise.lock` holds every CI/dev platform,
-  `mise install` and `mise upgrade` keep those platforms in sync for the tools
-  already in it; re-run `mise lock --platform ...` to add a newly-used platform,
-  and lock a newly added tool by name ("Adding a tool to a locked repo" above).
+  (`mise install` / `mise upgrade`, `pnpm install`, `uv lock`, `tofu init`).
 - Lockfile-only diffs deserve the same review as code: an unexplained large
   lockfile change is a smell, not noise. The scaffold `.gitattributes` marks
   them `-diff` so generated churn stays collapsed in review; expand it when the

@@ -140,12 +140,10 @@ These hold for the whole build, at every step.
        because the PO never runs `init` directly.
    - Drive the toolchain yourself: run **`/steer-doctor`**, which detects and
      (with the PO's yes) installs mise, runs `mise install`, and checks Docker
-     Desktop. Then run `mise lock --platform linux-x64,macos-arm64` so the lock
-     carries CI's `linux-x64` URLs (plain `mise install` locks only the host
-     platform, breaking CI's `mise install --locked`), and verify each `mise.lock`
-     gained a `platforms.linux-x64` `url` + `checksum` block (canonical procedure
-     + rationale: `/steer-reference conventions` -> "Toolchain: `latest` in
-     config, pinned in the lockfile"). The PO still installs Claude Code, `git` and Docker Desktop by
+     Desktop. `mise install` writes `mise.lock` for every platform; check each
+     has a `platforms.linux-x64` block, which CI needs (rationale:
+     `/steer-reference conventions` -> "Toolchain: `latest` in config, pinned
+     in the lockfile"). The PO still installs Claude Code, `git` and Docker Desktop by
      hand (the manual floor doctor can only link or hand over, not script).
 2. **Interview -> product spec.** Follow Greenfield step 1 of the spec-framework
    reference (`https://raw.githubusercontent.com/element22llc/e22-plugins/main/plugins/steer/templates/reference/SPEC-FRAMEWORK.md`):

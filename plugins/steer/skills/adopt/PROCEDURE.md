@@ -393,14 +393,13 @@ already populated**; only seed the stub when none exists. Then pin the
 toolchain: run the canonical pin procedure - `/steer:reference conventions` ->
 "Toolchain: `latest` in config, pinned in the lockfile" - for each config dir
 (the repo's existing `mise.toml` dirs plus any the scaffold added, e.g.
-`infra/`): create the lock, `mise install`, `mise lock --platform
-linux-x64,macos-arm64` (+ the team's other platforms; `linux-x64` is mandatory -
-CI runs there), verify the `platforms.linux-x64` blocks, and commit the
+`infra/`): `mise install` writes the lock for every platform; check it has
+`platforms.linux-x64` blocks (CI runs there), and commit the
 populated locks (`mise.lock`, plus `pnpm-lock.yaml` / `uv.lock` once the
 workspace resolves). If the toolchain can't be installed now, commit **no**
 `mise.lock` - never an empty one. A dir that already has a populated
-`mise.lock` keeps it: lock only the tools the scaffold added, by name
-(same section -> "Adding a tool to a locked repo").
+`mise.lock` keeps it: `mise install` adds only the tools the scaffold added
+(same section -> "Adding a tool").
 
 ## Phase 11 - Reconcile layout
 

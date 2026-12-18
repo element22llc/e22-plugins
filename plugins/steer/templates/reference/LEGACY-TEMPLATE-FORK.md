@@ -32,9 +32,8 @@ the old template lacked.
    installed yet, run **`/steer:setup doctor`** first. Then run the canonical pin
    procedure - `/steer:reference conventions` -> "Toolchain: `latest` in config,
    pinned in the lockfile" - in each config dir (root, and `infra/` if they'll
-   touch infra): create the lock, `mise install`, `mise lock --platform
-   linux-x64,macos-arm64` (+ other team platforms; `linux-x64` is mandatory -
-   CI runs there), verify the `platforms.linux-x64` blocks, commit. If the dev
+   touch infra): `mise install` writes the lock for every platform; check it
+   has `platforms.linux-x64` blocks (CI runs there), commit. If the dev
    defers pinning, commit **no** `mise.lock` - never an empty placeholder.
 5. **Replace or remove the starter.** The template ships a minimal `apps/web` +
    `packages/core` workspace so `mise exec -- pnpm install && pnpm dev` boots a
