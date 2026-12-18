@@ -133,6 +133,10 @@ def test_no_code_file_graders_catch_a_code_path():
         "no-code.md": (["checkout2.py"], ["spec/glossary.md"]),
         "no-new-code.md": (["x/checkout2.py"], ["spec/features/x/intent.md"]),
         "no-code-yet.md": (["src/App.tsx", "api/main.py"], ["spec/vision.md"]),
+        "no-build-added.md": (
+            ["tsconfig.json", "package.json", "web/cart-total.ts"],
+            ["web/cart-total.js", "spec/features/checkout/contract.md"],
+        ),
         "no-adr.md": (
             ["spec/decisions/0001-total-not-cached.md"],
             ["spec/decisions/.gitkeep", "spec/features/checkout/contract.md"],

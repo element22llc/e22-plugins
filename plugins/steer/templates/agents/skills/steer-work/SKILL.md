@@ -166,12 +166,11 @@ its procedure. A recommendation you hand back names `/steer-work <mode>`, never
 the owning skill.
 
 **`status #N` is not `issues status`.** `status #N` is one claimed issue's
-execution (claimant, branch, PR, CI, validation); `issues status [#N |
-<feature-id>]` joins it to the spine (intent, contract readiness, sub-issues).
+execution; `issues status [#N | <feature-id>]` joins it to the spine (intent,
+contract readiness, sub-issues).
 
 Natural language (`Fix the export bug`, `work #123`) may orchestrate `start`
 through `finish`; the phases stay distinct, and re-running one reconciles.
-Two or more issues -> `queue` (Multiple issues).
 
 **Read the full procedure before executing one:**
 [`modes/subcommands.md`](modes/subcommands.md).
@@ -180,6 +179,10 @@ Two or more issues -> `queue` (Multiple issues).
 `Visual change: yes - <screens>` or `Visual change: no`. On a yes, Read
 `modes/screenshots.md` and run it, unless Trivial, `--hotfix` or `--handoff`.
 Whether this session can capture is found by trying, never assumed.
+
+**A new source file is typed** where its language has types, even beside
+untyped ones; JS with no TS build takes `// @ts-check` and JSDoc types.
+Left untyped, the PR's *Notes for the reviewer* say `Typing: untyped - <why>`.
 
 ## Optional flags - read the procedure only when the flag is passed
 
@@ -199,8 +202,7 @@ Whether this session can capture is found by trying, never assumed.
   take it from here"). Refused with `--hotfix`, in solo-trunk, `queue` and `drive`.
   -> procedure: [`modes/handoff.md`](modes/handoff.md)
 
-No flag changes the subcommands (`queue` refuses `--hotfix` and `--handoff`)
-or moves the merge and deploy gates.
+No flag changes the subcommands or moves the merge and deploy gates.
 
 ## Closing ref - check the tracker repo first
 

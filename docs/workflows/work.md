@@ -540,6 +540,21 @@ writes `Size: <lines> added source lines` under the PR's *Notes for the
 reviewer*, and a large branch adds why it was kept whole. Size is advice: it
 never stops a push or holds a PR in draft.
 
+## Typing of a new source file
+
+"Typed by default" is a baseline rule, and so is following the idiom of the
+files around a change. They pull apart when a new file lands beside untyped
+ones, and the idiom used to win without a word. `/steer:work` now settles it
+for the new file: it is typed wherever its language has types, and the files
+beside it are left as they are.
+
+- JavaScript in a repo with no TypeScript build takes `// @ts-check` and JSDoc
+  types. That form needs no build step and no dependency; an editor checks it,
+  and CI does once the repo runs a checker.
+- Adding the TypeScript build itself is a house-style change for its own PR.
+- A new file left untyped anyway is named under the PR's *Notes for the
+  reviewer*: `Typing: untyped - <why>`.
+
 ## Closing refs across repositories
 
 A bare `Closes #N` names an issue in the PR's own repository. If
