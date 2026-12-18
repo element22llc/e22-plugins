@@ -81,7 +81,8 @@ this skill**, not recalled from prose. It is procedure Step 1, the CI-status hal
 of Step 2, and Step 4b, computed: tree cleanliness, base currency, pending
 fragment count, manifest agreement, the `$LAST_RELEASE` anchor, the delta's worst
 severity ceiling, the audit scope that delta earns, the ledger gate, whether the
-cut owes a routing-eval sweep, deployed-docs freshness, and the upstream
+cut owes a routing-eval sweep or an end-to-end sweep, deployed-docs freshness,
+and the upstream
 `validator-compat` job. Read the markers, not the prose around them.
 
 ```!
@@ -150,6 +151,19 @@ As the `/release` caller, you supply these pre/post-conditions around it:
   than leaving the reader guessing. The suite needs `plugin eval` early access;
   where the machine does not have it, say the cadence could not be honoured
   instead of recording a pass.
+- **End-to-end evals, when the `e2e` line says this cut owes a sweep.**
+  `mise run evals:e2e` (every case x 3 runs, under the task's cost cap) checks
+  that a task still reaches the state the standards require. The always-on rules are what
+  every session is told, so the preflight diffs `rules/*.md` against the tree
+  the newest recorded sweep ran on: a rule changed, and the line reads
+  `[warn] ... this cut owes an e2e sweep`; none did, `[ok] ... owes no e2e
+  sweep`. When owed, run it here in Phase A, compare it case by case with the
+  previous sweep (`plugins/steer/evals/e2e/README.md`), name each case that
+  dropped in the release PR (B6), and record it with `ledger.py --suite e2e add
+  --latest` in the release commit. The cases grade delivered state, so a level
+  sweep says the changed rule broke no graded behavior, never that the rule
+  works. A skipped sweep is named in the PR with its reason and stays owed at
+  the next cut.
 
 The one-line index, for orientation only:
 
@@ -350,9 +364,9 @@ re-gate result.
   merge (`docs-deploy.yml`) - watch that run go green so the live site at
   `https://ai.element-22.com` actually reflects the release; a red deploy leaves
   the published docs stale (and the next preflight will flag it).
-- The **routing evals** are local-only, but they are not optional on a cut
-  that owes a sweep: they belong to Phase A above, before the PR, not to this
-  list.
+- The **routing and end-to-end evals** are local-only, but they are not
+  optional on a cut that owes a sweep: they belong to Phase A above, before the
+  PR, not to this list.
 - The **`vX.Y.Z` git tag + GitHub Release** are created automatically by
   `release-publish.yml`, which fires on the merge commit that changed
   `plugin.json` and asserts afterwards that the tag resolves to that commit.

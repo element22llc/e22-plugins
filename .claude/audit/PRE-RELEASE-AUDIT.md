@@ -77,6 +77,13 @@ them by hand.
   not an input - the surface is diffed, not inferred. Never a blocker: three
   runs per case are noisy. The caller re-runs the preflight once an owed sweep
   is recorded.
+- The **newest end-to-end sweep** (`plugins/steer/evals/e2e/ledger.jsonl`) is
+  reported as **`[warn] e2e`** when any always-on rule (`rules/*.md`) has
+  changed since that sweep ran, so this cut owes one; when no sweep is
+  recorded; or when the ledger cannot be read. It is diffed from the sweep's
+  commit like the routing line, so a skipped sweep stays owed. With no rule
+  changed the line is `[ok]`. Never a blocker: the cases grade delivered
+  state, which a changed rule may not touch at all.
 
 ## Step 2 - deterministic gate, up front
 

@@ -63,7 +63,8 @@ misremembered:
   current with `origin/main`, pending fragments present, manifests in
   agreement, the `vX.Y.Z` anchor tag for the last release, the audit scope
   the delta earns, the newest routing-eval sweep (owed again because the
-  routing surface changed since it ran, or a case under the floor), deployed-docs
+  routing surface changed since it ran, or a case under the floor), the newest
+  end-to-end sweep (owed again once any always-on rule changed), deployed-docs
   freshness, and the upstream `validator-compat` job - and prints
   `[ok]/[blocker]/[high]/[warn]` markers. The skills inject its output at
   invocation via dynamic context, so the facts arrive with the skill body.
@@ -120,7 +121,8 @@ model-graded routing evals are **local-only**: `mise run evals` is deliberately
 outside `ci` and off the PR path, and the release path is where it is meant to
 run - on a cut made after the routing surface (the router rule or a skill's
 frontmatter) changed since the last recorded sweep, which the preflight
-computes.
+computes. The end-to-end evals (`mise run evals:e2e`) follow the same cadence
+with a wider trigger: a cut made after any always-on rule changed owes a sweep.
 
 Because the tag is created here, `git describe --tags` stays an accurate anchor
 for the next release's diff - nothing about tagging is manual.
