@@ -108,6 +108,30 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
+### [Unreleased] - `mise.toml` requires mise 2026.11.15
+
+- **What & why:** from mise 2026.11.15 a newly written `mise.lock` uses a
+  format older releases cannot read, yet the scaffold's `min_version` still
+  allowed 2026.4.18. A developer on an older mise failed on a lock a teammate
+  committed, with an error that did not name the fix. The floor is now
+  2026.11.15, so an older mise stops with "upgrade mise".
+- **Precondition:** this prints `stale` -
+
+  ```sh
+  test -f mise.toml &&
+    sed -n 's/^min_version *= *"\([0-9][0-9.]*\)".*/\1/p' mise.toml |
+    awk -F. '$1 * 10000 + $2 * 100 + $3 < 20261115 { print "stale" }'
+  ```
+
+  No output => already migrated, the product set a later floor, or no
+  `min_version` => no-op.
+- **Action:** read-then-propose; show the diff and apply on a yes. In the root
+  `mise.toml`, replace the `min_version` line with the template's. Then run
+  `mise version`: an older local mise needs upgrading the way it was installed
+  before the next `mise run`.
+
+  **No history entry is earned.**
+
 ### v7.40.0 - `ci:changelog` fails on a fragment changie cannot read
 
 - **What & why:** `scripts/ci-changelog.sh` checked that a fragment exists, not

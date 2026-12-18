@@ -435,7 +435,11 @@ run = 'uvx --from "markitdown[all]" markitdown "{{usage.file}}"'
 - **`min_version`** at the top of every root `mise.toml` - the scaffold's and
   each profile's, above `[settings]` - is the oldest mise that understands the file. An older binary
   then fails with "upgrade mise" instead of `unknown field: deps`. Raise it in
-  the same change that adopts a newer mise feature.
+  the same change that adopts a newer mise feature, or when mise changes a
+  format teammates share: from 2026.11.15 mise writes a `mise.lock` older
+  releases cannot read, so that is the floor. CI's `mise-action` sets no
+  `version:` and installs the newest mise, which reads every older format;
+  pinning it would let a developer's newer lock break CI.
 - **`timeout`** on a task that waits on something external (`docker:up`'s
   `--wait` on a health check) turns a hang - which an agent cannot see as
   one - into a failure with a message.
