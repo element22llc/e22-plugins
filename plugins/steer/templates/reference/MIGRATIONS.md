@@ -108,7 +108,7 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
-### [Unreleased] - `ci:changelog` fails on a fragment changie cannot read
+### v7.40.0 - `ci:changelog` fails on a fragment changie cannot read
 
 - **What & why:** `scripts/ci-changelog.sh` checked that a fragment exists, not
   that changie can read it. A malformed one, such as an unescaped apostrophe in
