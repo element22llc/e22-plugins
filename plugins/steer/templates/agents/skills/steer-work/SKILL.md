@@ -180,9 +180,9 @@ through `finish`; the phases stay distinct, and re-running one reconciles.
 `modes/screenshots.md` and run it, unless Trivial, `--hotfix` or `--handoff`.
 Whether this session can capture is found by trying, never assumed.
 
-**A new source file states its typing**, before it is written and again under
-the PR's *Notes for the reviewer*: `Typing: typed`, or `Typing: untyped - local
-idiom` or `Typing: untyped - no checker`.
+**A new source file is typed** where its language has types, even beside
+untyped ones; JS with no TS build takes `// @ts-check` and JSDoc types.
+Left untyped, the PR's *Notes for the reviewer* say `Typing: untyped - <why>`.
 
 ## Optional flags - read the procedure only when the flag is passed
 

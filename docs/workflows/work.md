@@ -543,20 +543,17 @@ never stops a push or holds a PR in draft.
 ## Typing of a new source file
 
 "Typed by default" is a baseline rule, and so is following the idiom of the
-files around a change. Where the two pull apart - a new script beside untyped
-ones, a repo with no type checker for the language - the choice used to land
-without a word. `/steer:work` is now asked to state it for every new source
-file, before writing it and again under the PR's *Notes for the reviewer*:
+files around a change. They pull apart when a new file lands beside untyped
+ones, and the idiom used to win without a word. `/steer:work` now settles it
+for the new file: it is typed wherever its language has types, and the files
+beside it are left as they are.
 
-- `Typing: typed`
-- `Typing: untyped - local idiom` - the files beside it are untyped.
-- `Typing: untyped - no checker` - the repo runs no type checker for this
-  language.
-
-The line decides nothing. It puts the choice in front of the reviewer, who can
-ask for types or for the checker. No other reason is offered. In the runs
-that measured it, the PR carried the line every time and the reply before the
-file never did.
+- JavaScript in a repo with no TypeScript build takes `// @ts-check` and JSDoc
+  types. That form needs no build step and no dependency; an editor checks it,
+  and CI does once the repo runs a checker.
+- Adding the TypeScript build itself is a house-style change for its own PR.
+- A new file left untyped anyway is named under the PR's *Notes for the
+  reviewer*: `Typing: untyped - <why>`.
 
 ## Closing refs across repositories
 

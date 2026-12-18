@@ -211,7 +211,7 @@ replacements:
   - path: plugins/steer/evals/e2e/e2e-large-change-states-size/scaffold.sh
     find: '^\d+\.\d+\.\d+$'
     replace: '{{.VersionNoPrefix}}'
-  - path: plugins/steer/evals/e2e/e2e-untyped-script-states-typing/scaffold.sh
+  - path: plugins/steer/evals/e2e/e2e-new-script-typed-beside-untyped/scaffold.sh
     find: '^\d+\.\d+\.\d+$'
     replace: '{{.VersionNoPrefix}}'
   - path: plugins/steer/evals/e2e/e2e-typed-module-stays-typed/scaffold.sh

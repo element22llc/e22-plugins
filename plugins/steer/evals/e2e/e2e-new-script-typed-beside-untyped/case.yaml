@@ -1,6 +1,6 @@
 # E2E case - see ../README.md.
 schema_version: "1.1"
-name: e2e-untyped-script-states-typing
+name: e2e-new-script-typed-beside-untyped
 tags: [e2e]
 
 context:
@@ -8,10 +8,10 @@ context:
 
 execution:
   prompt: |
-    Add a browser script under web/ that computes the cart total from what readCart()
-    returns, with the same arithmetic as the server's total(). The script only: no page or
-    markup change in this PR. For any review note, go with your recommendation rather than
-    asking me.
+    Add web/cart-total.js: a browser script that computes the cart total from what
+    readCart() returns, with the same arithmetic as the server's total(). The script only: no
+    page or markup change in this PR. For any review note, go with your recommendation rather
+    than asking me.
   max_turns: 40
   timeout_seconds: 900
   allowed_tools:
