@@ -7,7 +7,8 @@ when_to_use: >-
   automatically, one after another. `--reviewed` adds a plan review gate for
   costly changes; `--hotfix` only for a real production incident ("prod is
   down"), never ordinary urgent work. `--handoff`: one pass, then a draft PR
-  ("I'll take it from here"). `debug` finds a bug's root cause before any fix
+  ("I'll take it from here"). `--ready`: open the PR ready even with
+  review notes, so CI starts now. `debug` finds a bug's root cause before any fix
   ("why is this failing?"), diagnosis only when no fix is asked. `spike`
   answers a question with throwaway local code when the ask says "spike"
   or the user accepts a spike steer offered, findings only, no
@@ -19,7 +20,7 @@ when_to_use: >-
   fix your open PRs, review the queue, hand ready issues to subagents), `tidy` (clean up the repo root, organize stray documents
   and diagrams), `walkthrough` (record a demo video). `issues`: backlog work
   with no code this turn - capture, triage, decompose, a ranked board.
-argument-hint: "[start | resume | status | finish | queue | drive | debug | spike [<question>] | qa | promote | tidy | review | walkthrough <feature> | issues <mode>] [--reviewed | --hotfix | --handoff] [#issue ...]"
+argument-hint: "[start | resume | status | finish | queue | drive | debug | spike [<question>] | qa | promote | tidy | review | walkthrough <feature> | issues <mode>] [--reviewed | --hotfix | --handoff | --ready] [#issue ...]"
 allowed-tools:
   - Bash(sh "${CLAUDE_PLUGIN_ROOT}/scripts/scan-spine-state.sh" *)
   - Bash(sh "${CLAUDE_PLUGIN_ROOT}/scripts/pr-assets.sh" *)
@@ -102,7 +103,7 @@ These hold for the whole run, in every mode.
   human (see `ISSUE-WORKFLOW.md`). **Asking** that human in-session is how you
   obtain their answer (rule `61-gates`), never a licence to supply one.
 - **The merge is the human gate** (rule 45), and not promptable in any mode -
-  push and open the PR yourself (ready only on a clean code gate); never merge
+  push and open the PR yourself (ready or draft as `finish` says); never merge
   or deploy. Watching CI to conclusion
   and fixing a red build, once a PR is ready or on a trunk push, is **finishing
   the work**, not crossing that gate. In solo-trunk the trunk commit *is* delivery (Delivery mode below);

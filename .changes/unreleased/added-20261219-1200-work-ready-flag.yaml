@@ -1,0 +1,5 @@
+kind: Added
+body: '- **Added: `/steer:work --ready` skips the draft hop.** `finish` normally opens a draft whenever the code gate leaves a note for the author, and CI waits until the author marks it ready. With `--ready`, a developer opts to have the PR opened ready anyway, so CI starts at once. The notes it would have been held for are listed first under *Notes for the reviewer*. The code gate, the in-session questions and the CI watch are unchanged. `queue` carries the flag to its workers, `drive` and `--handoff` refuse it, and an unattended run ignores it.'
+time: 2026-12-19T12:00:00.000000-05:00
+custom:
+    Slug: work-ready-flag
