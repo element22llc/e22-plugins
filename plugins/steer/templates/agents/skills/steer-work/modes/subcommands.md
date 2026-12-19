@@ -403,6 +403,14 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   stays a draft: its author reads it and marks it ready, which starts CI
   (`ready_for_review`) and makes that run theirs. A later `finish` that comes
   back clean readies its draft.
+  **`--ready`** drops that hold, so CI starts without the author's hop: open
+  the PR ready (or ready its draft) whatever the notes hold, and put first
+  under *Notes for the reviewer* `Opened ready (--ready): read before
+  approving - <what would have held it a draft>`. Everything else stands: the
+  code gate, the author's in-session questions before the push, the CI watch,
+  the no-`gh` draft below, and a WIP push, which still goes to a draft. An
+  unattended run ignores it, `--handoff` and `drive` refuse it, and
+  `--hotfix` already opens ready.
   **Auto-merge.** A Trivial PR (rule `80-change-class`) you just opened ready
   or readied gets `sh "${STEER_PLUGIN_ROOT}/scripts/auto-merge.sh" arm <n>`,
   so the approval it still needs merges it once its checks pass. On `armed`,

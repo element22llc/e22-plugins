@@ -1,7 +1,7 @@
 ---
 name: steer-work
 description: Implement a GitHub issue end-to-end, from claim to PR (or solo-trunk commit) and CI, finding or creating the issue when a change needs one.
-argument-hint: '[start | resume | status | finish | queue | drive | debug | spike [<question>] | qa | promote | tidy | review | walkthrough <feature> | issues <mode>] [--reviewed | --hotfix | --handoff] [#issue ...]'
+argument-hint: '[start | resume | status | finish | queue | drive | debug | spike [<question>] | qa | promote | tidy | review | walkthrough <feature> | issues <mode>] [--reviewed | --hotfix | --handoff | --ready] [#issue ...]'
 ---
 
 <!-- Generated from the steer plugin's skills/work/SKILL.md - do not edit by hand.
@@ -10,7 +10,7 @@ argument-hint: '[start | resume | status | finish | queue | drive | debug | spik
      rendered here in the cross-tool Agent Skills format (agentskills.io) that
      Copilot, Cursor, Gemini CLI and Codex read from .agents/skills/. -->
 
-**When to use.** Use to work, fix, resume or finish an issue ("fix #123") or to implement a change now. Several issues ("fix #12 and #15") run as a queue automatically, one after another. `--reviewed` adds a plan review gate for costly changes; `--hotfix` only for a real production incident ("prod is down"), never ordinary urgent work. `--handoff`: one pass, then a draft PR ("I'll take it from here"). `debug` finds a bug's root cause before any fix ("why is this failing?"), diagnosis only when no fix is asked. `spike` answers a question with throwaway local code when the ask says "spike" or the user accepts a spike steer offered, findings only, no issue. `qa` clicks through a UI change's flows in a real browser. Modes that take no issue: `promote` (ship main to production), `review` (clear the PR review queue, "review my PRs", or one PR: "review PR #12", "review #12"), `drive` (work on its own, attended or on a schedule: fix your open PRs, review the queue, hand ready issues to subagents), `tidy` (clean up the repo root, organize stray documents and diagrams), `walkthrough` (record a demo video). `issues`: backlog work with no code this turn - capture, triage, decompose, a ranked board.
+**When to use.** Use to work, fix, resume or finish an issue ("fix #123") or to implement a change now. Several issues ("fix #12 and #15") run as a queue automatically, one after another. `--reviewed` adds a plan review gate for costly changes; `--hotfix` only for a real production incident ("prod is down"), never ordinary urgent work. `--handoff`: one pass, then a draft PR ("I'll take it from here"). `--ready`: open the PR ready even with review notes, so CI starts now. `debug` finds a bug's root cause before any fix ("why is this failing?"), diagnosis only when no fix is asked. `spike` answers a question with throwaway local code when the ask says "spike" or the user accepts a spike steer offered, findings only, no issue. `qa` clicks through a UI change's flows in a real browser. Modes that take no issue: `promote` (ship main to production), `review` (clear the PR review queue, "review my PRs", or one PR: "review PR #12", "review #12"), `drive` (work on its own, attended or on a schedule: fix your open PRs, review the queue, hand ready issues to subagents), `tidy` (clean up the repo root, organize stray documents and diagrams), `walkthrough` (record a demo video). `issues`: backlog work with no code this turn - capture, triage, decompose, a ranked board.
 
 > **Helper scripts run from a local steer copy.** Commands below that use
 > `"${STEER_PLUGIN_ROOT}/..."` (a helper, its template argument, a plugin directory) need
@@ -57,7 +57,7 @@ These hold for the whole run, in every mode.
   human (see `ISSUE-WORKFLOW.md`). **Asking** that human in-session is how you
   obtain their answer (rule `61-gates`), never a licence to supply one.
 - **The merge is the human gate** (rule 45), and not promptable in any mode -
-  push and open the PR yourself (ready only on a clean code gate); never merge
+  push and open the PR yourself (ready or draft as `finish` says); never merge
   or deploy. Watching CI to conclusion
   and fixing a red build, once a PR is ready or on a trunk push, is **finishing
   the work**, not crossing that gate. In solo-trunk the trunk commit *is* delivery (Delivery mode below);

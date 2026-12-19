@@ -7,7 +7,7 @@ while the subcommands below read an issue and deliver it.
 !!! info "When to use"
     Use to start, resume, check, or finish a specific issue.
 
-**Argument hint:** `[start | resume | status | finish | queue | drive | debug | spike [<question>] | qa | promote | tidy | review | walkthrough <feature> | issues <mode>] [--reviewed | --hotfix | --handoff] [#issue ...]`
+**Argument hint:** `[start | resume | status | finish | queue | drive | debug | spike [<question>] | qa | promote | tidy | review | walkthrough <feature> | issues <mode>] [--reviewed | --hotfix | --handoff | --ready] [#issue ...]`
 
 !!! tip "Review gates - `finish` and `--reviewed`"
     `finish` runs an independent code gate on every non-Trivial change (a
@@ -84,6 +84,17 @@ while the subcommands below read an issue and deliver it.
     Definition of Done is not waived - its open items pass to whoever takes
     over, and a later `finish #N` without the flag runs the full loops.
     Refused with `--hotfix`, in solo-trunk, and by `queue` and `drive`.
+
+!!! note "`--ready` - skip the draft hop"
+    `finish` normally opens a draft whenever the code gate leaves a note for
+    you to read, and CI waits until you mark it ready. Add `--ready` to open
+    the PR ready anyway, so CI starts at once. Its *Notes for the reviewer*
+    then open with `Opened ready (--ready): read before approving - ...`,
+    naming what would have held it a draft. The code gate, the questions you
+    are asked before the push and the CI watch are unchanged; a WIP push and a
+    session without `gh` still open a draft. `queue` carries it to every
+    worker; `drive` and `--handoff` refuse it, and an unattended run ignores
+    it.
 
 ## End-to-end flow
 
@@ -200,13 +211,14 @@ verifies the branches when you come back. Subagents stay the default.
 
 It ends with one table of issue -> PR or blocker, and points at
 `/steer:work review --mine` for any draft whose notes you deferred. **The orchestrator never merges
-or readies a PR.** `--reviewed` carries over to every worker; `--hotfix` and `--handoff` are refused.
+or readies a PR.** `--reviewed` and `--ready` carry over to every worker; `--hotfix` and `--handoff` are refused.
 
 ## Autonomous cycle - `/steer:work drive`
 
 `drive` runs one cycle without a prompt per step. The session orchestrates and
 implements nothing itself; every change is made by a fresh worker running the
-ordinary `resume` or `start` -> `finish` flow.
+ordinary `resume` or `start` -> `finish` flow. `--reviewed` carries into each
+worker as in `queue`; `--hotfix`, `--handoff` and `--ready` are refused.
 
 1. **Your open PRs first** - one with red CI, a conflict, or changes requested
    on its current head goes to a worker that addresses the feedback, pushes
@@ -669,7 +681,7 @@ Claude Code's own delivery tools fit this flow without moving the merge gate.
 - **`finish` opens its PR as a draft and stops** unless its code gate came back
   clean, or its only notes are defaults it took on cheap-to-reverse choices
   or ones you answered in the session, when it opens it
-  ready and watches its CI (a `--hotfix` always opens it ready, a `--handoff`
+  ready and watches its CI (a `--hotfix` or `--ready` always opens it ready, a `--handoff`
   always as a draft); a draft's CI runs once the author marks it ready. Every run after that - a ready PR's, a trunk push's - is watched to
   green and a red build fixed before the work counts as done - the skill pre-approves `git push` /
   `gh pr create|edit|ready` plus read-only CI status (`gh pr checks`, `gh run
