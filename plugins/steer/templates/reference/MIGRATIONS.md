@@ -108,7 +108,7 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
-### [Unreleased] - app guide: one file per page, published as in-app help
+### v7.41.0 - app guide: one file per page, published as in-app help
 
 - **What & why:** the app guide was one `spec/app/README.md` that split a
   section into its own file only once it outgrew the page. It is now one file
@@ -165,7 +165,7 @@ Name the file and say what to carry forward.
   `../glossary.md`) is removed, and an internal id in user-facing copy is
   reworded with the team. **No history entry is earned.**
 
-### [Unreleased] - `mise.toml` requires mise 2026.11.15
+### v7.41.0 - `mise.toml` requires mise 2026.11.15
 
 - **What & why:** from mise 2026.11.15 a newly written `mise.lock` uses a
   format older releases cannot read, yet the scaffold's `min_version` still
