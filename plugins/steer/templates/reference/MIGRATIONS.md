@@ -124,6 +124,9 @@ Name the file and say what to carry forward.
   for f in spec/app/README.md openspec/steer/app/README.md; do
     test -f "$f" && grep -qE '^## (How to use the app|Roles & permissions|Configuration concepts|Known limitations|Troubleshooting|Operational runbooks? \(dev-facing\)|Release notes|Glossary)$' "$f" && echo "$f"
   done
+  for d in spec/app/runbooks openspec/steer/app/runbooks; do
+    test -d "$d" && grep -rlF --include='*.md' '`## Operational runbooks` index' "$d"
+  done
   ```
 
   No output => already split, or the team retitled every section => no-op.
@@ -151,6 +154,10 @@ Name the file and say what to carry forward.
     from `## How to use the app` (the text above its first `###`) replaces the
     orientation placeholder, and the workflow list links each new
     `workflows/` page.
+  - In each runbook the check named, replace the two lines `listed in the
+    app guide's` / `` `## Operational runbooks` index.`` with the runbook
+    template's (`templates/spec/runbook.md`), which point at
+    `runbooks/README.md`.
 
   Text the template carries as `>` authoring guidance is dropped, never
   carried into a page. Run `sh scripts/ci-spec.sh` and fix what it reports in

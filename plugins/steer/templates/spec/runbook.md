@@ -1,7 +1,7 @@
 # Runbook - [Operation]
 
-> **Dev-facing.** One operation per file, listed in the app guide's
-> `## Operational runbooks` index. Tracker and ADR refs are welcome here.
+> **Dev-facing.** One operation per file, listed in the runbook index
+> (`runbooks/README.md`). Tracker and ADR refs are welcome here.
 > Never a secret: name the store and the variable, not the value.
 > Owner: [team or role] - Last exercised: YYYY-MM-DD
 
