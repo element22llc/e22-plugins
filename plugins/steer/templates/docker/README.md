@@ -47,7 +47,9 @@ pages to `apps/<app>/public/help/`; the HTML is never committed. Locally,
 `mise run docs:build` writes the same pages to the git-ignored `build/help/`,
 and `mise run docs:serve` previews them. The build is strict, so `ci:image`
 fails on a broken link or a `nav` entry for a deleted page. `Dockerfile.python`
-has no docs stage: a Python service has no UI to host help.
+has no docs stage: a Python service has no UI to host help. A polyrepo member
+has no `spec/app/` of its own (the guide lives in the workspace), so delete the
+docs stage and its `COPY --from=docs` line there.
 
 The app does the rest, per product:
 

@@ -1,0 +1,5 @@
+kind: Fixed
+body: '- **Fixed: a polyrepo member no longer gets an in-app help build for a guide it does not have.** The app guide lives once, in the workspace, yet a member on the app, service, library or cli profile was given `zensical.toml`, `scripts/docs-build.sh` and a `Dockerfile.node` docs stage that all read `spec/app/`, so its help build and `ci:image` would fail on a missing folder. `/steer:setup init` now skips the help build in a member, and the docker README says to delete the docs stage there.'
+time: 2026-12-21T20:00:00.000000-05:00
+custom:
+    Slug: polyrepo-member-skips-help-build

@@ -260,7 +260,7 @@ Name the file and say what to carry forward.
     can go red on `ci:lint` once this lands: `biome ci` checks formatting and
     assists as well as lint rules, and fails when `biome` is not in `[tools]`.
     Say so before applying; offer `biome check --write .` for the formatting and
-    adding `biome` to `[tools]` (lock it by name beside a committed
+    adding `biome` to `[tools]` (`mise install` adds it to a committed
     `mise.lock`).
   - `mise.toml`: a repo-owned Biome task in the `depends` of `ci:lint` now
     overlaps this stage. Offer to remove it only when `biome ci` covers it; keep
@@ -956,8 +956,9 @@ Name the file and say what to carry forward.
     A hand pin moves to the template's version; say so in the PR.
   - `tools`: delete the `"pipx:semgrep"` line from `mise.toml` `[tools]`. With a
     committed `mise.lock`, run `mise lock --platform "${platforms}"` with no tool
-    argument (platforms derived as in `CONVENTIONS.md` -> "Adding a tool to a
-    locked repo"): it prunes the stale `pipx:semgrep` entry and its
+    argument, with
+    `platforms="$(sed -n 's/^\[.*platforms\.\([a-z0-9_-]*\).*/\1/p' mise.lock | sort -u | paste -sd, -)"`:
+    it prunes the stale `pipx:semgrep` entry and its
     `.mise/locks/pipx-semgrep/` sidecar. Keep the result only if it removes
     nothing else and adds nothing beyond missing gitleaks or Trivy platform
     tables; otherwise restore `mise.lock` and `.mise/locks/` from `HEAD` and say
@@ -971,11 +972,12 @@ Name the file and say what to carry forward.
 ### v7.28.0 - lock gitleaks and Trivy for every platform `mise.lock` covers
 
 - **What & why:** the v7.23.0 gitleaks entry and the `security-gate` repair
-  added `[tools]` entries with no lock step, and `mise install` records a new
-  tool's version but no `platforms.*` tables. On a multi-platform lock CI's
-  locked install then fails with *"No lockfile URL found ... (--locked
-  mode)"*. Both now lock the tool by name; this entry repairs a lock written
-  the old way.
+  added `[tools]` entries with no lock step, and the mise of that time recorded
+  a new tool's version but no `platforms.*` tables. On a multi-platform lock
+  CI's locked install then fails with *"No lockfile URL found ... (--locked
+  mode)"*. At the current mise floor `mise install` records every platform
+  (`CONVENTIONS.md` -> "Adding a tool"); this entry repairs a lock written the
+  old way.
 - **Precondition:** the lock covers CI's `linux-x64` but its gitleaks or Trivy
   entry does not -
 
@@ -1267,17 +1269,9 @@ Name the file and say what to carry forward.
   `steer_ci_endgroup`) directly after the `ci-lib.sh` source line, ahead of the
   stack check; carry every other line forward unchanged. Add
   `"aqua:gitleaks/gitleaks" = "latest"` to `mise.toml` `[tools]` beside the
-  Trivy entry. With a committed `mise.lock`, lock it by name for the platforms
-  the lock already covers (`CONVENTIONS.md` -> "Adding a tool to a locked
-  repo"), never with `mise install` alone - that records no platform URLs and
-  CI's locked install fails:
-
-  ```sh
-  platforms="$(sed -n 's/^\[.*platforms\.\([a-z0-9_-]*\).*/\1/p' mise.lock | sort -u | paste -sd, -)"
-  mise lock --platform "${platforms}" aqua:gitleaks/gitleaks
-  ```
-
-  Then `mise install`, and commit the `mise.lock` diff, which only adds lines.
+  Trivy entry. Run `mise install`, which adds it to a committed `mise.lock` for
+  every platform (`CONVENTIONS.md` -> "Adding a tool"), and commit the
+  `mise.lock` diff, which only adds lines.
   Run `mise run ci:security` and report what it finds. A finding in history
   is a compromised secret: the dev rotates it, then its fingerprint goes in
   `.gitleaksignore`. A deliberate fake in a fixture takes a trailing
@@ -2196,8 +2190,8 @@ Name the file and say what to carry forward.
      `.changes/header.tpl.md` pointing at it, and start fragments from empty.
      Say plainly in the PR that older entries live in the archive.
   3. **Wire the gate:** add `changie = "1.26.0"` to `[tools]` (with a committed
-     `mise.lock`, lock it by name: `CONVENTIONS.md` -> "Adding a tool to a
-     locked repo"), the
+     `mise.lock`, `mise install` adds it for every platform: `CONVENTIONS.md`
+     -> "Adding a tool"), the
      `changelog:new` / `changelog:merge` tasks and the `ci:changelog` task to
      `mise.toml` (adding `ci:changelog` to the `ci` task's `depends`), copy
      `scripts/ci-changelog.sh`, and add the `Changelog fragment` step to

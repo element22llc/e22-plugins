@@ -133,10 +133,6 @@ jobs:
       # - name: Build
       #   run: pnpm run build
 
-  # Advisory checks share ONE runner: GitHub bills each job rounded UP to a whole minute, so
-  # seconds-long checks as separate jobs cost a minute each per push. Each step continues on error
-  # so one check never hides the next; the last step re-raises (`steps.*` lists only steps with an
-  # `id`). To make a check block, move it into the `ci` job.
   # The technical docs PDF, rebuilt on every merge to main and kept as this run's artifact;
   # release.yml attaches the production edition to the Release. Not a required check.
   # Rationale: /steer:reference architecture-diagrams -> "Technical docs PDF".
@@ -166,6 +162,10 @@ jobs:
           path: build/technical-docs.pdf
           if-no-files-found: error
 
+  # Advisory checks share ONE runner: GitHub bills each job rounded UP to a whole minute, so
+  # seconds-long checks as separate jobs cost a minute each per push. Each step continues on error
+  # so one check never hides the next; the last step re-raises (`steps.*` lists only steps with an
+  # `id`). To make a check block, move it into the `ci` job.
   advisory:
     name: advisory
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
