@@ -184,8 +184,9 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   last gate only. Name any high or medium finding left open
   under the PR's *Notes for the reviewer* (in solo-trunk, the trunk commit
   body), unconfirmed high ones as their own list. Each design question with
-  the decision taken, and each finding contested or recorded, with its
-  evidence, goes there too, so the human confirms rather than discovers.
+  the decision taken, and each finding contested, recorded or refuted, with
+  its evidence, goes there too, so the human confirms rather than discovers
+  and a later review does not raise it again unanswered.
   Every gate run leaves one record line there, clean or not - `Code gate:
   <n> round(s); high: <n> fixed, <n> open; medium: <n> fixed, <n> contested,
   <n> open` (a recorded finding counts as contested), with `refuted: <n>` and
@@ -395,7 +396,7 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   not, nor a medium one - a Trivial change, which skips the gate, qualifies; no
   design question is left unanswered, nor a follow-up that meets the bar left
   unfiled, under *Notes for the reviewer* (a vetted
-  plan, findings already resolved, a default taken, a note its author answered
+  plan, findings already resolved or refuted, a default taken, a note its author answered
   in-session, the `Code gate:`, `Size:` and `Screenshots:` lines are record, not
   reading); no drift class is
   flagged, nor left unticked against a `drift unticked` line; and no

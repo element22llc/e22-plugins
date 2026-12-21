@@ -80,6 +80,12 @@ anything less is `unsure`.
 - **Delta re-review.** Given its previous findings (a card or a posted review)
   and their head SHA, it reviews only the commits since - the full diff when the
   history was rewritten - and settles each earlier finding.
+- **Checks the author's answers.** The PR author's replies since those
+  findings, and the code-gate ledger in the PR body (each finding `finish`
+  contested, recorded or saw refuted, with its evidence), are claims it checks
+  against the code. A finding answered with evidence is raised again only with
+  evidence the answer does not meet; one it accepts goes on the card as
+  settled by the author, so you see it before approving.
 - **Attributable cost.** Named, the reviewers show under steer in `/usage`
   instead of as `general-purpose` subagents inheriting the session model.
 - **Not `steer-reviewer`.** That agent has no shell and audits on-disk code
