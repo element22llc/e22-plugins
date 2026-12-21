@@ -52,10 +52,12 @@ version="${STEER_PDF_VERSION:-$(find .changes -maxdepth 1 -name '*.md' ! -name '
 version="${version#v}"
 if [ "${edition}" = production ]; then
 	subtitle="Production release v${version:-unreleased}"
+	label="v${version:-unreleased}"
 else
 	subtitle="Latest from the default branch - not the production version"
+	label="latest, not production"
 fi
-footer="$(printf '%s - %s - %s - commit %s' "${product}" "${subtitle}" "${date}" "${sha}" | sed 's/[\\"]/\\&/g')"
+footer="$(printf '%s - %s - %s - commit %s' "${product}" "${label}" "${date}" "${sha}" | sed 's/[\\"]/\\&/g')"
 printf '#set page(footer: context { set text(size: 8pt); [#"%s"]; h(1fr); counter(page).display("1 / 1", both: true) })\n' \
 	"${footer}" >"${work}/footer.typ"
 
