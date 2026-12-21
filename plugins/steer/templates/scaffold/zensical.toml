@@ -1,0 +1,23 @@
+# The app guide built as the product's in-app help (`mise run docs:build` -> build/help).
+# Rationale: /steer:reference traceability, section 4 -> "Publishing the help".
+[project]
+site_name = "[Product Name] help"
+docs_dir = "spec/app"
+site_dir = "build/help"
+use_directory_urls = false # the app serves each page as a plain file from public/help/
+exclude_docs = """
+runbooks/
+"""
+# Reading order, reviewed like any change; add each workflows/<slug>.md after Home.
+nav = [
+  { "Home" = "README.md" },
+  { "Roles and permissions" = "roles.md" },
+  { "Configuration" = "configuration.md" },
+  { "Known limitations" = "limitations.md" },
+  { "Troubleshooting" = "troubleshooting.md" },
+  { "Release notes" = "release-notes.md" },
+  { "Back to the app" = "/" },
+]
+
+[project.theme]
+font = false # no Google Fonts request from inside the app; DESIGN.md's palette and logo go here

@@ -82,6 +82,14 @@ run = "node scripts/changelog-new.mjs"
 description = "Reassemble CHANGELOG.md from .changes/ (run after a release cut)"
 run = "changie merge"
 
+[tasks."docs:build"]
+description = "Build the app guide (spec/app/, minus runbooks/) into build/help as static in-app help"
+run = "sh scripts/docs-build.sh build"
+
+[tasks."docs:serve"]
+description = "Preview the in-app help at http://localhost:8000 while you edit spec/app/"
+run = "sh scripts/docs-build.sh serve"
+
 [tasks."ci:hygiene"]
 description = "Stack-agnostic hygiene: mise task graph, actionlint, actions lockfile, shellcheck, version-pin policy"
 run = "sh scripts/ci-hygiene.sh"

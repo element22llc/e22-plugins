@@ -39,6 +39,35 @@ In a pnpm monorepo each `apps/<app>/` is independently deployable, so:
 | `Dockerfile.node` | Node / Next.js (the default) | Multi-stage; requires `output: "standalone"` + `outputFileTracingRoot` set to the repo root in `next.config`. Set the `APP` build arg to the app dir. The build stage runs `pnpm fetch` from the lockfile **alone** (no `package.json` or workspace manifests) so the store layer caches until dependencies change and works whether or not `packages/` exists. Node 25+ ships no corepack, so pnpm is copied from the official `ghcr.io/pnpm/pnpm` image and switches itself to the root `packageManager` version, which must be the mise-pinned pnpm that wrote `pnpm-lock.yaml`. Drop the `public/` COPY if the app has no `public/`. |
 | `Dockerfile.python` | Python / FastAPI + uv | Multi-stage `uv sync --frozen`; point the CMD at the app's ASGI entry point. The image copies only `apps/<app>/`; a service that imports shared workspace packages needs extra `COPY` lines (and a uv workspace) before `uv sync`. |
 
+## In-app help
+
+`Dockerfile.node`'s `docs` stage builds the app guide (`spec/app/`, minus
+`runbooks/`) with the scaffold's `scripts/docs-build.sh` and copies the static
+pages to `apps/<app>/public/help/`; the HTML is never committed. Locally,
+`mise run docs:build` writes the same pages to the git-ignored `build/help/`,
+and `mise run docs:serve` previews them. The build is strict, so `ci:image`
+fails on a broken link or a `nav` entry for a deleted page. `Dockerfile.python`
+has no docs stage: a Python service has no UI to host help.
+
+The app does the rest, per product:
+
+- **Route `/help`.** Pages are plain `.html` files (`use_directory_urls =
+  false`), so they serve straight from `public/help/`; only `/help` itself
+  needs a `next.config` rewrite to `/help/index.html`.
+- **Decide who reads it - authorization, a high-risk area: plan first.** A
+  proxy session check runs on `public/` files only when the `proxy.ts`
+  matcher includes `/help/:path*`, and Next.js calls a proxy check optimistic
+  (it reads the cookie, not the session). A route handler that serves the
+  pages from a folder outside `public/` (change the docs stage's `COPY`
+  target) runs the full session check. Public help needs no check and is the
+  client's call. Whichever you take, a CDN in front of the app must not cache
+  `/help` past it. Record the choice in the help feature's `contract.md`.
+- **Look like the product.** Set the palette and logo in `zensical.toml`'s
+  `[project.theme]` from `DESIGN.md`; the nav's "Back to the app" links to
+  `/`. A page with a Mermaid diagram loads mermaid.js from unpkg.com in the
+  reader's browser, so a strict Content-Security-Policy must allow it, or the
+  guide carries no diagrams.
+
 ## Base-image pinning
 
 The `FROM` major must satisfy `policy/versions.yml` (today: `node >= 22`,
