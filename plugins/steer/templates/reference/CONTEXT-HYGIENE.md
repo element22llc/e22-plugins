@@ -70,10 +70,12 @@ reasons above want different tiers:
 
 - **Read/search/summarize fan-out** (a bloat sweep, or independent units that
   only read - locate code, grep-and-summarize, gather per-file facts, then return a
-  conclusion) -> run on a **cheaper model at lower effort** where the
-  delegation lets you pick one. Its failure mode - occasionally missing a file - is cheap for the vetting
-  caller to catch, and the read volume is the same either way, so this cuts
-  *cost*, not token count.
+  conclusion) -> run on the **smallest model tier** the delegation lets you
+  pick. In Claude Code, pass `model: "haiku"` on the Agent call. The built-in
+  Explore agent is not a cheap default: with no `model` it runs on the session's
+  model, or on Opus in some Fable sessions. The failure mode - occasionally
+  missing a file - is cheap for the vetting caller to catch, and the read volume
+  is the same either way, so this cuts *cost*, not token count.
 - **Reviewer / verify / judge delegations** (the examples below) -> keep on the
   **session model** (`inherit`), except the bounded diff checks `REVIEW-LOOP.md`
   section 6 tiers down. A missed or mis-ranked finding here

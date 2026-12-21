@@ -158,7 +158,7 @@ It covers, in detail:
   independent parallel units, or a review that must stay independent, and
   return only the structured result; connected multi-phase work stays in one
   context; which model tier each shape wants (read/search fan-out ->
-  a cheaper model at lower effort; reviewer/verify delegations -> session model); the
+  the smallest tier, named on the spawn; reviewer/verify delegations -> session model); the
   steer exemplars (`/steer-audit` -> `steer-reviewer`, `/steer-work --reviewed`)
   and when *not* to fork.
 - **Keep durable state in files** - what survives compaction (`/spec/**`, rules,
