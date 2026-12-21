@@ -1,0 +1,6 @@
+kind: Added
+body: |-
+    - **Added: the app guide builds as static in-app help.** POs and end users without a GitHub account can now read `spec/app/` inside the product. The scaffold ships `zensical.toml` (the guide minus `runbooks/`, with a reviewed `nav`) and `scripts/docs-build.sh`, run by the new `mise run docs:build` (strict, into the git-ignored `build/help/`) and `mise run docs:serve`. `Dockerfile.node` gains a `docs` stage that runs the same script and copies the pages to `public/help/`, so `ci:image` fails on a broken help link. The `/help` rewrite and who may read the help stay with the product: the docker README lays out the three access options, and `/steer:build` wires the route when it creates the first app.
+time: 2026-12-21T18:00:00.000000-05:00
+custom:
+    Slug: in-app-help

@@ -205,6 +205,9 @@ describes the code-bearing profiles:
   these fan out with `pnpm --recursive --if-present run ...`, so each app/package
   owns its own `db:migrate`/`db:seed` script and packages without one are
   skipped; Python repos call `uv run ...` instead.
+- **`mise run docs:build` / `docs:serve`** - the app guide built as static
+  in-app help into `build/help/`, or previewed while you write it
+  (`/steer:reference traceability` section 4).
 - **`mise run pre-commit`** - the sub-second commit gate: hygiene + lint, no
   typecheck and no tests. `/steer:init` and `/steer:adopt` wire it to
   `.git/hooks/pre-commit` with `mise generate git-pre-commit

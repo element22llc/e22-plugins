@@ -82,6 +82,14 @@ run = "node scripts/changelog-new.mjs"
 description = "Reassemble CHANGELOG.md from .changes/ (run after a release cut)"
 run = "changie merge"
 
+[tasks."docs:build"]
+description = "Build the app guide (spec/app/, minus runbooks/) into build/help as static in-app help"
+run = "sh scripts/docs-build.sh build"
+
+[tasks."docs:serve"]
+description = "Preview the in-app help at http://localhost:8000 while you edit spec/app/"
+run = "sh scripts/docs-build.sh serve"
+
 [tasks."docs:pdf"]
 description = "Render the technical docs (architecture, diagrams, runbooks, ADRs) into build/technical-docs.pdf"
 usage = 'arg "[edition]" default="latest" help="latest, or production (the edition attached to a Release)"'
