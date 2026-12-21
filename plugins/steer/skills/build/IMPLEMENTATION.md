@@ -21,7 +21,10 @@ the PO-mode guardrails - which apply throughout everything below. Steps 8-10
    Add the app's `apps/<app>/Dockerfile` from the plugin's `templates/docker/`
    reference (`Dockerfile.node`, or `Dockerfile.python` for a Python service)
    plus the repo-root `.dockerignore`, adapting the base image to the pinned
-   runtime - CI builds it once present. Draft the initial stack ADR yourself via
+   runtime - CI builds it once present. Its docs stage puts the app guide in
+   `public/help/`: add the `/help` rewrite and an access check per the docker
+   `README.md` -> In-app help, record the check in the PR as a pre-production
+   choice, and ask the PO whether the help is public only if they raise it. Draft the initial stack ADR yourself via
    `/steer:adr` - the PO approves intent, not ADR prose. **This is the change
    that establishes the stack and layout, so fill the root living docs in it**
    (Living-docs rule): populate `ARCHITECTURE.md` - the tech-stack table from

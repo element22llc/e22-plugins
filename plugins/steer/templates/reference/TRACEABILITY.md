@@ -240,6 +240,14 @@ bootstrap, each from its bundled template in `templates/spec/`:
   documentation, never `/spec/reference/` material, which is one-off source
   input.
 
+**Publishing the help.** The scaffold's `zensical.toml` builds every page
+outside `runbooks/` as static HTML - `mise run docs:build` (strict: a broken
+link or a `nav` entry for a deleted page fails it), `mise run docs:serve` to
+preview. Page order is the config's `nav`, so adding, renaming or deleting a
+page changes it in the same PR. An app's image serves the build at `/help`
+behind the app's own access check (`templates/docker/README.md` -> In-app
+help).
+
 The scaffold's `ci:spec` stage (`scripts/ci-spec.sh`) holds the published
 pages to the last two bullets: an internal id or a link out of the published
 tree fails it, and a page still carrying a template `<!-- steer:placeholder -->`
