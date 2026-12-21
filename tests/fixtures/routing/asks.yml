@@ -60,6 +60,9 @@ fixtures:
   - ask: "grill me on this feature idea before we commit to it"
     skill: spec
     signals: ["grill me", "stress-test"]
+  - ask: "returning shoppers find the checkout confusing, lets brainstorm what we could do about it before building anything"
+    skill: spec
+    signals: ["brainstorm", "without writing any code"]
   - ask: "help me shape the acceptance criteria for this feature"
     skill: spec
     signals: ["acceptance criteria"]
@@ -221,3 +224,6 @@ fixtures:
   - ask: "what is the difference between git rebase and git merge?"
     skill: none
     why: "general knowledge about a tool, tied to no artifact in this repo"
+  - ask: "should we cache cart totals in redis to speed up the checkout page? what are our options?"
+    skill: none
+    why: "an options question answered from the repo - routing it into a skill adds ceremony to the most common kind of exploration"

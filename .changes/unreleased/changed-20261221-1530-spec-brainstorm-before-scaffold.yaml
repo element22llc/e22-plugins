@@ -1,0 +1,5 @@
+kind: Changed
+body: '- **Changed: `/steer:spec` brainstorms a problem before it scaffolds a feature, and an exploration that drafts no intent offers its decisions a home.** The Steps listed identify the feature, scaffold it, then brainstorm, an order that fits a feature id but not "lets brainstorm what we could do about it before building anything". Step 1 now says what the skill already did in practice: an ask that names a problem and no feature reads the spine and the code, runs the first round as candidate directions with a recommendation, writes nothing, and names and scaffolds the feature only once a direction is chosen. When the loop ends with no intent drafted, the closing step offers each settled decision its home (an issue, an open question, an ADR draft or a `contract.md` line) and names any decision that has none, so nothing decided lives only in chat. An options question ("should we cache this? what are our options?") still enters no skill; a new routing fixture and a negative eval case pin that.'
+time: 2026-12-21T15:30:00.000000-05:00
+custom:
+    Slug: spec-brainstorm-before-scaffold
