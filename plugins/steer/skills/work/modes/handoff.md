@@ -15,6 +15,8 @@ PR says so.
 
 - **`--hotfix`** - refuse the combination: an incident's PR opens ready and its
   CI is watched to green. Drop `--handoff`.
+- **`--ready`** - refuse the combination: a handoff's PR stays a draft for
+  whoever takes over. Drop one of the two.
 - **solo-trunk** - refuse: the trunk commit is the delivery, and there is no
   draft to leave an unverified change on. Run the normal `finish`.
 - **`queue` and `drive`** - refused: their workers have no one in the session
