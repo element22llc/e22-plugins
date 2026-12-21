@@ -183,9 +183,10 @@ result, **refuted** with the evidence, or **unsure**; a confirmation with
 neither counts as unsure. No high finding, no verifier.
 
 - **Confirmed** - the author fixes it.
-- **Refuted** - dropped; the gate's report line says how many. Each later
-  round's reviewers get the refuted findings with their evidence, and re-raising one
-  takes new evidence.
+- **Refuted** - dropped; the gate's report line says how many, and *Notes
+  for the reviewer* carries each with its evidence. Each later round's
+  reviewers, and `/steer:work review`'s, get the refuted findings with their
+  evidence, and re-raising one takes new evidence.
 - **Unsure** - stays high, marked unconfirmed. It does not hold the loop
   open; it goes under the PR's *Notes for the reviewer* as its own list, for
   the human to settle.

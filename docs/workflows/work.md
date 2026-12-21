@@ -269,14 +269,19 @@ given - `/steer:work review #12` for one PR) and does the reviewer's legwork in 
    a second approval asks for a second read. A change request posted before
    that line existed gets a full review.
 3. **One `steer-pr-reviewer` per remaining PR**, all at once, each reading
-   the diff first and returning a seven-line card: what it does, change class, tests and contract
+   the diff first and returning an eight-line card: what it does, change class, tests and contract
    coverage, drift flags, findings with `path:line`, design questions for the
-   author, a suggested verdict - `changes` while a high or medium finding
+   author, findings settled by the author's answers, a suggested verdict - `changes` while a high or medium finding
    stands, severity judged by effect. A fresh verifier then tries to refute each
    card's high findings, given only the claim (`path:line` and what goes
    wrong), not the reviewer's reason it blocks: a refuted one leaves the card;
    one it cannot back with a failing input or a path through the code stays,
-   marked unconfirmed, and still counts. Each card is stored in `spec/.work/reviews/` before you
+   marked unconfirmed, and still counts. A reviewer settling earlier findings
+   also gets the PR author's replies since them, and every reviewer reads the
+   author's code-gate ledger in the PR body: both are claims it checks against
+   the code, a finding answered with evidence comes back only with new
+   evidence, and each one it accepts is printed under the PR's line as
+   `settled by the author`. Each card is stored in `spec/.work/reviews/` before you
    are asked, so a session that ends first loses nothing - only in a repo that
    git-ignores that directory, as the scaffold does; elsewhere nothing is
    stored and your posted reviews are the only memory.
