@@ -9,7 +9,9 @@ Anything that needs those belongs in a script the task invokes.
 from __future__ import annotations
 
 import re
+import subprocess
 import tomllib
+from pathlib import Path
 
 import pytest
 from conftest import REPO_ROOT
@@ -173,3 +175,22 @@ def test_workspace_ci_shares_the_core_setup_and_auto_merge() -> None:
     assert ws["dependabot-auto-merge"] == core["dependabot-auto-merge"]
     assert ws["ci"]["steps"][:2] == core["ci"]["steps"][:2]
     assert ws["ci"]["name"] == "ci", "branch protection requires a check named ci"
+
+
+def test_docs_pdf_task_is_the_same_in_the_infra_profile() -> None:
+    core = tomllib.loads((SCAFFOLD / "mise.toml").read_text(encoding="utf-8"))
+    infra = tomllib.loads(
+        (SCAFFOLD / "profiles" / "infra" / "mise.toml").read_text(encoding="utf-8")
+    )
+    assert core["tasks"]["docs:pdf"] == infra["tasks"]["docs:pdf"]
+    assert all(v[0].isdigit() for v in core["tasks"]["docs:pdf"]["tools"].values())
+
+
+def test_docs_pdf_rejects_an_unknown_edition(tmp_path: Path) -> None:
+    script = SCAFFOLD / "scripts" / "docs-pdf.sh"
+    proc = subprocess.run(
+        ["sh", str(script), "draft"], cwd=tmp_path, capture_output=True, text=True
+    )
+    assert proc.returncode == 2
+    assert "usage" in proc.stderr
+    assert not (tmp_path / "build").exists()

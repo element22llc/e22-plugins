@@ -1,7 +1,7 @@
 name: Release
 
-# Tags vX.Y.Z and publishes a GitHub Release when a changelog version reaches the branch
-# production runs from. Rationale: /steer:reference conventions -> "Changelog".
+# Tags vX.Y.Z and publishes a GitHub Release, with the technical docs PDF, when a changelog
+# version reaches the branch production runs from. Rationale: /steer:reference conventions -> "Changelog".
 
 on:
   push:
@@ -22,12 +22,15 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write # creates the tag and the Release
+    outputs:
+      tag: ${{ steps.publish.outputs.tag }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Publish the newest changelog version
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.ref_name }}
@@ -48,6 +51,7 @@ jobs:
             exit 0
           fi
           tag="v${version}"
+          echo "tag=${tag}" >>"$GITHUB_OUTPUT"
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "${tag} is already released."
             exit 0
@@ -64,3 +68,34 @@ jobs:
 
           gh release create "$tag" --title "$tag" --target "$SHA" \
             --notes-file release-notes.md --generate-notes
+
+  # The production edition of the technical docs PDF, attached to the Release. A separate
+  # job, so a re-run (workflow_dispatch) attaches it to a Release that already exists.
+  # Rationale: /steer:reference architecture-diagrams -> "Technical docs PDF".
+  docs-pdf:
+    name: docs-pdf
+    needs: release
+    if: needs.release.outputs.tag != ''
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # uploads the PDF to the Release
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup mise
+        uses: jdx/mise-action@v4.3.0
+        with:
+          install: true
+          cache: true
+
+      - name: Render and attach the production technical docs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          STEER_PDF_VERSION="$TAG" mise run docs:pdf production
+          cp build/technical-docs.pdf "technical-docs-${TAG}.pdf"
+          gh release upload "$TAG" "technical-docs-${TAG}.pdf" --clobber
