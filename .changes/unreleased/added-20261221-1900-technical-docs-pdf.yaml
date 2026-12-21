@@ -1,0 +1,6 @@
+kind: Added
+body: |-
+    - **Added: the technical docs render as a PDF for a client's technical readers.** IT, security reviewers and auditors often have no GitHub account, so `mise run docs:pdf` now renders `ARCHITECTURE.md`, the architecture diagram, `spec/design/infrastructure.svg`, `infra/README.md`, the runbooks and the ADRs into one `build/technical-docs.pdf`, in about a second and with no browser: pandoc joins the files, a Lua filter turns links between them into jumps inside the PDF and renders each Mermaid block with `merman-cli`, and Typst typesets it. The tools are pinned on the task, and diagram text is outlined with a bundled font, so a laptop and a CI runner produce the same PDF. The scaffold's `ci.yml` keeps the `latest` edition as an artifact of every push to `main`, and `release.yml` attaches the `production` edition to each GitHub Release; both carry the date and commit on the cover and in every footer. The team sends the PDF on request.
+time: 2026-12-21T19:00:00.000000-05:00
+custom:
+    Slug: technical-docs-pdf

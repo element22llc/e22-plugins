@@ -137,6 +137,35 @@ jobs:
   # seconds-long checks as separate jobs cost a minute each per push. Each step continues on error
   # so one check never hides the next; the last step re-raises (`steps.*` lists only steps with an
   # `id`). To make a check block, move it into the `ci` job.
+  # The technical docs PDF, rebuilt on every merge to main and kept as this run's artifact;
+  # release.yml attaches the production edition to the Release. Not a required check.
+  # Rationale: /steer:reference architecture-diagrams -> "Technical docs PDF".
+  docs-pdf:
+    name: docs-pdf
+    if: github.event_name == 'push'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup mise
+        uses: jdx/mise-action@v4.3.0
+        with:
+          install: true
+          cache: true
+
+      - name: Render the technical docs
+        run: mise run docs:pdf latest
+
+      - name: Keep the PDF as this run's artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: technical-docs
+          path: build/technical-docs.pdf
+          if-no-files-found: error
+
   advisory:
     name: advisory
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false

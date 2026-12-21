@@ -10,9 +10,11 @@
 # (a) THE REGRESSION THAT MATTERS: every bundled template must be clean, or
 # /steer:init and /steer:adopt would write files that break rule 85 in the
 # consumer repo the moment they land. Markdown is included: prose is in scope.
+# A binary (the PDF build's font) holds no text to write, so grep -I skips it.
 . "${PLUGIN}/../../scripts/typographic.sh"
 ASCII_DIRTY="$(find "${PLUGIN}/templates" -type f -print 2>/dev/null |
 	while IFS= read -r f; do
+		LC_ALL=C grep -Iq . "${f}" || continue
 		[ -n "$(steer_typographic_scan "${f}")" ] && printf ' %s' "${f#"${PLUGIN}/"}"
 	done)"
 [ -z "${ASCII_DIRTY}" ] && ok ||

@@ -90,6 +90,17 @@ run = "sh scripts/docs-build.sh build"
 description = "Preview the in-app help at http://localhost:8000 while you edit spec/app/"
 run = "sh scripts/docs-build.sh serve"
 
+[tasks."docs:pdf"]
+description = "Render the technical docs (architecture, diagrams, runbooks, ADRs) into build/technical-docs.pdf"
+usage = 'arg "[edition]" default="latest" help="latest, or production (the edition attached to a Release)"'
+run = 'sh scripts/docs-pdf.sh "{{usage.edition}}"'
+
+[tasks."docs:pdf".tools]
+# Pinned: a silent upgrade would change the PDF a client receives.
+"github:jgm/pandoc" = "3.8.3"
+"aqua:typst/typst" = "0.15.1"
+"github:Latias94/merman" = "0.13.1"
+
 [tasks."ci:hygiene"]
 description = "Stack-agnostic hygiene: mise task graph, actionlint, actions lockfile, shellcheck, version-pin policy"
 run = "sh scripts/ci-hygiene.sh"

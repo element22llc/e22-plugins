@@ -287,3 +287,40 @@ If you later want an automated render-vs-source gate (regenerate in CI and diff 
 committed output, the way this plugin keeps its Copilot mirror in sync), model it on
 the generate-and-compare validators - but the living-docs rule plus PR review is the
 baseline discipline and is enough for most repos.
+
+## Technical docs PDF
+
+The client's technical readers - IT, security reviewers, auditors, their
+developers - get the docs this topic keeps as one PDF, with no GitHub account
+and no access control to design. `mise run docs:pdf` renders
+`build/technical-docs.pdf` from, in this order and where present:
+`ARCHITECTURE.md`, `spec/design/architecture-diagram.md`,
+`spec/design/infrastructure.svg`, `infra/README.md`, the runbook index and
+every runbook under `spec/app/runbooks/`, then every ADR in `spec/decisions/`.
+The build reads them where they sit, which is one more reason their names are
+load-bearing.
+
+- **No browser.** pandoc joins the files, a Lua filter
+  (`scripts/docs-pdf/filter.lua`) resolves each file's relative links and
+  images and renders every Mermaid block with `merman-cli`, and Typst
+  typesets the result - about a second. All three are pinned on the task in
+  `mise.toml`.
+- **The same PDF everywhere.** Diagram text is measured and outlined with the
+  bundled `Inter-Regular.ttf`, and Typst uses only its embedded fonts, so a
+  laptop and a CI runner produce the same layout.
+- **Links.** A link to another file in the PDF becomes a jump inside it; a
+  link to a folder lands on its first file. A link to anything else (code,
+  `CLAUDE.md`) stays as text and the build names it.
+- **Two editions, both stamped.** The cover and every footer carry the date
+  and the commit. `latest` - built by the `docs-pdf` job on every push to
+  `main` and kept as that run's artifact (90 days) - says it is not the
+  production version; `production` - built by `release.yml` when a version
+  reaches the production branch - carries the version and is attached to the
+  GitHub Release, where it never expires. A PDF cannot be recalled once sent,
+  so check the stamp before you send one.
+- **Delivery is by hand.** The team sends the PDF on request (email, Teams,
+  Slack). The latest edition is also one `mise run docs:pdf` away from any
+  checkout. Send a production edition from its Release, never a local build.
+
+Internal ids (ADR ids, `spec/` paths) belong in this audience's docs, so the
+app guide's internal-id check does not apply here.
