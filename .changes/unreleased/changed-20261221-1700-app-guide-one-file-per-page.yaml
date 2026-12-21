@@ -1,6 +1,0 @@
-kind: Changed
-body: |-
-    - **Changed: the app guide is one file per page, ready to publish as in-app help.** `spec/app/` was one `README.md` that split a section off only when it outgrew the page, so paths moved as it grew, the runbook index and environments sat beside user workflows, and authoring text and links to `../glossary.md` would have reached a reader. Bootstrap now writes a `README.md` home plus `roles.md`, `configuration.md`, `limitations.md`, `troubleshooting.md` and `release-notes.md`, each with `title` and `description` frontmatter and its guidance in HTML comments; workflows go in `workflows/<slug>.md`, and the runbook index and environments move to `runbooks/README.md`, which stays dev-facing and unpublished. The scaffold's `ci:spec` stage now fails a published page that names an internal id (ADR id, `Q-NNN`, a tracker ref, a `spec/` path) or links out of the guide, and gives a notice for a page still holding template placeholder text. `/steer:setup sync` splits an existing guide into the new pages, moving filled-in sections and never overwriting a page the team already wrote.
-time: 2026-12-21T17:00:00.000000-05:00
-custom:
-    Slug: app-guide-one-file-per-page

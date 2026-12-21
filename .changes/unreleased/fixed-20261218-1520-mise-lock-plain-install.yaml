@@ -1,5 +1,0 @@
-kind: Fixed
-body: '- **Fixed: pinning the toolchain is one `mise install`, not three steps.** Setup, adopt, build, sync and the scaffold READMEs told you to `touch mise.lock`, run `mise install`, then `mise lock --platform linux-x64,macos-arm64`, and to lock each later tool by name. At the current mise floor, with `lockfile = true`, a plain `mise install` creates `mise.lock` with a URL and checksum for every platform, CI''s `linux-x64` included, and adds a new tool as an additive diff. The extra steps are gone from every copy.'
-time: 2026-12-18T15:20:00.000000-05:00
-custom:
-    Slug: mise-lock-plain-install
