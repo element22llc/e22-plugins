@@ -325,8 +325,9 @@ which tracker the team uses - if GitHub Issues, run
 `source:*`/`needs:*`/`risk:*` taxonomy, then `/steer-tracker-sync bootstrap-fields`
 to verify the native **Priority/Effort/date** issue fields are available - it
 reports a capability gap or option mismatch; it never fabricates org config),
-`/spec/app/README.md` (seed the usage/roles sections from what
-Phases 3-5 learned about the app - as-built, dev confirms), `/spec/history/README.md`
+the app guide pages under `/spec/app/` (the MANIFEST's app guide rows; seed
+the home, workflow and roles pages from what Phases 3-5 learned about the
+app, as-built, dev confirms), `/spec/history/README.md`
 (from `history-readme.md` - the format doc) plus the adoption itself as the
 directory's first entry file (from `history-entry.md`), and the design/sources homes
 the MANIFEST maps: `/spec/design/README.md` + `/spec/design/source.md` (the

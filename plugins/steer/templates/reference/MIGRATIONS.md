@@ -108,6 +108,63 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
+### [Unreleased] - app guide: one file per page, published as in-app help
+
+- **What & why:** the app guide was one `spec/app/README.md` that split a
+  section into its own file only once it outgrew the page. It is now one file
+  per page from bootstrap, because the pages outside `runbooks/` are published
+  as the product's in-app help for readers with no repo access: paths must not
+  move as the guide grows, dev content (the runbook index, *Environments*)
+  must not sit beside user workflows, and authoring text and links out of the
+  guide must not reach a reader. Layout and rules: `/steer:reference
+  traceability` section 4.
+- **Precondition:** this prints a file -
+
+  ```sh
+  for f in spec/app/README.md openspec/steer/app/README.md; do
+    test -f "$f" && grep -qE '^## (How to use the app|Roles & permissions|Configuration concepts|Known limitations|Troubleshooting|Operational runbooks? \(dev-facing\)|Release notes|Glossary)$' "$f" && echo "$f"
+  done
+  for d in spec/app/runbooks openspec/steer/app/runbooks; do
+    test -d "$d" && grep -rlF --include='*.md' '`## Operational runbooks` index' "$d"
+  done
+  ```
+
+  No output => already split, or the team retitled every section => no-op.
+  An OpenSpec repo keeps the guide at `openspec/steer/app/`; the pages go
+  beside the file the check named.
+- **Action:** read-then-propose; show the whole split and apply on a yes. In
+  the guide's folder, for each old section, by its heading:
+  - **Still the template's placeholder** (the bracketed guidance, an empty
+    table) - drop it, and create its page from the template instead, so every
+    page exists.
+  - **Filled in** - move its content to its page, under the page template's
+    frontmatter and heading: `## How to use the app`'s workflow subsections to
+    `workflows/<slug>.md` (`app-workflow.md`, one per `###`), `## Roles &
+    permissions` to `roles.md`, `## Configuration concepts` to
+    `configuration.md`, `## Known limitations` to `limitations.md`,
+    `## Troubleshooting` to `troubleshooting.md`, `## Release notes` to
+    `release-notes.md` (each `###` entry becomes a `##`). `## Operational
+    runbooks (dev-facing)` and its `### Environments` go to
+    `runbooks/README.md` (`app-runbooks-readme.md`); runbook files do not move,
+    and their links are rewritten relative to the new index. A page file that
+    already exists (the team split it before) keeps its content: append the
+    section's content below it and say so in the PR.
+  - `## Glossary` - delete it: the help does not link the glossary.
+  - Then rewrite `README.md` from `app-docs.md`: the team's orientation prose
+    from `## How to use the app` (the text above its first `###`) replaces the
+    orientation placeholder, and the workflow list links each new
+    `workflows/` page.
+  - In each runbook the check named, replace the two lines `listed in the
+    app guide's` / `` `## Operational runbooks` index.`` with the runbook
+    template's (`templates/spec/runbook.md`), which point at
+    `runbooks/README.md`.
+
+  Text the template carries as `>` authoring guidance is dropped, never
+  carried into a page. Run `sh scripts/ci-spec.sh` and fix what it reports in
+  the moved pages: a link out of the guide (the root `README.md`,
+  `../glossary.md`) is removed, and an internal id in user-facing copy is
+  reworded with the team. **No history entry is earned.**
+
 ### [Unreleased] - `mise.toml` requires mise 2026.11.15
 
 - **What & why:** from mise 2026.11.15 a newly written `mise.lock` uses a
@@ -398,10 +455,11 @@ Name the file and say what to carry forward.
   - `runbooks`: in the file the check named, rename the heading to
     `## Operational runbooks (dev-facing)`.
     When the section still holds the old placeholder (`[Only once deployed:
-    how to check health`), replace it with the template's placeholder and
-    index table (`templates/spec/app-docs.md`); when it holds the team's own
+    how to check health`), replace it with the index table of
+    `templates/spec/app-runbooks-readme.md`; when it holds the team's own
     runbook, keep it and add the index table above it, its first row linking
-    that runbook. If sync already added a second `## Operational runbooks
+    that runbook. The app guide split above then moves the section to
+    `runbooks/README.md`. If sync already added a second `## Operational runbooks
     (dev-facing)` section, delete it only while it still holds the
     template's placeholder and an empty table; a team that filled it in gets
     its rows and prose merged into the renamed section instead.

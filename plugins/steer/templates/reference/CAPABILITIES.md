@@ -161,13 +161,14 @@ and **Repair**.
   (`CONVENTIONS.md` -> Where things live), `rules/30-spec.md` -> Living documentation, `50-done.md`, the PR template, and the
   scaffold `ARCHITECTURE.md` all reference `/spec/app/` **unconditionally**, so a
   repo missing it carries dangling links. Absent -> the file is missing.
-- **Repair:** **create** `spec/app/README.md` from
-  `${CLAUDE_PLUGIN_ROOT}/templates/spec/app-docs.md`, resolving placeholders and
-  seeding the usage / roles / limitations sections from what the spine already
-  knows (`vision.md`, `users.md`, `glossary.md`). A **stub is fine** where the
-  product isn't operable yet - keep it honest: omit the operational runbooks while
-  local-only, per the template's own guidance. Additive: never overwrite an
-  existing guide.
+- **Repair:** **create** the guide's pages from their templates - the
+  scaffold `MANIFEST.md`'s app guide rows, `spec/app/README.md` from
+  `${CLAUDE_PLUGIN_ROOT}/templates/spec/app-docs.md` and one file per page
+  beside it - resolving placeholders and seeding the home, roles and
+  limitations pages from what the spine already knows (`vision.md`,
+  `users.md`, `glossary.md`). A **stub is fine** where the product isn't
+  operable yet; no `runbooks/` while local-only. Additive: never overwrite an
+  existing page.
 - **Verbatim:** no
 - **Why it matters:** the guide is instantiated from a spec template, not copied
   as a static scaffold file, so additive reconciliation - which only splices into

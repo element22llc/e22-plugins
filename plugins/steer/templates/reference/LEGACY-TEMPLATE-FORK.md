@@ -83,7 +83,8 @@ the old template lacked.
    `/spec/history/README.md` (from `history-readme.md`, plus a seeded bootstrap
    entry file from `history-entry.md`),
    `/spec/tracker.md` (from `tracker.md` - ask which tracker the product uses),
-   and `/spec/app/README.md` (from `app-docs.md`). Also back-fill the root
+   and the app guide pages under `/spec/app/` (the scaffold `MANIFEST.md`'s
+   app guide rows). Also back-fill the root
    `ARCHITECTURE.md` from
    `${CLAUDE_PLUGIN_ROOT}/templates/scaffold/ARCHITECTURE.md` and fill its stack
    table + apps/packages map from the repo's `package.json` / `mise.toml` and
