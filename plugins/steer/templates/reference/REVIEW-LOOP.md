@@ -307,29 +307,11 @@ work to about **80 tool calls**, naming what it did not cover. A reviewer's cost
 turns times context, so its scope - the diff first, a delta on re-review -
 matters as much as its tier.
 
-## 7. Related: the Advisor tool (per-developer, optional)
+## 7. Not the Advisor tool
 
-Claude Code's [Advisor tool](https://code.claude.com/docs/en/advisor) is a
-lighter-weight cousin of this loop. It pairs your main model with a stronger
-**advisor model** that Claude consults *in-session* at decision points - before
-committing to an approach, when stuck, or before declaring a task done: the same
-escalate-hard-decisions instinct this loop encodes, minus the
-independent-subagent gates and the diff review. They are not substitutes - reach
-for the advisor for a fast in-context second opinion, and for `--reviewed` when a
-wrong approach is costly to unwind and you want an adversarial, rubric-scored
-check.
-
-**steer does not configure it for you, by design.** `advisorModel` is a
-per-developer, cost- and account-dependent preference, documented as
-experimental (as of 2026-10), and it needs the Anthropic API - it is unavailable
-on Amazon Bedrock, Google Cloud, Microsoft Foundry and Claude Platform on AWS,
-and behind an LLM gateway only if the gateway forwards it intact - so it stays
-out of the scaffold's checked-in `settings.json`, which would silently override
-each teammate's choice. Enable it yourself with `/advisor <model>` (e.g.
-`/advisor opus`, saved to your user settings) or `claude --advisor opus` for one
-session.
-
-**Its cost grows with the session.** The advisor's read of the conversation is
-never cached: each call processes the full transcript at the advisor model's
-input rate. On a long-running session, prefer a cheaper advisor or start fresh
-sessions per task.
+Claude Code's [Advisor tool](https://code.claude.com/docs/en/advisor), an
+in-session second opinion from another model, is deprecated. It turns off on
+2027-01-05 for Claude subscriptions and Console accounts, and on 2027-01-20
+elsewhere. Do not recommend it or `advisorModel`. Anthropic's advice is to pick
+one strong model with `/model`; for an independent check of a costly approach,
+use `/steer:work --reviewed`.

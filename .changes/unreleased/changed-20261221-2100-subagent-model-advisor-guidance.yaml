@@ -1,0 +1,5 @@
+kind: Changed
+body: '- **Changed: the reference docs name the model for read-only subagent sweeps and drop the advisor.** `CONTEXT-HYGIENE.md` now says to pass `model: "haiku"` for a read or search fan-out in Claude Code, and warns that the built-in Explore agent runs on the session''s model unless told otherwise. `REVIEW-LOOP.md` no longer recommends `/advisor`: Claude Code has deprecated it and turns it off from 2027-01-05.'
+time: 2026-12-21T21:00:00.000000-05:00
+custom:
+    Slug: subagent-model-advisor-guidance

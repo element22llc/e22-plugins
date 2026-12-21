@@ -387,7 +387,7 @@ two always-on lines, full prose via `/steer:reference context-hygiene`):
   heavy intermediate context never lands in your main session. Connected
   multi-phase work stays in one context, where later steps can use what earlier
   ones found. Read/search/summarize
-  fan-out delegations can run on a cheaper model at lower effort;
+  fan-out delegations can run on the smallest model tier, named on the spawn;
   reviewer/verify/judge delegations stay on the session model.
 - **Keeps durable run-state and task constraints in files** (`/spec/**`, sidecars),
   which survive compaction and a fresh session where chat history does not. The
