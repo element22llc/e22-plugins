@@ -31,6 +31,7 @@ SCAFFOLD_VARIANTS = {
         "routes-explain-code-to-none",
         "routes-fix-issue-to-work",
         "routes-general-knowledge-to-none",
+        "routes-options-question-to-none",
         "routes-lost-user-to-next",
         "routes-repo-health-to-audit",
         "routes-handoff-to-work",

@@ -21,6 +21,16 @@ approval evidence.
     writes `/spec/decisions/`, `intake` writes `spec/sources/` and `roadmap` has
     no work-set to lay out - so each stops and routes to `/steer:setup` instead.
 
+**Starting from a problem, not a feature.** "Shoppers find checkout confusing,
+let's brainstorm before building anything" has no feature id yet. The loop reads
+the spine and the code first, lays out candidate directions with a
+recommendation, and writes nothing until a direction is chosen; only then does it
+name and scaffold the feature. When the exploration ends with no intent drafted,
+it offers each settled decision a home - an issue, an open question, an ADR draft
+or a `contract.md` line - so nothing decided lives only in chat. An options
+question ("should we cache this? what are our options?") enters no skill at all:
+it is answered directly from the repo.
+
 **Argument hint:** `[feature-id | approve <feature-id> | clarify <feature-id> | validate [feature-id | --all] | questions | adr | intake | roadmap]`
 
 ## Modes

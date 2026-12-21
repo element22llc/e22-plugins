@@ -140,8 +140,13 @@ precondition the others don't: it is GitHub-only, and says so and stops when
    missing local `intent.md` means the workspace has not been read yet, never
    that the feature is unspecified - **never** author product-level spec files
    here to fill the gap.
-1. **Identify the feature.** Ask for a short kebab-case `[id]` (e.g.
-   `export-csv`, `user-login`); a pause here still closes under `##
+1. **Identify the feature.** Use the `[id]` the ask gives, else ask for a short
+   kebab-case one (e.g. `export-csv`, `user-login`). An ask that names a
+   problem and no feature **brainstorms before it scaffolds**: read the spine
+   and the code the problem touches, run step 3's first round as candidate
+   directions with a recommendation, and write nothing. Ask for the `[id]` once
+   a direction is chosen and it is a feature; when none is, the loop ends at
+   step 8 with no intent drafted. A pause here still closes under `##
    Recommended next actions - /steer:spec` (`NEXT-ACTIONS.md` section 5). If `spec/features/[id]/` already exists,
    **resume** it - never clobber filled-in content; merge into it.
 2. **Scaffold the feature.** Run `/steer:spec-scaffold [id]` - it instantiates
@@ -206,6 +211,12 @@ precondition the others don't: it is GitHub-only, and says so and stops when
    **locality rule**, consider only *this* feature's intent, open questions,
    contract, tracker state, and directly relevant ADRs - not the wider workspace.
 
+   **No intent drafted?** When the loop ends without one, offer each settled
+   decision its home before closing: an issue (`/steer:work issues capture`),
+   an open question, an ADR draft (`/steer:spec adr`) or a `contract.md` line.
+   Name a decision with no home as such - chat is never its record (rule
+   `30-spec`).
+
    | Observed state | Category | Action / suggested command |
    |---|---|---|
    | Open `impact: blocking` question on this feature | Blocking now | Resolve it - `/steer:spec questions` |
@@ -213,6 +224,7 @@ precondition the others don't: it is GitHub-only, and says so and stops when
    | Intent drafted, PO is someone else | Human decision required | PO reviews & approves the intent (no command) - before the merge; a build on the draft need not wait |
    | Behavior demands a contract that isn't written | Required before initial production | Author `contract.md` |
    | Approved, tracker configured, not yet filed | Recommended | file it via `/steer:work issues` |
+   | Loop ended with no intent drafted, decisions settled | Recommended | Home each decision - `/steer:work issues capture`, `/steer:spec adr`, an open question or a `contract.md` line |
    | Approved | Complete | Optional: implement in a separate session - `/steer:work` (after `/steer:work issues decompose`) or `/steer:build` |
 
    Pick one `Current recommended action` by precedence; the block stays code-free,

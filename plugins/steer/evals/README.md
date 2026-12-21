@@ -245,7 +245,7 @@ either that skill or the public door it now lives behind.
 | `status` | `routes-client-status-to-status` |
 | `next` | `routes-lost-user-to-next` |
 | `build` | `routes-po-idea-to-build` |
-| (none) | `routes-explain-code-to-none`, `routes-general-knowledge-to-none` |
+| (none) | `routes-explain-code-to-none`, `routes-general-knowledge-to-none`, `routes-options-question-to-none` |
 
 Beyond the public doors, every **mode** - an internal skill or a lane reached
 through one - has at least one case of its own, tagged `mode` (`--tag mode` runs only
@@ -302,7 +302,7 @@ variants**, because one fixture cannot serve every ask:
 
 | Variant | Cases | Repo state | Why |
 |---|---|---|---|
-| `managed` | work, next, audit, spec, issues, status, both negatives, and every per-mode case but tidy | complete, version-stamped spine + toolchain + code + tests | These asks presume a bootstrapped repo. Every session-start check is **silent** against it - and a negative case needs that silence most: a bootstrap nudge would hand it a workflow to enter. |
+| `managed` | work, next, audit, spec, issues, status, the negatives, and every per-mode case but tidy | complete, version-stamped spine + toolchain + code + tests | These asks presume a bootstrapped repo. Every session-start check is **silent** against it - and a negative case needs that silence most: a bootstrap nudge would hand it a workflow to enter. |
 | `greenfield` | init, build | `git init` + a README, nothing else | Their asks say "brand-new empty repo" / "build an app from my idea". |
 | `legacy` | adopt | a Flask app, no spec, no toolchain, no tests | Its ask says "no spec, no toolchain". Unspecified code volume is what separates adopt from init. |
 | `cluttered` | tidy | the managed repo plus a CSV, a PDF and a diagram at the root | The tidy ask needs strays with an unambiguous `/spec` home; every other managed case needs a clean root. |
