@@ -1,6 +1,7 @@
 #!/usr/bin/env sh
-# steer - the open-question contract, enforced on every push and PR.
-# Rationale: the steer plugin's templates/reference/SPEC-FRAMEWORK.md -> "Open-question format".
+# steer - the open-question contract and the app guide, checked on every push and PR.
+# Rationale: the steer plugin's templates/reference/SPEC-FRAMEWORK.md -> "Open-question format"
+# and TRACEABILITY.md section 4 (the app guide is published as in-app help).
 # The SessionStart hook only advises, and only in Claude Code; this is the gate
 # that holds for every contributor. It fails on:
 #   - a bare `- [ ]` question under `## Open questions` (the retired format),
@@ -10,6 +11,8 @@
 #     `required_before:`/`kind:` or a malformed `created:`,
 #   - a blocking question still open at a gate its feature has already passed.
 # The first two are what `/steer:setup sync` converts and removes.
+# In the app guide's published pages (spec/app/ minus runbooks/) it fails on an
+# internal id or a link out of the published tree, and warns on template text.
 set -eu
 
 HERE="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
@@ -75,6 +78,82 @@ done
 
 if [ "${failed}" -ne 0 ]; then
 	steer_ci_error 'The open-question contract failed (see above). The format is in the steer spec framework (SPEC-FRAMEWORK.md, "Open-question format"); /steer:spec questions resolves questions.'
-	exit 1
 fi
-printf 'Open-question contract holds across %s spec file(s).\n' "${checked}"
+
+app_failed=0
+app_pages=0
+if [ -d spec/app ]; then
+	ref_fmt=''
+	if [ -f spec/tracker.md ]; then
+		ref_fmt="$(awk '/^reference_format:/ {
+      sub(/^reference_format:[ \t]*/, ""); q = substr($0, 1, 1)
+      if (q == "\"" || q == "\047") { v = substr($0, 2); sub(q ".*", "", v) } else if (q != "#") v = $1
+      print v; exit }' spec/tracker.md)"
+	fi
+	# Kebab-case page names (TRACEABILITY.md section 4), so word splitting is safe.
+	# shellcheck disable=SC2046
+	set -- $(find spec/app -path spec/app/runbooks -prune -o -type f -name '*.md' -print | LC_ALL=C sort)
+	app_pages=$#
+	if [ "$#" -gt 0 ]; then
+		app_out="$(awk -v reffmt="${ref_fmt}" '
+      function err(msg) { printf "E\t%s:%d: %s\n", FILENAME, FNR, msg }
+      function link(t,    n, p, i, dep, r) {
+        sub(/^</, "", t); sub(/>$/, "", t); sub(/#.*/, "", t); sub(/\?.*/, "", t)
+        if (t == "" || t ~ /^[A-Za-z][A-Za-z0-9+.-]*:/ || t ~ /^\//) return
+        dep = nd; for (i = 1; i <= nd; i++) r[i] = d[i]
+        n = split(t, p, "/")
+        for (i = 1; i <= n; i++) {
+          if (p[i] == "" || p[i] == ".") continue
+          if (p[i] == "..") {
+            if (dep == 0) { err("links to " t ", outside the published help - link inside spec/app/, or drop the link"); return }
+            dep--; continue
+          }
+          r[++dep] = p[i]
+        }
+        if (dep > 0 && r[1] == "runbooks") err("links to " t " - runbooks/ is dev-facing and never published")
+      }
+      BEGIN {
+        if (reffmt ~ /^[A-Za-z#-]+[0-9]+$/) {
+          pre = reffmt; sub(/[0-9]+$/, "", pre)
+          refre = "(^|[^A-Za-z0-9_&#/])" pre "[0-9]+"
+          if (pre == "#") ghre = "[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[0-9]+"
+        }
+      }
+      FNR == 1 { incom = 0; infence = 0; rel = FILENAME; sub(/^spec\/app\//, "", rel); nd = split(rel, d, "/") - 1 }
+      index($0, "steer:placeholder") && !(FILENAME in ph) { ph[FILENAME] = FNR; order[++nph] = FILENAME }
+      {
+        line = $0; vis = ""
+        while (line != "") {
+          if (incom) { i = index(line, "-->"); if (!i) break; line = substr(line, i + 3); incom = 0 }
+          else { i = index(line, "<!--"); if (!i) { vis = vis line; break }; vis = vis substr(line, 1, i - 1); line = substr(line, i + 4); incom = 1 }
+        }
+        if (vis ~ /(^|[^A-Za-z0-9_-])Q-[0-9][0-9][0-9]/) err("names a question id (Q-NNN) - user-facing help states what it means for the user")
+        if (vis ~ /(^|[^A-Za-z0-9_])ADR[- ]*[0-9]/) err("names an ADR - user-facing help states what it means for the user")
+        if (vis ~ /(^|[^A-Za-z0-9_.\/-])(open)?spec\//) err("names a spec/ path - user-facing help never points at the repo")
+        if ((refre != "" && vis ~ refre) || (ghre != "" && vis ~ ghre)) err("names a tracker ref - user-facing help states what changed, not the record behind it")
+        if (vis ~ /^[ \t]*(```|~~~)/) { infence = !infence; next }
+        if (infence) next
+        s = vis
+        while ((i = index(s, "](")) > 0) { s = substr(s, i + 2); t = s; sub(/[ \t)].*/, "", t); link(t) }
+        if (vis ~ /^[ \t]*\[[^]]+\]:[ \t]+[^ \t]/) { t = vis; sub(/^[ \t]*\[[^]]+\]:[ \t]+/, "", t); sub(/[ \t].*/, "", t); link(t) }
+      }
+      END { for (i = 1; i <= nph; i++) printf "P\t%s:%d\n", order[i], ph[order[i]] }' "$@")"
+		while IFS="$(printf '\t')" read -r kind msg; do
+			case "${kind}" in
+			E)
+				app_failed=1
+				steer_ci_error "${msg}"
+				;;
+			P) steer_ci_notice "${msg}: template placeholder text is still there - fill the page in, or delete it and the links to it" ;;
+			esac
+		done <<EOF
+${app_out}
+EOF
+	fi
+fi
+
+if [ "${app_failed}" -ne 0 ]; then
+	steer_ci_error 'The app guide failed (see above): its pages outside runbooks/ are published as in-app help. Rules: TRACEABILITY.md section 4 in the steer plugin.'
+fi
+[ "${failed}" -eq 0 ] && [ "${app_failed}" -eq 0 ] || exit 1
+printf 'Open-question contract holds across %s spec file(s); the app guide passes across %s page(s).\n' "${checked}" "${app_pages}"

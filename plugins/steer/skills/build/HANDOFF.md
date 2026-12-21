@@ -62,9 +62,9 @@ real secrets). Steps 5-6 (scaffold, build feature by feature) are in
     feature intents' `## Open questions` (and `vision.md` for product-level),
     not here.
 
-    Sync the living docs first: seed the app guide (`/spec/app/README.md` - how
-    to use the app, workflows, roles, in the PO's plain language, from the
-    demo-validated intents) and record the build as a `/spec/history/` entry (what was
+    Sync the living docs first: seed the app guide (`/spec/app/` - the home
+    page, one `workflows/<slug>.md` per workflow, roles, in the PO's plain
+    language, from the demo-validated intents) and record the build as a `/spec/history/` entry (what was
     built, why, requested by the PO, refs to the intents and - in PR flow - the
     PR). **In a polyrepo member** (`spec/PRODUCT.md`), `/spec/app/` and
     `spec/history/` are the workspace's - write them there via `workspace.path`,

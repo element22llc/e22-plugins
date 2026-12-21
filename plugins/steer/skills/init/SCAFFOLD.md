@@ -50,7 +50,8 @@ spec spine from
 `${CLAUDE_PLUGIN_ROOT}/templates/spec/`:
 `vision.md`, `users.md`, `glossary.md`, plus the living-docs artifacts -
 `/spec/history/README.md` (from `history-readme.md`), `/spec/tracker.md` (from
-`tracker.md`), and `/spec/app/README.md` (from `app-docs.md`) - and the
+`tracker.md`), and the app guide pages under `/spec/app/` (the MANIFEST's
+app guide rows) - and the
 design/sources homes: `/spec/design/README.md` (from `design-readme.md`),
 `/spec/design/source.md` (from `design-source.md`),
 `/spec/design/architecture-diagram.md` (from

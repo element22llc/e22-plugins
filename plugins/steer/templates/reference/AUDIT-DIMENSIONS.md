@@ -88,11 +88,16 @@ so in the report.
    task: per the Stack rule those live in `package.json` (Node) or the Python
    toolchain, and a `mise` task only ever delegates to them. **Runbooks**, once
    the repo has a deploy target (a deploy workflow or a live `infra/` tree):
-   the app guide's runbook index still a template placeholder; an index link
+   the runbook index (`spec/app/runbooks/README.md`) missing or still a
+   template placeholder; an index link
    to a file that does not exist; a runbook-shaped doc (release, rollback,
    restore, rotation steps) the index does not list - wherever it sits. One
    filed under `/spec/reference/` is a finding even when indexed: propose
    moving it to `spec/app/runbooks/` and updating the paths that cite it.
+   **App guide**: a page `ci:spec` would fail (an internal id, a link out of
+   the published tree) or one still carrying template placeholder text; a
+   guide still in the single-file layout, which `/steer:setup sync` splits
+   (`/steer:reference traceability` section 4).
 10. **Comment noise** - comments that restate the code or narrate steps; banner
     and divider comments; commented-out code; task or history narration; doc
     comments on internals; rationale essays inline in `mise.toml`, `compose.yaml`,

@@ -30,7 +30,7 @@ already approved.
 | "Let's go with X over Y" (trade-off accepted, hard to reverse) | ADR via `/steer:spec adr`; one entry in `/spec/history/` |
 | "I'm not sure / we'll decide later / ask the client" | A `## Open questions` entry (see `SPEC-FRAMEWORK.md` -> Structure for the `intent.md`-vs-`vision.md` placement rule) |
 | "How does someone use this?" answered, a workflow settled, a role defined | App guide (`/spec/app/`) - usage, workflows, roles & permissions, configuration |
-| A deployed operation added or changed - how to release, roll back, restore, rotate | Its runbook `/spec/app/runbooks/<slug>.md` (template `templates/spec/runbook.md`) and a line in the app guide's runbook index - same PR as the change |
+| A deployed operation added or changed - how to release, roll back, restore, rotate | Its runbook `/spec/app/runbooks/<slug>.md` (template `templates/spec/runbook.md`) and a line in the runbook index `/spec/app/runbooks/README.md` - same PR as the change |
 | "Ship it / that's what I wanted" (validation, release-worthy change) | Release notes in the app guide; the PO-acceptance checkbox in `intent.md` (its `Status:` becomes `live` only at the actual release) |
 | A **notable event** - decision ratified, scope changed, repo-level event, PO document absorbed, incident (not an ordinary merged change) | `/spec/history/` entry: what, why, who asked, refs |
 | "We ran QA / UAT on <env> and found..." | Scripts in `/spec/testing/`; the run's report in `/spec/testing/runs/YYYY-MM-DD-HHMM-<slug>.md`, immutable once merged; each fix item an issue; a decision the run surfaced goes in the owning `contract.md` or an ADR - never only in the report |
@@ -89,8 +89,8 @@ internal identifier off the surfaces they read:
   they are dev-facing, so they keep their refs.
 
 Name things in the product's own domain language; `spec/glossary.md` is the
-source for it, which is why the glossary is linked from the app guide rather
-than copied into it. If a user genuinely needs an identifier to quote back - a
+source for it, which is why the app guide uses its terms in context rather
+than copying or linking it. If a user genuinely needs an identifier to quote back - a
 support code, an audit reference - that is a **product feature with its own
 contract and its own format**, not an internal id passed through. A leaked ADR
 number in a tooltip is a drift signal too: it means a dev-register artifact was
@@ -203,23 +203,47 @@ lesson is bound to that code). On an OpenSpec repo, `openspec/steer/learnings/`
 ## 4. App knowledge documentation (`/spec/app/`)
 
 Documentation about *using and operating* the product - distinct from specs
-(what to build) and contracts (how it must behave internally). Index:
-`spec/app/README.md` (bundled template `templates/spec/app-docs.md`), with
-sections split into their own files as they grow:
+(what to build) and contracts (how it must behave internally). Everything
+outside `runbooks/` is **published as the product's in-app help**, read by POs
+and end users with no repo access, so the guide is one file per page from
+bootstrap, each from its bundled template in `templates/spec/`:
 
-- **How to use the app** + one subsection per major workflow
-- **Roles & permissions** (who can do what, plain language)
-- **Configuration concepts** (what's adjustable and what it affects)
-- **Known limitations** (deliberate non-goals + current gaps)
-- **Troubleshooting** (symptom -> cause -> action)
-- **Operational runbooks** (dev-facing; only once deployed) - an index of
-  every runbook, wherever it lives; one operation per file in
-  `spec/app/runbooks/<slug>.md` (bundled template `templates/spec/runbook.md`).
-  A runbook kept beside its code (an `infra/README.md` section) stays there and
-  is linked from the index. A runbook is living documentation, never
-  `/spec/reference/` material, which is one-off source input
-- **Release notes** (user-facing change log, newest first)
-- **Glossary** -> link `spec/glossary.md`, never copy it
+| Page | Template | Holds |
+|---|---|---|
+| `spec/app/README.md` | `app-docs.md` | The help home: what a user sees first, where things live, a link to every page |
+| `spec/app/workflows/<slug>.md` | `app-workflow.md` | One major workflow as steps from the user's side - created with the first one |
+| `spec/app/roles.md` | `app-roles.md` | Who can do what, plain language |
+| `spec/app/configuration.md` | `app-configuration.md` | What a user or admin can change and what it affects - concepts, not env vars |
+| `spec/app/limitations.md` | `app-limitations.md` | Deliberate non-goals and current gaps |
+| `spec/app/troubleshooting.md` | `app-troubleshooting.md` | Symptom -> cause -> what to do |
+| `spec/app/release-notes.md` | `app-release-notes.md` | What changed for the user, newest first |
+| `spec/app/assets/` | - | Screenshots the pages embed |
+| `spec/app/runbooks/` | `app-runbooks-readme.md`, `runbook.md` | **Dev-facing, never published** - see below |
+
+- **Stable names.** Kebab-case, and a rename needs a redirect: app screens
+  deep-link to pages and their anchors. Delete a page that does not apply, and
+  the links to it, rather than publishing boilerplate.
+- **Readers' text only.** Each page opens with frontmatter (`title`,
+  `description`); authoring guidance is an HTML comment or lives here, never
+  visible prose. Plain `.md` - no MDX or components - so a page reads the same
+  on GitHub and in the help.
+- **No links out of the published tree** - not to `spec/glossary.md`, the root
+  `README.md` or `runbooks/`. Use the glossary's terms in context; the
+  glossary itself carries code identifiers and stays out of the help.
+- **No internal ids** - ADR ids, `Q-NNN`, tracker refs, `spec/` paths (section
+  2, "The end-user surface carries no internal ids").
+- **Runbooks** (only once deployed): `runbooks/README.md` is the index of
+  every runbook, wherever it lives, plus the **Environments** table
+  (non-secret pointers only); one operation per file in
+  `runbooks/<slug>.md`. A runbook kept beside its code (an `infra/README.md`
+  section) stays there and is linked from the index. A runbook is living
+  documentation, never `/spec/reference/` material, which is one-off source
+  input.
+
+The scaffold's `ci:spec` stage (`scripts/ci-spec.sh`) holds the published
+pages to the last two bullets: an internal id or a link out of the published
+tree fails it, and a page still carrying a template `<!-- steer:placeholder -->`
+line draws a notice.
 
 **Update trigger:** any PR that changes user-visible behavior, roles,
 configuration, or operations updates the affected page in the same PR - a

@@ -569,7 +569,7 @@ Three logs, three audiences - keep them distinct and none of them will rot:
 | | Audience | Trigger | Answers |
 |---|---|---|---|
 | `CHANGELOG.md` | developers, integrators | every shipping change | *what changed* |
-| `/spec/app/` -> Release notes | the PO and end users | a change a user would notice | *what it means for me* |
+| `/spec/app/release-notes.md` | the PO and end users | a change a user would notice | *what it means for me* |
 | `/spec/history/` | auditors, future maintainers | a ratified decision or notable event | *why we chose this* |
 
 So: every behaviour change gets a **fragment**; a change a user would notice
@@ -1217,9 +1217,10 @@ product spine, a member only its own (`/steer:reference polyrepo`).
   why. Design exports: `/spec/design` (product) or
   `/spec/features/[id]/design-export/` (feature). Also `/spec/history/`
   (action history) and `/spec/tracker.md` (issue-tracker declaration).
-- **`/spec/app`** - knowledge docs: usage, workflows, roles,
-  configuration, limitations, troubleshooting, release notes; operational
-  runbooks in `runbooks/<slug>.md`, all of them indexed from `README.md`.
+- **`/spec/app`** - the app guide, one file per page, published as the
+  product's in-app help: usage, workflows, roles, configuration, limitations,
+  troubleshooting, release notes. Dev-facing operational runbooks in
+  `runbooks/<slug>.md`, indexed from `runbooks/README.md`, never published.
 - **`/spec/decisions`** - ADRs.
 - **`/spec/learnings`** - non-obvious lessons no test, lint rule,
   contract or `CLAUDE.md` pattern could carry; created on first use.

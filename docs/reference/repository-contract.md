@@ -184,8 +184,8 @@ specs, briefs, RFP/SOW) that feed the spec. Those are **source material**:
 their home is `/spec/reference/`; architecture and flow diagrams go to
 `/spec/design/`; UAT / QA scripts go to `/spec/testing/`, and a QA run's report
 or fix brief to `/spec/testing/runs/`. A runbook is living documentation, not
-source material: it goes to `/spec/app/runbooks/`, listed in the app guide's
-runbook index.
+source material: it goes to `/spec/app/runbooks/`, listed in the runbook index
+`/spec/app/runbooks/README.md`.
 
 `DESIGN.md` is not documentation for humans only - it is **read**. A skill that
 renders a shareable Claude Artifact styles the page from the tokens `DESIGN.md`

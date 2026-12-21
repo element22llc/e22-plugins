@@ -724,3 +724,78 @@ def test_coverage_on_a_first_push_fails_open(repo: Repo) -> None:
     r = repo.run("ci-coverage.sh", STEER_CI_EVENT="push", STEER_CI_BEFORE="0" * 40)
     assert (r.code, r.calls) == (0, [])
     assert "first push or force-push" in r.out
+
+
+SPEC_TEMPLATES = REPO_ROOT / "plugins" / "steer" / "templates" / "spec"
+
+
+def _guide_repo(repo: Repo, tracker_ref: str = '"#123"') -> None:
+    (repo.root / "scripts" / "spec-questions.sh").write_bytes(
+        (SCRIPTS / "spec-questions.sh").read_bytes()
+    )
+    repo.write("spec/.version", "7.0.0\n")
+    repo.write("spec/tracker.md", f"system: github\nreference_format: {tracker_ref}\n")
+
+
+def test_spec_passes_the_bootstrapped_guide_and_flags_its_placeholders(repo: Repo) -> None:
+    _guide_repo(repo)
+    for template, page in (
+        ("app-docs.md", "README.md"),
+        ("app-roles.md", "roles.md"),
+        ("app-configuration.md", "configuration.md"),
+        ("app-limitations.md", "limitations.md"),
+        ("app-troubleshooting.md", "troubleshooting.md"),
+        ("app-release-notes.md", "release-notes.md"),
+        ("app-workflow.md", "workflows/sign-in.md"),
+    ):
+        repo.write(f"spec/app/{page}", (SPEC_TEMPLATES / template).read_text(encoding="utf-8"))
+    r = repo.run("ci-spec.sh")
+    assert r.code == 0, r.out
+    assert "::error::" not in r.out
+    assert r.out.count("template placeholder text is still there") == 7
+
+
+def test_spec_fails_on_internal_ids_in_the_published_guide(repo: Repo) -> None:
+    _guide_repo(repo)
+    repo.write(
+        "spec/app/release-notes.md",
+        "# Notes\n\nFixed in #12, acme/app#4.\nPer ADR-0004 and Q-001.\nSee spec/features/x.\n",
+    )
+    r = repo.run("ci-spec.sh")
+    assert r.code == 1
+    for what in ("a tracker ref", "an ADR", "a question id", "a spec/ path"):
+        assert f"names {what}" in r.out
+
+
+def test_spec_reads_the_tracker_ref_format(repo: Repo) -> None:
+    _guide_repo(repo, '"PROJ-123"')
+    repo.write("spec/app/README.md", "# Help\n\nShipped PROJ-214 in step #2.\n")
+    r = repo.run("ci-spec.sh")
+    assert r.code == 1
+    assert r.out.count("names a tracker ref") == 1
+
+
+def test_spec_ignores_ids_in_comments_runbooks_and_entities(repo: Repo) -> None:
+    _guide_repo(repo)
+    repo.write(
+        "spec/app/README.md",
+        "# Help\n\n<!-- ADR-0004\nQ-001 spec/x -->\nAn &#123; entity, a [site](https://x.test/spec/a).\n",
+    )
+    repo.write("spec/app/runbooks/README.md", "# Runbooks\n\nADR-0004, #12, spec/app.\n")
+    r = repo.run("ci-spec.sh")
+    assert r.code == 0, r.out
+
+
+def test_spec_fails_on_links_out_of_the_published_guide(repo: Repo) -> None:
+    _guide_repo(repo)
+    repo.write(
+        "spec/app/workflows/sign-in.md",
+        "# Sign in\n\n[home](../README.md) [roles](../roles.md#admin)\n"
+        "[runbook](../runbooks/rollback.md) [glossary](../../glossary.md)\n"
+        "```\n[fenced](../../x.md)\n```\n[ref]: ../../../far.md\n",
+    )
+    r = repo.run("ci-spec.sh")
+    assert r.code == 1
+    assert r.out.count("never published") == 1
+    assert r.out.count("outside the published help") == 2
+    assert "x.md" not in r.out
