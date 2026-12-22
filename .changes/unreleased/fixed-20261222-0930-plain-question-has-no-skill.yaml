@@ -1,0 +1,5 @@
+kind: Fixed
+body: '- **Fixed: a plain options question is answered directly instead of entering `/steer:spec`.** On Sonnet 5.6, "should we cache X? what are our options?" started a spec brainstorm in every run measured. The router rule, and the routing reminder at the top of each later rule part, now say that a plain question has no owning skill unless a skill''s listing names it.'
+time: 2026-12-22T09:30:00.000000-05:00
+custom:
+    Slug: plain-question-has-no-skill

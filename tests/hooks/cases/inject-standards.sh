@@ -341,6 +341,7 @@ while [ "${k}" -le "${n_parts}" ]; do
 			bad "inject real: part 1 holds the router rule, no reminder" || ok
 	elif [ -n "${out}" ]; then
 		assert_has "inject real: part ${k} repeats the routing instruction" "${out}" 'Route first:'
+		assert_has "inject real: part ${k} exempts a plain question" "${out}" 'A plain question no skill listing names has no skill'
 	fi
 	all="${all}${out}"
 	k=$((k + 1))

@@ -150,7 +150,7 @@ part_header() {
 		fi
 	else
 		printf '<!-- Engineering standards - steer plugin v%s, part %s/%s (continued; parts arrive in any order). -->\n' "${VERSION}" "$1" "${USED}"
-		printf '**Route first:** before any other tool, map the ask to its `/steer:` skill and call it with the `Skill` tool (rule "You are the router", part 1).\n'
+		printf '**Route first:** before any other tool, map the ask to its `/steer:` skill and call it with the `Skill` tool (rule "You are the router", part 1). A plain question no skill listing names has no skill: answer it.\n'
 	fi
 }
 
