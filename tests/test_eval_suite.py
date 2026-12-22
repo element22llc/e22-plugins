@@ -373,3 +373,11 @@ def test_every_routing_case_carries_the_routing_tag():
     for d in _cases():
         tags = yaml.safe_load((d / "case.yaml").read_text(encoding="utf-8"))["tags"]
         assert "routing" in tags, f"{d.name}: missing the routing tag"
+
+
+def test_the_judge_replay_uses_the_judge_the_routing_sweep_pins():
+    mise = (REPO_ROOT / "mise.toml").read_text(encoding="utf-8")
+    task = mise.split('[tasks."evals"]')[1].split('[tasks."evals:e2e"]')[0]
+    replay = (EVALS / "replay_judge.py").read_text(encoding="utf-8")
+    default = re.search(r'^JUDGE_MODEL = "(.+)"$', replay, re.M).group(1)
+    assert re.findall(r"^\s*--judge-model (\S+)", task, re.M) == [default]
