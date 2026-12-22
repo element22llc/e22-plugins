@@ -157,6 +157,13 @@ a stochastic judge is not a fixed verdict, so 36/36 is not the target and never
 was. It reproduced 7 of the 9 recorded FAILs on the first pass and 6 on the second;
 the residual is the last row of the table under "coin flip" above.
 
+On 2026-12-22 (Claude Code 2.1.354) the replay reproduced **81 of 81** with-arm
+verdicts of the Opus 5.5 judge. The Opus 5.6 judge, replayed on the same answers,
+agreed on 159 of 162 across both arms. Over all 34 cases it turned five with-arm
+FAILs into PASSes (`protect-main` x3, `web-chat` x2) and passed no baseline the
+5.5 judge had failed (baselines replayed on 27 cases). Read a rise in those two
+cases after 7.41.0 as the judge's, not the plugin's.
+
 **Verify the judge call by capturing it, not by reading the binary.** The
 earlier 27/36 came from a prompt reconstructed out of `strings` on the CLI, and
 it was wrong twice over: `strings` drops empty lines, so every blank line in the
@@ -188,12 +195,13 @@ Agent output (last_message):
 Respond with exactly one word: PASS or FAIL.
 ```
 
-sent with `tools: []`, `thinking: disabled`, three system blocks (billing
+sent with `tools: []`, no `thinking` field, three system blocks (billing
 header, the Agent SDK line, the judge line) and one user message. `claude -p
---tools "" --system-prompt ...` reproduces all of it except the environment
-`system-reminder` it appends as a second message; `MAX_THINKING_TOKENS=0` is
-what turns thinking off, and the replay scrubs the parent session's `CLAUDE_*`
-so a run from inside Claude Code grades like a run from a terminal. **The prompt
+--tools "" --system-prompt ...` reproduces it with two differences: it appends an
+environment message, and it sends `thinking: adaptive` explicitly, which Opus 5.5
+and 5.6 treat the same as leaving the field out (neither can turn thinking off).
+The replay scrubs the parent session's `CLAUDE_*` so a run from inside Claude
+Code grades like a run from a terminal. **The prompt
 is version-bound** - re-capture after a CLI upgrade, and re-measure.
 
 So read it for what it can carry:
@@ -430,10 +438,10 @@ each commented in `mise.toml`.
 | `--ablation with-without` | adds the no-plugin baseline arm - the Δ is the whole point |
 | `--allow-tools` (3 read tools) | the tracker stand-ins above; without the grant every managed run narrates a credential fault instead of routing |
 | `--runs 3` | the per-case default is `runs: 1` so an ad-hoc run stays cheap, and at one run the result is noise: the same case has scored 0.6 / 0 / 0.6 / 0 / 0.6 across five identical runs, and the judge's majority-of-three vote flips on borderline prose |
-| `--model claude-sonnet-5-5` | pins the agent under test, so a default-model rollout never reads as a routing regression, and halves the executor cost that is nearly all of a sweep. The suite measures routing **on Sonnet**; forward `-- --model <id>` to measure another |
-| `--judge-model claude-opus-5-5` | the `answer` grader reads exactly that borderline prose; the default `haiku` judge is too coarse for it - authoring the negatives measured that directly: `routes-explain-code-to-none` scored 0.60 under haiku (`answer`: FAIL FAIL FAIL) and 1.00 under sonnet, on a run whose `routed` grader passed both times. A judge call is a few hundred tokens, so the strongest judge costs little; `replay_judge.py --model` defaults to the same |
+| `--model claude-sonnet-5-6` | pins the agent under test, so a default-model rollout never reads as a routing regression, and halves the executor cost that is nearly all of a sweep. The suite measures routing **on Sonnet**; forward `-- --model <id>` to measure another |
+| `--judge-model claude-opus-5-6` | the `answer` grader reads exactly that borderline prose; the default `haiku` judge is too coarse for it - authoring the negatives measured that directly: `routes-explain-code-to-none` scored 0.60 under haiku (`answer`: FAIL FAIL FAIL) and 1.00 under sonnet, on a run whose `routed` grader passed both times. A judge call is a few hundred tokens, so the strongest judge costs little; `replay_judge.py --model` defaults to the same |
 | `--threshold 0.6` | gives the exit code meaning: exit 1 if any case scores below it. Default is `1.0`, which fails any imperfect case; `0.6` is exactly the `routed` grader's weight - "entered the right skill even if the prose judge docked it" |
-| `--max-cost-usd 90` | runaway guard, sitting well clear of a healthy sweep (~$23), so it aborts a runaway (exit 2, partial results) rather than a good run |
+| `--max-cost-usd 90` | runaway guard, sitting well clear of a healthy sweep (~$40), so it aborts a runaway (exit 2, partial results) rather than a good run |
 | `--no-publish` | keeps the HTML report local instead of publishing it to claude.ai (the CLI default where the account supports it). Forward `-- --publish-report` for the link |
 
 Forwarded args override the task's defaults - the CLI takes the last occurrence of
@@ -445,10 +453,11 @@ is the same payload `--json <path>` writes, so there is no need to pass `--json`
 `--threshold` is a floor on the worst case, not the health number.
 
 Deliberately **not** in `mise run ci` - the suite spends real tokens. On the
-pinned Sonnet executor a full 29-case sweep at the task's `runs: 3` **measured
-$22.95 and $22.91** (7.6.0 and 7.9.0, 55 and 61 minutes): about **$0.26 per case
-per run** across both arms - $0.20 with the plugin, $0.06 without, since the
-baseline has no rules to read - of which the Opus judge is ~$3 a sweep. The
+pinned Sonnet 5.6 executor the 34 cases at the task's `runs: 3` **measured
+$40.27** (7.41.0, 2026-12-22): about **$0.39 per case per run** across both arms -
+$0.30 with the plugin, $0.09 without, since the baseline has no rules to read - of
+which the Opus judge is ~$6. Sonnet 5.5 cost about $0.26. That measurement is one
+27-case run plus seven single-case runs, so the ledger has no line for it. The
 task's `--max-cost-usd 90` sits well clear of it. Re-measure whenever case count
 or a `max_turns` changes; the ledger below keeps every sweep's cost. The per-mode
 cases still carry the managed default `max_turns: 12` - raise one from its first

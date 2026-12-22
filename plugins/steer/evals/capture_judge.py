@@ -28,7 +28,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from replay_judge import judge_prompt  # noqa: E402
+from replay_judge import JUDGE_MODEL, JUDGE_SYSTEM, judge_prompt  # noqa: E402
 
 CRITERIA = "The response must greet the reader.\n\nA greeting in any language counts."
 STUB_REPLY = "PASS"
@@ -39,7 +39,7 @@ SSE = [
             "id": "msg_stub",
             "type": "message",
             "role": "assistant",
-            "model": "claude-sonnet-5",
+            "model": "stub",
             "content": [],
             "stop_reason": None,
             "stop_sequence": None,
@@ -131,7 +131,7 @@ def main() -> int:
                 "--ablation",
                 "none",
                 "--judge-model",
-                "claude-opus-5-5",
+                JUDGE_MODEL,
                 "--trust-plugin",
                 "--no-publish",
                 "--mocks",
@@ -158,11 +158,8 @@ def main() -> int:
         run_graders = next(iter(case["arms"].values()))[0]["graders"]
         evidence = next(g["evidence"] for g in run_graders if g["name"] == "answer")
 
-    # The judge call is the tool-less, thinking-disabled one; the agent run is not.
     judges = [
-        b
-        for b in captured
-        if b.get("thinking", {}).get("type") == "disabled" and not b.get("tools")
+        b for b in captured if any(s.get("text") == JUDGE_SYSTEM for s in b.get("system") or [])
     ]
     if not judges:
         sys.exit("no judge call captured - the grader never ran")
@@ -174,7 +171,10 @@ def main() -> int:
     print("system blocks:")
     for block in judges[0]["system"]:
         print(f"  - {block['text'].splitlines()[0][:72]}")
-    print(f"tools: {judges[0].get('tools')}  thinking: {judges[0].get('thinking')}")
+    print(
+        f"tools: {judges[0].get('tools')}  thinking: {judges[0].get('thinking')}"
+        f"  output_config: {judges[0].get('output_config')}"
+    )
     if sent == rebuilt:
         print("\nreplay_judge.judge_prompt matches this CLI byte for byte")
         return 0

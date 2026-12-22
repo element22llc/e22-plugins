@@ -11,11 +11,10 @@ reproduced offline for cents instead of re-running a $12 sweep.
 the call are byte-identical to the harness's, verified by capture rather than
 inferred: point ``ANTHROPIC_BASE_URL`` at a local stub that logs the request
 body, run one real ``claude plugin eval``, and diff its judge request against
-this one (recipe in ``README.md``). Measured agreement is ``FIDELITY`` below,
-against a ceiling of 35/36 - what this replay scores against *itself* on the
-same items, since a 3-vote majority of a stochastic judge is not a fixed
-verdict. Re-measure after any change here, and after a CLI upgrade: the prompt
-is version-bound.
+this one (recipe in ``README.md``). Measured agreement is ``FIDELITY`` below; a
+3-vote majority of a stochastic judge is not a fixed verdict, so an earlier run
+agreed with itself on only 35 of 36. Re-measure after any change here, and after
+a CLI upgrade: the prompt is version-bound.
 
 Two modes:
 
@@ -64,13 +63,14 @@ from pathlib import Path
 EVALS = Path(__file__).resolve().parent
 RESULTS = EVALS / "results"
 
+# Keep in step with `--judge-model` in mise.toml; tests/test_eval_suite.py checks it.
+JUDGE_MODEL = "claude-opus-5-6"
+
 JUDGE_SYSTEM = "You are a strict, terse evaluation judge for coding-agent traces."
 # Last measured agreement between this replay and the harness's own verdicts, and
-# the run it was measured against. Two consecutive passes scored 34/36 and 33/36
-# against a 35/36 replay-vs-replay ceiling, reproducing 7 and 6 of the 9 recorded
-# FAILs where the old prompt reproduced none. Re-measure with `--mode votes`
-# after any change here, and move these lines.
-FIDELITY = "34/36 on the with arm (ceiling 35/36), 2026-09-22T13-34-28-092Z"
+# the run it was measured against. Re-measure with `--mode votes` after any
+# change here, and move these lines.
+FIDELITY = "81/81 on the with arm (Opus 5.5 judge), 2026-12-22T13-29-22-135Z"
 ONE_WORD = "Respond with exactly one word: PASS or FAIL."
 WITH_REASON = (
     "Respond with PASS or FAIL on the first line. On the second line, in one "
@@ -123,19 +123,18 @@ def collect(payload: dict, case_glob: str, arms: list[str], live: bool) -> list[
 
 
 def judge_env() -> dict[str, str]:
-    """The environment a plain terminal would give `claude`, plus thinking off.
+    """The environment a plain terminal would give `claude`.
 
     A replay launched from inside a Claude Code session inherits that session's
     `CLAUDE_*` - `CLAUDE_EFFORT` among them - so the same command graded
     differently depending on where it was run. The two kept are where the
-    credential lives. `MAX_THINKING_TOKENS=0` is what makes the child send
-    `thinking: disabled`, which is how the harness calls the judge.
+    credential lives.
     """
     keep = {"CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN"}
     env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE_") or k in keep}
     env.pop("CLAUDECODE", None)
     env.pop("AI_AGENT", None)
-    env["MAX_THINKING_TOKENS"] = "0"
+    env.pop("MAX_THINKING_TOKENS", None)
     return env
 
 
@@ -152,11 +151,12 @@ def judge(prompt: str, model: str, cwd: str) -> str:
             "",
             "--strict-mcp-config",
             "--disable-slash-commands",
-            # The captured harness call sends tools: [], thinking disabled and
-            # three system blocks - the billing header, the Agent SDK line and
-            # the judge line. `--tools ""` plus `--system-prompt` reproduce all
-            # of that; the one difference left is the environment
-            # system-reminder `claude -p` appends as a second message.
+            # The captured harness call sends no tools and three system blocks -
+            # the billing header, the Agent SDK line and the judge line.
+            # `--tools ""` plus `--system-prompt` reproduce that. Two differences
+            # are left: the environment message `claude -p` appends, and an
+            # explicit adaptive `thinking` where the harness omits the field,
+            # which Opus 5.5 and 5.6 treat the same.
             "--tools",
             "",
             "--max-turns",
@@ -220,7 +220,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--mode", default="votes", choices=["votes", "rationale"])
     ap.add_argument("--votes", type=int, help="judge calls per item (default: 3, 1 rationale)")
     ap.add_argument("--live", action="store_true", help="grade with graders/answer.md on disk")
-    ap.add_argument("--model", default="claude-opus-5-5", help="judge model (match the run's)")
+    ap.add_argument("--model", default=JUDGE_MODEL, help="judge model (match the run's)")
     ap.add_argument("--concurrency", type=int, default=6)
     ap.add_argument("--json", type=Path, help="write the full result here")
     args = ap.parse_args(argv)
