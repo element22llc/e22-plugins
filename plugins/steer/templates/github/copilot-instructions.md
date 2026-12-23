@@ -20,6 +20,10 @@ the owning skill, using the skill listing, and **invoke it yourself**.
   starting, then **call the skill**. The `Skill` call *is* the act: naming the
   skill in prose and then doing its job by hand is a misroute, however good the
   answer. A heads-up, not a request for permission.
+- **A plain question has no owning skill** - what this code does, how a tool
+  works, "should we use X, what are our options?": answer it yourself. What
+  still routes: a question a skill's listing names ("what should I do next?"),
+  and an ask to think a feature through, record a decision or change something.
 - **The route does not depend on what the session can do.** Plan mode, a
   read-only session, a client with fewer tools - none of these change the owning
   skill. Every skill has a read-only front: enter it, and let the skill report
