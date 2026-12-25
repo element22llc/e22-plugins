@@ -80,6 +80,13 @@ assert_eq "ci-changelog: PR base from the merge ref's first parent" "$?" "1"
 assert_eq "ci-changelog: wrong head SHA falls through to the base SHA" "$?" "1"
 (cd "${CC}" && STEER_CI_EVENT=pull_request STEER_CI_BASE_REF=main sh scripts/ci-changelog.sh >/dev/null 2>&1)
 assert_eq "ci-changelog: nothing resolvable still fails open" "$?" "0"
+out="$(cd "${CC}" && STEER_CI_EVENT=pull_request STEER_CI_BASE_REF=main sh scripts/ci-changelog.sh 2>&1)"
+assert_has "ci-changelog: and warns with the checkout fix" "${out}" "::warning::Cannot resolve the PR base main.*fetch-depth: 0"
+# A ci.yml passing neither SHA uses the checkout's own origin/<base>; origin is unreachable here (#1206).
+(cd "${CC}" && git update-ref refs/remotes/origin/main "${base_sha}" &&
+	STEER_CI_EVENT=pull_request STEER_CI_BASE_REF=main sh scripts/ci-changelog.sh >/dev/null 2>&1)
+assert_eq "ci-changelog: PR base from the checked-out origin branch, no fetch" "$?" "1"
+(cd "${CC}" && git update-ref -d refs/remotes/origin/main)
 # Promotion: the cut already consumed the fragments, so main -> prod adds none.
 (cd "${CC}" && STEER_CI_EVENT=pull_request STEER_CI_BASE_REF=prod STEER_CI_BASE_SHA="${base_sha}" sh scripts/ci-changelog.sh >/dev/null 2>&1)
 assert_eq "ci-changelog: a promotion PR to prod needs no new fragment" "$?" "0"
