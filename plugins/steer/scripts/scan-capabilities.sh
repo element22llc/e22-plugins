@@ -12,8 +12,8 @@
 #   For each capability in CAPABILITIES.md it checks WHOLE-FILE presence and a
 #   literal WIRED-WHEN marker (a `grep` token that proves the capability is
 #   actually enabled, not just that the file exists). Verbatim files
-#   (the version-pin scripts) are compared byte-for-byte (`cmp`) against their
-#   plugin source. Stack/tracker conditionality that the helper can resolve
+#   (the version-pin scripts, scripts/ci-lib.sh) are compared byte-for-byte (`cmp`)
+#   against their plugin source. Stack/tracker conditionality that the helper can resolve
 #   deterministically (Node vs Python stack; GitHub-Issues tracker) is folded in
 #   as `n/a`; anything needing judgment (does this product need backing
 #   services?) is reported raw and left to the skill - the same over-report ->
@@ -441,6 +441,9 @@ dg_wired() {
 if ! exists "$F"; then
 	emit "drift-gate" "absent" "$dg_files"
 elif ! exists "$PRT"; then
+	emit "drift-gate" "mis-wired" "$dg_files"
+elif exists "$CIL" && ! cmp -s "$ROOT/$CIL" "$PLUGIN/templates/scaffold/$CIL" 2>/dev/null; then
+	# Verbatim, and a legacy ci.yml sources it too: a drifted copy keeps bugs already fixed here (#1206).
 	emit "drift-gate" "mis-wired" "$dg_files"
 elif reaches "mise run( --?[a-z-]+)* ${dg_p}ci:hygiene([^a-z:-]|\$)"; then
 	if dg_wired; then
