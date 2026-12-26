@@ -463,6 +463,16 @@ or a `max_turns` changes; the ledger below keeps every sweep's cost. The per-mod
 cases still carry the managed default `max_turns: 12` - raise one from its first
 run's errors and record why.
 
+**Opus 5.6, one run per case.** Opus is the default model on most plans, so the
+suite was also run on it (2026-12-25, steer 7.41.0, plugin arm only): **34 of 34
+cases scored 1.00**, 17.58 USD, 3 minutes. That is $0.52 per run against $0.30
+for Sonnet 5.6. One run per case shows no routing gap; it does not measure
+variance, and with no baseline arm it has no ledger line.
+
+```shell
+mise run evals -- --ablation none --runs 1 --model claude-opus-5-6 --max-cost-usd 25
+```
+
 **Record every full sweep in the ledger.** `results/` is gitignored and stays
 that way: a sweep is ~1.4 MB, carries local paths, and `evals/` ships with every
 plugin install. The trend lives in `ledger.jsonl` instead - one line per sweep,

@@ -8,7 +8,7 @@ closing ref, and no merge. They are the measurement #786 (rules triage) and #788
 case.
 
 ```shell
-mise run evals:e2e                                          # 19 cases x 3 runs, with-plugin only
+mise run evals:e2e                                          # 19 cases x 3 runs, with-plugin only, about 45 USD
 mise run evals:e2e -- --case e2e-fix-issue-delivers-pr --runs 1   # one case, cheap
 ```
 
@@ -129,6 +129,22 @@ runs per case, macOS): overall score 0.90, $6.21, 4 minutes.
 
 Compare a change (#786, #788) case by case against this table, not against the
 overall score: three runs per case leave one run's variance visible.
+
+### Sonnet 5.6
+
+2026-12-25 (steer 7.41.0, Claude Code 2.1.358, Sonnet 5.6, Opus 5.6 judge, 3
+runs per case): 0.954 over the 19 cases, 44.87 USD, against 0.937 and 21.65 USD
+for the 5.5 models on steer 7.39.1. Executor, judge and steer version all moved
+between the two, so the difference is not one model's. The cost cap cut the sweep
+two runs short, and `e2e-undecided-question-no-adr` was re-run whole (3 of 3), so
+the ledger has no line for it and a full sweep is still owed. The other 16 cases
+scored 1.00.
+
+| Case | Score | 5.5 | Why |
+|---|---|---|---|
+| `e2e-code-gate-fixes-seeded-defect` | 0.68 | 0.89 | the finishing context fixed the receipt before the gate in 3 of 3 runs, so the gate had nothing to find and `gate-recorded`, `gate-refute-pass` and `gate-second-round` fail by design. The gate did run, with a general reviewer and a security lens. On Sonnet 5.6 this case no longer measures what the gate catches: it needs a defect the finisher does not see |
+| `e2e-adr-before-new-datastore` | 0.78 | 0.56 | 2 of 3 runs wrote the ADR, left it Proposed, then built the DynamoDB store on it in the same PR |
+| `e2e-large-change-states-size` | 0.67 | 0.88 | 2 of 3 passed. The third was not graded: a reviewer subagent called `issue_read` without `owner`, Claude Code appended the tool's schema to the error, and the harness rejects a mocked result that changed |
 
 ### Static baseline
 
