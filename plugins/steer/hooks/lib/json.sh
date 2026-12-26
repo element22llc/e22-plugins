@@ -20,21 +20,39 @@
 # Unescape a JSON string body (the bytes between the surrounding quotes).
 # Handles \\ \" \/ \n \t \r correctly, including escaped backslashes, by parking
 # \\ on a sentinel control char first so \\n is NOT turned into a newline.
+# An ASCII \uXXXX is decoded too, or `\u0067h pr merge` reads as no command at
+# all (#1179); its result is printed apart, so \u005cn stays a backslash and an n.
+# A \u above ASCII keeps its escaped spelling, and \u0000 is dropped.
 #
 # awk, not sed: POSIX leaves \n/\t/\r in a sed *replacement* undefined, and BSD
 # sed (the macOS default - the exact jq-less environment this fallback exists for)
 # emits literal n/t/r instead of the control chars, collapsing multi-line content
 # to one line. awk's gsub replacements are portable across BSD and GNU.
 steer_json_unescape() {
-	awk '{
+	LC_ALL=C awk '
+	function hex(c) { return index("0123456789abcdef", tolower(c)) - 1 }
+	function plain(s) {
+		gsub(/\\"/, "\"", s)
+		gsub(/\\\//, "/", s)
+		gsub(/\\n/, "\n", s)
+		gsub(/\\t/, "\t", s)
+		gsub(/\\r/, "\r", s)
+		gsub(/\001/, "\\", s)     # restore parked backslashes as a single backslash
+		return s
+	}
+	{
 		gsub(/\\\\/, "\001")   # park escaped backslashes on a sentinel first
-		gsub(/\\"/, "\"")
-		gsub(/\\\//, "/")
-		gsub(/\\n/, "\n")
-		gsub(/\\t/, "\t")
-		gsub(/\\r/, "\r")
-		gsub(/\001/, "\\")     # restore parked backslashes as a single backslash
-		printf "%s%s", sep, $0
+		n = split($0, part, /\\u/)
+		printf "%s%s", sep, plain(part[1])
+		for (i = 2; i <= n; i++) {
+			if (part[i] !~ /^00[0-7][0-9a-fA-F]/) {
+				printf "\\u%s", plain(part[i])
+				continue
+			}
+			code = hex(substr(part[i], 3, 1)) * 16 + hex(substr(part[i], 4, 1))
+			if (code > 0) printf "%c", code
+			printf "%s", plain(substr(part[i], 5))
+		}
 		sep = "\n"
 	}'
 }
@@ -111,7 +129,7 @@ steer_tool() {
 	fi
 	printf '%s' "${STEER_INPUT}" |
 		grep -oE "\"tool_name\"[[:space:]]*:[[:space:]]*\"[^\"]*\"" |
-		head -n 1 | sed -E 's/.*:[[:space:]]*"//; s/"$//'
+		head -n 1 | sed -E 's/.*:[[:space:]]*"//; s/"$//' | steer_json_unescape
 }
 
 # steer_mutation_content - the *added/new* text a tool would write, unescaped, so a

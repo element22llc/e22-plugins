@@ -356,6 +356,11 @@ assert_empty "merge-gate: merge only in a trailing comment silent" "${out}"
 # The raw-input prefilter must not drop a gh spelled with a JSON \u escape.
 out="$(run_hook check-bash-actions.sh "$(printf '{"session_id":"mg20","cwd":"%s","tool_name":"Bash","tool_input":{"command":"\\u0067h pr merge 5"}}' "${SP}")")"
 assert_deny "merge-gate: a \\u-escaped gh pr merge denied" "${out}"
+# Some JSON encoders write & as \u0026.
+out="$(run_hook check-bash-actions.sh "$(printf '{"session_id":"mg20b","cwd":"%s","tool_name":"Bash","tool_input":{"command":"true\\u0026\\u0026gh pr merge 5"}}' "${SP}")")"
+assert_deny "merge-gate: gh pr merge after a \\u-escaped && denied" "${out}"
+out="$(run_hook check-bash-actions.sh "$(printf '{"session_id":"mg20c","cwd":"%s","tool_name":"mcp__github__m\\u0065rge_pull_request","tool_input":{}}' "${SP}")")"
+assert_deny "merge-gate: a \\u-escaped MCP merge tool name denied" "${out}"
 # The parser keeps only short tails of its output: an interpreter far left on a
 # long line still makes the heredoc body commands, and a long unterminated quote
 # still fails closed.
