@@ -1,0 +1,6 @@
+kind: Fixed
+body: |-
+  - **Fixed: `ci:changelog` checks pull requests again in private repos set up before v7.9.0.** Those repos kept an old `scripts/ci-lib.sh` that fetches the base branch without credentials, so the gate skipped every PR and still passed. `/steer:setup sync` now compares `ci-lib.sh` with the plugin's copy and offers to replace a drifted one. The script also uses the base branch the checkout already fetched, so a `ci.yml` that passes no base SHA works too, and it warns when it cannot find a base (#1206).
+time: 2026-12-25T10:00:00.000000-05:00
+custom:
+    Slug: ci-lib-drift-reaches-sync

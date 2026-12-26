@@ -91,7 +91,12 @@ steer_ci_base() {
 			return 0
 		fi
 		[ -n "${STEER_CI_BASE_REF:-}" ] || return 1
-		git fetch --no-tags --quiet origin "${STEER_CI_BASE_REF}" 2>/dev/null || return 1
+		# A ci.yml that passes neither SHA still has the branch from its fetch-depth: 0 checkout (#1206).
+		if ! git rev-parse --verify --quiet "refs/remotes/origin/${STEER_CI_BASE_REF}" >/dev/null &&
+			! git fetch --no-tags --quiet origin "${STEER_CI_BASE_REF}" 2>/dev/null; then
+			printf '::warning::Cannot resolve the PR base %s, so the checks that diff against it are skipped. Set fetch-depth: 0 on the checkout step.\n' "${STEER_CI_BASE_REF}" >&2
+			return 1
+		fi
 		printf 'origin/%s\n' "${STEER_CI_BASE_REF}"
 		;;
 	push)

@@ -268,18 +268,20 @@ and **Repair**.
   `.mise/tasks/*.toml`, or a file task) **and** every `ci:*` stage CI runs **and**
   every `scripts/ci-*.sh` that CI or a TOML task file names is present **and** the PR
   template is present (it carries the spec-sync, drift-gate, and living-docs
-  checklists). A workspace (`spec/workspace.yml`) spells all of these `ws:`-prefixed
+  checklists) **and** `scripts/ci-lib.sh`, where present, is byte-identical to
+  `${CLAUDE_PLUGIN_ROOT}/templates/scaffold/scripts/ci-lib.sh`. A workspace (`spec/workspace.yml`) spells all of these `ws:`-prefixed
   - `ws:ci:hygiene`, `ws:check`, `ws:ci` - from the `ci-workspace.yml` template,
   so a workspace still running the core `ci.yml` is `mis-wired`. A `ci.yml` that calls `mise run ci:*` against a `mise.toml` with no
   such tasks is the one broken state this capability exists to catch: the required
   check fails on every PR.
 - **Repair:** additively splice the missing job/step, the missing `ci:*`/`check`/`ci`
   tasks, or the PR-template section; copy any missing `scripts/ci-*.sh` from the
-  scaffold. Never clobber product-specific CI steps or a product's adapted stage
+  scaffold. **Re-copy** a drifted `scripts/ci-lib.sh` verbatim (show the diff + the
+  lost-edits warning first). Never clobber product-specific CI steps or a product's adapted stage
   script. Sources under `templates/github/` and `templates/scaffold/`.
 - **Verbatim:** `scripts/ci-lib.sh` yes - its stack predicates must stay in lockstep
-  with the plugin's `hooks/lib/scope.sh`; the stage scripts and `ci.yml` no (a
-  product adapts them to its toolchain).
+  with the plugin's `hooks/lib/scope.sh`, and its fixes reach a repo no other way;
+  the stage scripts and `ci.yml` no (a product adapts them to its toolchain).
 - **Why it matters:** `ci.yml` is the single required status check behind branch
   protection; the PR template is where drift classes are surfaced before merge.
 
