@@ -218,6 +218,8 @@ agree on the same contract:
 - Within that scope the **first** match wins, so a repeated key buried in a later
   `content` value cannot shadow the real field, and escaped quotes/backslashes in
   values are tolerated.
+- An ASCII `\uXXXX` escape is decoded, so `\u0067h pr merge` reaches the merge gate
+  as `gh pr merge`. The fallback leaves a non-ASCII escape as written.
 
 This is best-effort extraction for the exact PreToolUse shapes - not a general
 JSON parser - and every consuming hook is fail-open, so an unparseable payload

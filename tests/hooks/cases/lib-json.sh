@@ -51,6 +51,10 @@ assert_eq "extract: NotebookEdit new_source is mutation content" "$(steer_mutati
 assert_eq "unescape: no-jq \\n decodes to a real newline" "$(printf 'a\\nb' | steer_json_unescape | grep -c '')" "2"
 # An escaped backslash before n stays literal (a\nb), never a newline.
 assert_eq "unescape: no-jq escaped-backslash preserved (a\\nb -> 1 line)" "$(printf 'a\\\\nb' | steer_json_unescape | grep -c '')" "1"
+assert_eq "unescape: ASCII \\u escapes decode" "$(printf '%s' '\u0067h \u0026\u0026 \u003C\u003e' | steer_json_unescape)" 'gh && <>'
+assert_eq "unescape: a decoded backslash starts no new escape" "$(printf '%s' '\u005cn' | steer_json_unescape)" '\n'
+assert_eq "unescape: an escaped backslash before u0067 stays literal" "$(printf '%s' '\\u0067h' | steer_json_unescape)" '\u0067h'
+assert_eq "unescape: a non-ASCII or malformed \\u keeps its spelling" "$(printf '%s' '\u00e9 \u00zz' | steer_json_unescape)" '\u00e9 \u00zz'
 STEER_INPUT='{"tool_name":"Write","tool_input":{"file_path":"x","content":"a\nb"}}'
 assert_eq "extract: no-jq Write content \\n decodes to real newline (2 lines)" "$(steer_mutation_content | grep -c '')" "2"
 
