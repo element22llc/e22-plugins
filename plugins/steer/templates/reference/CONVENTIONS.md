@@ -663,6 +663,20 @@ and none of them moves the merge or deploy gate.
   targets, so check the first one. The unit PRs are siblings (rule
   `45-delivery`). The single `batch/<slug>` -> default PR closes the umbrella
   and carries the changelog fragment.
+- **`/steward`** watches your own open PR from the session you type it in, for up
+  to 7 days: it works on failing checks, merge conflicts and review comments,
+  and pushes the fixes. It fits after `/steer:work` has opened the PR. Only the
+  user can start it, so suggest it and never call it. It is told never to
+  merge. It works under your GitHub account, needs that branch to stay checked
+  out, and does not start in plan mode, `bypassPermissions` or a background
+  session. A drift flag still waits for a human reviewer (rule `50-done`), so
+  say so when you start it. Repo-wide instructions for it go in
+  `.claude/skills/steward/SKILL.md`.
+- **`/ship`** commits, pushes, opens the PR, runs `/code-review`, then starts the
+  same watch. Only the user can start it. It does not replace `/steer:work`: it
+  claims no issue, runs no code gate, and does not open a draft or fill in the
+  repo's PR template. On a PR that is already open and reviewed, use
+  `/steward`.
 - **`/autofix-pr`** starts a cloud session that watches the current branch's
   PR and pushes fixes for CI failures and review comments. It fits pr-flow
   because it only pushes to the PR branch. The docs describe no merge step, so

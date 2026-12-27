@@ -19,8 +19,10 @@ limits here. Designing around them keeps the guidance truthful:
 - **No trigger.** Hooks communicate only through stdout/stderr/exit codes - they
   cannot invoke `/` commands. Neither a hook **nor the model** can start a
   `/compact` or open a new session. Both are strictly user-initiated.
-- **`PreCompact` cannot preserve content.** It can block compaction or react to it,
-  but it cannot inject "keep this" into the summary.
+- **`PreCompact` can steer the summary, not guarantee it.** A hook on that event can
+  block compaction, and its stdout becomes instructions for the compaction summary.
+  steer registers none: a summary still drops detail, so a constraint that must
+  survive goes in a file (section 2).
 
 So "steer notices the window is full and switches sessions for you" is impossible.
 The mechanisms below make that switch *unnecessary* instead.
