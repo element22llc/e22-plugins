@@ -14,14 +14,15 @@ CR_CORE="${WORK}/cr-core"
 CR_GH="${WORK}/cr-gh"
 CR_LOG="${WORK}/cr-gh.log"
 mkdir -p "${CR_CORE}" "${CR_GH}"
-for _t in sh cat sed grep head tr awk find sleep dirname cut id; do
+for _t in sh cat sed grep head tr awk find sleep dirname cut id mktemp rm; do
 	_p="$(command -v "${_t}")" && ln -s "${_p}" "${CR_CORE}/${_t}"
 done
-# exec: a child left behind by the cut-off would hold the hook's output open.
+# The sleep is a child, not an exec: it outlives the cut-off, as the real gh
+# behind a wrapper script would.
 cat >"${CR_GH}/gh" <<'STUB'
 #!/bin/sh
 printf '%s|%s\n' "$(pwd -P)" "$*" >>"${GH_STUB_LOG}"
-[ -n "${GH_STUB_SLEEP:-}" ] && exec sleep "${GH_STUB_SLEEP}"
+[ -n "${GH_STUB_SLEEP:-}" ] && sleep "${GH_STUB_SLEEP}"
 [ -n "${GH_STUB_OUT:-}" ] && printf '%b' "${GH_STUB_OUT}"
 exit "${GH_STUB_RC:-0}"
 STUB
@@ -82,10 +83,12 @@ assert_empty "changes-requested: unexpected gh output -> silent" "${out}"
 cr_run 'GH_STUB_OUT=12345678901234567890\n'
 assert_empty "changes-requested: oversized number -> silent" "${out}"
 _cr_t0="$(date +%s)"
-cr_run 'GH_STUB_SLEEP=30'
+mkdir -p "${WORK}/cr-tmp"
+cr_run 'GH_STUB_SLEEP=30' "TMPDIR=${WORK}/cr-tmp"
 _cr_elapsed=$(($(date +%s) - _cr_t0))
 assert_empty "changes-requested: hung gh -> silent" "${out}"
 [ "${_cr_elapsed}" -le 8 ] && ok || bad "changes-requested: hung gh cut off by the watchdog (took ${_cr_elapsed}s)"
+assert_eq "changes-requested: hung gh leaves no temp file" "$(ls "${WORK}/cr-tmp")" ""
 
 # --- never calls gh ----------------------------------------------------------
 cr_case crGated

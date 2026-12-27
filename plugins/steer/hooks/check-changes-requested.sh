@@ -40,19 +40,21 @@ esac
 command -v gh >/dev/null 2>&1 || exit 0
 
 # Claude Code does not enforce a timeout on an async hook, so this one cuts a
-# hung gh off itself.
-LIST="$(
-	cd "${ROOT}" || exit 1
-	gh pr list --author @me --search review:changes_requested \
-		--limit 100 --json number --jq '.[].number' 2>/dev/null </dev/null &
-	_gh=$!
-	(sleep "${GH_TIMEOUT_S}" && kill "${_gh}") >/dev/null 2>&1 </dev/null &
-	_watchdog=$!
-	wait "${_gh}"
-	_rc=$?
-	kill "${_watchdog}" 2>/dev/null
-	exit "${_rc}"
-)" || exit 0
+# hung gh off itself. A file, not a pipe: a child that outlives a killed gh
+# wrapper would hold a pipe open past the cut-off.
+cd "${ROOT}" || exit 0
+OUT="$(mktemp 2>/dev/null)" || exit 0
+trap 'rm -f "${OUT}"' EXIT
+gh pr list --author @me --search review:changes_requested \
+	--limit 100 --json number --jq '.[].number' >"${OUT}" 2>/dev/null </dev/null &
+GH_PID=$!
+(sleep "${GH_TIMEOUT_S}" && kill "${GH_PID}") >/dev/null 2>&1 </dev/null &
+WATCHDOG=$!
+wait "${GH_PID}"
+GH_RC=$?
+kill "${WATCHDOG}" 2>/dev/null
+[ "${GH_RC}" -eq 0 ] || exit 0
+LIST="$(cat "${OUT}")"
 [ -n "${LIST}" ] || exit 0
 # Only PR numbers reach the context, which also makes the JSON below safe.
 printf '%s\n' "${LIST}" | grep -qv '^[0-9]\{1,7\}$' && exit 0
