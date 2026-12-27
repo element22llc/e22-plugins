@@ -1,5 +1,0 @@
-kind: Changed
-body: '- **Changed: the line about your PRs with changes requested is live instead of one session old.** `check-changes-requested.sh` is now registered as a Claude Code async hook: it asks GitHub at session start without delaying it, and Claude mentions the result at the end of its next reply. A prompt sent in the first second or two is answered without the line, which then comes with the following reply. The cache under `$TMPDIR` and the detached refresh process are gone.'
-time: 2026-12-27T11:00:00.000000-05:00
-custom:
-    Slug: changes-requested-async
