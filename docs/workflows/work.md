@@ -650,12 +650,18 @@ workspace left the nested one in place, top-level, on Orca 1.4.310.
 
 ## Native Claude Code delivery features
 
-Claude Code's own delivery tools fit this flow without moving the merge gate.
+Claude Code's own delivery tools fit this flow. Merging stays human-gated, and
+`/steward` and `/ship` need care to keep it that way.
 `/steer:reference conventions` has the detail:
 
 - **`/batch`** takes one umbrella issue. Each unit opens its PR against a
   `batch/<slug>` branch cut from the default branch, with `Refs #N`, and the
   single `batch/<slug>` -> default PR closes the umbrella.
+- **`/steward`** watches your open PR and pushes fixes after `/steer:work` opens
+  it. You type it yourself. It can lead to a merge where the branch rules do
+  not require another person's approval, or where auto-merge is on.
+- **`/ship`** opens the PR and reviews it too, but claims no issue and runs no
+  code gate, so it does not replace `/steer:work`.
 - **`/autofix-pr`** pushes CI and review fixes to the PR branch. Tell it to
   leave drift flags to the human reviewer.
 - **Plan mode** produces an acceptable plan for a Behavioral change. Leave

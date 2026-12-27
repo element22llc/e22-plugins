@@ -32,7 +32,8 @@ It covers, in detail:
 - **Local services** - Docker Compose from the template `compose.yaml`, the
   same-engine-as-deployed rule, and how `dev:setup` ties in.
 - **Native Claude Code delivery features** - `/batch` (one umbrella issue,
-  unit PRs into `batch/<slug>`), `/autofix-pr` (pushes, leaves drift flags to
+  unit PRs into `batch/<slug>`), `/steward` and `/ship` (user-started, can lead
+  to a merge), `/autofix-pr` (pushes, leaves drift flags to
   the human), plan mode and `plansDirectory`, `claude --worktree "#<n>"` (a PR,
   not an issue) and subagent worktrees.
 - **Monorepo layout** - `/apps`, `/packages`, `/configs`; polyrepo across
