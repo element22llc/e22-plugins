@@ -1,5 +1,0 @@
-kind: Fixed
-body: '- **Fixed: the merge gate also catches `gh pr merge` spelled with JSON `\u` escapes when `jq` cannot run.** Without a working `jq`, the hooks read their input through a fallback decoder that skipped `\uXXXX`, so `\u0067h pr merge 5`, or a merge after `\u0026\u0026`, was allowed. The fallback now decodes ASCII escapes, in the tool name too, for every hook that uses it (#1179).'
-time: 2026-12-26T10:00:00.000000-05:00
-custom:
-    Slug: merge-gate-unicode-escape
