@@ -114,7 +114,10 @@ Name the file and say what to carry forward.
   Claude Code already does. `commit-commands` commits, pushes and opens a PR,
   which `/steer:work` does with the issue and the code gate that
   `/commit-push-pr` skips. `pr-review-toolkit` reviews a diff, which Claude
-  Code's own `/code-review` and `/simplify` and steer's reviewers do.
+  Code's own `/code-review` and `/simplify` and steer's reviewers do. One
+  command has no replacement: `/clean_gone`, which deletes local branches whose
+  remote is gone, with their worktrees. A team that uses it keeps
+  `commit-commands`.
 - **Precondition:** the installed file still enables either plugin -
 
   ```sh
