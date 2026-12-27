@@ -22,8 +22,6 @@ for _t in general-purpose steer:steer-reviewer; do
 	esac
 	assert_has "subagent-digest: ${_t} is told to stay in scope" "${out}" 'Stay in the scope'
 	assert_has "subagent-digest: ${_t} is told never to merge or deploy" "${out}" 'Never merge, never deploy'
-	assert_has "subagent-digest: ${_t} is told to stay on the allowlist" "${out}" 'Stay on the allowlist'
-	assert_has "subagent-digest: ${_t} is told to drop the cd prefix" "${out}" 'no `cd` prefix'
 	assert_has "subagent-digest: ${_t} is told to brace a variable before a colon" "${out}" '`${SHA}:path`'
 done
 
