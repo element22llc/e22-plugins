@@ -651,8 +651,8 @@ committed `compose.yaml`, so local matches deployed:
 
 ## Native Claude Code delivery features
 
-Claude Code ships its own delivery tools. Each one fits the standards as below,
-and none of them moves the merge or deploy gate.
+Claude Code ships its own delivery tools. Each one fits the standards as below.
+The merge and deploy gates stay human whichever one you use.
 
 - **`/batch`** splits one large change into 5-30 units. Each unit runs as a
   background subagent in its own worktree, which publishes its change. The
@@ -666,17 +666,24 @@ and none of them moves the merge or deploy gate.
 - **`/steward`** watches your own open PR from the session you type it in, for up
   to 7 days: it works on failing checks, merge conflicts and review comments,
   and pushes the fixes. It fits after `/steer:work` has opened the PR. Only the
-  user can start it, so suggest it and never call it. It is told never to
-  merge. It works under your GitHub account, needs that branch to stay checked
-  out, and does not start in plan mode, `bypassPermissions` or a background
-  session. A drift flag still waits for a human reviewer (rule `50-done`), so
-  say so when you start it. Repo-wide instructions for it go in
-  `.claude/skills/steward/SKILL.md`.
-- **`/ship`** commits, pushes, opens the PR, runs `/code-review`, then starts the
-  same watch. Only the user can start it. It does not replace `/steer:work`: it
-  claims no issue, runs no code gate, and does not open a draft or fill in the
-  repo's PR template. On a PR that is already open and reviewed, use
-  `/steward`.
+  user can start it, so suggest it and never call it. It acts under your GitHub
+  account, needs that branch to stay checked out, and does not start in plan
+  mode, `bypassPermissions` or a background session.
+  - **It can lead to a merge.** Claude Code blocks its direct merge commands
+    only while it acts without a message from you, and resolving a thread can
+    complete an armed auto-merge. Use it where the default branch requires
+    another person's approval, and turn auto-merge off on that PR first.
+  - **It takes no instructions on the command line.** A drift flag blocks merge
+    until a human reviewer resolves it (rule `50-done`), so tell it to leave
+    drift flags and product questions alone in the repo's
+    `.claude/skills/steward/SKILL.md`.
+  - Run it only where you trust everyone who can push to the branch or merge to
+    its base: what they push can run on your machine with your credentials.
+- **`/ship`** gets a change to an open PR, reviews it with `/code-review`, then
+  starts the same watch, with the same limits. Only the user can start it. It
+  does not replace `/steer:work`: it claims no issue, runs no code gate, and
+  does not open a draft or fill in the repo's PR template. On a PR that is
+  already open and reviewed, use `/steward`.
 - **`/autofix-pr`** starts a cloud session that watches the current branch's
   PR and pushes fixes for CI failures and review comments. It fits pr-flow
   because it only pushes to the PR branch. The docs describe no merge step, so
