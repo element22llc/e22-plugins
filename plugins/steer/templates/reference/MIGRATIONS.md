@@ -108,6 +108,30 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
+### [Unreleased] - `.claude/settings.json` stops enabling `commit-commands` and `pr-review-toolkit`
+
+- **What & why:** the scaffold enabled two upstream plugins whose jobs steer or
+  Claude Code already does. `commit-commands` commits, pushes and opens a PR,
+  which `/steer:work` does with the issue and the code gate that
+  `/commit-push-pr` skips. `pr-review-toolkit` reviews a diff, which Claude
+  Code's own `/code-review` and `/simplify` and steer's reviewers do. One
+  command has no replacement: `/clean_gone`, which deletes local branches whose
+  remote is gone, with their worktrees. A team that uses it keeps
+  `commit-commands`.
+- **Precondition:** the installed file still enables either plugin -
+
+  ```sh
+  grep -nE '"(commit-commands|pr-review-toolkit)@claude-plugins-official": *true' .claude/settings.json 2>/dev/null
+  ```
+
+  No output => already migrated, or the dev disabled or removed them => no-op.
+- **Action:** read-then-propose; show the diff. Remove only the keys the check
+  printed from `enabledPlugins`; leave every other plugin and the
+  `claude-plugins-official` marketplace entry, which `security-guidance` still
+  needs. A team that uses one of the two keeps its key: decline that line.
+
+  **No history entry is earned.**
+
 ### v7.41.0 - app guide: one file per page, published as in-app help
 
 - **What & why:** the app guide was one `spec/app/README.md` that split a

@@ -1,0 +1,5 @@
+kind: Changed
+body: '- **Changed: the scaffold no longer enables `commit-commands` and `pr-review-toolkit`.** `/steer:work` already commits, pushes and opens the PR, with the issue and the code gate that `/commit-push-pr` skips, and Claude Code''s own `/code-review` and `/simplify` cover the review toolkit. `security-guidance` stays. `/steer:setup sync` offers to remove the two from a repo set up earlier; keep either one if your team uses it, for example for `/clean_gone`, which has no replacement.'
+time: 2026-12-27T10:10:00.000000-05:00
+custom:
+    Slug: drop-redundant-scaffold-plugins
