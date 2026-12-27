@@ -18,9 +18,7 @@ call. One carve-out is not steer's to set:
     its `SessionEnd` registration is therefore **inert**, and a hook cancelled at
     the budget has its output discarded and its work unfinished. That is why the
     `SessionEnd` teardown below runs **detached**: the hook returns at once and
-    the stop finishes after the session has gone. `WorktreeRemove` is
-    unaffected - it takes the ordinary command-hook timeout, so its 60s is real -
-    but it fires only for a worktree a `WorktreeCreate` hook created.
+    the stop finishes after the session has gone.
     ([upstream reference](https://docs.claude.com/en/docs/claude-code/hooks.md))
 
 !!! danger "Hook scripts must check out as LF - a CRLF copy breaks all of them at once"
@@ -40,8 +38,8 @@ call. One carve-out is not steer's to set:
 
 !!! warning "Hooks are a Claude Code lifecycle feature - don't assume they ran"
     Everything below hangs off Claude Code's hook lifecycle (`SessionStart`,
-    `PreToolUse`, `PostToolUse`, `Stop`, plus the lifecycle events `CwdChanged`,
-    `SessionEnd` and `WorktreeRemove`). Note what each tier actually does: the
+    `PreToolUse`, `PostToolUse`, `Stop`, plus the lifecycle events `CwdChanged`
+    and `SessionEnd`). Note what each tier actually does: the
     `SessionStart` hook **injects** the rules (and one session check, `check-worktree-trust`, also **writes** - it marks this worktree's path trusted in mise's local trust store); most `PreToolUse` checks are
     **advisory nudges** that let the write proceed (the two dimensions of
     `check-write-nudges`, the issue-create contract guard in `check-bash-actions`);
@@ -84,7 +82,6 @@ flowchart TD
     subgraph Lifecycle
       cwd[CwdChanged<br/>check-worktree-trust.sh]
       send[SessionEnd<br/>on-session-end.sh]
-      wtr[WorktreeRemove<br/>on-worktree-remove.sh]
     end
 ```
 
@@ -118,7 +115,7 @@ notice or nothing) and stays individually testable.
 
 | Hook | Role |
 | --- | --- |
-| `inject-subagent-digest.sh` | Hands a spawned subagent the ~2 KB **digest** of the standards that bind it. A subagent does not inherit the session's SessionStart context - the Agent tool starts a fresh conversation - so without this a `general-purpose` subagent editing code during `/steer:work` ran with none of the scope, testing, secrets or gate rules, and `steer-reviewer` audited a slice against standards nobody handed it. The context-hygiene standard steers heavy work *to* subagents, so that was not a marginal share of steer-governed work. **A digest, not the ruleset:** the full payload runs to tens of thousands of characters and would be paid per spawn, defeating the point of delegating for a fresh window; the digest carries only what governs a bounded piece of work (stay in scope, report what you find, read `ARCHITECTURE.md` first when the repo has one, follow local patterns, test what you change, keep shell commands on the auto-mode allowlist, no secrets, never merge or deploy) and names `rules/` for anything more specific. Emitted as `hookSpecificOutput.additionalContext`, the only output this event honours - it cannot block a spawn. **The script is the safety boundary, and the registration has no matcher:** only `general-purpose` and `steer:steer-reviewer` get the digest. `Explore` and `Plan` read and propose, pay nothing today, and are deliberately excluded, and so is `steer-pr-reviewer`, whose own body carries the read-only discipline and the command shape. The one other case is an **in-process agent-team teammate**: it lives in the lead's process, so it gets no SessionStart ruleset, and SubagentStart reports its *name* as `agent_type`, never its type, so no type matcher can reach it. The script recognises it by its `agent_id`, `a<name>-<hex>` where a subagent's is `a<hex>`. That shape is undocumented, so if it changes a teammate falls back to no digest and the set never widens. A split-pane teammate is a separate session and gets the full ruleset instead. Fail-open: a missing digest file or an empty payload is silence, never a failed spawn. A hook test caps the digest at 2,048 bytes, so it cannot quietly grow back into the ruleset. |
+| `inject-subagent-digest.sh` | Hands a spawned subagent the ~2 KB **digest** of the standards that bind it. A subagent does not inherit the session's SessionStart context - the Agent tool starts a fresh conversation - so without this a `general-purpose` subagent editing code during `/steer:work` ran with none of the scope, testing, secrets or gate rules, and `steer-reviewer` audited a slice against standards nobody handed it. The context-hygiene standard steers heavy work *to* subagents, so that was not a marginal share of steer-governed work. **A digest, not the ruleset:** the full payload runs to tens of thousands of characters and would be paid per spawn, defeating the point of delegating for a fresh window; the digest carries only what governs a bounded piece of work (stay in scope, report what you find, read `ARCHITECTURE.md` first when the repo has one, follow local patterns, test what you change, no secrets, never merge or deploy) and names `rules/` for anything more specific. Emitted as `hookSpecificOutput.additionalContext`, the only output this event honours - it cannot block a spawn. **The script is the safety boundary, and the registration has no matcher:** only `general-purpose` and `steer:steer-reviewer` get the digest. `Explore` and `Plan` read and propose, pay nothing today, and are deliberately excluded, and so is `steer-pr-reviewer`, whose own body carries the read-only discipline and the command shape. The one other case is an **in-process agent-team teammate**: it lives in the lead's process, so it gets no SessionStart ruleset, and SubagentStart reports its *name* as `agent_type`, never its type, so no type matcher can reach it. The script recognises it by its `agent_id`, `a<name>-<hex>` where a subagent's is `a<hex>`. That shape is undocumented, so if it changes a teammate falls back to no digest and the set never widens. A split-pane teammate is a separate session and gets the full ruleset instead. Fail-open: a missing digest file or an empty payload is silence, never a failed spawn. A hook test caps the digest at 2,048 bytes, so it cannot quietly grow back into the ruleset. |
 
 ## PreToolUse
 
@@ -143,34 +140,28 @@ notice or nothing) and stays individually testable.
 
 ## Lifecycle events
 
-Three registrations that are not gates and not context injection: they run
+Two registrations that are not gates and not context injection: they run
 because the harness has told steer that something in the session's *environment*
-changed. **None of the three carries decision control**, so none of them can
-block what it observes - a session ending, a worktree being removed, a directory
-change. `SessionEnd` and `WorktreeRemove` discard their JSON output fields;
-`CwdChanged` does not - it discards only `continue`.
+changed. **Neither carries decision control**, so neither can block what it
+observes - a session ending, a directory change. `SessionEnd` discards its JSON
+output fields; `CwdChanged` does not - it discards only `continue`.
 
 What they can *report* differs:
 
 | Event | On `exit 2` | JSON output | So |
 | --- | --- | --- | --- |
 | `SessionEnd` | Shows stderr to the user | Discarded | A channel exists; a teardown is not worth interrupting a shutdown for, so steer exits `0` |
-| `WorktreeRemove` | Failures are logged in debug mode only | Discarded | Genuinely no user-facing channel |
 | `CwdChanged` | Shows stderr to the user | `systemMessage` is honoured - shown as a brief terminal notification **in interactive sessions**; it does not reach the SDK message stream | Channels exist; steer's notices go to **stdout**, which on this event goes to the debug log - see the trust-hook row below |
 
 | Hook | Event | Role |
 | --- | --- | --- |
 | `check-worktree-trust.sh` | `CwdChanged` | The same script the `SessionStart` roster runs, registered a second time. At `SessionStart` it can only cover a session that *started* in a worktree; any move of the session's working directory into a worktree fires no `SessionStart`, so the trust step was silently skipped there - upstream's example is Claude running `cd`, and the `EnterWorktree` tool is the worktree-specific form. (Scoped deliberately: a subagent with `isolation: worktree` does **not** move the *session's* cwd, so it is not covered by this registration.) Re-running is free: the first `cd` into a worktree inherits the trust and every later one finds it already trusted and exits before changing anything; a plain checkout never reaches `mise` at all. Deliberately **not** `WorktreeCreate`, which looks like the precise event but runs *before* the worktree exists on disk - and `mise trust -C <dir>` refuses a directory that is not there yet. **Caveat on this registration:** the `mise trust` side effect works on both paths, but the script writes its human-facing notices to **stdout**, and `CwdChanged` is not one of the four events whose stdout the harness surfaces - so mid-session they land in the debug log. Surfacing them is an open change, not shipped. |
 | `on-session-end.sh` | `SessionEnd` (`logout\|prompt_input_exit\|other`) | Only in a **linked worktree**: attempts that worktree's `docker:down` (`ws:docker:down` in a workspace root) to stop its containers and free its ports when the session really ends. The stop runs **detached** in its own process session (see the 1.5s budget above): the hook returns at once and the containers stop a few seconds after the session exits. It is skipped while another Claude Code session still has its working directory in that worktree (a plain terminal does not count). **Volumes are kept** - a session ending is not the worktree ending, and the dev may still be in that checkout from a plain terminal. Never matches `clear` or `resume`: those continue the same working session, which is why the rules are re-injected for them. Silent in a plain checkout, without a compose file, without `mise`/`docker` on `PATH`, in a repo that pruned the `docker:*` tasks, and when `STEER_NO_WORKTREE_TEARDOWN` is set to any non-empty value. |
-| `on-worktree-remove.sh` | `WorktreeRemove` | **Fires only for a worktree a `WorktreeCreate` hook created** - never for the ones Claude Code creates and removes itself (`claude --worktree`, `EnterWorktree`, `isolation: worktree`), whose leftovers `check-worktree-orphans.sh` reports instead. Kept for repos where another tool's `WorktreeCreate` hook makes the worktrees. The **full** teardown - `docker:clean` (down + volumes + orphans, `ws:docker:clean` in a workspace root) - because the checkout itself is about to be deleted and its per-worktree volumes become unreachable regardless. Acts on the payload's `worktree_path`, never on `cwd`: the tree being removed is often not where the session is sitting. `WorktreeRemove` carries no decision control, so the hook cannot stop the removal or report a problem; it exits `0` whatever happens - steer is not the gate, least of all on someone else's cleanup. Same gating and same opt-out as `on-session-end.sh`. |
 
-The two teardown modes automate the cleanup rule `47-worktree-services` asks
-for, rather than requesting it: stop
-what is running when a session ends, remove the data only when the thing that
-owned it is being deleted. Both share `hooks/lib/worktree-lifecycle.sh`. Neither half is a
-guarantee: the `SessionEnd` stop runs detached after a hook the harness can
-cancel or kill, and `WorktreeRemove` never fires for the worktrees Claude Code
-makes - so the rules still ask the agent to stop what it started.
+The stop automates half of the cleanup rule `47-worktree-services` asks for. It
+is not a guarantee - it runs detached after a hook the harness can cancel or
+kill - so the rules still ask the agent to stop what it started. It never
+removes volumes.
 
 No worktree tool tells steer a worktree is being deleted - not Claude Code, not
 Orca, Conductor or `git worktree remove`. The primary checkout's
