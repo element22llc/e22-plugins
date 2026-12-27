@@ -1,5 +1,0 @@
-kind: Docs
-body: '- **Docs: the reference docs cover `/steward` and `/ship`, and state what `PreCompact` can do.** `CONVENTIONS.md` now says where the two built-in commands fit: `/steward` can watch a PR after `/steer:work` opens it, and `/ship` does not replace `/steer:work`. It also says when a `/steward` watch can lead to a merge. `CONTEXT-HYGIENE.md` said a `PreCompact` hook cannot influence the compaction summary; its output does become instructions for that summary.'
-time: 2026-12-27T10:30:00.000000-05:00
-custom:
-    Slug: native-feature-reference

@@ -108,7 +108,7 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
-### [Unreleased] - `.claude/settings.json` stops enabling `commit-commands` and `pr-review-toolkit`
+### v7.42.0 - `.claude/settings.json` stops enabling `commit-commands` and `pr-review-toolkit`
 
 - **What & why:** the scaffold enabled two upstream plugins whose jobs steer or
   Claude Code already does. `commit-commands` commits, pushes and opens a PR,
