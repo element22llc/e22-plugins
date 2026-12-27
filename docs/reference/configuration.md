@@ -161,7 +161,7 @@ the org stack defaults in rule `10-stack`:
   (`/loop`, a cloud scheduled task) does. `drive` writes it only on the dev's
   confirmation: the opt-in is a decision, not a file the skill writes for them.
 - **`STEER_NO_WORKTREE_TEARDOWN`** - set to any non-empty value to stop the
-  `SessionEnd` / `WorktreeRemove` hooks touching a worktree's Docker stack, and
+  `SessionEnd` hook touching a worktree's Docker stack, and
   the session check reporting stacks deleted worktrees left behind.
 - **`STEER_WORKTREE_OFFSET`** - set one worktree's host-port offset for a run
   when two draw the same one (rule `47-worktree-services`), instead of editing

@@ -4,9 +4,8 @@
 # WHY THIS EXISTS
 #   Claude Code removes the git worktrees it creates itself (`git worktree
 #   remove`), and `WorktreeRemove` fires only for a worktree a `WorktreeCreate`
-#   hook created - so steer's full teardown never runs for `claude --worktree`,
-#   `EnterWorktree` or `isolation: worktree`, and their volumes outlive the
-#   checkout. A steer `WorktreeCreate` hook would replace Claude Code's worktree
+#   hook created - so no hook sees `claude --worktree`, `EnterWorktree` or
+#   `isolation: worktree` go, and their volumes outlive the checkout. A steer `WorktreeCreate` hook would replace Claude Code's worktree
 #   creation in every consumer repo and stop `.worktreeinclude` being processed;
 #   reporting the leftovers from the primary checkout costs far less. Report-only:
 #   removing volumes deletes data, so /steer:setup worktrees does it on a yes.
