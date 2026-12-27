@@ -3,6 +3,13 @@
 All notable changes to the `e22-plugins` marketplace. Each plugin is versioned
 in its own `.claude-plugin/plugin.json`; this file records what changed and when.
 
+## 7.41.1
+
+- **Changed: the reference docs name the model for read-only subagent sweeps and drop the advisor.** `CONTEXT-HYGIENE.md` now says to pass `model: "haiku"` for a read or search fan-out in Claude Code, and warns that the built-in Explore agent runs on the session's model unless told otherwise. `REVIEW-LOOP.md` no longer recommends `/advisor`: Claude Code has deprecated it and turns it off from 2027-01-05.
+- **Fixed: a plain options question is answered directly instead of entering `/steer:spec`.** On Sonnet 5.6, "should we cache X? what are our options?" started a spec brainstorm in every run measured. The router rule, and the routing reminder at the top of each later rule part, now say that a plain question has no owning skill unless a skill's listing names it.
+- **Fixed: `ci:changelog` checks pull requests again in private repos set up before v7.9.0.** Those repos kept an old `scripts/ci-lib.sh` that fetches the base branch without credentials, so the gate skipped every PR and still passed. `/steer:setup sync` now compares `ci-lib.sh` with the plugin's copy and offers to replace a drifted one. The script also uses the base branch the checkout already fetched, so a `ci.yml` that passes no base SHA works too, and it warns when it cannot find a base (#1206).
+- **Fixed: the merge gate also catches `gh pr merge` spelled with JSON `\u` escapes when `jq` cannot run.** Without a working `jq`, the hooks read their input through a fallback decoder that skipped `\uXXXX`, so `\u0067h pr merge 5`, or a merge after `\u0026\u0026`, was allowed. The fallback now decodes ASCII escapes, in the tool name too, for every hook that uses it (#1179).
+
 ## 7.41.0
 
 - **Fixed: the scaffold's mise floor now matches the lockfile format mise writes.** Since mise 2026.11.15, a newly written `mise.lock` uses a format older releases cannot read, yet `min_version` still allowed 2026.4.18. A teammate on an older mise then failed on a lock a colleague committed, with an error that did not say to upgrade. The scaffold and both profiles now require 2026.11.15, which names the fix. CI is unaffected: `mise-action` installs the newest mise, which reads every older format. `/steer:setup sync` raises the floor in existing repos.
