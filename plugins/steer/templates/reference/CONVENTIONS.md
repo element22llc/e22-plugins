@@ -652,7 +652,8 @@ committed `compose.yaml`, so local matches deployed:
 ## Native Claude Code delivery features
 
 Claude Code ships its own delivery tools. Each one fits the standards as below.
-The merge and deploy gates stay human whichever one you use.
+Merge and deploy stay human-gated (rule `45-delivery`); `/steward` and `/ship`
+need the precautions below to keep it that way.
 
 - **`/batch`** splits one large change into 5-30 units. Each unit runs as a
   background subagent in its own worktree, which publishes its change. The
