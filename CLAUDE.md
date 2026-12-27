@@ -40,7 +40,7 @@ plugins/steer/
 |                                   #   (/steer:work review + drive + code gate)
 |-- hooks/                          # SessionStart hooks -> inject rules/*.md + orientation;
 |                                   #   PreToolUse/PostToolUse/Stop gates;
-|                                   #   CwdChanged/SessionEnd/WorktreeRemove lifecycle hooks
+|                                   #   CwdChanged/SessionEnd lifecycle hooks
 |                                   #   (worktree trust + Docker teardown);
 |                                   #   register.tsx - read-only status-band mod
 |-- policy/                         # org policy data (branch-protection.yml, versions.yml)

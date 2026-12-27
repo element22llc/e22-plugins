@@ -41,8 +41,8 @@ surfaces get the skills and the standards; no gate there is one you can count on
 - **Copilot CLI and the Copilot app** (which runs the CLI runtime) run the
   plugin's `hooks/hooks.json` incidentally. The ruleset injector answers in the
   shape Copilot reads, and the version-pin gate denies a `create`, `edit` or
-  `apply_patch` write, but not a notebook edit. The CLI skips the events it does not know (`CwdChanged`,
-  `WorktreeRemove`). The comment-density notice arrives after a `create` or
+  `apply_patch` write, but not a notebook edit. The CLI skips the event it does not know
+  (`CwdChanged`). The comment-density notice arrives after a `create` or
   `edit` call, not after the `apply_patch` call GPT models write with.
 - **Copilot in VS Code** runs `hooks/hooks.json` as-is and ignores matchers, so
   the version-pin gate sees every tool call. It reads VS Code's write payloads
@@ -50,8 +50,8 @@ surfaces get the skills and the standards; no gate there is one you can count on
 - **Codex** registers only the rule injector (`hooks/codex-hooks.json`), once
   each user trusts steer's hooks in `/hooks`; no gate runs.
 - Neither Copilot surface gets the changes-requested SessionStart line (Claude
-  Code only), and neither has the `SessionEnd` / `WorktreeRemove` events the
-  worktree Docker teardown runs on.
+  Code only), and neither has the `SessionEnd` event the
+  worktree Docker stop runs on.
 
 The committed `.github/copilot-instructions.md` is the reliable standards path
 for Copilot. Detail: [GitHub Copilot support](../concepts/copilot-support.md#gate-hooks-on-copilot).
@@ -435,12 +435,11 @@ stacked-PR gates). Be honest about the tiers:
   the network, and it does so after session start: it reports from a per-user
   cache under `$TMPDIR` and refreshes it in a detached `gh pr list`, so its line is one
   session old.
-- **`SessionEnd` / `WorktreeRemove`** are the only hooks that act on your Docker
-  state, and only ever inside a **linked worktree**: `SessionEnd` stops that
-  worktree's services (volumes kept), `WorktreeRemove` runs the full
-  `docker:clean` because the checkout is being deleted. A plain checkout is never
-  touched, and setting `STEER_NO_WORKTREE_TEARDOWN` to any non-empty value turns both off. Neither can
-  **block** - no decision control - and both discard their JSON output fields.
+- **`SessionEnd`** is the only hook that acts on your Docker state, and only
+  ever inside a **linked worktree**: it stops that worktree's services and keeps
+  the volumes. A plain checkout is never touched, and setting
+  `STEER_NO_WORKTREE_TEARDOWN` to any non-empty value turns it off. It cannot
+  **block** - no decision control - and its JSON output fields are discarded.
 - **The `SessionEnd` teardown finishes after the session has gone.**
   `SessionEnd` hooks share a **1.5-second** budget that a *plugin* cannot raise,
   and `mise tasks ls` plus `mise run ... docker:down` often outlives it. The
@@ -454,14 +453,15 @@ stacked-PR gates). Be honest about the tiers:
   (`ws:docker:up` in a workspace root) brings it back.
 - **The detached stop has no time limit and no lock.** A `docker compose down`
   that hangs (Docker Desktop half-started) waits, invisibly, until Docker
-  answers. A `docker:clean` from `WorktreeRemove` or an Orca archive hook run
+  answers. A `docker:clean` from an Orca archive hook run
   right after exit can overlap it on the same compose project; if Compose fails
   one of them, the volumes are left behind; the primary checkout's session
   check reports them only where Claude Code worktrees were used.
-- **`WorktreeRemove` fires only for a worktree a `WorktreeCreate` hook
-  created.** Claude Code removes the worktrees it creates itself (`claude
-  --worktree`, `EnterWorktree`, `isolation: worktree`) without raising it, and
-  Orca, Conductor and a plain `git worktree remove` do the same, so a deleted
+- **No hook runs when a worktree is deleted.** Claude Code's `WorktreeRemove`
+  event fires only for a worktree a `WorktreeCreate` hook created, never for the
+  ones it creates itself (`claude --worktree`, `EnterWorktree`, `isolation:
+  worktree`), and Orca, Conductor and a plain `git worktree remove` do not raise
+  it either, so steer registers no hook for it. A deleted
   worktree's stack and volumes stay behind. In the primary checkout a session
   check names what Claude Code worktrees left; trust inheritance, per-worktree
   ports and the `SessionEnd` stop still apply. `/steer:setup worktrees` installs the tool's

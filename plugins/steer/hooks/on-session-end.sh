@@ -7,8 +7,7 @@
 #   moment it matters is the moment the session is over. SessionEnd is that
 #   moment, and it is a real event - so the port-freeing half of that checklist
 #   item now runs automatically instead of being requested. The
-#   volume-destroying half belongs to WorktreeRemove, or to the orphan sweep
-#   where that never fires; see hooks/lib/worktree-lifecycle.sh for why they differ.
+#   volume-destroying half belongs to the orphan sweep in /steer:setup worktrees.
 #
 # WHAT IT WILL NOT DO
 #   * Never touches a plain checkout. A dev's main stack is theirs; only a LINKED
@@ -63,7 +62,7 @@
 if [ "${1:-}" = --stop ]; then
 	# Out of the worktree, or this process would count as a session inside it.
 	cd / || :
-	steer_wt_claude_live "$2" "${3:-}" || steer_wt_teardown "$2" stop
+	steer_wt_claude_live "$2" "${3:-}" || steer_wt_teardown "$2"
 	exit 0
 fi
 

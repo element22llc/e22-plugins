@@ -472,7 +472,7 @@ detects steer as a Claude-format plugin, and the Copilot CLI loads
 `hooks/hooks.json` by default convention; both run it with Claude's envelope and
 export `CLAUDE_PLUGIN_ROOT`. VS Code ignores matchers, so every hook runs on
 every matching event; the CLI applies Claude's matcher semantics to PascalCase
-events and skips events it does not know (`CwdChanged`, `WorktreeRemove`). So the
+events and skips the event it does not know (`CwdChanged`). So the
 `PreToolUse` gates fire. The version-pin gate reads each surface's own write
 payload - `create`, `edit` and `apply_patch` from the Copilot runtime (the CLI,
 the app and VS Code's Copilot harness), and the `create_file` family from VS
@@ -557,14 +557,13 @@ the standards in `.github/copilot-instructions.md`.
   surface creates first-time trust. `mise trust` is idempotent, so the instruction
   is also free on Claude Code where the check already ran.
 - **Worktree *teardown* is Claude-only too.** Stopping a worktree's Docker stack
-  is now done by two Claude-Code lifecycle hooks (`SessionEnd` -> `docker:down`,
-  `WorktreeRemove` -> `docker:clean`), and neither event exists on a Copilot
-  surface - so Copilot gets neither. This is exactly the trap this
-  page exists to avoid: an unscoped rule asserting a safety net that is not there.
-  Rule `47-worktree-services` therefore makes no hook claim and leaves
-  `mise run docker:clean` as the agent's own job on every surface. (On Claude Code neither half is dependable: `WorktreeRemove` fires only
-  for worktrees a `WorktreeCreate` hook created, and the `SessionEnd` half runs
-  detached after the session - see
+  is now done by a Claude Code lifecycle hook (`SessionEnd` -> `docker:down`), and
+  that event does not exist on a Copilot surface - so Copilot does not get it.
+  This is exactly the trap this page exists to avoid: an unscoped rule asserting a
+  safety net that is not there. Rule `47-worktree-services` therefore makes no hook
+  claim and leaves `mise run docker:clean` as the agent's own job on every surface.
+  (On Claude Code the stop is not dependable either: it runs detached after the
+  session, and no hook removes a deleted worktree's volumes - see
   [Hooks -> Lifecycle events](../reference/hooks.md#lifecycle-events).)
   What *is* surface-agnostic is the per-worktree `COMPOSE_PROJECT_NAME`/port
   offset: it comes from the scaffold's `mise` config

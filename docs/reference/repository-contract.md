@@ -96,10 +96,10 @@ So a non-app repo is never skipped at bootstrap - it shares all of Core, and an
 `infra`, `library` or `cli` repo that genuinely runs no local services simply
 deletes the core `compose.yaml`. That deletion is what licenses pruning the
 `docker:*`/`db:*` tasks: keep the compose file and you keep the tasks, because
-steer's teardown hooks resolve `docker:down` / `docker:clean` (or their `ws:`-prefixed
-forms) **by name** from `mise tasks ls`, so pruning them while a stack still runs
-silently disables both hooks - and the always-on rules then leave
-`mise run docker:clean` entirely in your hands. An `infra`
+steer's `SessionEnd` hook resolves `docker:down` (or `ws:docker:down`) **by name**
+from `mise tasks ls`, so pruning it while a stack still runs silently disables
+that hook. No hook runs `docker:clean`: removing a deleted worktree's volumes is
+always in your hands. An `infra`
 repo may drop the paired `scripts/worktree-env.sh` (and its `mise.toml`
 `[env]._.source` line) too; a `library`/`cli` should keep it, since
 `worktree-port-isolation` reports `n/a` only when the stack is `none`. The **installed** repo layout is unchanged by this organization;

@@ -3,12 +3,10 @@
 . "$(dirname -- "$0")/../lib.sh"
 
 # ---------------------------------------------------------------------------
-# on-session-end.sh (SessionEnd) + on-worktree-remove.sh (WorktreeRemove) -
-# tear down a LINKED worktree's backing services at the two moments the harness
-# tells us they are done. Both events discard stdout and the exit code, so every
+# on-session-end.sh (SessionEnd) - stop a LINKED worktree's backing services
+# when the session ends. The event discards stdout and the exit code, so every
 # case asserts on what the hook DID (a stubbed `mise` records its argv) rather
-# than on what it printed. The two modes are deliberately different acts:
-# SessionEnd stops containers and keeps volumes, WorktreeRemove removes both.
+# than on what it printed. It stops containers and never removes volumes.
 # ---------------------------------------------------------------------------
 . "${HERE}/lib-worktree.sh"
 LC_STUBS="${WORK}/lcstubs"
@@ -68,9 +66,6 @@ lc_settle() { sleep 1; }
 
 session_end_json() { # <cwd> <reason>
 	printf '{"session_id":"se","cwd":"%s","hook_event_name":"SessionEnd","reason":"%s"}' "$1" "$2"
-}
-worktree_remove_json() { # <worktree_path>
-	printf '{"session_id":"wr","hook_event_name":"WorktreeRemove","cwd":"%s","worktree_path":"%s"}' "$1" "$1"
 }
 
 # lc_pair <name> - wt_pair plus a compose.yaml in both roots, the file the
@@ -239,87 +234,30 @@ lc_settle
 [ -s "${LC_LOG}" ] &&
 	bad "session-end: opt-out / no compose must not invoke mise (log: $(cat "${LC_LOG}"))" || ok
 
-# (d) WorktreeRemove -> FULL teardown (volumes + orphans). The checkout is about
-#     to be deleted, so its per-worktree volumes become unreachable either way.
-# shellcheck disable=SC2046
-set -- $(lc_pair lcD)
-LCD_W="$2"
-: >"${LC_LOG}"
-out="$(ENV="${LC_PATH} MISE_STUB_LOG=${LC_LOG} MISE_STUB_TASKS=${LC_TASKS}" \
-	run_hook on-worktree-remove.sh "$(worktree_remove_json "${LCD_W}")")"
-assert_empty "worktree-remove: silent" "${out}"
-grep -q "mise run -C ${LCD_W} docker:clean" "${LC_LOG}" && ok ||
-	bad "worktree-remove: full teardown (log: $(cat "${LC_LOG}"))"
-
-# (e) WorktreeRemove acts on worktree_path, NOT on cwd - a subagent's isolated
-#     tree or a background session's is removed while the session sits elsewhere.
-# shellcheck disable=SC2046
-set -- $(lc_pair lcE)
-LCE_P="$1"
-LCE_W="$2"
-: >"${LC_LOG}"
-out="$(ENV="${LC_PATH} MISE_STUB_LOG=${LC_LOG} MISE_STUB_TASKS=${LC_TASKS}" \
-	run_hook on-worktree-remove.sh \
-	"$(printf '{"session_id":"wr2","hook_event_name":"WorktreeRemove","cwd":"%s","worktree_path":"%s"}' "${LCE_P}" "${LCE_W}")")"
-grep -q "mise run -C ${LCE_W} docker:clean" "${LC_LOG}" && ok ||
-	bad "worktree-remove: acts on worktree_path, not cwd (log: $(cat "${LC_LOG}"))"
-
-# (f) a workspace root, where every task is `ws:`-prefixed so it cannot shadow a
+# (d) a workspace root, where every task is `ws:`-prefixed so it cannot shadow a
 #     member's -> the `ws:` name is what gets run.
 # shellcheck disable=SC2046
-set -- $(lc_pair lcF)
-LCF_W="$2"
+set -- $(lc_pair lcD)
 : >"${LC_LOG}"
-out="$(ENV="${LC_PATH} MISE_STUB_LOG=${LC_LOG} MISE_STUB_TASKS=ws:docker:up,ws:docker:clean" \
-	run_hook on-worktree-remove.sh "$(worktree_remove_json "${LCF_W}")")"
-grep -q "mise run -C ${LCF_W} ws:docker:clean" "${LC_LOG}" && ok ||
-	bad "worktree-remove: workspace root uses the ws: task (log: $(cat "${LC_LOG}"))"
+out="$(ENV="${LC_PATH} MISE_STUB_LOG=${LC_LOG} MISE_STUB_TASKS=ws:docker:up,ws:docker:down" \
+	run_hook on-session-end.sh "$(session_end_json "$2" logout)")"
+lc_wait "mise run -C $2 ws:docker:down" && ok ||
+	bad "session-end: workspace root uses the ws: task (log: $(cat "${LC_LOG}"))"
 
-# (g) a repo that legitimately pruned the docker tasks -> nothing is run.
+# (e) a repo that legitimately pruned the docker tasks -> nothing is run.
 # shellcheck disable=SC2046
-set -- $(lc_pair lcG)
-LCG_W="$2"
+set -- $(lc_pair lcE)
 : >"${LC_LOG}"
 out="$(ENV="${LC_PATH} MISE_STUB_LOG=${LC_LOG} MISE_STUB_TASKS=lint,test" \
-	run_hook on-worktree-remove.sh "$(worktree_remove_json "${LCG_W}")")"
+	run_hook on-session-end.sh "$(session_end_json "$2" logout)")"
+lc_settle
 grep -q 'mise run' "${LC_LOG}" &&
-	bad "worktree-remove: no docker task defined -> run nothing" || ok
+	bad "session-end: no docker task defined -> run nothing" || ok
 
-# (h) no compose file -> nothing, and the task list is never even consulted.
-# shellcheck disable=SC2046
-set -- $(wt_pair lcH)
-LCH_W="$2"
-: >"${LC_LOG}"
-out="$(ENV="${LC_PATH} MISE_STUB_LOG=${LC_LOG} MISE_STUB_TASKS=${LC_TASKS}" \
-	run_hook on-worktree-remove.sh "$(worktree_remove_json "${LCH_W}")")"
-[ -s "${LC_LOG}" ] &&
-	bad "worktree-remove: no compose file must not invoke mise (log: $(cat "${LC_LOG}"))" || ok
-
-# (i) the opt-out is absolute.
-# shellcheck disable=SC2046
-set -- $(lc_pair lcI)
-LCI_W="$2"
-: >"${LC_LOG}"
-out="$(ENV="${LC_PATH} MISE_STUB_LOG=${LC_LOG} MISE_STUB_TASKS=${LC_TASKS} STEER_NO_WORKTREE_TEARDOWN=1" \
-	run_hook on-worktree-remove.sh "$(worktree_remove_json "${LCI_W}")")"
-[ -s "${LC_LOG}" ] &&
-	bad "worktree-remove: STEER_NO_WORKTREE_TEARDOWN disables it (log: $(cat "${LC_LOG}"))" || ok
-
-# (j) a missing worktree_path is not a reason to guess at cwd.
-: >"${LC_LOG}"
-out="$(ENV="${LC_PATH} MISE_STUB_LOG=${LC_LOG} MISE_STUB_TASKS=${LC_TASKS}" \
-	run_hook on-worktree-remove.sh \
-	"$(printf '{"session_id":"wr3","hook_event_name":"WorktreeRemove","cwd":"%s"}' "${LCE_W}")")"
-assert_empty "worktree-remove: no worktree_path silent" "${out}"
-[ -s "${LC_LOG}" ] &&
-	bad "worktree-remove: no worktree_path must act on nothing" || ok
-
-# (k) WorktreeRemove has no decision control and cannot report, so the hook must exit 0
-#     even when everything around it is broken (no mise, no docker, junk stdin).
-out="$(ENV="PATH=/usr/bin:/bin" run_hook on-worktree-remove.sh "$(worktree_remove_json "${LCE_W}")")"
-assert_empty "worktree-remove: exits 0 with no mise on PATH" "${out}"
-out="$(ENV="PATH=/usr/bin:/bin" run_hook on-worktree-remove.sh 'not json at all')"
-assert_empty "worktree-remove: exits 0 on unparseable input" "${out}"
+# (f) SessionEnd cannot report, so the hook must exit 0 even when everything
+#     around it is broken (no mise, no docker, junk stdin).
+out="$(ENV="PATH=/usr/bin:/bin" run_hook on-session-end.sh "$(session_end_json "$2" logout)")"
+assert_empty "session-end: exits 0 with no mise on PATH" "${out}"
 out="$(ENV="PATH=/usr/bin:/bin" run_hook on-session-end.sh 'not json at all')"
 assert_empty "session-end: exits 0 on unparseable input" "${out}"
 unset ENV
@@ -328,8 +266,7 @@ unset ENV
 #     runs on CwdChanged - the post-creation moment a worktree entered
 #     mid-session becomes visible (WorktreeCreate fires before the path exists,
 #     and `mise trust` cannot trust a directory that is not there yet).
-for _pair in 'SessionEnd on-session-end.sh' 'WorktreeRemove on-worktree-remove.sh' \
-	'CwdChanged check-worktree-trust.sh'; do
+for _pair in 'SessionEnd on-session-end.sh' 'CwdChanged check-worktree-trust.sh'; do
 	# shellcheck disable=SC2086
 	set -- ${_pair}
 	tr -d ' \n\t' <"${HOOKS}/hooks.json" | grep -q "\"$1\":\[" && ok ||
@@ -362,7 +299,7 @@ lc_wait "mise run -C ${ORCA_W} docker:down" && ok ||
 unset ENV
 
 # (n) the orca.yaml archive hook /steer:setup worktrees installs - the teardown
-#     Orca runs instead of WorktreeRemove. A failing archive hook BLOCKS Orca's
+#     Orca runs when it deletes a worktree. A failing archive hook BLOCKS Orca's
 #     removal, so it must exit 0 whatever mise does, and it must not `exit`
 #     (Orca may append a local script after it).
 ORCA_YAML="${PLUGIN}/templates/worktrees/orca.yaml"
