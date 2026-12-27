@@ -45,7 +45,9 @@ done
 #     session created with --fork-session, /fork or /branch reports
 #     source="fork" (it used to report "resume"), so a matcher without it skips
 #     the ruleset, the session checks and the orientation card on every fork.
-_ss_total="$(grep -c '"matcher": "startup|' "${_hj}")"
+#     `startup|resume` alone is the changes-requested line, which a fork already
+#     has from the session it copies.
+_ss_total="$(grep '"matcher": "startup|' "${_hj}" | grep -vc '"startup|resume"')"
 _ss_fork="$(grep -c '"matcher": "startup|[a-z|]*fork"' "${_hj}")"
 [ "${_ss_total}" -ge 3 ] && ok || bad "hooks.json: expected >=3 SessionStart matchers, found ${_ss_total}"
 assert_eq "hooks.json: every SessionStart matcher carries fork" "${_ss_fork}" "${_ss_total}"

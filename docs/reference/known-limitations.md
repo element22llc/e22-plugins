@@ -431,10 +431,10 @@ stacked-PR gates). Be honest about the tiers:
   an untrusted primary checkout leaves it untouched and says so, keeping that
   first decision yours. Everything else the roster does is report-only. The same
   script also runs on `CwdChanged`, so a worktree *entered* mid-session gets the
-  same inherited trust. `check-changes-requested.sh` is the one check that reads
-  the network, and it does so after session start: it reports from a per-user
-  cache under `$TMPDIR` and refreshes it in a detached `gh pr list`, so its line is one
-  session old.
+  same inherited trust.
+- **`SessionStart` -> `check-changes-requested.sh`** is the one session check that
+  reads the network. It is registered async, so session start does not wait for
+  its `gh pr list`, and its line can miss the reply to a prompt sent at once.
 - **`SessionEnd`** is the only hook that acts on your Docker state, and only
   ever inside a **linked worktree**: it stops that worktree's services and keeps
   the volumes. A plain checkout is never touched, and setting

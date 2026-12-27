@@ -78,15 +78,15 @@ def test_deprecated_next_action_regex():
 
 
 def test_sessionstart_hook_basenames_matches_hooks_json():
-    """The parser pins the live SessionStart roster (3 registrations since the
-    session-checks.sh consolidation - the five checks it orchestrates are no
-    longer registered individually)."""
+    """The parser pins the live SessionStart roster (the checks
+    session-checks.sh orchestrates are not registered individually)."""
     names = check_standards._sessionstart_hook_basenames()
     assert "inject-standards.sh" in names
     assert "session-checks.sh" in names
     assert "orient-session.sh" in names
     assert "surface-faults.sh" not in names  # orchestrated, not registered
-    assert len(names) == 3  # bump if a SessionStart hook is added/removed
+    assert "check-changes-requested.sh" in names  # async, so not orchestrated
+    assert len(names) == 4  # bump if a SessionStart hook is added/removed
 
 
 def test_session_subchecks_parses_the_orchestrator_roster():
@@ -98,7 +98,7 @@ def test_session_subchecks_parses_the_orchestrator_roster():
     assert "check-worktree-trust.sh" in subs
     # The orchestrator itself is not one of its own children.
     assert "session-checks.sh" not in subs
-    assert len(subs) == 8  # bump when a session sub-check is added/removed
+    assert len(subs) == 7  # bump when a session sub-check is added/removed
 
 
 def test_live_subcheck_roster_is_in_cross_surface():

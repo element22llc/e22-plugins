@@ -4,7 +4,7 @@
 # WHY THIS EXISTS
 #   The startup/resume/clear matcher used to register five separate hook
 #   commands (template drift, open questions, unmanaged repo, fault surfacing,
-#   graduation) - eight now (see the list below). Each registration pays the
+#   graduation) - seven now (see the list below). Each registration pays the
 #   harness's per-hook overhead -
 #   spawn, stdin delivery, timeout envelope, output collection - at every
 #   session start in every managed repo (PLAN.md Phase 1). This orchestrator
@@ -33,13 +33,14 @@
 #   one, so the two cannot drift. The pytest latency budget
 #   (tests/test_hook_latency.py) times this whole chain.
 #
-#   Two checks do more than print. check-worktree-trust.sh inherits the primary
+#   A check that needs the network does not belong here: register it on its own
+#   as an async hook, as check-changes-requested.sh is.
+#
+#   One check does more than print. check-worktree-trust.sh inherits the primary
 #   checkout's `mise trust` into a linked worktree (see its header for why that
 #   grants nothing new); it is gated on being in a linked worktree, so a plain
 #   checkout - the common case the latency budget measures - exits before it
-#   invokes anything. check-changes-requested.sh writes a cache under $TMPDIR
-#   and starts a detached `gh pr list` refresh, so the network call never
-#   counts against session start.
+#   invokes anything.
 #
 # CONSTRAINTS (per repo CLAUDE.md)
 #   POSIX sh, no jq. Invoked via an explicit `sh` prefix from hooks.json, so
@@ -60,8 +61,7 @@ for _check in \
 	surface-faults.sh \
 	check-graduation.sh \
 	check-worktree-trust.sh \
-	check-worktree-orphans.sh \
-	check-changes-requested.sh; do
+	check-worktree-orphans.sh; do
 	_out="$(printf '%s' "${STEER_INPUT}" | sh "${HERE}/${_check}")" || :
 	[ -n "${_out}" ] && printf '%s\n' "${_out}"
 done | steer_emit_context

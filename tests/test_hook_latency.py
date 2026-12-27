@@ -53,6 +53,9 @@ STARTUP_CHAIN = [
     "session-checks.sh",
     "orient-session.sh",
 ]
+# Registered with `"async": true`: Claude Code does not wait for these, so the
+# budget leaves them out. Pinned too, so a hook goes async only on purpose.
+STARTUP_ASYNC = ["check-changes-requested.sh"]
 # The tool whose non-matching call times each per-call hook's fast path.
 # test_per_call_hooks_match_hooks_json pins the keys to the manifest.
 PER_CALL_TOOL = {
@@ -65,12 +68,15 @@ PER_CALL_TOOL = {
 PER_CALL_EVENTS = ("PreToolUse", "PostToolUse")
 
 
-def _registered_commands(event: str) -> list[tuple[str, list[str]]]:
-    """(script name, args) for every `event` command in hooks.json, in order."""
+def _registered_commands(event: str, *, is_async: bool = False) -> list[tuple[str, list[str]]]:
+    """(script name, args) for every `event` command in hooks.json, in order:
+    the ones a session waits for, or with `is_async` the ones it does not."""
     manifest = json.loads((HOOKS / "hooks.json").read_text(encoding="utf-8"))
     commands: list[tuple[str, list[str]]] = []
     for matcher_block in manifest["hooks"][event]:
         for hook in matcher_block["hooks"]:
+            if hook.get("async", False) is not is_async:
+                continue
             _, path, rest = hook["command"].split('"', 2)
             commands.append((Path(path).name, rest.split()))
     return commands
@@ -132,6 +138,7 @@ def test_chain_matches_hooks_json():
         "hooks.json SessionStart chain changed - update STARTUP_CHAIN so the "
         "latency budget keeps covering every registered hook."
     )
+    assert [n for n, _ in _registered_commands("SessionStart", is_async=True)] == STARTUP_ASYNC
 
 
 @pytest.mark.skipif(shutil.which("sh") is None, reason="POSIX sh unavailable")
