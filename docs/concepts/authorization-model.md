@@ -322,14 +322,15 @@ the fix never varies: wrap the reads in a bundled script and grant that.
     to a prompt, or in auto mode to the classifier.
 
 !!! note "Auto mode: an allow rule resolves before the classifier"
-    In auto mode a Bash call no allow rule covers goes to the classifier -
-    including the commands Claude Code treats as read-only (`cat`, `grep`, `head`,
-    `wc`), which skip the prompt in default mode. Where
+    In auto mode a Bash call no allow rule covers goes to the classifier. Where
     [server-side review](https://code.claude.com/docs/en/permission-modes#server-side-classifier-review)
-    is on, that check is part of the session's own model requests; elsewhere
-    Claude Code can fall back to separate requests, which some accounts are
-    billed for. So steer does not ask the agent to shape its commands around
-    the allowlist. The scaffold still allowlists the plain text readers
+    is on, that includes the commands Claude Code treats as read-only (`cat`,
+    `grep`, `head`, `wc`), and the check is part of the session's own model
+    requests. Elsewhere Claude Code can fall back to separate requests, which
+    some accounts are billed for, or prompt. So the always-on rules and the
+    subagent digest do not ask the agent to shape its commands around the
+    allowlist; only `steer-pr-reviewer` still does, in its own body. The
+    scaffold still allowlists the plain text readers
     (`cat`, `head`, `tail`, `grep`, `wc`, `ls`, `cut`, `tr`, `diff`, `echo`,
     `printf`, ...), the read-only git plumbing (`git ls-files`, `ls-tree`,
     `cat-file`, `blame`, ...) and the named

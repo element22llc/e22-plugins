@@ -17,8 +17,7 @@
 #   per-command cap. The digest is one part, well under the cap, and carries only
 #   what governs an agent doing a bounded piece of work: stay in scope, report what
 #   you find, read ARCHITECTURE.md first, follow local patterns, test what you
-#   change, keep shell commands on the auto-mode allowlist, no secrets, never
-#   merge or deploy. Anything more
+#   change, no secrets, never merge or deploy. Anything more
 #   specific it can read from rules/ - which the digest says.
 #
 #   THIS SCRIPT IS THE SAFETY BOUNDARY, not a hooks.json matcher: only
