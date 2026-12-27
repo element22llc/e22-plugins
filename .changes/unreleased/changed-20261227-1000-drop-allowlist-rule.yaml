@@ -1,0 +1,5 @@
+kind: Changed
+body: '- **Changed: the rules no longer tell the agent to keep its shell commands on the allowlist.** Rule `03-output` and the subagent digest asked for Read and Grep over shell commands, and for no `cd` prefix, so that auto mode would not pay for a classifier review of each call. Where Claude Code''s server-side review is on, that check is now part of the session''s own requests, so the rule saved nothing there. The scaffold''s allow rules are unchanged.'
+time: 2026-12-27T10:00:00.000000-05:00
+custom:
+    Slug: drop-allowlist-rule

@@ -321,12 +321,16 @@ the fix never varies: wrap the reads in a bundled script and grant that.
     `git diff` and `head` are allowlisted; one uncovered part sends the whole call
     to a prompt, or in auto mode to the classifier.
 
-!!! note "Auto mode: the allowlist is what keeps the classifier idle"
-    In auto mode every Bash call no allow rule covers costs a classifier review -
-    including the commands Claude Code treats as read-only (`cat`, `grep`, `head`,
-    `wc`), which skip the prompt in default mode but not the classifier. A 30-day
-    sample of auto-mode sessions in consumer repos sent 94% of Bash calls to the
-    classifier. The scaffold therefore also allowlists the plain text readers
+!!! note "Auto mode: an allow rule resolves before the classifier"
+    In auto mode a Bash call no allow rule covers goes to the classifier. Where
+    [server-side review](https://code.claude.com/docs/en/permission-modes#server-side-classifier-review)
+    is on, that includes the commands Claude Code treats as read-only (`cat`,
+    `grep`, `head`, `wc`), and the check is part of the session's own model
+    requests. Elsewhere Claude Code can fall back to separate requests, which
+    some accounts are billed for, or prompt. So the always-on rules and the
+    subagent digest do not ask the agent to shape its commands around the
+    allowlist; only `steer-pr-reviewer` still does, in its own body. The
+    scaffold still allowlists the plain text readers
     (`cat`, `head`, `tail`, `grep`, `wc`, `ls`, `cut`, `tr`, `diff`, `echo`,
     `printf`, ...), the read-only git plumbing (`git ls-files`, `ls-tree`,
     `cat-file`, `blame`, ...) and the named
@@ -339,9 +343,7 @@ the fix never varies: wrap the reads in a bundled script and grant that.
     with the classifier: `find`, `awk`, `xargs`, `python3`, `mise exec`, `gh api`,
     `sed` (`w` / `-i`), `rg --pre`, `git grep -O`, `sort --compress-program`,
     `uniq` (writes its second argument) and `jq` (`env` dumps the environment).
-    `check_standards.py` rejects those forms in the scaffold `allow` list. Rule
-    `03-output` adds the behavioural half: Read/Grep/Edit over shell for files,
-    and no `cd` or `VAR=...;` preamble, which no allow rule can cover.
+    `check_standards.py` rejects those forms in the scaffold `allow` list.
 
 ## What is gated
 
