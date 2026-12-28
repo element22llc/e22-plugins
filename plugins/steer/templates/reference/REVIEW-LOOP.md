@@ -101,7 +101,8 @@ Give the reviewer four things, every time:
   intent), the change class, the branch diff against its merge base, and read
   access to the whole repo. The rubric is rules `50-done`, `40-testing`,
   `80-change-class` and `85-practices`, plus `60-high-risk` for a High-risk
-  change. Ask for six passes, skipping style the linters own:
+  change, and the repo's own `REVIEW.md` (below). Ask for seven passes,
+  skipping style the linters own:
   1. **Correctness and fidelity** - bugs, regressions, and whether the diff does
      what the requirement asks.
   2. **Other instances** - for every bug fixed or pattern changed, search the
@@ -120,6 +121,12 @@ Give the reviewer four things, every time:
      mocks a module of the same repo only to assert it was called, or repeats
      a rule another level already proves. A denied-access test - refused, and
      nothing called - is never that (Security lens).
+  7. **Duplicated logic** - take each function, constant, condition and query
+     the diff adds, and search the repo for code that already answers the same
+     question: look up the constants, fields and tables it reads, not only its
+     name. A business rule written a second time, when the existing one could
+     be called or extended, is a medium finding that names both places; any
+     other repeat is a low one.
 
   It returns severity-ranked findings, each with `path:line`, what goes wrong
   and, apart from it, why it blocks or matters (the refute pass passes on the
@@ -131,6 +138,17 @@ Give the reviewer four things, every time:
   gate runs the review the human's agent will run. For standards-sensitive
   repos, `steer-reviewer` may also check the changed files against the
   standards.
+
+**The repo's own `REVIEW.md`.** When the default branch has one at its root,
+the general or per-PR reviewer and every lens get it with the rubric, read from
+there (`git show origin/<default>:REVIEW.md`), so a branch never relaxes its
+own review. It adds to the rubric: each *Always check* entry is one more pass
+for the general or per-PR reviewer, a finding it ranks Important is never below
+medium, one it ranks Nit is low unless it states wrong behavior, and its *Do not
+report* list holds. Where an entry says to run the code and the reviewer may
+only read, it traces the same values through the code instead. It never drops a pass above or lowers a severity set below. Before
+the first push there is no PR description yet, so what it asks of one is no
+finding.
 
 **Every code-gate reviewer is adversarial.** Its job is to find the reason the
 PR must not merge, not to confirm that it works. Tell it to keep looking past
@@ -209,6 +227,8 @@ review`:
   `contract.md` states with no test that would catch breaking it (pass 6).
 - **medium** - any other wrong behavior someone can reach: a user, a caller,
   an operator, or a developer following a doc or command that does not work.
+  So is a business rule written a second time (pass 7): the two copies agree
+  today and part at the next edit.
 - **low** - changes no behavior: a stale comment, a name, PR-body wording, a
   test that earns no place.
 

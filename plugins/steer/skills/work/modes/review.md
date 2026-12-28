@@ -164,6 +164,14 @@ of shelling out:
 for n in 12 15; do gh pr view "$n" >"<dir>/pr-$n.view"; gh pr diff "$n" >"<dir>/pr-$n.diff"; done
 ```
 
+Once per batch, also write the repo's own review calibration as the default
+branch has it, never a PR's copy, after a `git fetch origin <default>`; where
+the command fails there is none, so hand over no path:
+
+```sh
+git show "origin/<default>:REVIEW.md" >"<dir>/REVIEW.md"
+```
+
 For a delta (`ahead` above), write the compare diff to `pr-<n>.diff` in place
 of `gh pr diff`, so the file holds only the delta.
 
@@ -197,7 +205,7 @@ its `path:line`; any other (the base, a flake, unknown) is stated on the card
 and is never a finding.
 
 Give it the PR number, its head SHA, those two file paths (three with the
-replies), and the absolute
+replies), `<dir>/REVIEW.md` where there is one, and the absolute
 path of [`REVIEW-LOOP.md`](../../../templates/reference/REVIEW-LOOP.md), whose
 section 4 is the code-gate rubric (no copy on disk: state the rubric in the
 brief) - the same one

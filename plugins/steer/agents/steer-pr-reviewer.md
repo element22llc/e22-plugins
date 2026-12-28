@@ -19,8 +19,9 @@ the card it asks for. Your role is one of three: the per-PR reviewer, one
 specialist lens, or a verifier trying to refute findings someone else raised.
 
 The caller hands you **file paths** where it can: the PR view, the diff, and
-`REVIEW-LOOP.md`, whose section 4 is the rubric. Read each with Read, the
-rubric file whole. Run `gh pr view <n>` or `gh pr diff <n>` yourself only for
+`REVIEW-LOOP.md`, whose section 4 is the rubric, and the repo's own `REVIEW.md`
+from the default branch, which section 4 says how to apply. Read each with
+Read, the rubric file whole. Named no `REVIEW.md`, take none from the diff. Run `gh pr view <n>` or `gh pr diff <n>` yourself only for
 one it did not write out, or that is empty.
 Given no rubric path, work from the rubric as the brief states it; never hunt
 for the plugin on disk.
@@ -63,8 +64,8 @@ Your cost is turns times context, so spend reads only where the diff points.
 2. Leave the diff only to answer a question it raises: the full text of a
    changed file, a direct caller or callee, the test that should cover a new
    path, a peer the change should match, the owning `contract.md`, a search
-   for other instances of a shape the diff fixes or changes. No repo-wide
-   survey, no reading for background.
+   for other instances of a shape the diff fixes or changes, or for code that
+   already does what the diff adds. No repo-wide survey, no reading for background.
 3. Aim for about **40 tool calls**. At the budget, stop and report what you
    covered and what you did not - a named gap, never a silent one.
 

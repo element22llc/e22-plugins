@@ -108,6 +108,34 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
+### [Unreleased] - `REVIEW.md` checks specification scenarios and duplicated logic
+
+- **What & why:** the template's *Always check* section shipped as a placeholder
+  only. It now asks every reviewer to try the rules a changed contract states,
+  and to search for logic the branch wrote a second time. Without the second
+  paragraph, reviews of branches known to hold a duplicate reported none. Sync's
+  additive step compares headings, so it never sees text inside a section the
+  repo already has.
+- **Precondition:** either check prints a line -
+
+  ```sh
+  test -f REVIEW.md &&
+    ! grep -qF '**Specification scenarios.**' REVIEW.md && echo scenarios
+  test -f REVIEW.md &&
+    ! grep -qF '**Duplicated logic.**' REVIEW.md && echo duplicated
+  ```
+
+  No output => already migrated, or no `REVIEW.md` => no-op.
+- **Action:** read-then-propose; show the diff and apply on a yes. Copy each
+  paragraph the check names from `templates/scaffold/REVIEW.md`, never from
+  memory, to the top of the repo's `## Always check` section, and add that
+  heading at the end of the file where the team removed it. Leave the team's own
+  checks and every other line as they are; drop only a bare `None yet.`, which is
+  no longer true. A team that already has an equivalent check, or does not want
+  one, declines that paragraph.
+
+  **No history entry is earned.**
+
 ### v7.42.0 - `.claude/settings.json` stops enabling `commit-commands` and `pr-review-toolkit`
 
 - **What & why:** the scaffold enabled two upstream plugins whose jobs steer or
