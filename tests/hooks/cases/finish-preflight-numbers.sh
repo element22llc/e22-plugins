@@ -236,6 +236,13 @@ numbers${T}taken${T}spec/decisions/0005-pr.md${T}#61${T}spec/decisions/0005-mine
 assert_eq "numbers --diff: HEAD, branches, index and tree untouched" "$(state)" "${before}"
 fp --diff "${D}/b.diff" numbers
 assert_eq "numbers --diff: a rename keeps its default-branch number, open #60 reusing it is #60's to fix" "${out}" "numbers${T}clean${T}"
+cut_branch pr/c
+add "${R}" "spec/decisions/0002-with space.md"
+git -C "${R}" diff origin/main...pr/c >"${D}/c.diff"
+git -C "${R}" switch -q issue/10-reviewer
+fp --diff "${D}/c.diff" numbers
+assert_has "numbers --diff: an ADR with a space in its name is still checked" "${out}" \
+	"^numbers${T}taken${T}spec/decisions/0002-with space.md${T}origin/main${T}spec/decisions/0002-theirs.md"
 fp --diff "${D}/none.diff" numbers
 assert_eq "numbers --diff: no numbered file in the diff -> silent, whatever this checkout adds" "${out}" ""
 fp --diff "${D}/missing.diff" numbers

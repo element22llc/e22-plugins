@@ -252,11 +252,12 @@ Editing the app guide or `ARCHITECTURE.md` usually means the docs were kept in
 step, but the check still asks for the box, so the reviewer sees the change.
 Intent drift, undocumented behavior change, security-sensitive and
 compliance-impacting have no path signal and are never checked; in review a
-ticked one keeps the PR in *Look*. The diff is
+ticked one keeps the PR in *Look*, and so does any other ticked box in the same
+section (one the repo added or reworded), except *N/A* or *None*. The diff is
 taken against `--base`, else the default branch, never an open PR's base; a
 body without the checklist (a repo whose template drops it) is reported
-unchecked. The first line naming a box counts, even inside an HTML comment or
-an example above the checklist, and a path holding a TAB, `"` or `\` is not
+unchecked. A box named twice counts as ticked when either copy is, even inside
+an HTML comment or an example above the checklist, and a path holding a TAB, `"` or `\` is not
 matched; in review, a diff holding a quoted path is not checked at all.
 
 ## Visual changes: which files count as rendered
@@ -293,9 +294,8 @@ else is not a pin: a quoted manifest version (`"next": "^15.0.3"`), a
 comparison literal, a bare number or hex string, a major-only tag (`@v4`,
 `postgres:17`), a date, a short SHA, a pre-release suffix that changes, an IP
 address, a submodule bump, an added or removed line, and a new, deleted,
-renamed or binary file. A rename is judged at both paths, so renaming a file to
-a `.lock` name does not pass. A lockfile passes whatever it holds, a new
-dependency included; the reviewer card is what reads it.
+renamed or binary file. A new or changed lockfile passes whatever it holds, a new
+dependency included, but deleting or renaming one does not; the reviewer card is what reads it.
 
 ## GitHub auth / `gh`
 

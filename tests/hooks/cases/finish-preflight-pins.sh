@@ -100,6 +100,27 @@ git -C "${R}" mv infra/main.tf infra/moved.tf
 pins "a rename -> no" "pins${T}no${T}infra/moved.tf"
 put uv.lock 'new lockfile'
 pins "a new lockfile alone -> only" "pins${T}only${T}"
+rm "${R}/pnpm-lock.yaml"
+pins "a deleted lockfile -> no" "pins${T}no${T}pnpm-lock.yaml"
+git -C "${R}" mv pnpm-lock.yaml old.lock
+pins "a renamed lockfile -> no" "pins${T}no${T}pnpm-lock.yaml"
+
+# macOS awk aborts on a Latin-1 byte in a UTF-8 locale; what it read before that
+# is not the diff.
+printf '/* caf\351 */ int allow = 0;\n' >"${R}/z.c"
+git -C "${R}" add -A && git -C "${R}" commit -q -m latin1
+edit Dockerfile 's/22.11.0/22.12.0/'
+printf '/* caf\351 */ int allow = 1;\n' >"${R}/z.c"
+git -C "${R}" diff HEAD >"${D}"
+out="$(cd "${R}" && LC_ALL=en_US.UTF-8 sh "${FP}" --diff "${D}" pins 2>/dev/null)"
+assert_eq "finish-preflight-pins: a file after a non-UTF-8 byte is still read -> no" "${out}" "pins${T}no${T}z.c"
+mkdir -p "${WORK}/bin"
+printf '#!/bin/sh\nprintf "pin\\tyes\\tDockerfile\\n"\nexit 2\n' >"${WORK}/bin/awk"
+chmod +x "${WORK}/bin/awk"
+out="$(cd "${R}" && PATH="${WORK}/bin:${PATH}" sh "${FP}" --diff "${D}" pins 2>/dev/null)"
+assert_eq "finish-preflight-pins: a scan that dies part way -> unchecked, never only" "${out}" \
+	"pins${T}unchecked${T}the diff scan failed part way"
+git -C "${R}" reset -q --hard HEAD
 
 : >"${D}"
 out="$(cd "${R}" && sh "${FP}" --diff "${D}" pins 2>/dev/null)"
