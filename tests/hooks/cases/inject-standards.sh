@@ -116,7 +116,7 @@ CRI_OS="$(new_repo cri_os)"
 mkdir -p "${CRI_OS}/openspec/changes"
 out="$(run_inject "$(session_json "${CRI_OS}" cri_os)")"
 oq_grep "inject: openspec repo includes the OpenSpec spec-workflow rule" 'OpenSpec backend' "${out}"
-oq_grep "inject: openspec rule names the propose command" '/opsx:propose' "${out}"
+oq_grep "inject: openspec rule names the propose skill" '/openspec-propose' "${out}"
 oq_grep "inject: openspec repo still receives the native spec-workflow rule" 'Brownfield' "${out}"
 printf '%s' "${out}" | grep -q 'steer:inject-when' &&
 	bad "inject: inject-when marker line must be stripped (openspec repo)" || ok

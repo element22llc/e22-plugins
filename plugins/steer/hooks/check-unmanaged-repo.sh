@@ -86,7 +86,7 @@ if [ "${STATE}" = "openspec-setup" ]; then
 	# is missing.
 	printf '<!-- steer: openspec spine without steer artifacts -->\n'
 	printf '**This repo uses OpenSpec for its spec spine** (`openspec/`). '
-	printf 'Spec work goes through the `/opsx:*` commands.\n\n'
+	printf 'Spec work goes through the `/openspec-*` skills.\n\n'
 	printf 'steer owns four artifacts OpenSpec does not model (rule 33); two '
 	printf 'matter at the start, and **neither exists yet**:\n\n'
 	printf -- '- **Tracker declaration** -> create `openspec/steer/tracker.md` from '
