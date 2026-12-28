@@ -29,8 +29,10 @@
 #         (ARCHITECTURE.md). It reports; it never edits the body. With --diff
 #         it also reports each ticked box no path can imply (Intent drift,
 #         Undocumented behavior change, Security-sensitive,
-#         Compliance-impacting) as `manual`, so `clean` there means every
-#         ticked drift box is one the paths prove.
+#         Compliance-impacting, or a box the repo added or reworded in the
+#         section holding them, N/A and None aside) as `manual`, so `clean`
+#         there means every ticked drift box is one the paths prove. A box
+#         named twice is ticked when either copy is.
 #   pins  Runs only with --diff. `only` when every changed file is a lockfile
 #         or changes nothing but version pins: each removed line pairs with an
 #         added one that differs only in a ref - a full SHA or dotted version
@@ -38,7 +40,8 @@
 #         after a SHA, an image tag `name:1.2` on a `FROM` or `image` line, or
 #         a version after `~>`. A new,
 #         deleted, renamed, binary or mode-changed file, a submodule, or an
-#         unpaired line is `no`; a rename is judged at both paths.
+#         unpaired line is `no`; a new lockfile passes, a deleted or renamed
+#         one does not.
 #   base  Predicts, with `git merge-tree`, the merges that bring the freshly
 #         fetched base into HEAD, and prints them as `merge` lines. A stack
 #         parent whose PR merged is replaced by the base it merged into; after
@@ -157,7 +160,9 @@
 set -u
 GIT_TERMINAL_PROMPT=0
 GH_PROMPT_DISABLED=1
-export GIT_TERMINAL_PROMPT GH_PROMPT_DISABLED
+# macOS awk aborts on a byte that is not valid in a UTF-8 locale.
+LC_ALL=C
+export GIT_TERMINAL_PROMPT GH_PROMPT_DISABLED LC_ALL
 
 CHECKS="base numbers drift pins map visual size"
 SIZE_LARGE=1000
@@ -226,6 +231,16 @@ report() { # from MT_RC/MT_OUT; returns 0 when the result is known
 	fi
 }
 
+D_IMPLIED="Contract drift
+Operational
+Local setup / deployment changed
+App docs invalidated
+Architecture/stack drift"
+D_MANUAL="Intent drift
+Undocumented behavior change
+Security-sensitive
+Compliance-impacting"
+
 d_classify() { # stdin: `git diff --name-status` lines -> <box>\t<path>
 	# An added contract is a new feature's spec, not drift from one.
 	awk -F '\t' '{
@@ -245,13 +260,31 @@ d_classify() { # stdin: `git diff --name-status` lines -> <box>\t<path>
 	}'
 }
 
-d_boxes() { # stdin: a PR body -> <x| >\t<label> per bold checklist line
+d_boxes() { # stdin: a PR body -> <x| >\t<label>\t<section> per checklist line, bold or not
 	tr -d '\r' | awk '
-		match($0, /^[ \t]*[-*+] \[[ xX]\] \*\*/) {
-			s = substr($0, RSTART + RLENGTH - 5, 1); l = substr($0, RSTART + RLENGTH)
-			e = index(l, "**"); if (e == 0) next
-			print (s == " " ? " " : "x") "\t" substr(l, 1, e - 1)
+		/^##?[ \t]/ { sec++ }
+		match($0, /^[ \t>]*([-*+]|[0-9]+[.)])[ \t]+\[[ xX]\][ \t]+/) {
+			l = substr($0, RSTART + RLENGTH); s = substr($0, 1, RLENGTH)
+			s = (s ~ /\[ \]/) ? " " : "x"
+			if (sub(/^\*\*/, "", l) && (e = index(l, "**"))) l = substr(l, 1, e - 1)
+			else sub(/([ \t]+-+[ \t]|:).*/, "", l)
+			gsub(/\t/, " ", l); sub(/[ :]+$/, "", l)
+			print s "\t" l "\t" sec + 0
 		}'
+}
+
+d_state() { # <label>, from d_box -> x when any copy is ticked, a space when none is, nothing when absent
+	printf '%s\n' "${d_box}" | awk -F '\t' -v l="$1" '
+		$2 == l { s = (s == "x" || $1 == "x") ? "x" : " " }
+		END { if (s != "") print s }'
+}
+
+d_other() { # <known labels, one per line>, from d_box -> the other labels ticked in a section holding a known one
+	printf '%s\n' "${d_box}" | D_KNOWN="$1" awk -F '\t' '
+		BEGIN { n = split(ENVIRON["D_KNOWN"], k, "\n"); for (i = 1; i <= n; i++) known[k[i]] = 1 }
+		$2 in known { drift[$3] = 1; next }
+		$1 == "x" && tolower($2) !~ /^(n\/a|none)([^a-z]|$)/ { l[++m] = $2; at[m] = $3 }
+		END { for (i = 1; i <= m; i++) if (at[i] in drift) print l[i] }'
 }
 
 target_mb() { # <check> - sets T_MB: HEAD's merge base with the fetched --base, else the default branch
@@ -276,7 +309,7 @@ target_mb() { # <check> - sets T_MB: HEAD's merge base with the fetched --base, 
 	}
 }
 
-diff_scan() { # stdin: a unified diff -> `ns\t<A|M|D>\t<path>`, `pin\t<yes|no>\t<path>`, `quoted\t<line>`
+diff_scan() { # stdin: a unified diff -> `ns\t<A|M|D>\t<path>`, `pin\t<yes|no|gone>\t<path>`, `quoted\t<line>`
 	awk -v Q="'" '
 	BEGIN {
 		h = "[0-9a-f]"; H40 = ""
@@ -315,8 +348,8 @@ diff_scan() { # stdin: a unified diff -> `ns\t<A|M|D>\t<path>`, `pin\t<yes|no>\t
 		flush()
 		if (rf != "") print "ns\tD\t" rf "\nns\tA\t" path
 		else print "ns\t" st "\t" path
-		print "pin\t" (ok ? "yes" : "no") "\t" path
-		if (rf != "") print "pin\tno\t" rf
+		print "pin\t" (ok ? "yes" : st == "D" ? "gone" : "no") "\t" path
+		if (rf != "") print "pin\tgone\t" rf
 		path = ""
 	}
 	/^diff --git / {
@@ -332,7 +365,8 @@ diff_scan() { # stdin: a unified diff -> `ns\t<A|M|D>\t<path>`, `pin\t<yes|no>\t
 	!inh && /^rename to / { path = substr($0, 11); next }
 	!inh && /^copy to / { path = substr($0, 9); st = "A"; ok = 0; next }
 	!inh && /^(old mode|new mode|Binary files|GIT binary patch)/ { ok = 0; next }
-	!inh && /^\+\+\+ b\// { path = substr($0, 7); next }
+	# Git ends this line with a TAB when the path holds a space.
+	!inh && /^\+\+\+ b\// { path = substr($0, 7); sub(/\t$/, "", path); next }
 	/^@@/ { inh = 1; flush(); next }
 	inh && /^-/ { if (np) flush(); m[++nm] = substr($0, 2); next }
 	inh && /^\+/ { p[++np] = substr($0, 2); next }
@@ -341,14 +375,15 @@ diff_scan() { # stdin: a unified diff -> `ns\t<A|M|D>\t<path>`, `pin\t<yes|no>\t
 }
 
 SCANNED=""
-scan() { # sets SCAN from --diff once; returns 1 with the reason in SCAN
+scan() { # sets SCAN from --diff once; returns 1 with the reason in SCAN_ERR
 	if [ -z "${SCANNED}" ]; then
 		SCANNED=1
 		if [ ! -f "${DIFF}" ] || [ ! -r "${DIFF}" ]; then
 			SCAN_ERR="diff not readable: ${DIFF}"
 		else
-			SCAN="$(diff_scan <"${DIFF}")"
-			if printf '%s\n' "${SCAN}" | grep -q '^quoted	'; then
+			if ! SCAN="$(diff_scan <"${DIFF}")"; then
+				SCAN_ERR="the diff scan failed part way"
+			elif printf '%s\n' "${SCAN}" | grep -q '^quoted	'; then
 				SCAN_ERR="a quoted path in the diff"
 			elif ! printf '%s\n' "${SCAN}" | grep -q '^pin	'; then
 				SCAN_ERR="no file in the diff"
@@ -366,8 +401,8 @@ check_pins() {
 		emit pins unchecked "${SCAN_ERR}"
 		return
 	}
-	p_no="$(printf '%s\n' "${SCAN}" | sed -n 's/^pin	no	//p' | while IFS= read -r p; do
-		[ "$(steer_classify_path "${p}")" = lockfile ] || printf '%s\n' "${p}"
+	p_no="$(printf '%s\n' "${SCAN}" | sed -n -e 's/^pin	\(no	\)/\1/p' -e 's/^pin	\(gone	\)/\1/p' | while IFS='	' read -r p_s p; do
+		[ "${p_s}" = no ] && [ "$(steer_classify_path "${p}")" = lockfile ] || printf '%s\n' "${p}"
 	done | sed -n 1p)"
 	if [ -z "${p_no}" ]; then
 		emit pins only
@@ -396,7 +431,7 @@ check_drift() {
 	d_out=""
 	d_known=""
 	while IFS= read -r d_label; do
-		d_state="$(printf '%s\n' "${d_box}" | awk -F '\t' -v l="${d_label}" '$2 == l { print $1; exit }')"
+		d_state="$(d_state "${d_label}")"
 		[ -z "${d_state}" ] || d_known=1
 		d_paths="$(printf '%s\n' "${d_hits}" | awk -F '\t' -v l="${d_label}" '$1 == l { print $2 }')"
 		if [ -n "${d_paths}" ] && [ -z "${d_state}" ]; then
@@ -410,24 +445,21 @@ check_drift() {
 "
 		fi
 	done <<EOF
-Contract drift
-Operational
-Local setup / deployment changed
-App docs invalidated
-Architecture/stack drift
+${D_IMPLIED}
 EOF
 	if [ -n "${DIFF}" ]; then
 		while IFS= read -r d_label; do
-			d_state="$(printf '%s\n' "${d_box}" | awk -F '\t' -v l="${d_label}" '$2 == l { print $1; exit }')"
+			d_state="$(d_state "${d_label}")"
 			[ -z "${d_state}" ] || d_known=1
 			[ "${d_state}" != x ] || d_out="${d_out}$(emit drift manual "${d_label}")
 "
 		done <<EOF
-Intent drift
-Undocumented behavior change
-Security-sensitive
-Compliance-impacting
+${D_MANUAL}
 EOF
+		d_more="$(d_other "${D_IMPLIED}
+${D_MANUAL}")"
+		[ -z "${d_more}" ] || d_out="${d_out}$(printf '%s\n' "${d_more}" | while IFS= read -r l; do emit drift manual "${l}"; done)
+"
 	fi
 	if [ -z "${d_known}" ]; then
 		emit drift unchecked "no drift checklist in the PR body"

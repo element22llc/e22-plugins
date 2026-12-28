@@ -170,6 +170,23 @@ fp --diff "${D}" --body "${B}.t" drift
 assert_eq "finish-preflight-drift: --diff names each ticked box no path can imply" "${out}" \
 	"drift${T}manual${T}Intent drift
 drift${T}manual${T}Security-sensitive"
+manual() { # <message> <sed expression on the Security-sensitive line> <want>
+	sed "/\*\*Security-sensitive\*\*/$2" "${B}" >"${B}.t"
+	fp --diff "${D}" --body "${B}.t" drift
+	assert_eq "finish-preflight-drift: --diff, $1" "${out}" "$3"
+}
+manual "a ticked box that is not bold" 's/.*/- [x] Security-sensitive - auth/' "drift${T}manual${T}Security-sensitive"
+manual "a ticked box in a numbered list" 's/.*/1. [x] **Security-sensitive**/' "drift${T}manual${T}Security-sensitive"
+manual "a ticked copy after an unticked one" 's/.*/&\
+- [x] **Security-sensitive** - auth/' "drift${T}manual${T}Security-sensitive"
+manual "a reworded ticked box" 's/.*/- [x] **Security sensitive**/' "drift${T}manual${T}Security sensitive"
+manual "a ticked box the repo added" 's/.*/&\
+- [x] **Data-residency drift** - region/' "drift${T}manual${T}Data-residency drift"
+manual "a ticked N/A is no flag" 's/.*/&\
+- [x] N\/A - nothing else applies/' "drift${T}clean${T}"
+sed 's/^- \[ \] Bug fix/- [x] Bug fix/' "${B}" >"${B}.t"
+fp --diff "${D}" --body "${B}.t" drift
+assert_eq "finish-preflight-drift: --diff, a ticked box in another section is no flag" "${out}" "drift${T}clean${T}"
 cp "${TPL}" "${B}"
 fp --diff "${D}" --body "${B}" drift
 assert_has "finish-preflight-drift: --diff reports unticked implied boxes" "${out}" \
