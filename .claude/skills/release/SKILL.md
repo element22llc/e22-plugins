@@ -128,7 +128,7 @@ As the `/release` caller, you supply these pre/post-conditions around it:
   is current and that *prior* docs changes are live. The post-merge deploy is a
   Phase-B follow-up the user owns (Step B8).
 - **Routing evals, when the `evals` line says this cut owes a sweep.** The
-  model-graded suite (`mise run evals`, ~$23 and an hour) is steer's only check
+  model-graded suite (`mise run evals`, ~$27) is steer's only check
   that a plain-language ask still lands on its skill. It reads
   `rules/00-router.md` and every skill's frontmatter (`description`,
   `when_to_use`, tier), so the preflight diffs exactly that surface against
@@ -137,8 +137,8 @@ As the `/release` caller, you supply these pre/post-conditions around it:
   whatever the bump level, and however many cuts ago that sweep ran. It is
   not in `mise run ci` because it spends real tokens, so **this is its declared
   cadence** (`plugins/steer/evals/README.md` -> "When it runs"). When owed, run
-  it here in Phase A, before cutting, report `aggregates.meanDelta` against its
-  ceiling in
+  it here in Phase A, before cutting, report `aggregates.overallScore` against
+  the previous sweep's `score` in
   the release PR (B6), record the sweep with `ledger.py add --latest` in the
   release commit, and treat a case scoring
   below `--threshold` as a Phase-A finding rather than a footnote. Once the

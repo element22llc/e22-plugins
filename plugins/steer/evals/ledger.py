@@ -11,8 +11,8 @@ each sweep's `aggregate-result.json`. Run from the repo root::
     uv run python plugins/steer/evals/ledger.py --suite e2e add --latest
 
 The routing suite (the default) records to `ledger.jsonl` here, the end-to-end
-suite to `e2e/ledger.jsonl`. An e2e sweep has no baseline arm, so its rows carry
-no `ceiling` or `meanDelta`.
+suite to `e2e/ledger.jsonl`. Only a sweep run `--ablation with-without` has a
+baseline arm; any other row carries no `ceiling` or `meanDelta`.
 
 Read `meanDelta` against `ceiling`, not against 1.0: a negative case (one whose
 `routed` grader pins `max: 0`) scores level in both arms by construction, so the
@@ -40,7 +40,7 @@ def suite_size(suite: str = "routing") -> int:
     return sum(1 for p in SUITES[suite].iterdir() if (p / "case.yaml").is_file())
 
 
-def entry(agg: dict, suite: str = "routing") -> dict:
+def entry(agg: dict) -> dict:
     cases = agg["cases"]
     negatives = sum(
         1 for c in cases if any(g.get("config", {}).get("max") == 0 for g in c["graders"])
@@ -51,7 +51,7 @@ def entry(agg: dict, suite: str = "routing") -> dict:
             "ceiling": round((len(cases) - negatives) / len(cases), 3),
             "meanDelta": round(agg["aggregates"]["meanDelta"], 3),
         }
-        if suite == "routing"
+        if "meanDelta" in agg["aggregates"]
         else {}
     )
     return {
@@ -86,8 +86,6 @@ def rejection(agg: dict, recorded: set[str], force: bool, suite: str = "routing"
         return "partial run"
     if any(c.get("dir", "").startswith("evals/e2e/") != (suite == "e2e") for c in agg["cases"]):
         return f"not a sweep of the {suite} suite"
-    if suite == "routing" and "meanDelta" not in agg["aggregates"]:
-        return "no baseline arm (run without --ablation with-without)"
     if agg["startedAt"] in recorded:
         return "already recorded"
     if not force and len(agg["cases"]) < suite_size(suite):
@@ -105,7 +103,7 @@ def add(dirs: list[Path], force: bool, suite: str = "routing") -> int:
         if why:
             print(f"skip {d.name}: {why}", file=sys.stderr)
             continue
-        rows.append(entry(agg, suite))
+        rows.append(entry(agg))
         recorded.add(agg["startedAt"])
         added += 1
     rows.sort(key=lambda r: r["started"])
@@ -133,9 +131,14 @@ def show(suite: str = "routing") -> int:
         f"{'score':>5} {'cost':>5} {'min':>4}  below 1.0"
     )
     for r in load():
+        delta = (
+            f"{r['meanDelta']:5.2f} {r['meanDelta'] / r['ceiling']:6.0%}"
+            if "meanDelta" in r
+            else f"{'-':>5} {'-':>6}"
+        )
         print(
             f"{r['started'][:16]}  {r['steer']:7} {r['cases']:5} {r['runs']:4} "
-            f"{r['meanDelta']:5.2f} {r['meanDelta'] / r['ceiling']:6.0%} {r['score']:5.2f} "
+            f"{delta} {r['score']:5.2f} "
             f"{r['costUsd']:5.0f} {r['minutes']:4}  "
             + " ".join(f"{k.removeprefix('routes-')}:{v}" for k, v in r["below"].items())
         )

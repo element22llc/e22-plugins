@@ -267,7 +267,7 @@ depends = [
 ]
 
 # Model-graded routing evals (`claude plugin eval`). This spends real tokens
-# (~$40 and an hour for a full sweep, measured), so it is
+# (~$27 for a full sweep), so it is
 # deliberately NOT in `ci`'s depends and stays off the PR path - run it on
 # the release path or when the routing surface changes. The task runs the whole
 # suite at the health settings; every flag below is load-bearing, and a bare
@@ -280,6 +280,11 @@ depends = [
 # is author-supplied bash the tool will not run unless asked. There are five
 # scaffold variants (managed / greenfield / legacy / cluttered / openspec) because
 # one fixture cannot serve every repo state an ask presumes - see evals/README.md.
+#
+# --ablation none skips the no-plugin baseline arm: it cannot name a steer skill,
+# so it scores 0 on every positive case by construction and cost 37% of a sweep.
+# Forward `-- --ablation with-without` for a new or rewritten case or criterion, a
+# new judge or a new executor model (evals/README.md -> "When to run the baseline").
 #
 # --allow-tools grants the three read-only tracker tools the managed cases list.
 # They are served by the canned stand-ins in evals/mocks/github/ (--mocks defaults
@@ -306,13 +311,13 @@ depends = [
 # --threshold 0.6 makes the exit code mean something: exit 1 if any case scores
 # below it. The default is 1.0, which fails on any imperfect case. 0.6 is exactly
 # the weight of each case's `routed` grader (3 of 3+2) - "the run entered the right
-# skill even if the prose judge docked it". Read `aggregates.meanDelta` in the
+# skill even if the prose judge docked it". Read `aggregates.overallScore` in the
 # results JSON for the actual health signal; this is a floor, not the number.
 #
 # --max-cost-usd 90 is a runaway guard, not a budget: the ceiling has to sit clear
 # of a healthy sweep or it aborts one (exit 2, partial results). 34 cases at
-# --runs 3 on Sonnet 5.6 measured $40 (evals/README.md) -
-# re-measure when case count or max_turns changes.
+# --runs 3 on Sonnet 5.6 cost about $27, or $43 with the baseline arm
+# (evals/README.md) - re-measure when case count or max_turns changes.
 #
 # The sweep calls the API directly, never through a local proxy: a compressing
 # one corrupts what every run reads. Claude Code applies the user settings `env`
@@ -336,7 +341,7 @@ depends = [
 # the command line for that reason: it is variadic, and it would swallow them.
 
 [tasks."evals"]
-description = "Run the model-graded routing evals against the plugin (slow, ~$40)"
+description = "Run the model-graded routing evals against the plugin (slow, ~$27)"
 run = """
 if [ "${STEER_EVALS_ALLOW_BASE_URL:-}" = 1 ]; then
   claude=claude
@@ -346,7 +351,7 @@ fi
 $claude plugin eval plugins/steer \
   --scaffold \
   --tag routing \
-  --ablation with-without \
+  --ablation none \
   --allow-tools mcp__github__issue_read mcp__github__list_issues mcp__github__search_issues \
   --runs 3 \
   --model claude-sonnet-5-6 \
@@ -359,8 +364,8 @@ $claude plugin eval plugins/steer \
 # End-to-end evals (evals/e2e/, see its README): a task carried to its delivered
 # state - branch, test, contract, PR, no merge - graded on files, Bash commands
 # and the mocked GitHub writes. Same flag rationale as `evals` above, except:
-# Bash/Write/Edit are granted because the cases change the repo; --ablation none
-# because the comparison that matters is steer against steer across a change
+# Bash/Write/Edit are granted because the cases change the repo; never a baseline
+# arm, because the comparison that matters is steer against steer across a change
 # (#786, #788), not against no plugin; --threshold 0 because a case score here
 # is a measurement, not a gate. The mocked GitHub tools still need the grant. 19 cases at
 # --runs 3 measured 45 USD on Sonnet 5.6 (2026-12-25), so the cap is 65 USD; a sweep
