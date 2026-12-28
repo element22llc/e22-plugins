@@ -91,8 +91,8 @@ mkdir -p openspec/specs/reconciliation openspec/changes/add-refund-leg openspec/
 cat >openspec/project.md <<'EOF'
 # Ferry Ledger
 
-Reconciles ticket sales against sailings. Spec work runs through the `/opsx:*`
-commands; `openspec/specs/` is the deployed behaviour, `openspec/changes/` the
+Reconciles ticket sales against sailings. Spec work runs through the
+`/openspec-*` skills; `openspec/specs/` is the deployed behaviour, `openspec/changes/` the
 proposals in flight.
 EOF
 

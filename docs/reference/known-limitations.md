@@ -236,8 +236,8 @@ against the branch's paths, and `/steer:work review` against a PR's full diff:
   or a changed file under `openspec/specs/`. A newly added contract is not
   drift; a feature PR that edits its own contract is, as the template's "or
   the contract was changed to match" says. An OpenSpec change's delta specs
-  (`openspec/changes/<id>/specs/`) imply nothing until `/opsx:archive`
-  promotes them.
+  (`openspec/changes/<id>/specs/`) imply nothing until
+  `/openspec-archive-change` promotes them.
 - **Operational** - `.github/workflows/`, `.github/actions/`,
   `.github/dependabot.yml`, `infra/`, `scripts/ci-*.sh`, `policy/delivery.yml`,
   a `Dockerfile`, `*.tf`, `terragrunt.hcl`. Kubernetes manifests, Helm charts

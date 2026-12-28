@@ -1,0 +1,5 @@
+kind: Fixed
+body: '- **Fixed: on an OpenSpec repo, steer names the skills OpenSpec installs today.** Rule `33-spec-workflow-openspec` and the session-start notice pointed at `/opsx:*` commands, which OpenSpec 2.0 stopped installing and removes on `openspec update`. They now name `/openspec-propose`, `/openspec-explore`, `/openspec-apply-change`, `/openspec-archive-change` and `/openspec-verify-change`. A repo still on OpenSpec 1.x keeps its `/opsx:*` commands until it upgrades, and the rule says so.'
+time: 2026-12-28T10:00:00.000000-05:00
+custom:
+    Slug: openspec-skill-names
