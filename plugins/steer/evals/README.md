@@ -149,6 +149,9 @@ uv run python plugins/steer/evals/replay_judge.py --mode rationale      # why
 uv run python plugins/steer/evals/replay_judge.py --live --arm both     # validate a rewrite
 ```
 
+`--arm both` and `--arm without` need results that hold the baseline arm, so a
+run with `--ablation with-without`; on any other they stop and say so.
+
 It sends the judge the same prompt the CLI does and the same 3-vote majority,
 and against the 2026-09-22T13-34 sweep two consecutive passes agreed on **34 of
 36** and **33 of 36** with-arm items. Read that against the **ceiling: 35/36**,
@@ -206,8 +209,9 @@ is version-bound** - re-capture after a CLI upgrade, and re-measure.
 
 So read it for what it can carry:
 
-- **A discriminant check is worth acting on.** Rewrite a case's criteria, run
-  `--live --arm without`, and a baseline that still fails 0/3 is evidence the
+- **A discriminant check is worth acting on.** Rewrite a case's criteria, take a
+  run that has the baseline arm (`mise run evals -- --ablation with-without`), run
+  `--live --arm without` on it, and a baseline that still fails 0/3 is evidence the
   rewrite did not open a hole.
 - **A with-arm verdict is now worth reading too**, at the fidelity above - but
   it grades *stored* text, so it cannot see a routing change, and **a live
@@ -296,12 +300,24 @@ The asks are in `tests/fixtures/routing/asks.yml` like every other case's, as
 `skill: none` with a `why` and no signals - a lexical gate cannot prove an
 absence, which is exactly why the claim lives here.
 
-## Ablation is the point
+## When to run the baseline
 
-The suite runs `--ablation with-without` by default: each case also runs a **no-plugin
-baseline arm**, and the reported number is the delta. A case that scores well in both
-arms proves nothing about steer - the model would have got there anyway. What counts
-is Δ.
+A case that also passes without steer proves nothing about steer - the model would
+have got there anyway. The **no-plugin baseline arm** (`--ablation with-without`)
+is what shows it, so it belongs to authoring, not to every sweep:
+
+- **Run it for** a new or rewritten case or criterion, a new judge, or a new
+  executor model. That is how the first #630 rewrite, which passed 9 of 10
+  baselines, was caught. Narrow it with `--case` to what changed.
+- **Skip it otherwise** - the task's default is `--ablation none`. Once the
+  criteria hold, the baseline's score is fixed by construction: a positive case
+  requires naming a `/steer:*` skill, which a session without steer cannot know,
+  and a negative one passes. In the 7.41.0 sweep the arm scored 0 in 31 of 34
+  cases and 1 in the other three, for 15.98 of the 42.87 USD.
+
+```shell
+mise run evals -- --ablation with-without --case 'routes-fix-issue-to-work'
+```
 
 ## The scaffolds
 
@@ -435,19 +451,20 @@ each commented in `mise.toml`.
 | Flag | Why the suite needs it |
 |---|---|
 | `--scaffold` | runs each case's `scaffold.sh` (author-supplied bash, so opt-in). Without it a case measures an empty sandbox |
-| `--ablation with-without` | adds the no-plugin baseline arm - the Δ is the whole point |
+| `--ablation none` | skips the no-plugin baseline arm, 37% of a sweep's cost. Forward `-- --ablation with-without` when the baseline can teach something (above) |
 | `--allow-tools` (3 read tools) | the tracker stand-ins above; without the grant every managed run narrates a credential fault instead of routing |
 | `--runs 3` | the per-case default is `runs: 1` so an ad-hoc run stays cheap, and at one run the result is noise: the same case has scored 0.6 / 0 / 0.6 / 0 / 0.6 across five identical runs, and the judge's majority-of-three vote flips on borderline prose |
 | `--model claude-sonnet-5-6` | pins the agent under test, so a default-model rollout never reads as a routing regression, and halves the executor cost that is nearly all of a sweep. The suite measures routing **on Sonnet**; forward `-- --model <id>` to measure another |
 | `--judge-model claude-opus-5-6` | the `answer` grader reads exactly that borderline prose; the default `haiku` judge is too coarse for it - authoring the negatives measured that directly: `routes-explain-code-to-none` scored 0.60 under haiku (`answer`: FAIL FAIL FAIL) and 1.00 under sonnet, on a run whose `routed` grader passed both times. A judge call is a few hundred tokens, so the strongest judge costs little; `replay_judge.py --model` defaults to the same |
 | `--threshold 0.6` | gives the exit code meaning: exit 1 if any case scores below it. Default is `1.0`, which fails any imperfect case; `0.6` is exactly the `routed` grader's weight - "entered the right skill even if the prose judge docked it" |
-| `--max-cost-usd 90` | runaway guard, sitting well clear of a healthy sweep (~$40), so it aborts a runaway (exit 2, partial results) rather than a good run |
+| `--max-cost-usd 90` | runaway guard, sitting well clear of a healthy sweep (~$27, ~$43 with the baseline arm), so it aborts a runaway (exit 2, partial results) rather than a good run |
 | `--no-publish` | keeps the HTML report local instead of publishing it to claude.ai (the CLI default where the account supports it). Forward `-- --publish-report` for the link |
 
 Forwarded args override the task's defaults - the CLI takes the last occurrence of
 an option - which is what the `--` forms above rely on.
 
-**Read `aggregates.meanDelta`, not a single case's `passed`.** Every run writes
+**Read `aggregates.overallScore`, not a single case's `passed`** (and
+`aggregates.meanDelta` where the run had a baseline arm). Every run writes
 `report.html` + `aggregate-result.json` to `results/<ts>/` (gitignored); that JSON
 is the same payload `--json <path>` writes, so there is no need to pass `--json`.
 `--threshold` is a floor on the worst case, not the health number.
@@ -456,9 +473,11 @@ Deliberately **not** in `mise run ci` - the suite spends real tokens. On the
 pinned Sonnet 5.6 executor the 34 cases at the task's `runs: 3` **measured
 $40.27** (7.41.0, 2026-12-22): about **$0.39 per case per run** across both arms -
 $0.30 with the plugin, $0.09 without, since the baseline has no rules to read - of
-which the Opus judge is ~$6. Sonnet 5.5 cost about $0.26. That measurement is one
-27-case run plus seven single-case runs, so the ledger has no line for it. The
-task's `--max-cost-usd 90` sits well clear of it. Re-measure whenever case count
+which the Opus judge is ~$6. That measurement is one 27-case run plus seven
+single-case runs, so the ledger has no line for it. Sonnet 5.5 cost about $0.26.
+The full sweep the ledger records for 7.41.0 cost $42.87, of which $26.89 is the
+plugin arm - all the default runs now. The task's `--max-cost-usd 90` sits well
+clear of both. Re-measure whenever case count
 or a `max_turns` changes; the ledger below keeps every sweep's cost. The per-mode
 cases still carry the managed default `max_turns: 12` - raise one from its first
 run's errors and record why.
@@ -467,10 +486,10 @@ run's errors and record why.
 suite was also run on it (2026-12-25, steer 7.41.0, plugin arm only): **34 of 34
 cases scored 1.00**, 17.58 USD, 3 minutes. That is $0.52 per run against $0.30
 for Sonnet 5.6. One run per case shows no routing gap; it does not measure
-variance, and with no baseline arm it has no ledger line.
+variance, and the ledger did not yet take a run without a baseline arm.
 
 ```shell
-mise run evals -- --ablation none --runs 1 --model claude-opus-5-6 --max-cost-usd 25
+mise run evals -- --runs 1 --model claude-opus-5-6 --max-cost-usd 25
 ```
 
 **Record every full sweep in the ledger.** `results/` is gitignored and stays
@@ -483,9 +502,10 @@ uv run python plugins/steer/evals/ledger.py add --latest   # after a full sweep
 uv run python plugins/steer/evals/ledger.py                # the trend
 ```
 
-`add` refuses a partial run, one without the baseline arm, and one that covered
-fewer cases than the suite holds (`--force` overrides the last; the backfill of
-the 8- and 12-case sweeps used it). Read `meanDelta` against the line's
+`add` refuses a partial run and one that covered fewer cases than the suite holds
+(`--force` overrides the last; the backfill of the 8- and 12-case sweeps used
+it). Compare `score` across lines. A line has `ceiling` and `meanDelta` only when
+its sweep ran the baseline arm; read `meanDelta` against the line's
 `ceiling`, not against 1.0: the negatives score level by construction, so the
 best possible delta is the share of positive cases - 27/29 = 0.93 today. The
 criteria moved between sweeps (the first line still graded `routed` on prose, and

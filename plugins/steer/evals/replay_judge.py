@@ -41,6 +41,8 @@ Run from the repo root::
     uv run python plugins/steer/evals/replay_judge.py --mode rationale --arm with
     uv run python plugins/steer/evals/replay_judge.py --live --arm both
 
+``--arm both`` and ``--arm without`` need a run made ``--ablation with-without``.
+
 Judge calls go through the local `claude` CLI on your own credential, from a
 scratch cwd with settings, plugins and slash commands off, so the session that
 grades carries none of this repo's context.
@@ -231,6 +233,8 @@ def main(argv: list[str] | None = None) -> int:
     items = collect(payload, args.case, arms, args.live)
     if not items:
         sys.exit(f"no `answer` evidence matched in {path}")
+    if "without" in arms and not any(i.arm == "without" for i in items):
+        sys.exit(f"no baseline arm in {path} - run `mise run evals -- --ablation with-without`")
     votes = args.votes or (3 if args.mode == "votes" else 1)
 
     print(f"replaying {len(items)} item(s) from {path} ({args.mode}, {votes} vote(s))")

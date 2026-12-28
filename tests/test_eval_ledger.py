@@ -56,7 +56,6 @@ def test_ceiling_excludes_negative_cases():
     ("extra", "force", "reason"),
     [
         ({"partial": True}, True, "partial"),
-        ({"aggregates": {"overallScore": 1}}, True, "no baseline"),
         ({}, False, "not a full sweep"),
     ],
 )
@@ -72,12 +71,33 @@ def test_rejects_a_sweep_already_recorded():
 
 def test_committed_ledger_is_well_formed():
     keys = set(ledger.entry(_agg([_case("a", 1)])))
+    delta = {"ceiling", "meanDelta"}
     rows = [json.loads(line) for line in (EVALS / "ledger.jsonl").read_text().splitlines()]
     assert rows
     assert [r["started"] for r in rows] == sorted(r["started"] for r in rows)
     for r in rows:
-        assert set(r) == keys
-        assert 0 <= r["meanDelta"] <= r["ceiling"] <= 1
+        assert set(r) in (keys, keys - delta)
+        if "meanDelta" in r:
+            assert 0 <= r["meanDelta"] <= r["ceiling"] <= 1
+
+
+def test_a_routing_sweep_without_a_baseline_is_recorded_and_shown(tmp_path, monkeypatch, capsys):
+    agg = _agg([_case("a", 1), _case("b", 0.6)], aggregates={"overallScore": 0.8})
+    for case in agg["cases"]:
+        del case["arms"]["without"]
+    assert ledger.rejection(agg, set(), True) is None
+    row = ledger.entry(agg)
+    assert not {"ceiling", "meanDelta"} & set(row)
+    assert (row["runs"], row["score"]) == (3, 0.8)
+
+    paired = ledger.entry(_agg([_case("a", 1)]))
+    path = tmp_path / "ledger.jsonl"
+    path.write_text("".join(json.dumps(r) + "\n" for r in (paired, row)), encoding="utf-8")
+    monkeypatch.setattr(ledger, "LEDGER", path)
+    assert ledger.show() == 0
+    _, with_baseline, without = capsys.readouterr().out.splitlines()
+    assert "75%" in with_baseline
+    assert "%" not in without
 
 
 def _e2e_agg(names: list[str], **extra) -> dict:
@@ -88,7 +108,7 @@ def _e2e_agg(names: list[str], **extra) -> dict:
 
 
 def test_an_e2e_entry_has_no_baseline_columns():
-    e = ledger.entry(_e2e_agg(["e2e-a", "e2e-b"]), "e2e")
+    e = ledger.entry(_e2e_agg(["e2e-a", "e2e-b"]))
     assert "meanDelta" not in e
     assert "ceiling" not in e
     assert (e["cases"], e["runs"], e["score"]) == (2, 3, 0.9)
