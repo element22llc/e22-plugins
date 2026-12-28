@@ -359,6 +359,27 @@ def test_yamllint_config_precondition_without_the_script(tmp_path):
     assert not _fires(_precondition(YAMLLINT_CONFIG), tmp_path)
 
 
+REVIEW_CHECKS = "checks specification scenarios and duplicated logic"
+
+
+def test_review_checks_precondition_names_each_missing_paragraph(tmp_path):
+    review = tmp_path / "REVIEW.md"
+    review.write_text("## Always check\n\nNone yet.\n", encoding="utf-8")
+    assert _lines(_precondition(REVIEW_CHECKS), tmp_path) == ["duplicated", "scenarios"]
+    review.write_text("## Always check\n\n**Duplicated logic.** Ours.\n", encoding="utf-8")
+    assert _lines(_precondition(REVIEW_CHECKS), tmp_path) == ["scenarios"]
+
+
+def test_review_checks_precondition_is_silent_on_the_current_template(tmp_path):
+    template = REPO_ROOT / "plugins/steer/templates/scaffold/REVIEW.md"
+    (tmp_path / "REVIEW.md").write_bytes(template.read_bytes())
+    assert not _fires(_precondition(REVIEW_CHECKS), tmp_path)
+
+
+def test_review_checks_precondition_without_the_file(tmp_path):
+    assert not _fires(_precondition(REVIEW_CHECKS), tmp_path)
+
+
 SEMGREP_UVX = "runs Semgrep pinned through `uvx`, not a `pipx:` tool"
 TEMPLATE_SCAFFOLD = REPO_ROOT / "plugins/steer/templates/scaffold"
 

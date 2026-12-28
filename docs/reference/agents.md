@@ -73,8 +73,8 @@ anything less is `unsure`.
   answer a question the diff raises. A reviewer's cost is turns times context,
   so scope matters as much as tier.
 - **Reads files, keeps commands plain.** `/steer:work review` writes each
-  PR's view and diff to files and hands over their paths and the rubric's, so
-  the reviewer reads with `Read` instead of shelling out. Its commands run
+  PR's view and diff to files and hands over their paths, the rubric's and
+  that of the repo's own `REVIEW.md`, so the reviewer reads with `Read` instead of shelling out. Its commands run
   from the checkout with no `cd` prefix or variable preamble, which keeps them
   on the allowlist instead of each going to the auto-mode classifier.
 - **Delta re-review.** Given its previous findings (a card or a posted review)

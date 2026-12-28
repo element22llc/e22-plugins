@@ -13,9 +13,11 @@ while the subcommands below read an issue and deliver it.
     `finish` runs an independent code gate on every non-Trivial change (a
     `--hotfix` always counts as non-Trivial): a fresh
     adversarial reviewer checks correctness, other instances of the fixed
-    pattern, peer consistency, introduced risk, touched docs and the tests
+    pattern, peer consistency, introduced risk, touched docs, the tests
     both ways - a rule nothing would catch breaking, and a test that earns no
-    place; a database,
+    place - and logic the diff writes a second time; it also applies the
+    repo's own `REVIEW.md`, read from the default branch, as `review` does; a
+    database,
     UI or security specialist joins when the diff enters that domain; a
     verifier tries to refute each high finding before it reaches the author
     (specialists and verifiers run as `steer-pr-reviewer`, on a mid tier; the
@@ -25,8 +27,8 @@ while the subcommands below read an issue and deliver it.
     high finding, re-reviews only while that count drops round over round,
     and never runs more than 4 rounds. Severity is judged by effect: the gate
     fixes every confirmed high finding and every medium one - any other wrong
-    behavior someone can reach - and medium fixes get one more read before
-    the push. The gate runs as numbered steps, and the session writes one
+    behavior someone can reach, or a business rule duplicated - and medium
+    fixes get one more read before the push. The gate runs as numbered steps, and the session writes one
     line per step: the round's reviewers, the refute pass, and why the round
     closed. Each run leaves one `Code gate:` record line under the PR's
     *Notes for the reviewer*. Under Orca you can ask for a Codex

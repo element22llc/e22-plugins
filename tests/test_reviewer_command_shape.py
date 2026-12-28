@@ -33,3 +33,12 @@ def test_review_mode_hands_the_reviewer_files():
     assert 'gh pr diff "$n" >' in step3
     assert "those two file paths" in step3
     assert "absolute path of [`REVIEW-LOOP.md`]" in step3
+
+
+def test_both_reviews_read_the_repo_review_md_from_the_default_branch():
+    modes = PLUGIN / "skills" / "work" / "modes"
+    for name in ("subcommands.md", "review.md"):
+        text = " ".join((modes / name).read_text().split())
+        assert "origin/<default>:REVIEW.md" in text, name
+    rubric = (PLUGIN / "templates" / "reference" / "REVIEW-LOOP.md").read_text()
+    assert "git show origin/<default>:REVIEW.md" in rubric

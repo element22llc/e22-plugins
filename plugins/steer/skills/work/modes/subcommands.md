@@ -126,7 +126,10 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   `steer-reviewer` (no git); each reads `git diff origin/<default>...HEAD`
   and scores it against the code-gate rubric in
   [`REVIEW-LOOP.md`](../../../templates/reference/REVIEW-LOOP.md) section 4,
-  handed its absolute path to Read. Run the gate as these steps, a round at
+  handed its absolute path to Read, and the path of the repo's own `REVIEW.md`
+  (same section) where the default branch has one: write it out once with `git
+  show origin/<default>:REVIEW.md`, to the session scratchpad or a fresh
+  `mktemp -d`, never into the repo. Run the gate as these steps, a round at
   a time, writing each step's line before the next step - the lines show
   the gate ran as written, and every reviewer and verifier reports back
   before anything is pushed:
