@@ -8,6 +8,11 @@ hands it files to Read rather than commands to run.
 
 from __future__ import annotations
 
+import os
+import re
+import subprocess
+
+import pytest
 from conftest import REPO_ROOT
 
 PLUGIN = REPO_ROOT / "plugins" / "steer"
@@ -42,3 +47,43 @@ def test_both_reviews_read_the_repo_review_md_from_the_default_branch():
         assert "origin/<default>:REVIEW.md" in text, name
     rubric = (PLUGIN / "templates" / "reference" / "REVIEW-LOOP.md").read_text()
     assert "git show origin/<default>:REVIEW.md" in rubric
+
+
+@pytest.mark.parametrize("suffix", ["diff", "full.diff"])
+def test_a_diff_download_cut_off_part_way_is_never_read_as_the_whole_pr(tmp_path, suffix):
+    """A partial diff that only moves a pin would otherwise print `pins only`."""
+    review = (PLUGIN / "skills" / "work" / "modes" / "review.md").read_text()
+    loop = re.search(rf"^for n in 12 15; do .*pr-\$n\.{re.escape(suffix)}\".*; done$", review, re.M)
+    assert loop, suffix
+    gh = tmp_path / "bin" / "gh"
+    gh.parent.mkdir()
+    gh.write_text(
+        "#!/bin/sh\n"
+        '[ "$2" = diff ] || { echo body; exit 0; }\n'
+        "printf 'diff --git a/uv.lock b/uv.lock\\n--- a/uv.lock\\n+++ b/uv.lock\\n"
+        "@@ -1 +1 @@\\n-a\\n+b\\n'\n"
+        '[ "$3" != 15 ]\n'
+    )
+    gh.chmod(0o755)
+    env = {**os.environ, "PATH": f"{gh.parent}{os.pathsep}{os.environ['PATH']}"}
+    out = subprocess.run(
+        ["sh", "-c", loop.group(0).replace("<dir>", str(tmp_path))],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout
+    assert out == "#15 diff failed\n"
+
+    def pins(n: int) -> str:
+        script = PLUGIN / "scripts" / "finish-preflight.sh"
+        return subprocess.run(
+            ["sh", str(script), "--diff", str(tmp_path / f"pr-{n}.{suffix}"), "pins"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+
+    assert pins(12) == "pins\tonly\t\n"
+    assert pins(15).startswith("pins\tunchecked\t")
