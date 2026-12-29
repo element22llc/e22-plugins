@@ -161,8 +161,13 @@ never a path in the repo, in one command for the batch, so each reviewer reads i
 of shelling out:
 
 ```sh
-for n in 12 15; do gh pr view "$n" >"<dir>/pr-$n.view"; gh pr diff "$n" >"<dir>/pr-$n.diff"; done
+for n in 12 15; do gh pr view "$n" >"<dir>/pr-$n.view"; gh pr diff "$n" >"<dir>/pr-$n.diff" || { echo "#$n diff failed"; : >"<dir>/pr-$n.diff"; }; done
 ```
+
+A download cut off part way leaves a file that reads as a whole, smaller PR,
+so a failed one is emptied. `diff failed` -> run it again for that PR; failed
+twice, the PR gets no reviewer and no card, and is `Look` with `diff could not
+be read` on its line.
 
 Once per batch, also write the repo's own review calibration as the default
 branch has it, never a PR's copy, after a `git fetch origin <default>`; where
@@ -173,7 +178,7 @@ git show "origin/<default>:REVIEW.md" >"<dir>/REVIEW.md"
 ```
 
 For a delta (`ahead` above), write the compare diff to `pr-<n>.diff` in place
-of `gh pr diff`, so the file holds only the delta.
+of `gh pr diff`, with the same `||` guard, so the file holds only the delta.
 
 For every PR given prior findings, write its author's replies - comments,
 review bodies and inline comments posted after `<since>`, the earliest time
@@ -260,10 +265,11 @@ a recalled card is not the whole PR, and another PR can take a number without
 this head moving. Write both files to the Step 3 directory in one command:
 
 ```sh
-for n in 12 15; do gh pr diff "$n" >"<dir>/pr-$n.full.diff"; gh pr view "$n" --json body -q .body >"<dir>/pr-$n.body"; done
+for n in 12 15; do gh pr diff "$n" >"<dir>/pr-$n.full.diff" || { echo "#$n diff failed"; : >"<dir>/pr-$n.full.diff"; }; gh pr view "$n" --json body -q .body >"<dir>/pr-$n.body"; done
 ```
 
-Then per PR, from the repository root - `numbers drift`, plus `pins` when
+`diff failed` -> run it again for that PR; an emptied file only ever prints
+`unchecked`. Then per PR, from the repository root - `numbers drift`, plus `pins` when
 High-risk:
 `sh "${CLAUDE_PLUGIN_ROOT}/scripts/finish-preflight.sh" --diff <dir>/pr-<n>.full.diff --body <dir>/pr-<n>.body numbers drift pins`.
 
@@ -314,7 +320,7 @@ blocking fact prints it on its line.
 |---|---|---|
 | **Ready** | CI green, Trivial or Behavioral (or High-risk with `pins only`), tests + contract in place, no high or medium finding (low ones do not move it), no script fact, no drift flag (or only derived ones, `drift clean`), no PO approval pending | yes |
 | **Changes** | any high or medium finding or script fact, on a PR that is not `Look` (one that fits both is `Look`, its findings on its card) | no - post as a review |
-| **Look** | High-risk without `pins only`, a checked drift flag without `drift clean`, an implied drift box left unticked with a note saying why, PO approval pending (Step 2: its PO approves the intent first), or a blocking fact on a PR the human named | no - line-by-line review |
+| **Look** | High-risk without `pins only`, a checked drift flag without `drift clean`, an implied drift box left unticked with a note saying why, PO approval pending (Step 2: its PO approves the intent first), a diff that could not be read (Step 3), or a blocking fact on a PR the human named | no - line-by-line review |
 | **Reviewed** | your own `APPROVED` or `CHANGES_REQUESTED` review is already posted at the current head | no - shown with that verdict, tagged `re-requested` when your login is in `reviewRequests` (your review was requested again since) |
 | **Blocked** | a blocking fact (draft, red CI, conflicting) on a PR the human did not name, or another reviewer's steer change request standing at this head | no - the author's move |
 

@@ -289,8 +289,8 @@ given - `/steer:work review #12` for one PR) and does the reviewer's legwork in 
    stored and your posted reviews are the only memory.
 4. **Five buckets** - *Ready* (no high or medium finding; low ones do not move
    it), *Changes* (any high or medium finding), *Look* (High-risk, drift-flagged,
-   built on an intent its PO has not approved yet, or a draft, red or
-   conflicting PR you named: never batch-approved, and
+   built on an intent its PO has not approved yet, a diff that could not be
+   downloaded whole, or a draft, red or conflicting PR you named: never batch-approved, and
    it wins over *Changes* when both fit), *Reviewed* (your review is already
    posted at this head) and *Blocked* (draft, red CI or conflicting and not
    named by you, or another reviewer's change request standing at this head). Two exemptions keep a PR out of *Look*, decided by
