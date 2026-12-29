@@ -32,6 +32,11 @@ permissions:
   contents: write
   pull-requests: write
 
+# mise.lock pins this Python flavor; without it `mise install --locked` finds no
+# matching entry. Must be set before mise-action, as in plugin-quality.yml.
+env:
+  MISE_PYTHON_PRECOMPILED_FLAVOR: install_only_stripped
+
 jobs:
   refresh:
     runs-on: ubuntu-latest
