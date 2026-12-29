@@ -6,7 +6,7 @@ export const meta = {
     'Invoked by /release Phase A and by /audit-loop each round for PRE-RELEASE-AUDIT.md Steps 3 and 4a. /release passes the JSON from release_preflight.py --plan as args: it skips both scouts and carries the computed tier (light = one combined reviewer for a small delta, full = one per dimension). No args runs the scouts and the full fan-out. Pass { dimensions: [...] } only for a non-final /audit-loop round that is allowed to trim.',
   phases: [
     { title: 'Scout', detail: 'resolve $LAST_RELEASE and the delta file list' },
-    { title: 'Reconcile', detail: 'open ledger rows whose file changed since they were confirmed, re-verified one file at a time; a refuted row is returned for the ledger to close' },
+    { title: 'Reconcile', detail: 'open ledger rows whose file changed since they were confirmed, re-verified one file at a time; a refuted row is returned for the ledger to close', model: 'sonnet' },
     { title: 'Review', detail: 'read-only review of every dimension, scoped to the delta: one reviewer each (full) or one combined reviewer (light); a failed dispatch is retried once' },
     { title: 'Verify', detail: 'one verifier per deduplicated finding re-reads the cited line and may only lower severity' },
   ],
@@ -350,8 +350,11 @@ Return its JSON output structured (no commentary). If the command fails, return 
 const stale = ledgerOpen && Array.isArray(ledgerOpen.rows) ? ledgerOpen.rows : []
 const groups = groupByFile(stale)
 log(`${stale.length} open ledger row(s) whose file changed since confirmation -- re-verifying across ${groups.length} verifier(s)`)
+// Sonnet here only: on 42 past rows its misses left a repaired row open, which
+// costs nothing. As a finding verifier it refuted a real one, so Verify keeps
+// the session's model (#1201).
 const rechecked = await pipeline(groups, (group, _item, i) =>
-  agent(reconcilePrompt(group), { label: `reconcile:${i + 1}:${group[0].path}`, phase: 'Reconcile', schema: RECONCILE_SCHEMA }),
+  agent(reconcilePrompt(group), { label: `reconcile:${i + 1}:${group[0].path}`, phase: 'Reconcile', schema: RECONCILE_SCHEMA, model: 'sonnet', effort: 'medium' }),
 )
 const verdictById = new Map()
 for (const result of rechecked.filter(Boolean)) {
