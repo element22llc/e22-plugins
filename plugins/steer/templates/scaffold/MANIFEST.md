@@ -2,8 +2,7 @@
 
 This directory is the **bundled repository scaffold**: everything a new
 product repo needs to be locally operational, carried by the plugin so it is
-always current (`/plugin update`) and needs no external template repo. It
-replaces the old static template repository as the bootstrap source.
+always current (`/plugin update`) and needs no external template repo.
 
 It is consumed by **`/steer:setup`** - its `init` (greenfield bootstrap) and `adopt`
 path (scaffolding sync into an existing app). Both follow the same discipline:

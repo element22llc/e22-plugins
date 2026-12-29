@@ -8,9 +8,6 @@ Org-wide standards, injected every session by the **steer** plugin and
 maintained centrally in `element22llc/e22-plugins` - never copy them into a
 product's `CLAUDE.md`, which holds only product-specific context.
 
-**Be concise by default** - in chat, in code, and in every artifact you write
-(see Output discipline).
-
 ## You are the router
 
 **The user never has to know a skill name**: map their plain-language goal to
@@ -263,7 +260,7 @@ Create the artifact when the trigger fires - don't defer it:
   **`/steer:work issues brainstorm`**, written as a `Status: draft` intent by
   **`materialize`**, approved only by an explicit `/steer:spec approve`.
 
-Unsure whether it needs a feature spec or an ADR? Ask the dev. No spine yet ->
+Feature spec or ADR? The reversal-cost bar above decides. No spine yet ->
 `/steer:setup` before any feature code, never a hand-written `package.json`,
 build config or CI. **Brownfield**: classify (Change classification), spec or
 ADR first for Behavioral and High-risk work, implement, update the owning
@@ -309,7 +306,7 @@ deployment and data model -> `ARCHITECTURE.md` and its diagrams; visual identity
 This repo carries an `openspec/` spine, so **OpenSpec owns the spec artifacts**.
 This rule overrides the *paths and commands* in Spec workflow. Every other rule -
 stack, testing, coverage, Definition of Done, issue-first, drift gates,
-secrets, compliance, change size - applies unchanged.
+secrets, compliance, change classification - applies unchanged.
 
 **`openspec/` IS this repo's spine**, so the router's bootstrap precedence and
 Durable decisions' "no `/spec` spine yet?" check are already satisfied: do not

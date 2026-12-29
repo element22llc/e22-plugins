@@ -295,10 +295,10 @@ since another PR can take a number while this head stands still:
 Two results keep a PR out of `Look`:
 
 - **`pins only`** - every changed line only moves a version pin or a full
-  SHA, or the file is a lockfile. High-risk no longer forces `Look`; the class
+  SHA, or the file is a lockfile. This holds on a High-risk PR too, whose class
   stays High-risk on the printed line.
 - **`drift clean`** - every ticked drift box is one the changed paths prove,
-  and every box they imply is ticked. Those flags no longer force `Look`.
+  and every box they imply is ticked. Ticked boxes alone do not force `Look`.
 
 On a High-risk PR anything but `pins only`, and on a PR with a checked drift
 box anything but `drift clean` (or a card naming a box it should have
