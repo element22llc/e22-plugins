@@ -64,6 +64,7 @@ anything less is `unsure`.
 | :---- | :---- |
 | **Tools** | `Read`, `Grep`, `Glob`, `Bash` - `Bash` for `git` and `gh` reads; read-only by its instructions, not by construction. A harness without `Grep` or `Glob` drops them silently, and the reviewer searches with `grep` and `git ls-files` |
 | **Model** | `sonnet` - a bounded check on a mid tier; the plan gate and the code gate's general reviewer keep the session model |
+| **Effort** | `medium`, whatever the session uses - on Sonnet 5.6, `high` found no more known defects (19 of 39 against 20) and cost 34% more |
 | **Turn cap** | `maxTurns: 60`, under a prose budget of about 40 tool calls |
 | **Invocation** | Explicit, by the calling skill - never auto-delegated |
 
