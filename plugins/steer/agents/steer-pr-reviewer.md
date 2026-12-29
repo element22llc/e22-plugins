@@ -8,6 +8,7 @@ description: >-
   and not for auto-delegation; the calling skill decides what the card means.
 tools: Read, Grep, Glob, Bash
 model: sonnet
+effort: medium
 maxTurns: 60
 ---
 
