@@ -43,7 +43,7 @@ steer_ci_endgroup() {
 }
 
 # Pinned gh-actions-lock for the online check; scripts/refresh_template_pins.py bumps it.
-STEER_ACTIONS_LOCK_VERSION=v0.4.1
+STEER_ACTIONS_LOCK_VERSION=v0.5.1
 
 # Every action a workflow uses must be locked in .github/workflows/actions.lock, or the
 # runner refuses the run at startup with no job log. CI sets STEER_CI_ACTIONS_LOCK=verify

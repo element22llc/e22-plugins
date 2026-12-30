@@ -14,7 +14,7 @@
 set -eu
 
 # Bumped by scripts/refresh_template_pins.py; keep equal to ci-lib.sh's copy.
-STEER_ACTIONS_LOCK_VERSION=v0.4.1
+STEER_ACTIONS_LOCK_VERSION=v0.5.1
 
 for f in .github/workflows/*.yml .github/workflows/*.yaml; do
 	[ -e "$f" ] && break
