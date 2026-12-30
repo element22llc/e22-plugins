@@ -139,11 +139,12 @@ precondition the others don't: it is GitHub-only, and says so and stops when
    missing local `intent.md` means the workspace has not been read yet, never
    that the feature is unspecified - **never** author product-level spec files
    here to fill the gap.
-1. **Identify the feature.** Use the `[id]` the ask gives, else ask for a short
-   kebab-case one (e.g. `export-csv`, `user-login`). An ask that names a
+1. **Identify the feature.** Use the `[id]` the ask gives, else the one under
+   `spec/features/` that already covers it, else derive a short kebab-case one
+   (e.g. `export-csv`, `user-login`) and say which you took. An ask that names a
    problem and no feature **brainstorms before it scaffolds**: read the spine
    and the code the problem touches, run step 3's first round as candidate
-   directions with a recommendation, and write nothing. Ask for the `[id]` once
+   directions with a recommendation, and write nothing. Settle the `[id]` once
    a direction is chosen and it is a feature; when none is, the loop ends at
    step 8 with no intent drafted. A pause here still closes under `##
    Recommended next actions - /steer-spec` (`NEXT-ACTIONS.md` section 5). If `spec/features/[id]/` already exists,

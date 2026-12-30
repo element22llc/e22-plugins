@@ -93,7 +93,8 @@ into the spec, so there is no derived value to keep in step.
 The plugin still publishes a single authoritative **Status<->state crosswalk** - the
 table lives in the bundled `ISSUE-WORKFLOW.md` reference - but it now reads as a
 statement of *independence*: `done => approved` (approval gates the merge, not the
-build, so a feature is built on a `draft` intent), a released `done => live`,
+build, so a feature is built on a `draft` intent; only `/steer:build` holds the
+build for it), a released `done => live`,
 and every delivery state (`in-progress`, `validate`, `done`) leaves `Status:`
 **unchanged**. A `check_standards.py` guard fails the build if a state or status
 token is ever added without a matching crosswalk row.

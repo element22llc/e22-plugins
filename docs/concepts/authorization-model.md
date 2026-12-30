@@ -348,7 +348,8 @@ the fix never varies: wrap the reads in a bundled script and grant that.
 ## What is gated
 
 - **Merging the PR.** This is the one step that waits for the dev - everything
-  before it (branching, committing, pushing, opening the PR) does not. The
+  before it (branching, committing, pushing, opening the PR) does not, except
+  the sign-off a hard-to-reverse High-risk plan needs before any code. The
   **merge review is the gate** - not each commit, not the push. `gh pr merge`
   is never pre-approved: rule `45-delivery` forbids it outright, and the merge
   gate in `check-bash-actions.sh` hard-denies it - along with a `gh api` merge

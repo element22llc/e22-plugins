@@ -70,8 +70,7 @@ The loop degrades into theater without all three.
 - **Code gate** reviews the *diff in its repo*: correctness, regressions,
   fidelity to the requirement, and what the diff alone hides - the sibling code
   the change should also have touched, the peers it should match, the risk it
-  introduces. Fresh read-only subagents run it against the section 4 rubric; where the
-  client has `/code-review`, run it alongside for a deeper correctness sweep.
+  introduces. Fresh read-only subagents run it against the section 4 rubric.
   `steer-reviewer` is `Read`/`Grep`/`Glob`-only and has no git access, so it can
   check the **on-disk result against standards** but never "the diff" - keep
   that split. The gate runs after the local gates are green and before the first
@@ -292,9 +291,6 @@ silently.
   fresh-reader pass gives one fresh subagent the draft and the spine files it
   links to, never the conversation, and its findings are answered by section 4
   -> Answering findings before the PO is asked to approve.
-- **`/code-review`** is the built-in diff reviewer the code gate adds where the
-  client has it, for correctness depth; the rubric reviewer covers what it
-  cannot see outside the diff.
 - **`steer-reviewer`** is the shipped read-only subagent the code gate's optional
   standards check invokes explicitly (it cites `path:line` evidence in existing
   code, so it is *not* used for the plan gate) - the same explicit-invocation

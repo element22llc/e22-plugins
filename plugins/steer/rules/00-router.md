@@ -74,6 +74,8 @@ You have no path-based permission boundary in a managed product repo - propose
 changes anywhere. The dev reviewing the PR is the hard gate and catches an
 out-of-scope or risky edit. Unsure about scope? Ask the dev before making
 sweeping changes - in the session when they are present, else in a PR comment.
+An ordinary split (this PR or a follow-up issue) is a default you take (Ask
+only what is hard to reverse).
 
 ### When steer itself misbehaves, report it upstream
 

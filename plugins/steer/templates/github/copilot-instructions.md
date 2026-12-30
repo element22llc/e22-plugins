@@ -78,6 +78,8 @@ You have no path-based permission boundary in a managed product repo - propose
 changes anywhere. The dev reviewing the PR is the hard gate and catches an
 out-of-scope or risky edit. Unsure about scope? Ask the dev before making
 sweeping changes - in the session when they are present, else in a PR comment.
+An ordinary split (this PR or a follow-up issue) is a default you take (Ask
+only what is hard to reverse).
 
 ### When steer itself misbehaves, report it upstream
 
@@ -465,7 +467,9 @@ Delivery has **two modes**, keyed to the product `CLAUDE.md` marker
   push to `main` - by the repo's convention, else `feat/*` / `fix/*`
   (`/steer:work`: `issue/<number>-<slug>`). When the work is **complete**,
   **push the branch and open the PR without asking**. **Merging the PR is the
-  one step that waits for the dev; everything before it does not.** Stack on
+  one step that waits for the dev; everything before it does not** - except
+  the sign-off a hard-to-reverse High-risk plan needs before any code
+  (High-risk areas). Stack on
   another work branch only for its unmerged code, saying why in the PR; land
   many fixes as one merge through sibling PRs into a `batch/<slug>` branch. A
   GitHub native stack (`gh stack`) number names a stack, not an issue or a
@@ -707,10 +711,11 @@ sign-off on an earlier plan) does not, and two decisions never share a prompt.
 it was in-session, plus the `/spec/history/` entry. Preconditions fire first; a
 wrong decider means surfacing the mismatch and leaving the state alone.
 
-- **Intent approval never holds a build.** Ask it where the spec is the work
-  (`/steer:spec`, `/steer:build`); a change built on a `draft` intent says so
-  under the PR's *PO acceptance*, and the PO approves before the merge - in
-  solo-trunk, before the commit that closes the issue.
+- **Intent approval never holds a build**, except in `/steer:build`, whose PO
+  approves each intent in the session and never reads a PR. Ask it where the
+  spec is the work (`/steer:spec`, `/steer:build`); a change built on a `draft`
+  intent says so under the PR's *PO acceptance*, and the PO approves before the
+  merge - in solo-trunk, before the commit that closes the issue.
 - **Never promptable, in any mode:** merge, deploy, real secrets, `/infra`,
   protected-branch pushes. These need a human acting in the real system - asking
   does not authorize them, and this rule never relaxes them.

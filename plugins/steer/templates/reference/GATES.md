@@ -41,8 +41,10 @@ decision** (section 4).
 **Intent approval gates the merge, not the build.** A feature is built on a
 `draft` intent; the change says so under its PR's *PO acceptance* (`Not yet`),
 and the PO approves before the merge. So the prompt is offered where the spec
-is the work - at the end of `/steer:spec` or `/steer:build` - and never as a
-stop in front of `/steer:work`.
+is the work - at the end of `/steer:spec`, or inside `/steer:build` - and never
+as a stop in front of `/steer:work`. **`/steer:build` is the one exception**: it
+holds broad implementation until the intents are approved, because its PO
+validates each one in the session and never reads a PR.
 
 Each keeps its existing owner and preconditions. The prompt is an **additional
 channel** for the answer, not a new transition and not a second writer:
