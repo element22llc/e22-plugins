@@ -24,7 +24,7 @@ Create the artifact when the trigger fires - don't defer it:
   **`/steer:work issues brainstorm`**, written as a `Status: draft` intent by
   **`materialize`**, approved only by an explicit `/steer:spec approve`.
 
-Unsure whether it needs a feature spec or an ADR? Ask the dev. No spine yet ->
+Feature spec or ADR? The reversal-cost bar above decides. No spine yet ->
 `/steer:setup` before any feature code, never a hand-written `package.json`,
 build config or CI. **Brownfield**: classify (Change classification), spec or
 ADR first for Behavioral and High-risk work, implement, update the owning

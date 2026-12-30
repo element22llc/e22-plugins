@@ -183,8 +183,8 @@ that's already `managed`), say what you detected and confirm before proceeding.
 
 ## Why this exists
 
-`init`, `adopt`, and `sync` remain the skills that do the work - they are just no
-longer a choice the user has to get right. Picking the wrong one is expensive:
+`init`, `adopt`, and `sync` do the work; this skill detects which one runs, so
+the user need not choose. Picking the wrong one is expensive:
 `init` on a repo with code lays a spine over work it never read, and `adopt` on an
 empty repo has nothing to reverse-engineer. The state that decides it is
 detectable, so detection belongs here and the three stay behind this door.

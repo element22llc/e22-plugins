@@ -1,0 +1,5 @@
+kind: Fixed
+body: '- **Fixed: stale and conflicting wording in the rules and skills.** Choosing between a feature spec and an ADR, and naming a feature id in `spec-scaffold`, no longer stop to ask the dev, in line with rule `61-gates`. The OpenSpec rule names Change classification instead of the retired change-size rule, the router drops a bare "be concise" line that Output discipline covers, and four passages state the current behavior instead of describing a past change.'
+time: 2026-12-29T17:00:00.000000-05:00
+custom:
+    Slug: prompt-audit-stale-wording

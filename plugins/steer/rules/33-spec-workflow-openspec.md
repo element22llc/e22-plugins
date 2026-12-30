@@ -4,7 +4,7 @@
 This repo carries an `openspec/` spine, so **OpenSpec owns the spec artifacts**.
 This rule overrides the *paths and commands* in Spec workflow. Every other rule -
 stack, testing, coverage, Definition of Done, issue-first, drift gates,
-secrets, compliance, change size - applies unchanged.
+secrets, compliance, change classification - applies unchanged.
 
 **`openspec/` IS this repo's spine**, so the router's bootstrap precedence and
 Durable decisions' "no `/spec` spine yet?" check are already satisfied: do not

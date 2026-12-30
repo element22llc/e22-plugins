@@ -56,8 +56,8 @@ present. The fork already ships a `/spec` skeleton and scaffolding; resolve the
 placeholders, swap the starter app, and back-fill the newer scaffold artifacts
 by following the full procedure in
 [`LEGACY-TEMPLATE-FORK.md`](../../templates/reference/LEGACY-TEMPLATE-FORK.md).
-(New repos no longer start from that template - the plugin's bundled scaffold
-is the bootstrap source; this path exists only for forks that predate it.)
+(This path is only for forks of that template; a new repo takes Path B, whose
+bootstrap source is the plugin's bundled scaffold.)
 
 **B. Plugin-driven bootstrap (the default for new repos)** - there is **no
 `/spec` spine** and no template placeholders, and you are building the product

@@ -40,7 +40,8 @@ feature, using the canonical templates bundled with this plugin.
 ## Steps
 
 1. Determine the feature `[id]` - a short kebab-case slug (`user-login`,
-   `export-csv`). Ask the dev if it isn't obvious.
+   `export-csv`). When the caller gave none, derive it from the feature's name and
+   say which one you took.
 2. Create the folder `spec/features/[id]/` **in the repo that owns the product
    spine**. Normally that is this repo - but in a **member** `spec/features/**`
    belongs to the workspace: resolve it by the ladder
