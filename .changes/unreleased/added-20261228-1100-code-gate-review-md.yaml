@@ -1,5 +1,0 @@
-kind: Added
-body: '- **Added: the code gate reads the repo''s `REVIEW.md` and looks for duplicated logic.** `/steer:work finish` and `/steer:work review` now give their reviewers the root `REVIEW.md` from the default branch, on top of the steer rubric: its *Always check* entries run, and what it ranks Important is fixed before the push. The rubric gains a seventh pass that searches the repo for code the branch wrote a second time; a duplicated business rule is a medium finding, any other repeat a low one. The scaffolded `REVIEW.md` ships two checks under *Always check*, the scenarios of a changed contract and duplicated logic, so Claude Code Review, `/code-review` and Copilot look for them too. `/steer:setup sync` offers both to a repo that already has the file.'
-time: 2026-12-28T11:00:00.000000-05:00
-custom:
-    Slug: code-gate-review-md

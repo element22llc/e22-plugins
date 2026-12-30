@@ -1,5 +1,0 @@
-kind: Fixed
-body: '- **Fixed: five places where the rules, skills and references disagreed on what waits for a human.** `/steer:spec` settles the feature id itself (an existing feature that covers the ask, else a derived slug) and says which it took, instead of asking. Rule `61-gates` names `/steer:build` as the one flow where intent approval holds the build, rule `45-delivery` names the High-risk plan sign-off as the exception to "only the merge waits", and the router leaves ordinary scope splits to rule `61-gates`. The review-loop reference no longer adds the built-in `/code-review` to the code gate, whose numbered steps do not name it.'
-time: 2026-12-30T10:00:00.000000-05:00
-custom:
-    Slug: gate-wording-conflicts

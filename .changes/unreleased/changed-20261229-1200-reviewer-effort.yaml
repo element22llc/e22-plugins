@@ -1,5 +1,0 @@
-kind: Changed
-body: '- **Changed: `steer-pr-reviewer` always runs at `medium` effort.** It set none, so a session on the same Sonnet model passed its own level on to every per-PR reviewer, specialist lens and verifier. In a comparison on Sonnet 5.6, `high` found no more known defects than `medium` and cost 34% more.'
-time: 2026-12-29T12:00:00.000000-05:00
-custom:
-    Slug: reviewer-effort
