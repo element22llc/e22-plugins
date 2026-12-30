@@ -35,10 +35,11 @@ sign-off on an earlier plan) does not, and two decisions never share a prompt.
 it was in-session, plus the `/spec/history/` entry. Preconditions fire first; a
 wrong decider means surfacing the mismatch and leaving the state alone.
 
-- **Intent approval never holds a build.** Ask it where the spec is the work
-  (`/steer:spec`, `/steer:build`); a change built on a `draft` intent says so
-  under the PR's *PO acceptance*, and the PO approves before the merge - in
-  solo-trunk, before the commit that closes the issue.
+- **Intent approval never holds a build**, except in `/steer:build`, whose PO
+  approves each intent in the session and never reads a PR. Ask it where the
+  spec is the work (`/steer:spec`, `/steer:build`); a change built on a `draft`
+  intent says so under the PR's *PO acceptance*, and the PO approves before the
+  merge - in solo-trunk, before the commit that closes the issue.
 - **Never promptable, in any mode:** merge, deploy, real secrets, `/infra`,
   protected-branch pushes. These need a human acting in the real system - asking
   does not authorize them, and this rule never relaxes them.

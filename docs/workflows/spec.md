@@ -25,7 +25,8 @@ approval evidence.
 let's brainstorm before building anything" has no feature id yet. The loop reads
 the spine and the code first, lays out candidate directions with a
 recommendation, and writes nothing until a direction is chosen; only then does it
-name and scaffold the feature. When the exploration ends with no intent drafted,
+name and scaffold the feature. It picks the id itself - an existing feature that
+already covers the ask, else a short slug - and says which it took. When the exploration ends with no intent drafted,
 it offers each settled decision a home - an issue, an open question, an ADR draft
 or a `contract.md` line - so nothing decided lives only in chat. An options
 question ("should we cache this? what are our options?") enters no skill at all:

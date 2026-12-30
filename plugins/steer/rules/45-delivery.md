@@ -14,7 +14,9 @@ Delivery has **two modes**, keyed to the product `CLAUDE.md` marker
   push to `main` - by the repo's convention, else `feat/*` / `fix/*`
   (`/steer:work`: `issue/<number>-<slug>`). When the work is **complete**,
   **push the branch and open the PR without asking**. **Merging the PR is the
-  one step that waits for the dev; everything before it does not.** Stack on
+  one step that waits for the dev; everything before it does not** - except
+  the sign-off a hard-to-reverse High-risk plan needs before any code
+  (High-risk areas). Stack on
   another work branch only for its unmerged code, saying why in the PR; land
   many fixes as one merge through sibling PRs into a `batch/<slug>` branch. A
   GitHub native stack (`gh stack`) number names a stack, not an issue or a
