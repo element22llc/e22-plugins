@@ -1,5 +1,0 @@
-kind: Fixed
-body: '- **Fixed: `/steer:work review` no longer reads a diff whose download was cut off as the whole PR.** The mode ignored a failed `gh pr diff` and kept what it had written, so a High-risk PR could show as `pins only` and be offered for batch approval on part of its diff. A failed download is now emptied and run again, and a PR whose diff still cannot be read gets no reviewer and goes to *Look*.'
-time: 2026-12-29T10:00:00.000000-05:00
-custom:
-    Slug: review-partial-diff

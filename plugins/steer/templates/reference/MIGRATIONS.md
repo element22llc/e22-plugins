@@ -108,7 +108,7 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
-### [Unreleased] - `REVIEW.md` checks specification scenarios and duplicated logic
+### v7.43.0 - `REVIEW.md` checks specification scenarios and duplicated logic
 
 - **What & why:** the template's *Always check* section shipped as a placeholder
   only. It now asks every reviewer to try the rules a changed contract states,

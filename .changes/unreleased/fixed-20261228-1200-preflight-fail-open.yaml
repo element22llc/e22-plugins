@@ -1,5 +1,0 @@
-kind: Fixed
-body: '- **Fixed: `/steer:work review` no longer lists a risky PR as batch-approvable when its script missed part of it.** Four gaps in `finish-preflight.sh`. On macOS, one byte that is not valid UTF-8 stopped the diff scan, and the files after it were never read; the scan now reads bytes, and one that dies part way is `unchecked`. A ticked drift box was missed when it was not bold, was reworded, was added by the repo, or followed an unticked copy; each now keeps the PR in *Look*. Deleting or renaming a lockfile no longer counts as `pins only`. An added ADR or migration with a space in its name is now checked for a number collision.'
-time: 2026-12-28T12:00:00.000000-05:00
-custom:
-    Slug: preflight-fail-open
