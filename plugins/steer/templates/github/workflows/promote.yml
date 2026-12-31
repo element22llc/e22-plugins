@@ -60,7 +60,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup mise
-        uses: jdx/mise-action@v4.3.0
+        uses: jdx/mise-action@v5.8.0
 
       - name: Plan
         id: plan
@@ -95,7 +95,7 @@ jobs:
       - name: Mint the App token
         id: app
         if: steps.plan.outputs.cut == 'yes'
-        uses: actions/create-github-app-token@v3.4.0
+        uses: actions/create-github-app-token@v3.5.0
         with:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}

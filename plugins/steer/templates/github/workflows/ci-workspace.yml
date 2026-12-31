@@ -37,7 +37,7 @@ jobs:
       # mise-action adds `--locked` whenever mise.lock exists; before /steer:setup init|adopt commits
       # one, this is a plain unlocked install rather than a failure.
       - name: Setup mise
-        uses: jdx/mise-action@v4.3.0
+        uses: jdx/mise-action@v5.8.0
         with:
           install: true
           cache: true
