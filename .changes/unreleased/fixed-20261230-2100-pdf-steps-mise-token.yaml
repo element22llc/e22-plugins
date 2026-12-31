@@ -1,0 +1,5 @@
+kind: Fixed
+time: 2026-12-30T16:00:00.000000-05:00
+custom:
+    Slug: pdf-steps-mise-token
+body: '- **Fixed: the technical docs PDF jobs give mise a GitHub token.** `docs:pdf` installs pandoc, typst and merman when the task runs, after the setup step. `jdx/mise-action` v5.1.1 and later no longer passes its token to later steps, so when mise falls back to the GitHub API those installs could hit the anonymous rate limit. The render steps in the shipped `ci.yml` and `release.yml` now set `MISE_GITHUB_TOKEN`.'

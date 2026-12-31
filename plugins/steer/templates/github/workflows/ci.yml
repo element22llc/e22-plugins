@@ -153,6 +153,8 @@ jobs:
           cache: true
 
       - name: Render the technical docs
+        env:
+          MISE_GITHUB_TOKEN: ${{ github.token }} # this task's own tools install here, not in Setup mise
         run: mise run docs:pdf latest
 
       - name: Keep the PDF as this run's artifact

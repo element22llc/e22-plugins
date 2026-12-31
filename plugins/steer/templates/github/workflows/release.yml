@@ -94,6 +94,7 @@ jobs:
       - name: Render and attach the production technical docs
         env:
           GH_TOKEN: ${{ github.token }}
+          MISE_GITHUB_TOKEN: ${{ github.token }} # mise does not read GH_TOKEN
           TAG: ${{ needs.release.outputs.tag }}
         run: |
           STEER_PDF_VERSION="$TAG" mise run docs:pdf production
