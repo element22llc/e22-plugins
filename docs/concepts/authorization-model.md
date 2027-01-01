@@ -108,8 +108,9 @@ moves a repo between the two and reconciles the marker.
     another skill's prose rather than by invocation, so in practice its grants
     never fire - see the warning below. Both are `user-invocable: false`; what
     decides the grant is invocation, not who may type it. `git push` and `gh pr create`/`edit` sit under `allow` (autonomous
-    delivery - the merge is the gate); `gh pr merge` stays under `ask` and
-    force-pushes under `deny`. Where a host still blocks the create, it is a
+    delivery - the merge is the gate); `gh pr merge` stays under `ask`, and
+    force-pushes and remote-branch deletes under `deny`, in their short (`-f`,
+    `-d`) and refspec (`+branch`, `:branch`) forms too. Where a host still blocks the create, it is a
     *host-permission gate, not a missing issue* - confirm with the user or run
     `!gh issue create` under their identity, rather than looping.
 

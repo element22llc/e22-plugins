@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -712,28 +713,81 @@ def test_scaffold_settings_keeps_readers_off_the_classifier():
         assert reader in allow
 
 
-def _git_rm_errors(monkeypatch, tmp_path: Path, drop_ask: str | None) -> list[str]:
+def _errors_without(monkeypatch, tmp_path: Path, tier: str, dropped: str | None, verb: str):
     src = check_standards.PLUGIN_ROOT / "templates/scaffold/claude/settings.json"
     data = json.loads(src.read_text(encoding="utf-8"))
-    if drop_ask:
-        data["permissions"]["ask"].remove(drop_ask)
+    if dropped:
+        data["permissions"][tier].remove(dropped)
     dst = tmp_path / "templates/scaffold/claude/settings.json"
     dst.parent.mkdir(parents=True)
     dst.write_text(json.dumps(data), encoding="utf-8")
     monkeypatch.setattr(check_standards, "PLUGIN_ROOT", tmp_path)
     errors: list[str] = []
     check_standards.check_authorization(errors)
-    return [e for e in errors if "git rm" in e]
+    return [e for e in errors if verb in e]
 
 
 def test_scaffold_settings_allows_plain_git_rm_behind_its_asks(monkeypatch, tmp_path: Path):
-    assert _git_rm_errors(monkeypatch, tmp_path, None) == []
+    assert _errors_without(monkeypatch, tmp_path, "ask", None, "git rm") == []
 
 
 @pytest.mark.parametrize("dropped", check_standards.GIT_RM_ASKS)
 def test_scaffold_settings_flags_a_missing_git_rm_ask(monkeypatch, tmp_path: Path, dropped):
-    errors = _git_rm_errors(monkeypatch, tmp_path, dropped)
+    errors = _errors_without(monkeypatch, tmp_path, "ask", dropped, "git rm")
     assert len(errors) == 1 and dropped in errors[0]
+
+
+@pytest.mark.parametrize("dropped", check_standards.GIT_PUSH_DENIES)
+def test_scaffold_settings_flags_a_missing_git_push_deny(monkeypatch, tmp_path: Path, dropped):
+    errors = _errors_without(monkeypatch, tmp_path, "deny", dropped, "git push")
+    assert len(errors) == 1 and dropped in errors[0]
+
+
+def _denied(command: str) -> bool:
+    """Claude Code's documented match: `*` is any text, a trailing `:*` is a prefix."""
+    settings = check_standards.PLUGIN_ROOT / "templates/scaffold/claude/settings.json"
+    rules = json.loads(settings.read_text(encoding="utf-8"))["permissions"]["deny"]
+    for rule in rules:
+        inner = re.sub(r":\*$", "*", rule.removeprefix("Bash(").removesuffix(")"))
+        if re.fullmatch(".*".join(map(re.escape, inner.split("*"))), command, re.S):
+            return True
+    return False
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "git push origin issue/1-x --force-with-lease",
+        "git push origin issue/1-x -f",
+        "git push origin HEAD -f",
+        "git push origin issue/1-x -uf",
+        "git push origin +issue/1-x",
+        'git push origin "+issue/1-x"',
+        "git push origin '+HEAD:issue/1-x'",
+        "git push origin --delete issue/1-x",
+        "git push origin -d issue/1-x",
+        "git push origin :issue/1-x",
+    ],
+)
+def test_scaffold_denies_every_spelling_that_rewrites_a_remote_branch(command: str):
+    assert _denied(command)
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "git push",
+        "git push origin issue/1-fix-dead-flag",
+        "git push -u origin issue/1-x",
+        "git push --set-upstream origin issue/1-x",
+        "git push origin HEAD:issue/1-x",
+        "git push origin HEAD:refs/heads/issue/1-x",
+        "git push origin issue/1-x --follow-tags",
+        "git push origin issue/1-x --dry-run",
+    ],
+)
+def test_scaffold_leaves_an_ordinary_push_alone(command: str):
+    assert not _denied(command)
 
 
 def _fallback_tree(monkeypatch, tmp_path: Path, *, rule: str, ops: str) -> list[str]:
