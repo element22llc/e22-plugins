@@ -146,9 +146,10 @@ system, and **asking is not authorization**:
   click, not the decision: `/steer:work` runs `scripts/auto-merge.sh arm` on a
   Trivial PR it opens ready, so the approval the PR still needs merges it once
   its checks pass. The helper refuses unless the PR targets the default
-  branch, is not a draft or a hotfix, is headed by the commit just pushed, and
-  still awaits a required review, on a branch whose ruleset dismisses an
-  approval on a new push, in a repo whose `policy/delivery.yml` does not deploy
+  branch, is not a draft or a hotfix, has no drift box ticked, is headed by the
+  commit just pushed, and still awaits a required review, on a branch whose
+  ruleset dismisses an approval on a new push, in a repo whose
+  `policy/delivery.yml` does not deploy
   that merge to production. So it never arms under `solo` or on an unprotected
   branch, where nothing would stand between the PR and the merge. It calls the
   GraphQL mutation pinned to that head, never `gh pr merge --auto`, which

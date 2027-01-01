@@ -357,9 +357,9 @@ the fix never varies: wrap the reads in a bundled script and grant that.
   directly. The scaffold's `ask` entry stays as the backstop where hooks do not
   run. In a protected repo the server wall enforces the review regardless.
   On a Trivial PR it opens, `/steer:work` arms GitHub auto-merge through
-  `scripts/auto-merge.sh`, which refuses wherever no approval is still
-  required: the approval stays the decision, auto-merge only removes the click
-  after it.
+  `scripts/auto-merge.sh`, which refuses wherever a drift box is ticked or no
+  approval is still required: the approval stays the decision, auto-merge only
+  removes the click after it.
 - **Deploying**, in every mode - including the hotfix lane, where a deploy is
   policy-permitted but never auto-executed.
 - **Trunk pushes in a solo-trunk repo that has outgrown pre-MVP** - the
