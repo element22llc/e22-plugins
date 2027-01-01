@@ -47,6 +47,32 @@ def _settings(repo: Path, deny: list[str], allow: list[str] | None = None) -> No
     )
 
 
+PORT_CLASH = "cure for a port clash works under mise"
+
+
+@pytest.mark.parametrize(
+    ("name", "stale", "template"),
+    [
+        ("README.md", "Set a distinct `POSTGRES_PORT`", "README.md"),
+        (
+            "README.md",
+            "so give each a distinct base port in its own `.env`.",
+            "profiles/workspace/README.md",
+        ),
+        (".env.example", "# Override only when several products collide on 5432;", "env.example"),
+    ],
+)
+def test_port_clash_precondition(tmp_path, name, stale, template):
+    (tmp_path / name).write_text(f"intro\n{stale}\n", encoding="utf-8")
+    assert not _fires(_precondition(PORT_CLASH), tmp_path), "no worktree-env.sh: .env still works"
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts/worktree-env.sh").write_text("", encoding="utf-8")
+    assert _fires(_precondition(PORT_CLASH), tmp_path)
+    current = REPO_ROOT / "plugins/steer/templates/scaffold" / template
+    (tmp_path / name).write_bytes(current.read_bytes())
+    assert not _fires(_precondition(PORT_CLASH), tmp_path)
+
+
 LAST_UPDATED = "`contract.md` drops the template's `Last updated` line"
 TEMPLATE_CONTRACT = REPO_ROOT / "plugins/steer/templates/spec/feature-contract.md"
 
