@@ -108,6 +108,42 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
+### [Unreleased] - CI runs on a PR into any branch
+
+- **What & why:** `ci.yml` ran only on PRs into `main`, `prod` and `release/**`
+  (`main` alone in a workspace). A PR into a `batch/<slug>` branch or another
+  work branch never got a `ci` run, so it was reviewed and merged unchecked. The
+  `pull_request` trigger now has no `branches:` filter. Two things follow from
+  it: `ci:changelog` passes a PR into `batch/*`, whose own PR into the default
+  branch brings the fragment, and Dependabot auto-merge stays on the default
+  branch, because another base may have no protection to hold a merge.
+- **Precondition:** any check prints a line -
+
+  ```sh
+  f=.github/workflows/ci.yml
+  awk '/^  [a-z_]+:/ { pr = ($1 == "pull_request:") }
+    pr && /^    branches:/ { print "trigger" }' "$f" 2>/dev/null
+  grep -q '^  dependabot-auto-merge:' "$f" 2>/dev/null &&
+    ! grep -q 'github.base_ref == github.event.repository.default_branch' "$f" && echo auto-merge
+  test -f scripts/ci-changelog.sh && ! grep -q '^batch/' scripts/ci-changelog.sh && echo batch
+  ```
+
+  No output => already migrated, or none of these files => no-op.
+- **Action:** read-then-propose; show the diff and apply on a yes, every line
+  printed in the same PR.
+  - `trigger`: in `.github/workflows/ci.yml`, delete the `branches:` line under
+    `pull_request:`, and the comment above it that explains the filter. Leave
+    `types:` and the `push:` trigger alone. Say in the PR that a ready PR into a
+    batch or stacked branch now costs the CI run it was missing.
+  - `auto-merge`: in the `dependabot-auto-merge` job's `if:`, add
+    `github.base_ref == github.event.repository.default_branch &&` after
+    `github.event_name == 'pull_request' &&`, with the template's comment.
+  - `batch`: in `scripts/ci-changelog.sh`, add the template's `batch/*)` arm to
+    the `case "${STEER_CI_BASE_REF:-}" in` block, or that whole block, before the
+    Dependabot check, where the script has none.
+
+  **No history entry is earned.**
+
 ### v7.44.0 - `ci:hygiene` fails on a high-severity workflow flaw (zizmor)
 
 - **What & why:** actionlint checks a workflow's syntax, not who can make it run

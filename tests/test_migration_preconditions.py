@@ -412,6 +412,41 @@ def test_unread_dependencies_precondition_is_silent_on_the_current_template(tmp_
     assert _out(_precondition(UNREAD_DEPENDENCIES), tmp_path) == []
 
 
+ANY_BASE = "CI runs on a PR into any branch"
+WORKFLOWS = REPO_ROOT / "plugins/steer/templates/github/workflows"
+
+
+def _ci_repo(repo: Path, ci: str, changelog: str) -> None:
+    (repo / ".github/workflows").mkdir(parents=True)
+    (repo / ".github/workflows/ci.yml").write_text(ci, encoding="utf-8")
+    (repo / "scripts").mkdir()
+    (repo / "scripts/ci-changelog.sh").write_text(changelog, encoding="utf-8")
+
+
+def test_any_base_precondition_fires_on_the_filtered_workflow(tmp_path):
+    ci = (
+        "on:\n  pull_request:\n    # why\n    branches: [main, prod]\n    types: [opened]\n"
+        "  push:\n    branches: [main]\njobs:\n  ci:\n    name: ci\n"
+        "  dependabot-auto-merge:\n    if: github.event_name == 'pull_request'\n"
+    )
+    _ci_repo(tmp_path, ci, 'case "${STEER_CI_BASE_REF:-}" in\nrelease/*)\n\t;;\nesac\n')
+    assert _out(_precondition(ANY_BASE), tmp_path) == ["trigger", "auto-merge", "batch"]
+
+
+@pytest.mark.parametrize("workflow", ["ci.yml", "ci-workspace.yml"])
+def test_any_base_precondition_is_silent_on_the_current_templates(tmp_path, workflow):
+    _ci_repo(
+        tmp_path,
+        (WORKFLOWS / workflow).read_text(encoding="utf-8"),
+        (TEMPLATE_SCAFFOLD / "scripts/ci-changelog.sh").read_text(encoding="utf-8"),
+    )
+    assert _out(_precondition(ANY_BASE), tmp_path) == []
+
+
+def test_any_base_precondition_without_the_files(tmp_path):
+    assert _out(_precondition(ANY_BASE), tmp_path) == []
+
+
 def test_semgrep_uvx_precondition_fires_on_the_v7_24_script_and_tool(tmp_path):
     (tmp_path / "scripts").mkdir()
     (tmp_path / "scripts/ci-security.sh").write_text(
