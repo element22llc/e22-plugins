@@ -56,11 +56,11 @@ run = [
   # HARD gate on this repo's own workflows. Clean today, so this is a ratchet.
   "uv run zizmor --no-online-audits .github/workflows/",
   # HARD on the SHIPPED workflow templates too (#492): they are copied into every
-  # managed repo, so one flaw multiplies across the org. Their `uses:` are exact
-  # tags locked per consumer repo, so this tier allows ref pins
-  # (.github/zizmor-templates.yml) and check_standards.py rejects SHAs and partial
-  # tags. The two `# zizmor: ignore[artipacked]` lines carry their reason inline.
-  "uv run zizmor --no-online-audits --config .github/zizmor-templates.yml plugins/steer/templates/github/workflows/*.yml",
+  # managed repo, so one flaw multiplies across the org. They run under the shipped
+  # zizmor.yml, as a consumer repo would: it allows ref pins, since each repo locks
+  # the exact tags, and check_standards.py rejects SHAs and partial tags. The two
+  # `# zizmor: ignore[artipacked]` lines carry their reason inline.
+  "uv run zizmor --no-online-audits --config plugins/steer/templates/github/zizmor.yml plugins/steer/templates/github/workflows/*.yml",
 ]
 
 [tasks.plugin-check]

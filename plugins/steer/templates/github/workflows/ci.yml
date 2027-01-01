@@ -67,7 +67,7 @@ jobs:
       # The logic lives in scripts/ci-*.sh - shellcheck-gated, and never duplicated between
       # this file and the local gate. Rationale: mise.toml -> "Verification tasks".
 
-      - name: Hygiene (actionlint, actions lockfile, shellcheck, version-pin policy)
+      - name: Hygiene (actionlint, zizmor, actions lockfile, shellcheck, version-pin policy)
         env:
           GH_TOKEN: ${{ github.token }}
           STEER_CI_ACTIONS_LOCK: verify

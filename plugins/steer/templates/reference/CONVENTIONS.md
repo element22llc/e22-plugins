@@ -218,7 +218,7 @@ describes the code-bearing profiles:
   primary checkout's hooks, so `claude --worktree` needs nothing extra. It stays
   deliberately thin - its job is to stop a lint failure before it costs a CI
   run, not to be a second `ci`. `git commit --no-verify` bypasses it; CI does not.
-- **`mise run check`** - the fast gate: hygiene (actionlint, shellcheck,
+- **`mise run check`** - the fast gate: hygiene (actionlint, zizmor, shellcheck,
   version-pin policy), lint/format, typecheck. No containers, no coverage. Run
   it before every commit.
 - **`mise run ci`** - the full gate: everything the required `ci` status check
@@ -915,7 +915,8 @@ pay for tests that protect nothing.
 - **Waivers are the exceptions register.** A dependency finding is waived in
   `.trivyignore.yaml` with a `statement` (why) and an `expired_at` date, so it
   comes back for review on its own; a code finding by `# nosemgrep: <rule-id>`
-  with a why-comment. A deliberate fake secret (a test fixture) takes a trailing
+  with a why-comment; a workflow finding (zizmor, in `ci:hygiene`) by
+  `# zizmor: ignore[<rule>] - <why>` on its line. A deliberate fake secret (a test fixture) takes a trailing
   `gitleaks:allow` comment on its line, or - in a file with no comments, like
   JSON - a path in a `.gitleaks.toml` `[[allowlists]]` block beside
   `[extend] useDefault = true`. A rotated secret no longer in the tree takes its

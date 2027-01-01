@@ -1,0 +1,13 @@
+kind: Added
+time: 2027-01-01T13:00:00.000000-05:00
+custom:
+  Slug: hygiene-zizmor
+body: |
+  - **Added: `ci:hygiene` fails on a high-severity workflow flaw.** Product repos
+    only ran actionlint, which checks syntax: it passes a `pull_request_target`
+    workflow that runs the pull request's own code with a write token. The stage
+    now also runs zizmor over `.github`, workflows and composite actions, offline,
+    and fails on a high finding. The new `.github/zizmor.yml` accepts the exact
+    tags that `actions.lock` locks. A deliberate finding is waived on its line
+    with `# zizmor: ignore[<rule>] - <why>`. `/steer:setup sync` proposes the
+    change to existing repos, and adds the waiver an older `claude.yml` lacks.

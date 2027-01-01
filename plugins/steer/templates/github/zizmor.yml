@@ -1,0 +1,7 @@
+# zizmor config, read by the `ci:hygiene` stage. Workflows name each action by its exact vX.Y.Z tag;
+# .github/workflows/actions.lock holds the commit that tag runs, so a tag counts as pinned here.
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        "*": ref-pin

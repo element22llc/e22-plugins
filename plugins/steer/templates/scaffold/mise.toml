@@ -25,6 +25,7 @@ changie = "1.26.0"
 "npm:pnpm" = "latest" # not the registry default aqua:pnpm/pnpm - it has no macOS asset
 biome = "latest"
 "aqua:koalaman/shellcheck" = "latest"
+"aqua:zizmorcore/zizmor" = "latest"
 "aqua:rhysd/actionlint" = "latest"
 # ci:security - gitleaks for every repo; Trivy for any Node or Python product and for every
 # image ci:image builds (Semgrep runs pinned through uvx from scripts/ci-security.sh).
@@ -102,7 +103,7 @@ run = 'sh scripts/docs-pdf.sh "{{usage.edition}}"'
 "github:Latias94/merman" = "0.13.1"
 
 [tasks."ci:hygiene"]
-description = "Stack-agnostic hygiene: mise task graph, actionlint, actions lockfile, shellcheck, version-pin policy"
+description = "Stack-agnostic hygiene: mise task graph, actionlint, zizmor, actions lockfile, shellcheck, version-pin policy"
 run = "sh scripts/ci-hygiene.sh"
 
 [tasks."ci:deps"]
