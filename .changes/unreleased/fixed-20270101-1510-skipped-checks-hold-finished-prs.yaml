@@ -1,0 +1,12 @@
+kind: Fixed
+time: 2027-01-01T15:10:00.000000-05:00
+custom:
+  Slug: skipped-checks-hold-finished-prs
+body: |
+  - **Fixed: `/steer:work` no longer records a finished PR as blocked because a
+    job was skipped.** `finish`, `queue` and `drive` read any skipped check as a
+    failure, and two jobs of the shipped `ci.yml` skip on every PR a person
+    opens: `docs-pdf` runs on a push only, `dependabot-auto-merge` on
+    Dependabot's PRs only. Only the checks the base branch requires now decide:
+    `ci`, unless the repo added one. A skipped `ci` still does not count as
+    green.
