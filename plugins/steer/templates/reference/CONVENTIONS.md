@@ -900,11 +900,19 @@ pay for tests that protect nothing.
   `trivy.yaml`, `TRIVY_CONFIG` or `TRIVY_SKIP_DIRS`) keeps a full scan. A CVE
   with no fixed version yet does not block: it stays a Dependabot alert until a
   fix exists.
+- **No dependency file is passed over in silence.** Trivy picks a file by its
+  exact name, so the stage names every other pip requirements file for it
+  (`requirements-prod.txt`, `requirements.lock`, `requirements/base.txt`). One
+  whose own name says development (`dev`, `test`, `docs`, `lint`, `local`, ...)
+  stays out, and a notice lists it. A lock Trivy has no parser for (`pdm.lock`,
+  `bun.lockb`) fails the stage until a lock it reads sits beside it. A repo with
+  its own Trivy `file-patterns` keeps them, and then names these files itself.
 - **Code** - Semgrep's `p/default` rules at `ERROR` (high) severity. The log
   shows each finding's rule id, path and line only, never the matched source,
   and only the number of its scan errors (syntax errors, timeouts);
   run Semgrep locally to see the match.
-- Dependencies and code are scanned only with a Node or Python stack.
+- Code is scanned only with a Node or Python stack. Dependencies are scanned
+  there, and wherever the repo holds a lock or requirements file.
 - **Images** - `ci:image` builds every `apps/*/Dockerfile` (and a root
   `Dockerfile`) and runs `trivy image` on the result: the base image's OS
   packages and bundled tools, which no lockfile names. Same threshold, same

@@ -20,8 +20,8 @@ uv = "latest"
 github-cli = "latest"
 "aqua:koalaman/shellcheck" = "latest"
 "aqua:rhysd/actionlint" = "latest"
-# ci:security - gitleaks always; Trivy (and Semgrep, through uvx) only with a package.json
-# or pyproject.toml.
+# ci:security - gitleaks always; Trivy where the repo holds a lock or requirements file;
+# Semgrep (through uvx) only with a package.json or pyproject.toml.
 "aqua:gitleaks/gitleaks" = "latest"
 "aqua:aquasecurity/trivy" = "latest"
 # Pinned, unlike the rest: a silent upgrade would change released output.

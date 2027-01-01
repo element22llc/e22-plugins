@@ -18,9 +18,29 @@ steer_ci_group 'gitleaks (committed secrets, HEAD history)'
 gitleaks git --no-banner --redact --log-opts=HEAD .
 steer_ci_endgroup
 
-if ! steer_ci_has_node && ! steer_ci_has_python; then
+# Every lock and pip requirements file, nested ones too: the stack check alone misses a
+# requirements.txt with no pyproject.toml and a nested app's lock with no root package.json.
+# A file named for development stays out, like the dev dependencies of a uv or pnpm lock.
+dev_name='(^|[^a-z])(dev|develop|development|local|tests?|testing|ci|docs?|lint|typing)[^a-z/][^/]*$'
+deps="$(git -c core.fsmonitor=false -c core.quotePath=false ls-files --cached --others --exclude-standard |
+	grep -E '(^|/)(([^/]*requirements[^/]*|requirements/[^/]+)\.(txt|lock)|(uv|poetry|pdm|Pipfile|yarn|bun)\.lock|bun\.lockb|pylock[^/]*\.toml|pnpm-lock\.yaml|(package-lock|npm-shrinkwrap)\.json)$' || :)"
+dev="$(printf '%s\n' "${deps}" | grep -iE "${dev_name}" | tr '\n' ' ' || :)"
+[ -z "${dev}" ] || steer_ci_notice "Development-only by name, not added to the dependency scan: ${dev}"
+deps="$(printf '%s\n' "${deps}" | grep -viE "${dev_name}" || :)"
+if ! steer_ci_has_node && ! steer_ci_has_python && [ -z "${deps}" ]; then
 	steer_ci_notice 'No Node or Python stack detected - no dependencies or code to scan beyond secrets.'
 	exit 0
+fi
+
+# Trivy passes over the two locks it has no parser for, which reads as a clean scan.
+unread="$(printf '%s\n' "${deps}" | awk -F/ '{
+	dir = substr($0, 1, length($0) - length($NF))
+	if ($NF == "pdm.lock" || $NF == "bun.lockb") lock[dir] = $0; else read[dir] = 1
+} END { for (dir in lock) if (!(dir in read)) print lock[dir] }')"
+if [ -n "${unread}" ]; then
+	printf '%s\n' "${unread}"
+	steer_ci_error "Trivy cannot read the lock files listed above, so their dependencies would go unscanned. Commit a lock it reads beside each: 'pdm export -f pylock -o pylock.toml' for PDM, 'bun install --save-text-lockfile --frozen-lockfile --lockfile-only' for Bun."
+	exit 1
 fi
 
 # --ignore-unfixed: the gate blocks on what the author can act on; a CVE with no
@@ -40,9 +60,27 @@ if [ ! -f trivy.yaml ] && [ -z "${TRIVY_CONFIG:-}" ] && [ -z "${TRIVY_SKIP_DIRS:
 ${ignored}
 EOF
 fi
+# Trivy picks a file by its exact name: give it a pattern for each other one, such as
+# requirements-prod.txt or requirements.lock. The flag replaces a repo's own pattern list, so a
+# repo that has one keeps it. Each pattern is a comma-split regex, so a special byte becomes `.`
+# and a run of them (an accent) `.+`.
+if [ -z "${TRIVY_FILE_PATTERNS:-}" ] && ! grep -qs '^ *file-patterns:' "${TRIVY_CONFIG:-trivy.yaml}"; then
+	patterns="$(printf '%s\n' "${deps}" | grep -E 'requirements|npm-shrinkwrap\.json$' | grep -vE '(^|/)requirements\.txt$' |
+		LC_ALL=C sed -e 's/[^A-Za-z0-9/_-]/./g' -e 's/\.\.\.*/.+/g' -e 's/.*/pip:^&$/' -e '/npm-shrinkwrap.json\$$/s/^pip/npm/')"
+	while IFS= read -r pattern; do
+		[ -z "${pattern}" ] || set -- "$@" --file-patterns "${pattern}"
+	done <<EOF
+${patterns}
+EOF
+fi
 steer_ci_group 'trivy fs (dependency CVEs, HIGH/CRITICAL)'
 trivy "$@" .
 steer_ci_endgroup
+
+if ! steer_ci_has_node && ! steer_ci_has_python; then
+	steer_ci_notice 'No Node or Python stack detected - no code to scan.'
+	exit 0
+fi
 
 # Pinned here and run through uvx, not as a mise pipx tool: a pipx tool can demand a
 # mise.lock format upgrade, which re-resolves every other tool in the lock. The two move

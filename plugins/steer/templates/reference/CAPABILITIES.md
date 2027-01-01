@@ -503,7 +503,8 @@ and **Repair**.
   `pipx:` tool), and its step in `.github/workflows/ci.yml`
 - **Conditional:** a Node or Python stack (`stack` is not `none`); without one
   it is `n/a`, so sync never proposes it to a workspace. A stack-less repo that
-  carries the stage (the infra profile) still runs its secret scan.
+  carries the stage (the infra profile) still runs its secret scan, and its
+  dependency scan when it holds a lock or requirements file.
 - **Wired-when:** `ci.yml`, or a repo script it calls, runs `mise run
   ci:security`, mise defines `ci:security` (in a mise config file, a task
   include, or a file task), and `scripts/ci-security.sh` is present.
