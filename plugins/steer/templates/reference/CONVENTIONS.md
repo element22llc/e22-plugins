@@ -82,7 +82,8 @@ carries a `recommended` value that could silently rot.
 - **Deliberate older pins are allowed** (deploy-target/RDS parity, Node LTS
   policy): append `# steer:allow-pin <reason>` (legacy alias:
   `# pin-ok: <reason>`) on the same line as the pin; enforcement then passes it,
-  without a warning.
+  without a warning. Docker accepts no comment after a `FROM`, so there the marker
+  stands alone on the line above and covers that one pin.
   The reason names what the pin waits for (`RDS is on 16 until the Q3 upgrade`),
   and it is the whole record - a pin is one line to bump, so it takes no ADR.
 - **Major-only tags float the minor** - `postgres:18` only compares the major;
