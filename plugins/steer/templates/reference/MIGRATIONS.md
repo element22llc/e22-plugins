@@ -134,6 +134,75 @@ Name the file and say what to carry forward.
   In a workspace whose members still share `POSTGRES_PORT`, say so in the PR: the
   rename happens in each member's repo. **No history entry is earned.**
 
+### [Unreleased] - CI runs on a PR into any branch
+
+- **What & why:** `ci.yml` ran only on PRs into `main`, `prod` and `release/**`
+  (`main` alone in a workspace). A PR into a `batch/<slug>` branch or another
+  work branch never got a `ci` run, so it was reviewed and merged unchecked. The
+  `pull_request` trigger now has no `branches:` filter. Two things follow from
+  it: `ci:changelog` passes a PR into `batch/*`, whose own PR into the default
+  branch brings the fragment, and Dependabot auto-merge stays on the default
+  branch, because another base may have no protection to hold a merge.
+- **Precondition:** any check prints a line -
+
+  ```sh
+  f=.github/workflows/ci.yml
+  awk '/^  [a-z_]+:/ { pr = ($1 == "pull_request:") }
+    pr && /^    branches:/ { print "trigger" }' "$f" 2>/dev/null
+  grep -q '^  dependabot-auto-merge:' "$f" 2>/dev/null &&
+    ! grep -q 'github.base_ref == github.event.repository.default_branch' "$f" && echo auto-merge
+  test -f scripts/ci-changelog.sh && ! grep -q '^batch/' scripts/ci-changelog.sh && echo batch
+  ```
+
+  No output => already migrated, or none of these files => no-op.
+- **Action:** read-then-propose; show the diff and apply on a yes, every line
+  printed in the same PR.
+  - `trigger`: in `.github/workflows/ci.yml`, delete the `branches:` line under
+    `pull_request:`, and the comment above it that explains the filter. Leave
+    `types:` and the `push:` trigger alone. Say in the PR that a ready PR into a
+    batch or stacked branch now costs the CI run it was missing.
+  - `auto-merge`: in the `dependabot-auto-merge` job's `if:`, add
+    `github.base_ref == github.event.repository.default_branch &&` after
+    `github.event_name == 'pull_request' &&`, with the template's comment.
+  - `batch`: in `scripts/ci-changelog.sh`, add the template's `batch/*)` arm to
+    the `case "${STEER_CI_BASE_REF:-}" in` block, or that whole block, before the
+    Dependabot check, where the script has none.
+
+  **No history entry is earned.**
+
+### [Unreleased] - `ci:changelog` checks a hotfix's cut and passes a merged Dependabot bump
+
+- **What & why:** `scripts/ci-changelog.sh` passed every PR into `prod`, so a
+  hotfix that never ran `changie batch patch` merged green and shipped with no
+  version, tag or changelog entry. It also failed `main` after a person merged a
+  Dependabot PR: that push names no PR author, so the bump looked like a shipped
+  change with no fragment. A `hotfix/*` PR into `prod` now needs its own cut, and
+  a push made only of Dependabot's commits passes. The script is not verbatim,
+  so a repo carrying the older one needs this entry.
+- **Precondition:** either check prints a line -
+
+  ```sh
+  f=scripts/ci-changelog.sh
+  test -f "$f" && ! grep -q 'A hotfix into prod' "$f" && echo hotfix
+  test -f "$f" && ! grep -q 'merged Dependabot' "$f" && echo dependabot
+  ```
+
+  No output => already migrated, or the repo has no changelog gate => no-op.
+- **Action:** read-then-propose; show the diff and apply on a yes. Copy each
+  block from `templates/scaffold/scripts/ci-changelog.sh`, never from memory,
+  and leave the rest of the script, the product's own `is_exempt` paths
+  included, as it is.
+  - `hotfix`: replace the block that opens with `# Promotion carries changes`,
+    through its `fi`, with the template's, which sets `hotfix`. Then insert the
+    template's `if [ -n "${hotfix}" ]; then` block directly above the line that
+    sets `added=`.
+  - `dependabot`: insert the template's `# Merged by a person` block, through its
+    `fi`, directly after the block that opens with `if [ ! -f .changie.yaml ]`.
+
+  Then run `mise run ci:changelog`.
+
+  **No history entry is earned.**
+
 ### v7.44.0 - `ci:hygiene` fails on a high-severity workflow flaw (zizmor)
 
 - **What & why:** actionlint checks a workflow's syntax, not who can make it run
