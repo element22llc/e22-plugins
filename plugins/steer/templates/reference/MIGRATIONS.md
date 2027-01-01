@@ -144,6 +144,39 @@ Name the file and say what to carry forward.
 
   **No history entry is earned.**
 
+### [Unreleased] - `ci:changelog` checks a hotfix's cut and passes a merged Dependabot bump
+
+- **What & why:** `scripts/ci-changelog.sh` passed every PR into `prod`, so a
+  hotfix that never ran `changie batch patch` merged green and shipped with no
+  version, tag or changelog entry. It also failed `main` after a person merged a
+  Dependabot PR: that push names no PR author, so the bump looked like a shipped
+  change with no fragment. A `hotfix/*` PR into `prod` now needs its own cut, and
+  a push made only of Dependabot's commits passes. The script is not verbatim,
+  so a repo carrying the older one needs this entry.
+- **Precondition:** either check prints a line -
+
+  ```sh
+  f=scripts/ci-changelog.sh
+  test -f "$f" && ! grep -q 'A hotfix into prod' "$f" && echo hotfix
+  test -f "$f" && ! grep -q 'merged Dependabot' "$f" && echo dependabot
+  ```
+
+  No output => already migrated, or the repo has no changelog gate => no-op.
+- **Action:** read-then-propose; show the diff and apply on a yes. Copy each
+  block from `templates/scaffold/scripts/ci-changelog.sh`, never from memory,
+  and leave the rest of the script, the product's own `is_exempt` paths
+  included, as it is.
+  - `hotfix`: replace the block that opens with `# Promotion carries changes`,
+    through its `fi`, with the template's, which sets `hotfix`. Then insert the
+    template's `if [ -n "${hotfix}" ]; then` block directly above the line that
+    sets `added=`.
+  - `dependabot`: insert the template's `# Merged by a person` block, through its
+    `fi`, directly after the block that opens with `if [ ! -f .changie.yaml ]`.
+
+  Then run `mise run ci:changelog`.
+
+  **No history entry is earned.**
+
 ### v7.44.0 - `ci:hygiene` fails on a high-severity workflow flaw (zizmor)
 
 - **What & why:** actionlint checks a workflow's syntax, not who can make it run

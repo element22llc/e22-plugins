@@ -569,8 +569,10 @@ is metadata driving the version bump and grouping, and is not rendered.
   `docs/`, `.github/`, test directories, colocated test files (`*.test.ts`,
   `*.spec.tsx`, `test_*.py`, ...), and Markdown anywhere - are exempt;
   `scripts/ci-changelog.sh` is the authoritative list. A Dependabot PR is exempt
-  too: it cannot carry a fragment, and auto-merge refuses a commit that is not
-  Dependabot's.
+  too, and so is the push its merge makes: it cannot carry a fragment, and
+  auto-merge refuses a commit that is not Dependabot's. A `hotfix/*` PR into
+  `prod` needs more than a fragment: it fails until it carries its own cut,
+  because merging it is the release.
 
 ### Changelog vs. the other two logs
 
