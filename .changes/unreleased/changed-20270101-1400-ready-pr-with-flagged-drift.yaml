@@ -1,0 +1,13 @@
+kind: Changed
+time: 2027-01-01T14:00:00.000000-05:00
+custom:
+  Slug: ready-pr-with-flagged-drift
+body: |
+  - **Changed: a ticked drift box no longer makes `/steer:work finish` open the
+    PR as a draft.** The box is the reviewer's to resolve, but a draft waits for
+    its author, so the flag held back the review that resolves it. `finish` now
+    opens the PR ready when nothing waits for its author: no open high or medium
+    finding, no acceptance criterion left unchecked, no unanswered question. A
+    ticked box still blocks the merge until the reviewer resolves it, and an
+    unattended run still always opens a draft. Auto-merge is never armed on such
+    a PR: `auto-merge.sh` now refuses when a drift box is ticked.

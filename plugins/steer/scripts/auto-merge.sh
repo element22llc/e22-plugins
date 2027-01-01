@@ -12,9 +12,9 @@
 #
 # arm refuses, naming why, unless the PR is open, not a draft, not a hotfix,
 # based on the default branch, headed by this checkout's HEAD, awaiting a
-# required review, on a branch whose ruleset requires an approval and dismisses
-# it on a new push, in a repo whose policy/delivery.yml does not deploy a merge
-# to production.
+# required review, with no drift box ticked in its body, on a branch whose
+# ruleset requires an approval and dismisses it on a new push, in a repo whose
+# policy/delivery.yml does not deploy a merge to production.
 #
 # EXIT 0 armed or disarmed (or nothing to disarm); 3 not armed, reason on
 # stdout; 2 usage; 1 gh or git failed.
@@ -70,6 +70,18 @@ case "${head}" in hotfix/*) refuse "a hotfix's merge stays a human step" ;; esac
 [ "${oid}" = "${local_head}" ] || refuse "the PR head ${oid} is not this checkout's HEAD"
 [ "${decision}" = REVIEW_REQUIRED ] ||
 	refuse "review decision is ${decision:-none}; only a PR still awaiting a required approval is armed"
+
+# The heading counts too: an author often keeps only the ticked boxes, and "Security-sensitive" says no drift.
+body="$(gh pr view "${PR}" --json body --jq .body)" || die 1 "cannot read the body of PR #${PR}"
+flag="$(printf '%s\n' "${body}" | tr -d '\r' | awk '
+	/^##?[ \t]/ { if (drift && flag != "") exit; drift = (tolower($0) ~ /drift|review-sensitive/); flag = "" }
+	match($0, /^[ \t>]*([-*+]|[0-9]+[.)])[ \t]+\[[ xX]\][ \t]+/) {
+		label = substr($0, RLENGTH + 1)
+		if (tolower(label) ~ /drift/) drift = 1
+		if (flag == "" && substr($0, 1, RLENGTH) !~ /\[ \]/ && tolower(label) !~ /^(n\/a|none)([^a-z]|$)/) flag = label
+	}
+	END { if (drift && flag != "") { gsub(/[*]/, "", flag); sub(/ - .*/, "", flag); print flag } }')"
+[ -z "${flag}" ] || refuse "its drift box \"${flag}\" is ticked, which a reviewer resolves before the merge"
 
 guard="$(gh api "repos/{owner}/{repo}/rules/branches/${base}" \
 	--jq '[.[] | select(.type == "pull_request") | .parameters
