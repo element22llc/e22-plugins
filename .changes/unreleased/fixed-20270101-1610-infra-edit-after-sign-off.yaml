@@ -1,0 +1,12 @@
+kind: Fixed
+time: 2027-01-01T16:10:00.000000-05:00
+custom:
+  Slug: infra-edit-after-sign-off
+body: |
+  - **Fixed: the rules agree on who may touch `/infra`.** The High-risk rule let an
+    agent edit infrastructure code once a dev signed off the plan, while the gates
+    rule and the subagent brief said never, even when asked. Editing it now takes
+    that sign-off and the PR review, before production included. Applying it
+    (`tofu apply`, `terragrunt apply`, an Ansible run against a real host) is never
+    an agent's step, in any mode, and a product owner's build still never touches
+    `/infra`.

@@ -281,8 +281,9 @@ It covers, in detail:
 - **Recording it** - transition + who + when + **channel**, plus one
   `/spec/history/` entry. Legitimate self-ratification vs. the unrecorded kind that is
   the actual audit hole; and the wrong-decider case.
-- **Never promptable** - PR merge, deploy, real secrets, `/infra`, protected-branch
-  pushes. Gates become answerable, never removable.
+- **Never promptable** - PR merge, deploy, applying infrastructure, real secrets,
+  protected-branch pushes; editing `/infra` code is a plan the dev signs off.
+  Gates become answerable, never removable.
 
 This backs the always-on rule `61-gates` and the gate-owning skills
 (`/steer-spec adr`, `/steer-spec approve`, `/steer-work --reviewed`).

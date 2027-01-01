@@ -190,10 +190,11 @@ the hard gates are human. These are never auto-crossed by routing:
   delivery steps - the merge review is the gate)
 - Writing real secrets, or changing repo settings without the human's explicit
   confirmation (`/steer:setup protect` applies branch protection only on a yes)
-- Touching `/infra` or pushing to a protected branch
+- Applying infrastructure (`tofu apply`) or pushing to a protected branch
 
-Merge, deploy, real secrets, `/infra` and protected-branch pushes are never
-promptable: asking in the session does not authorize them.
+Merge, deploy, applying infrastructure, real secrets and protected-branch pushes
+are never promptable: asking in the session does not authorize them. *Editing*
+`/infra` code is a High-risk plan the dev signs off, and the PR review is its gate.
 
 See the [Authorization model](authorization-model.md) for the full authority
 table, and [Known limitations](../reference/known-limitations.md) for where the

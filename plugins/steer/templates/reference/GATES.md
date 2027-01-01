@@ -158,8 +158,12 @@ system, and **asking is not authorization**:
   review, not its `mergedBy`, is the record of who decided.
 - **Deploy** - including a hotfix whose deploy is policy-permitted (rule
   `61-gates` -> Hotfix). Permitted != auto-executed.
-- **Real secrets and credentials**, and **`/infra`** - never relaxed, not even
-  pre-production (rule `60-high-risk`).
+- **Applying infrastructure** - `tofu apply`, `terragrunt apply`, an Ansible run
+  against a real host. A human runs it, or the pipeline a reviewed merge starts.
+  *Editing* `/infra` code is not on this list: the dev signs the plan off first,
+  pre-production included (rule `60-high-risk`), and the PR review is the gate.
+- **Real secrets and credentials** - never relaxed, not even pre-production
+  (rule `60-high-risk`).
 - **Pushing to a protected branch** - the server-side wall is the authorization;
   no in-session answer substitutes for it (rule `45`).
 
