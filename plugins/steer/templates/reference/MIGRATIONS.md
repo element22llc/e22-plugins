@@ -108,7 +108,7 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
-### [Unreleased] - `ci:hygiene` fails on a high-severity workflow flaw (zizmor)
+### v7.44.0 - `ci:hygiene` fails on a high-severity workflow flaw (zizmor)
 
 - **What & why:** actionlint checks a workflow's syntax, not who can make it run
   what: it passes a `pull_request_target` job that checks out and runs the PR's
@@ -152,7 +152,7 @@ Name the file and say what to carry forward.
 
   **No history entry is earned.**
 
-### [Unreleased] - `ci:security` scans the dependency files Trivy passes over
+### v7.44.0 - `ci:security` scans the dependency files Trivy passes over
 
 - **What & why:** Trivy picks a dependency file by its exact name, so the stage
   was green on a `requirements-prod.txt`, a `requirements.lock` or a
