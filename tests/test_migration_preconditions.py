@@ -389,6 +389,29 @@ def _out(cmd: str, repo: Path) -> list[str]:
     return out.stdout.split()
 
 
+UNREAD_DEPENDENCIES = "scans the dependency files Trivy passes over"
+
+
+def test_unread_dependencies_precondition_fires_on_the_v7_43_script(tmp_path):
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts/ci-security.sh").write_text(
+        "set -- fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1\n"
+        'set -- "$@" --skip-dirs="${dir}"\ntrivy "$@" .\n',
+        encoding="utf-8",
+    )
+    assert _out(_precondition(UNREAD_DEPENDENCIES), tmp_path) == ["patterns"]
+
+
+def test_unread_dependencies_precondition_without_the_stage(tmp_path):
+    assert _out(_precondition(UNREAD_DEPENDENCIES), tmp_path) == []
+
+
+def test_unread_dependencies_precondition_is_silent_on_the_current_template(tmp_path):
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts/ci-security.sh").write_bytes(TEMPLATE_CI_SECURITY.read_bytes())
+    assert _out(_precondition(UNREAD_DEPENDENCIES), tmp_path) == []
+
+
 def test_semgrep_uvx_precondition_fires_on_the_v7_24_script_and_tool(tmp_path):
     (tmp_path / "scripts").mkdir()
     (tmp_path / "scripts/ci-security.sh").write_text(

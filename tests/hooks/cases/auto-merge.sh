@@ -14,6 +14,7 @@ case "$1 $2" in
 "pr view")
 	case "$*" in
 	*autoMergeRequest*) cat "${GHS}/armed" ;;
+	*"--json body"*) cat "${GHS}/body" ;;
 	*) cat "${GHS}/view" ;;
 	esac
 	;;
@@ -43,12 +44,18 @@ reset() { # restore the armable state
 	echo main >"${GHS}/default"
 	echo 1 >"${GHS}/rules"
 	printf 'PR_1%sfalse\n' "${T}" >"${GHS}/armed"
+	cp "${PLUGIN}/templates/github/pull_request_template.md" "${GHS}/body"
 	printf 'environments: [non-prod, prod]\ndeploy_on_merge: non-prod\n' >"${R}/policy/delivery.yml"
 	rm -f "${GHS}/calls" "${GHS}/graphql-err"
 }
 am() { out="$(cd "${R}" && sh "${AM}" "$@" 2>&1)" && rc=0 || rc=$?; }
 view() { # <state> <draft> <base> <head> <oid> <decision>
 	printf 'PR_1%s%s%s%s%s%s%s%s%s%s%s%s\n' "${T}" "$1" "${T}" "$2" "${T}" "$3" "${T}" "$4" "${T}" "$5" "${T}" "$6" >"${GHS}/view"
+}
+tick() { # <label>... - in the PR body, the shipped template's boxes of those names
+	for l; do
+		sed "s|^- \[ \] \(\**${l}\)|- [x] \1|" "${GHS}/body" >"${GHS}/ticked" && mv "${GHS}/ticked" "${GHS}/body"
+	done
 }
 refused() { # <label> - rc 3 and no mutation sent
 	assert_rc "auto-merge: $1 refused" "${rc}" 3
@@ -80,6 +87,22 @@ refused "no required review (solo or unprotected)"
 assert_has "auto-merge: names the missing review" "${out}" "review decision is none"
 reset && echo 0 >"${GHS}/rules" && am arm 12 && :
 refused "no ruleset dismissing stale approvals"
+
+reset && tick "Refactor" "Intent drift" && am arm 12 && :
+refused "ticked drift box"
+assert_has "auto-merge: names the drift box, not another ticked one" "${out}" 'drift box "Intent drift" is ticked'
+reset && tick "Security-sensitive" && am arm 12 && :
+refused "ticked box of the drift checklist that does not say drift"
+reset && printf '## Review-sensitive flags (drift gates)\n\n- [x] **Security-sensitive** - auth\n\n## Testing\n\n- [x] Self-reviewed\n' >"${GHS}/body" && am arm 12 && :
+refused "ticked drift box when the author kept only the ticked ones"
+assert_has "auto-merge: names the box kept" "${out}" 'drift box "Security-sensitive" is ticked'
+reset && tick "Operational" && awk '{ printf "%s\r\n", $0 }' "${GHS}/body" >"${GHS}/crlf" && mv "${GHS}/crlf" "${GHS}/body" && am arm 12 && :
+refused "ticked drift box in a body with CRLF line ends"
+reset && tick "Refactor" "N/A" && am arm 12
+assert_rc "auto-merge: boxes ticked outside the drift checklist arm" "${rc}" 0
+reset && rm "${GHS}/body" && am arm 12 && :
+assert_rc "auto-merge: an unreadable PR body fails" "${rc}" 1
+[ -f "${GHS}/calls" ] && bad "auto-merge: an unreadable PR body sent a mutation" || ok
 
 reset && rm "${R}/policy/delivery.yml" && am arm 12 && :
 refused "missing delivery policy"

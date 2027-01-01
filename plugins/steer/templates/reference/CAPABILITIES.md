@@ -240,20 +240,24 @@ and **Repair**.
   team.
 
 ### version-pin-enforcement - committed-state version-pin gate
-- **Files:** `policy/versions.yml`, `scripts/scan-version-pins.sh`,
-  `scripts/version-policy.sh` (+ the `ci.yml` scanner step, covered by
-  `drift-gate`)
+- **Files:** `policy/versions.yml`, `policy/eol.yml`,
+  `scripts/scan-version-pins.sh`, `scripts/version-policy.sh` (+ the `ci.yml`
+  scanner step, covered by `drift-gate`)
 - **Conditional:** always
-- **Wired-when:** `policy/versions.yml` present **and** both scripts
-  byte-identical to the plugin source (`scripts/scan-version-pins.sh` <->
+- **Wired-when:** `policy/versions.yml` present **and** the dates and both scripts
+  byte-identical to the plugin source (`policy/eol.yml` <->
+  `${CLAUDE_PLUGIN_ROOT}/policy/eol.yml`; `scripts/scan-version-pins.sh` <->
   `${CLAUDE_PLUGIN_ROOT}/scripts/scan-version-pins.sh`; `scripts/version-policy.sh`
   <-> `${CLAUDE_PLUGIN_ROOT}/hooks/lib/version-policy.sh`).
 - **Repair:** create a missing `policy/versions.yml` from the plugin default
   (never tighten silently - a product may raise floors, sync must not). **Re-copy**
-  drifted scripts verbatim (show the diff + the lost-edits warning first).
-- **Verbatim:** scripts yes; `policy/versions.yml` no (a product may tighten it).
+  the dates and drifted scripts verbatim (show the diff + the lost-edits warning
+  first).
+- **Verbatim:** scripts and `policy/eol.yml` yes; `policy/versions.yml` no (a
+  product may tighten it).
 - **Why it matters:** without it, neither the interactive hook nor CI catches a
-  major pinned below the supported floor.
+  major pinned below the supported floor, and nothing says that a supported one is
+  about to lose its upstream support.
 
 ### drift-gate - CI hygiene check + PR drift checklists
 - **Files:** `.github/workflows/ci.yml`, `.github/pull_request_template.md`,
@@ -503,7 +507,8 @@ and **Repair**.
   `pipx:` tool), and its step in `.github/workflows/ci.yml`
 - **Conditional:** a Node or Python stack (`stack` is not `none`); without one
   it is `n/a`, so sync never proposes it to a workspace. A stack-less repo that
-  carries the stage (the infra profile) still runs its secret scan.
+  carries the stage (the infra profile) still runs its secret scan, and its
+  dependency scan when it holds a lock or requirements file.
 - **Wired-when:** `ci.yml`, or a repo script it calls, runs `mise run
   ci:security`, mise defines `ci:security` (in a mise config file, a task
   include, or a file task), and `scripts/ci-security.sh` is present.

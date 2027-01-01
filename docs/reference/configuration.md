@@ -144,6 +144,9 @@ the org stack defaults in rule `10-stack`:
 
 - **`policy/versions.yml`** - version floors; `check-version-pins.sh` blocks pins
   that violate it.
+- **`policy/eol.yml`** - upstream end-of-life dates, steer-managed. The CI scanner
+  warns, without failing, on an allowed pin that is past its date or within six
+  months of it.
 - **`policy/branch-protection.yml`** - the branch-protection ruleset
   `/steer:setup protect` verifies the live GitHub settings against, and applies on
   explicit confirmation.

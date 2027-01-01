@@ -564,7 +564,8 @@ Hooks live under `plugins/steer/hooks/` and are wired in `hooks.json`.
   `scaffold/scripts/scan-version-pins.sh` <-> `scripts/scan-version-pins.sh`;
   `scaffold/scripts/version-policy.sh` <-> `hooks/lib/version-policy.sh`;
   `scaffold/policy/versions.yml` <-> `policy/versions.yml`). `check_standards.py`
-  fails if they drift - edit both.
+  fails if they drift - edit both. `policy/eol.yml` is generated: never edit it,
+  run `scripts/refresh_eol_dates.py`, which the weekly refresh also does.
 
 ## Cross-cutting conventions
 

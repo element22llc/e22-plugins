@@ -35,7 +35,7 @@ base() { # every file at its starting content, committed
 	put auth/secret.env "KEY=${DIG1}"
 	put auth/limits.js 'const c = {threshold:0.7}'
 	put package.json '{ "dependencies": { "next": "^15.0.3" } }'
-	put Dockerfile 'FROM node:22.11.0'
+	put Dockerfile "FROM $(pin node 22.11.0)"
 	put pnpm-lock.yaml 'lock: 1'
 	git -C "${R}" add -A && git -C "${R}" commit -q -m base
 }

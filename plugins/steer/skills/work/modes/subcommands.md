@@ -267,10 +267,10 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   the body. `drift unticked <box> <path> <count>`: the diff touches a path
   that box names - tick it, unless reading the change shows the class does
   not apply; then leave it unticked and say why under *Notes for the
-  reviewer*, a note for the reviewer to answer, so either way the PR opens a
-  draft (Draft or ready, below). `drift confirm <box>`: a ticked box no path
-  implies - keep the tick (never untick a box its author set) and ask the
-  reviewer to confirm it under *Notes for the reviewer*. `unchecked`: one
+  reviewer*. `drift confirm <box>`: a ticked box no path implies - keep the
+  tick (never untick a box its author set) and ask the reviewer to confirm it
+  under *Notes for the reviewer*. Each is the reviewer's to resolve before the
+  merge; none makes the PR a draft (Draft or ready, below). `unchecked`: one
   line, carry on; no drift line stops the push. The boxes no path can imply
   (intent, undocumented behavior, security, compliance) stay your judgment.
   After a `parent-merged` line, check again once its merges are in
@@ -341,9 +341,8 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   `ARCHITECTURE.md` cites that `HEAD` lacks) and `map unmapped <dir>` (a
   top-level, `apps/*` or `packages/*` directory it never names), only for what
   this branch introduced. Update `ARCHITECTURE.md` on the branch - a fix like
-  any other - and tick *Architecture/stack drift*, which opens the PR as a
-  draft like any `ARCHITECTURE.md` change. A line that is a URL route, not a
-  path, is left and named under *Notes for the reviewer*. `clean`,
+  any other - and tick *Architecture/stack drift*. A line that is a URL route,
+  not a path, is left and named under *Notes for the reviewer*. `clean`,
   `unchecked` or no helper: carry on; a `map` line never stops the push.
   **Size** - the same run prints `size small|large <lines> <files>`, the
   source lines this branch adds. Write `Size: <lines> added source lines`
@@ -396,14 +395,16 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   ready an existing draft (`gh pr ready`), only when it holds nothing its author
   must read first, across the whole PR and not only the commits a later gate
   re-read: no round of the code gate left a high finding open, confirmed or
-  not, nor a medium one - a Trivial change, which skips the gate, qualifies; no
-  design question is left unanswered, nor a follow-up that meets the bar left
-  unfiled, under *Notes for the reviewer* (a vetted
+  not, nor a medium one - a Trivial change, which skips the gate, qualifies;
+  every acceptance criterion it claims to meet was checked in this run, or its
+  CI checks it; no design question is left unanswered, nor a follow-up that
+  meets the bar left unfiled, under *Notes for the reviewer* (a vetted
   plan, findings already resolved or refuted, a default taken, a note its author answered
   in-session, the `Code gate:`, `Size:` and `Screenshots:` lines are record, not
-  reading); no drift class is
-  flagged, nor left unticked against a `drift unticked` line; and no
-  question awaits its owner's confirmation. Anything else
+  reading); and no question awaits its owner's confirmation. **A drift class
+  never makes a draft**, flagged or left unticked with its reason: it is the
+  reviewer's to resolve before the merge, and a draft waits for its author
+  instead. Anything else
   stays a draft: its author reads it and marks it ready, which starts CI
   (`ready_for_review`) and makes that run theirs. A later `finish` that comes
   back clean readies its draft.
@@ -413,10 +414,12 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   append `Auto-merge is on: approving this PR merges it once its checks pass.`
   to its body (`gh pr edit --body-file`). `not armed: <reason>` is not a
   failure: report the reason in one line and leave the merge to the reviewer.
-  Arm nothing else - a Behavioral or High-risk PR, a draft, a hotfix - and
+  Arm nothing else - a Behavioral or High-risk PR, a draft, a hotfix, a PR with
+  a drift class flagged or left unticked with its reason - and
   never by another route: `gh pr merge --auto` merges on the spot when nothing
   is pending. Before pushing a commit that makes an armed PR more than
-  Trivial, run `auto-merge.sh disarm <n>` and drop that line. A ready PR goes back to draft only when you
+  Trivial, or ticking a drift box on it, run `auto-merge.sh disarm <n>` and
+  drop that line. A ready PR goes back to draft only when you
   readied it earlier in this conversation (opened it ready, or ran `gh pr
   ready` yourself - not a spawned worker's PR, and not one you cannot point to
   that step for), no review has been submitted on it since, and you must push

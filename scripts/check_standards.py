@@ -878,6 +878,20 @@ GIT_RM_ASKS = (
     "Bash(git rm*\n*\n*)",
 )
 
+# Each spelling of a forced push or a remote-branch delete. Without them the
+# `Bash(git push origin:*)` allow runs the short flags and the two refspec forms
+# (`+branch`, `:branch`) unprompted. `:**` because a rule ending in `:*` is a prefix.
+GIT_PUSH_DENIES = (
+    "Bash(git push*--force*)",
+    "Bash(git push* -f*)",
+    "Bash(git push* -uf*)",
+    "Bash(git push*+*)",
+    "Bash(git push*--delete*)",
+    "Bash(git push* -d*)",
+    "Bash(git push* :**)",
+    "Bash(git push*--mirror*)",
+)
+
 
 def check_authorization(errors: list[str]) -> None:
     import json
@@ -1127,6 +1141,13 @@ def check_authorization(errors: list[str]) -> None:
                     f"(#294 - blocks origin-repoint exfil even if a stale `git remote:*` "
                     f"allow survives a consumer reconcile)"
                 )
+        for required_deny in GIT_PUSH_DENIES:
+            if required_deny not in deny:
+                errors.append(
+                    f"{settings}: '{required_deny}' must stay under permissions.deny - "
+                    f"without it the `git push origin` allow rewrites or deletes a "
+                    f"remote branch unprompted"
+                )
         # Plain `git rm` is allowed (#735); these asks outrank that allow and keep the
         # recursive/forced forms #294 flagged gated. git rm's short flags (f, n, r, q)
         # cluster into one token, so `-n`/`-q` are what catch `-qr` and `-nf`. In auto
@@ -1178,6 +1199,7 @@ _SCAFFOLD_COPIES = [
     ("templates/scaffold/scripts/promote.sh", "scripts/promote.sh"),
     ("templates/scaffold/scripts/version-policy.sh", "hooks/lib/version-policy.sh"),
     ("templates/scaffold/policy/versions.yml", "policy/versions.yml"),
+    ("templates/scaffold/policy/eol.yml", "policy/eol.yml"),
     ("templates/scaffold/policy/branch-protection.yml", "policy/branch-protection.yml"),
 ]
 

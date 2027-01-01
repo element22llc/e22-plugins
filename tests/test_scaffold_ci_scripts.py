@@ -492,6 +492,105 @@ def test_security_trivy_keeps_a_repos_own_skip_list(repo: Repo, own_list: str) -
     assert repo.run("ci-security.sh", **env).calls[1] == f"{_TRIVY} ."
 
 
+def _patterns(*patterns: str) -> str:
+    return "".join(f" --file-patterns {p}" for p in patterns)
+
+
+def test_security_trivy_is_told_of_each_file_it_would_pass_over(repo: Repo) -> None:
+    repo.write("pyproject.toml")
+    for rel in (
+        "requirements.txt",
+        "requirements.lock",
+        "requirements-prod.txt",
+        "requirements/base.txt",
+        "apps/api/worker.requirements.txt",
+        "apps/api/requirements.txt",
+        "apps/dev-portal/requirements-prod.txt",
+        "packages/lib/npm-shrinkwrap.json",
+        "donn\u00e9es/api, v2/requirements-prod.txt",
+        "uv.lock",
+        "spec/requirements.md",
+    ):
+        repo.write(rel)
+    repo.write("requirements-new.txt", track=False)
+    r = repo.run("ci-security.sh")
+    assert r.code == 0
+    assert r.calls[1] == (
+        f"{_TRIVY}"
+        + _patterns(
+            "pip:^requirements-new.txt$",
+            "pip:^apps/api/worker.requirements.txt$",
+            "pip:^apps/dev-portal/requirements-prod.txt$",
+            "pip:^donn.+es/api.+v2/requirements-prod.txt$",
+            "npm:^packages/lib/npm-shrinkwrap.json$",
+            "pip:^requirements-prod.txt$",
+            "pip:^requirements.lock$",
+            "pip:^requirements/base.txt$",
+        )
+        + " ."
+    )
+    assert "Development-only" not in r.out
+
+
+@pytest.mark.parametrize(
+    "rel",
+    [
+        "requirements-dev.txt",
+        "requirements-dev.lock",
+        "dev-requirements.txt",
+        "requirements_test.txt",
+        "requirements/local.txt",
+        "apps/api/requirements/docs.txt",
+    ],
+)
+def test_security_trivy_leaves_out_development_files_by_name(repo: Repo, rel: str) -> None:
+    repo.write("pyproject.toml")
+    repo.write("requirements.lock")
+    repo.write(rel)
+    r = repo.run("ci-security.sh")
+    assert r.calls[1] == f"{_TRIVY}{_patterns('pip:^requirements.lock$')} ."
+    assert f"::notice::Development-only by name, not added to the dependency scan: {rel}" in r.out
+
+
+@pytest.mark.parametrize("own_list", ["trivy.yaml", "TRIVY_CONFIG", "TRIVY_FILE_PATTERNS"])
+def test_security_trivy_keeps_a_repos_own_patterns(repo: Repo, own_list: str) -> None:
+    repo.write("pyproject.toml")
+    repo.write("requirements-prod.txt")
+    config = 'scan:\n  file-patterns:\n    - "pip:^requirements-prod.txt$"\n'
+    env = {}
+    if own_list == "trivy.yaml":
+        repo.write("trivy.yaml", config)
+    elif own_list == "TRIVY_CONFIG":
+        repo.write("ci/trivy.yaml", config)
+        env["TRIVY_CONFIG"] = "ci/trivy.yaml"
+    else:
+        env["TRIVY_FILE_PATTERNS"] = "pip:^requirements-prod.txt$"
+    assert repo.run("ci-security.sh", **env).calls[1] == f"{_TRIVY} ."
+
+
+@pytest.mark.parametrize("rel", ["requirements.txt", "lambda/package-lock.json", "Pipfile.lock"])
+def test_security_scans_dependencies_without_a_detected_stack(repo: Repo, rel: str) -> None:
+    repo.write(rel)
+    r = repo.run("ci-security.sh")
+    assert (r.code, r.calls) == (0, [_GITLEAKS, f"{_TRIVY} ."])
+    assert "::notice::No Node or Python stack detected - no code to scan." in r.out
+
+
+@pytest.mark.parametrize(
+    ("lock", "readable"), [("pdm.lock", "pylock.toml"), ("apps/web/bun.lockb", "apps/web/bun.lock")]
+)
+def test_security_fails_on_a_lock_trivy_cannot_read(repo: Repo, lock: str, readable: str) -> None:
+    repo.write("package.json", "{}")
+    repo.write(lock)
+    repo.write("uv.lock" if "/" in lock else "apps/web/uv.lock")
+    r = repo.run("ci-security.sh")
+    assert (r.code, r.calls) == (1, [_GITLEAKS])
+    assert f"\n{lock}\n" in r.out
+    assert "::error::Trivy cannot read the lock files listed above" in r.out
+    repo.write(readable)
+    assert repo.run("ci-security.sh").calls[1] == f"{_TRIVY} ."
+
+
 def test_security_fails_on_a_committed_secret(repo: Repo) -> None:
     repo.write("package.json", "{}")
     r = repo.run("ci-security.sh", STUB_FAIL="gitleaks")

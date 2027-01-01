@@ -145,6 +145,45 @@ Name the file and say what to carry forward.
 
   **No history entry is earned.**
 
+### [Unreleased] - `ci:security` scans the dependency files Trivy passes over
+
+- **What & why:** Trivy picks a dependency file by its exact name, so the stage
+  was green on a `requirements-prod.txt`, a `requirements.lock` or a
+  `requirements/base.txt` with known critical CVEs, and on a `pdm.lock` or
+  `bun.lockb`, which it has no parser for. A repo with no root `package.json` and
+  no `pyproject.toml` skipped the scan, even with a `requirements.txt` or a
+  nested lock. The stage now names each such file for Trivy, fails on a lock it
+  cannot parse, and scans wherever a lock or requirements file exists. The script
+  is not verbatim and the `security-gate` capability checks wiring only, so a
+  repo carrying the older script needs this entry.
+- **Precondition:** this prints a line -
+
+  ```sh
+  test -f scripts/ci-security.sh && grep -q 'trivy ' scripts/ci-security.sh &&
+    ! grep -q -- '--file-patterns' scripts/ci-security.sh && echo patterns
+  ```
+
+  No output => already migrated, or no stage => no-op.
+- **Action:** read-then-propose; show the diff and apply on a yes. Copy each
+  block from `templates/scaffold/scripts/ci-security.sh`, never from memory:
+  1. Replace the block that opens with
+     `if ! steer_ci_has_node && ! steer_ci_has_python; then`, through its `fi`,
+     with the template's lines from its `# Every lock and pip requirements file`
+     comment through the `fi` that closes `if [ -n "${unread}" ]; then`.
+  2. Directly above `steer_ci_group 'trivy fs`, insert the template's lines from
+     its `# Trivy picks a file by its exact name` comment through the `fi` that
+     closes that block. It appends to the `set --` argument list the trivy line
+     expands as `"$@"`; if the script builds Trivy's arguments some other way, do
+     not apply - report it in the PR for the dev to adapt.
+  3. Directly after the `steer_ci_endgroup` that follows the trivy line, insert a
+     blank line and the template's block that exits with `no code to scan`.
+
+  Leave every other line unchanged. Then run `mise run ci:security` and say in
+  the PR what it finds: a file read for the first time can carry CVEs that were
+  always there. Fixing or waiving each is the reviewer's call.
+
+  **No history entry is earned.**
+
 ### v7.43.0 - `REVIEW.md` checks specification scenarios and duplicated logic
 
 - **What & why:** the template's *Always check* section shipped as a placeholder

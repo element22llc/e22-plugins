@@ -1,5 +1,6 @@
 #!/usr/bin/env sh
-# steer - CI version-pin scanner: fails on literal `<product>:<version>` pins that violate policy/versions.yml.
+# steer - CI version-pin scanner: fails on literal `<product>:<version>` pins that violate policy/versions.yml,
+# and warns on one whose upstream end of life (policy/eol.yml) is past or within six months.
 # Usage: scan-version-pins.sh [repo-root]   Exit: 0 clean, 1 denied pin, 2 config error (no/empty policy)
 # Suppress a deliberate pin with `# steer:allow-pin <reason>` (legacy `# pin-ok: <reason>`); the reason is the record.
 # Rationale: /steer:reference conventions -> "Enforcement: the version-pin floor".
@@ -38,6 +39,28 @@ fi
 	exit 2
 }
 
+EOL="${POLICY%/*}/eol.yml"
+TODAY="${STEER_TODAY:-$(date -u +%Y-%m-%d)}"
+
+# Offline, and a warning only: a verdict that depends on today's date must not turn an unchanged commit red.
+# A product with major-only cycles (node, postgres) matches on the pin's major, any other on its exact cycle.
+eol_warning() {
+	[ -f "${EOL}" ] || return 0
+	awk -v p="$1" -v v="$2" -v today="${TODAY}" '
+    /^  [a-z]/ { inp = ($0 == "  " p ":") }
+    inp && split($0, f, "\"") > 3 { eol[f[2]] = f[4]; if (f[2] ~ /[.]/) minors = 1 }
+    END {
+      split(today, t, "-")
+      month = t[2] + 6
+      limit = sprintf("%04d-%02d-%s", t[1] + (month > 12), month > 12 ? month - 12 : month, t[3])
+      cycle = v
+      if (!minors) sub(/[.].*/, "", cycle)
+      if ((cycle in eol) && eol[cycle] <= limit)
+        printf "%s:%s %s end of life on %s", p, v, (eol[cycle] > today ? "reaches" : "reached"), eol[cycle]
+    }
+  ' "${EOL}"
+}
+
 PRODUCTS='postgres|node|python|redis|valkey|nginx|mysql|mariadb|mongo'
 PAT="(${PRODUCTS}):[0-9]+(\.[0-9]+)?"
 
@@ -51,7 +74,10 @@ scan_file() {
 			_verdict="$(steer_policy_verdict "${POLICY}" "${_pin%%:*}" "${_pin#*:}")"
 			case "${_verdict}" in
 			deny\ *) printf '%s:%s: %s\n' "${_f}" "${_ln}" "${_verdict#deny }" ;;
-			*) : ;;
+			*)
+				_warning="$(eol_warning "${_pin%%:*}" "${_pin#*:}")"
+				[ -z "${_warning}" ] || printf "::warning file=%s,line=%s::%s. Plan the upgrade, or mark a deliberate pin with '# steer:allow-pin <reason>'.\n" "${_f#./}" "${_ln}" "${_warning}" >&2
+				;;
 			esac
 		done
 	done
