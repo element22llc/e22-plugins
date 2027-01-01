@@ -1,6 +1,0 @@
-kind: Changed
-time: 2026-12-30T20:52:16.542204+00:00
-custom:
-  Slug: template-action-pins
-body: |
-  - **Changed:** the shipped templates' pins (workflow action tags, the gh-actions-lock version, the scaffold's Semgrep version and exclude-newer date) were refreshed to their current upstream releases, Semgrep's to the newest past a 7-day cooldown (automated by `template-pin-refresh.yml`): jdx/mise-action v4.3.0 -> v5.8.0; actions/setup-node v7.0.0 -> v7.2.0; anthropics/claude-code-action v1.0.231 -> v1.0.298; actions/create-github-app-token v3.4.0 -> v3.5.0; github/gh-actions-lock v0.4.1 -> v0.5.1; semgrep 1.186.0 -> 1.190.0, exclude-newer 2026-11-19 -> 2026-12-23. Dependabot cannot see the templates tree, so this is what keeps the pins a freshly bootstrapped repo receives from rotting; bump-up only, always via this PR.

@@ -108,18 +108,23 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
-### [Unreleased] - `ci:hygiene` fails on a high-severity workflow flaw (zizmor)
+### v7.44.0 - `ci:hygiene` fails on a high-severity workflow flaw (zizmor)
 
 - **What & why:** actionlint checks a workflow's syntax, not who can make it run
   what: it passes a `pull_request_target` job that checks out and runs the PR's
   own code with a write token. The stage now also runs zizmor over `.github`. The
   script is not verbatim and the `drift-gate` capability checks presence only, so
-  a repo carrying the older script needs this entry. An older `claude.yml` also
+  a repo carrying the older script needs this entry. So does one that got the
+  current script alone, from the v6.2.0 entry: without a zizmor config that
+  accepts exact tags, every `uses:` fails the stage. An older `claude.yml` also
   lacks the comment that waives its `issue_comment` trigger.
-- **Precondition:** either check prints a line -
+- **Precondition:** any check prints a line -
 
   ```sh
   test -f scripts/ci-hygiene.sh && ! grep -q zizmor scripts/ci-hygiene.sh && echo script
+  grep -qs zizmor scripts/ci-hygiene.sh &&
+    ! grep -qs unpinned-uses .github/zizmor.yml .github/zizmor.yaml zizmor.yml zizmor.yaml &&
+    echo config
   grep -q '^  issue_comment: *$' .github/workflows/claude.yml 2>/dev/null && echo claude
   ```
 
@@ -127,25 +132,27 @@ Name the file and say what to carry forward.
 - **Action:** read-then-propose; show the diff and apply on a yes.
   - `script`: in `scripts/ci-hygiene.sh`, insert the template's zizmor group, with
     its comment, directly after the `steer_ci_endgroup` that closes the
-    `actionlint` group; carry every other line forward unchanged. Copy
-    `${CLAUDE_PLUGIN_ROOT}/templates/github/zizmor.yml` to `.github/zizmor.yml`;
-    if the repo has a zizmor config, add its `unpinned-uses` policy there instead.
-    Add `"aqua:zizmorcore/zizmor" = "latest"` to `mise.toml` `[tools]` beside the
-    actionlint entry. Run `mise install`, which adds it to a committed `mise.lock`
-    for every platform (`CONVENTIONS.md` -> "Adding a tool"), and commit the
-    `mise.lock` diff, which only adds lines.
+    `actionlint` group; carry every other line forward unchanged. Then do
+    `config`, which that group needs.
+  - `config`: copy `${CLAUDE_PLUGIN_ROOT}/templates/github/zizmor.yml` to
+    `.github/zizmor.yml`; if the repo has a zizmor config, add its
+    `unpinned-uses` policy there instead. Where `mise.toml` `[tools]` lacks it, add
+    `"aqua:zizmorcore/zizmor" = "latest"` beside the actionlint entry. Run `mise
+    install`, which adds it to a committed `mise.lock` for every platform
+    (`CONVENTIONS.md` -> "Adding a tool"), and commit the `mise.lock` diff, which
+    only adds lines.
   - `claude`: give the `issue_comment:` line the template's trailing
     `# zizmor: ignore[dangerous-triggers] - ...` comment. Its reason is that the
     action refuses actors without write access, so if the workflow sets
     `allowed_non_write_users`, leave the line and report it in the PR.
 
-  Then run `mise run ci:hygiene` and say in the PR what it finds. Each finding is
-  fixed, or waived on its line with `# zizmor: ignore[<rule>] - <why>`: the
-  reviewer's call, never the sync's.
+  Then run `mise run ci:hygiene` (`ws:ci:hygiene` in a workspace) and say in the
+  PR what it finds. Each finding is fixed, or waived on its line with
+  `# zizmor: ignore[<rule>] - <why>`: the reviewer's call, never the sync's.
 
   **No history entry is earned.**
 
-### [Unreleased] - `ci:security` scans the dependency files Trivy passes over
+### v7.44.0 - `ci:security` scans the dependency files Trivy passes over
 
 - **What & why:** Trivy picks a dependency file by its exact name, so the stage
   was green on a `requirements-prod.txt`, a `requirements.lock` or a

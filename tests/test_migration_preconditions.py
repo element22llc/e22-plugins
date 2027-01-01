@@ -517,6 +517,7 @@ def test_relock_precondition_without_a_lock(tmp_path):
 ZIZMOR = "fails on a high-severity workflow flaw"
 TEMPLATE_CI_HYGIENE = REPO_ROOT / "plugins/steer/templates/scaffold/scripts/ci-hygiene.sh"
 TEMPLATE_CLAUDE_YML = REPO_ROOT / "plugins/steer/templates/github/workflows/claude.yml"
+TEMPLATE_ZIZMOR_YML = REPO_ROOT / "plugins/steer/templates/github/zizmor.yml"
 
 
 def _hygiene_repo(repo: Path, hygiene: str, claude: str) -> Path:
@@ -532,8 +533,15 @@ def test_zizmor_precondition_fires_on_the_older_script_and_workflow(tmp_path):
     assert _out(_precondition(ZIZMOR), repo) == ["script", "claude"]
 
 
-def test_zizmor_precondition_is_silent_on_the_current_templates(tmp_path):
+@pytest.mark.parametrize(
+    "config", [".github/zizmor.yml", ".github/zizmor.yaml", "zizmor.yml", "zizmor.yaml"]
+)
+def test_zizmor_precondition_on_the_current_script_follows_the_config(tmp_path, config):
     repo = _hygiene_repo(tmp_path, TEMPLATE_CI_HYGIENE.read_text(), TEMPLATE_CLAUDE_YML.read_text())
+    assert _out(_precondition(ZIZMOR), repo) == ["config"]
+    (repo / config).write_text("rules:\n  artipacked:\n    disable: true\n", encoding="utf-8")
+    assert _out(_precondition(ZIZMOR), repo) == ["config"]
+    (repo / config).write_bytes(TEMPLATE_ZIZMOR_YML.read_bytes())
     assert _out(_precondition(ZIZMOR), repo) == []
 
 
