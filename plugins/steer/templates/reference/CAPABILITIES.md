@@ -280,9 +280,13 @@ and **Repair**.
   check fails on every PR.
 - **Repair:** additively splice the missing job/step, the missing `ci:*`/`check`/`ci`
   tasks, or the PR-template section; copy any missing `scripts/ci-*.sh` from the
-  scaffold. **Re-copy** a drifted `scripts/ci-lib.sh` verbatim (show the diff + the
-  lost-edits warning first). Never clobber product-specific CI steps or a product's adapted stage
-  script. Sources under `templates/github/` and `templates/scaffold/`.
+  scaffold. A copied `ci-hygiene.sh` brings `templates/github/zizmor.yml` with it,
+  as `.github/zizmor.yml` (or its `unpinned-uses` policy, into the repo's own
+  zizmor config), and the zizmor entry in `mise.toml` `[tools]`: without the
+  config every `uses:` fails the stage. **Re-copy** a drifted `scripts/ci-lib.sh`
+  verbatim (show the diff + the lost-edits warning first). Never clobber
+  product-specific CI steps or a product's adapted stage script. Sources under
+  `templates/github/` and `templates/scaffold/`.
 - **Verbatim:** `scripts/ci-lib.sh` yes - its stack predicates must stay in lockstep
   with the plugin's `hooks/lib/scope.sh`, and its fixes reach a repo no other way;
   the stage scripts and `ci.yml` no (a product adapts them to its toolchain).

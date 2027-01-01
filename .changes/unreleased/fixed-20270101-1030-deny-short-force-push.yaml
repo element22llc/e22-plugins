@@ -3,12 +3,13 @@ time: 2027-01-01T10:30:00.000000-05:00
 custom:
   Slug: deny-short-force-push
 body: |
-  - **Fixed: the scaffold's permissions deny every spelling of a force-push and
-    of a remote-branch delete.** `.claude/settings.json` denied `--force` and
-    `--delete`, but it allows `git push origin` with any arguments after it, so
-    `git push origin branch -f`, `git push origin +branch`, `git push origin -d
-    branch` and `git push origin :branch` ran without a prompt. Five deny rules
-    now cover the short flags and the two refspec forms. Ordinary pushes,
+  - **Fixed: the scaffold's permissions deny the short-flag and refspec forms of
+    a force-push and of a remote-branch delete.** `.claude/settings.json` denied
+    `--force` and `--delete`, but it allows `git push origin` with any arguments
+    after it, so `git push origin branch -f`, `git push origin +branch`, `git
+    push origin -d branch` and `git push origin :branch` ran without a prompt.
+    Five deny rules now cover those forms. A rarer spelling, such as `-qf`, still
+    gets through: branch protection remains the real gate. Ordinary pushes,
     `HEAD:branch` included, still run. A push that names a branch or tag with a
     `+` in it is refused as well, and a human runs that one. `/steer:setup sync`
     adds the rules to an existing repo.
