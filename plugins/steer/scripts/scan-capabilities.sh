@@ -219,17 +219,19 @@ else
 fi
 
 # --- version-pin-enforcement - policy + verbatim scanner scripts ---
-# scripts are contractually byte-identical to the plugin source.
+# the dates and the scripts are contractually byte-identical to the plugin source.
 P_POLICY="policy/versions.yml"
+P_EOL="policy/eol.yml"
 P_SCAN="scripts/scan-version-pins.sh"
 P_LIB="scripts/version-policy.sh"
-vp_files="$P_POLICY,$P_SCAN,$P_LIB"
+vp_files="$P_POLICY,$P_EOL,$P_SCAN,$P_LIB"
 if ! exists "$P_POLICY"; then
 	emit "version-pin-enforcement" "absent" "$vp_files"
 elif ! exists "$P_SCAN" || ! exists "$P_LIB"; then
 	emit "version-pin-enforcement" "mis-wired" "$vp_files"
 elif ! cmp -s "$ROOT/$P_SCAN" "$PLUGIN/scripts/scan-version-pins.sh" 2>/dev/null ||
-	! cmp -s "$ROOT/$P_LIB" "$PLUGIN/hooks/lib/version-policy.sh" 2>/dev/null; then
+	! cmp -s "$ROOT/$P_LIB" "$PLUGIN/hooks/lib/version-policy.sh" 2>/dev/null ||
+	! cmp -s "$ROOT/$P_EOL" "$PLUGIN/policy/eol.yml" 2>/dev/null; then
 	# A drifted verbatim copy: present but no longer enforces the current policy.
 	emit "version-pin-enforcement" "mis-wired" "$vp_files"
 else

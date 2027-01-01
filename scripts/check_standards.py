@@ -1178,6 +1178,7 @@ _SCAFFOLD_COPIES = [
     ("templates/scaffold/scripts/promote.sh", "scripts/promote.sh"),
     ("templates/scaffold/scripts/version-policy.sh", "hooks/lib/version-policy.sh"),
     ("templates/scaffold/policy/versions.yml", "policy/versions.yml"),
+    ("templates/scaffold/policy/eol.yml", "policy/eol.yml"),
     ("templates/scaffold/policy/branch-protection.yml", "policy/branch-protection.yml"),
 ]
 

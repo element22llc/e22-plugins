@@ -152,4 +152,61 @@ printf 'image: %s\n' "$(pin postgres 11)" >"${SN}/.helm-plugins/compose.yaml"
 scan "${SN}"
 assert_rc "scan: non-git root walked -> exit 1" "${rc}" 1
 
+# End of life: a warning that names the line, never a failure. The dates sit beside the policy file.
+SE="${WORK}/scan-eol"
+EP="${WORK}/eol-policy"
+mkdir -p "${SE}" "${EP}"
+cp "${BUNDLED_POLICY}" "${EP}/versions.yml"
+cat >"${EP}/eol.yml" <<'EOF'
+schema: 1
+
+products:
+  redis:
+    "7": "2029-12-01"
+    "8.0": "2026-12-01"
+    "8.1": "2026-12-01"
+  node:
+    "24": "2028-04-30"
+    "26": "2029-04-30"
+EOF
+eolscan() { # <today> <product> <version> [trailing comment] - sets out + rc
+	printf 'FROM %s%s\n' "$(pin "$2" "$3")" "${4:-}" >"${SE}/Dockerfile"
+	out="$(STEER_TODAY="$1" STEER_POLICY_FILE="${EP}/versions.yml" sh "${SCAN}" "${SE}" 2>&1)"
+	rc=$?
+	printf '%s' "${rc}" >"${RC_FILE}"
+}
+eolscan 2027-12-15 node 24
+assert_has "scan: end of life within six months -> warning with its line" "${out}" \
+	"^::warning file=${SE}/Dockerfile,line=1::$(pin node 24) reaches end of life on 2028-04-30\\."
+assert_rc "scan: an end-of-life warning never fails the scan" "${rc}" 0
+eolscan 2027-12-15 node 24.3
+assert_has "scan: a minor of a major-only cycle matches its major" "${out}" "$(pin node 24.3) reaches end of life"
+eolscan 2027-10-29 node 24
+assert_empty "scan: end of life more than six months away -> silent" "${out}"
+eolscan 2028-04-30 node 24
+assert_has "scan: past end of life -> said so" "${out}" "$(pin node 24) reached end of life on 2028-04-30"
+eolscan 2027-12-15 redis 8.0
+assert_has "scan: minor cycle matched exactly" "${out}" "$(pin redis 8.0) reached end of life on 2026-12-01"
+eolscan 2027-12-15 redis 8.10
+assert_empty "scan: a cycle with no date -> silent, not read as 8.1" "${out}"
+eolscan 2027-12-15 redis 8
+assert_empty "scan: a tag floating on the newest major -> silent" "${out}"
+eolscan 2027-12-15 node 24 " # steer:allow-pin RDS parity"
+assert_empty "scan: a deliberate pin gets no end-of-life warning" "${out}"
+eolscan 2099-01-01 node 16
+assert_rc "scan: a denied pin still fails" "${rc}" 1
+printf '%s' "${out}" | grep -q '::warning' && bad "scan: a denied pin is reported once, as denied (got: ${out})" || ok
+rm -f "${EP}/eol.yml"
+eolscan 2099-01-01 node 24
+assert_empty "scan: no dates file -> silent" "${out}"
+
+# The shipped pair: consumer layout, real dates, far enough ahead that every dated cycle is past.
+SC="${WORK}/scan-consumer"
+mkdir -p "${SC}"
+cp -R "${PLUGIN}/templates/scaffold/policy" "${PLUGIN}/templates/scaffold/scripts" "${SC}/"
+node_floor="$(sed -n '/^  node:/,/minimum/s/.*minimum_supported: "\(.*\)"/\1/p' "${BUNDLED_POLICY}")"
+printf 'FROM %s\n' "$(pin node "${node_floor}")" >"${SC}/Dockerfile"
+out="$(cd "${SC}" && STEER_TODAY=2099-01-01 sh scripts/scan-version-pins.sh . 2>&1)"
+assert_has "scan: shipped scanner reads the shipped dates" "${out}" "^::warning file=Dockerfile,line=1::$(pin node "${node_floor}") reached end of life on"
+
 finish

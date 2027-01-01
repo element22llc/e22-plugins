@@ -7,7 +7,8 @@
 # already uses (major-only or major.minor). It is BUMP-UP-ONLY - it never lowers a
 # floor, so a policy that is deliberately STRICTER than upstream EOL is preserved.
 #
-# This is the ONLY place that consults the live source. Two modes:
+# Only this script and the repo's scripts/refresh_eol_dates.py (policy/eol.yml, the
+# dates behind the scanner's warning) consult the live source. Two modes:
 #   (default)   read-only - print the bumps that are due, exit 1 if any are due.
 #   --write     apply the bumps in place to the policy file(s), exit 1 if any
 #               were applied. The scheduled workflow runs --write and opens a PR;
