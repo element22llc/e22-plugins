@@ -153,7 +153,8 @@ cut from it would ship that work too. So the hotfix path runs beside `prod`:
   and a dev approve and CI is green, the same gate as a Release PR.
 - **The PR carries its own patch release.** Its fragment is cut on the branch
   (`changie batch patch`), so merging it ships a new patch version - there is no
-  separate promotion to wait for.
+  separate promotion to wait for. `ci:changelog` fails the PR until the cut is
+  there.
 - **Merge back into `main`, always.** Right after the merge, `merge-back.yml`
   pushes a `merge-back/*` branch at prod's tip for `main` (and, while a release
   is in QA, one for the open release branch) for a dev to open as an ordinary

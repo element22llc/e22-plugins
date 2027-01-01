@@ -80,8 +80,9 @@ product-repo-facing version of this.
 - **The `dependabot-auto-merge` job in `.github/workflows/ci.yml`** - runs after
   `ci` (`needs: ci`) in the same run and merges a Dependabot **patch/minor** PR
   directly, pinned to the head `ci` just tested (`--match-head-commit`). It never
-  approves and never arms native auto-merge. **Major** bumps are never
-  auto-merged; they get a "left for a human" comment.
+  approves and never arms native auto-merge, and it acts only on a PR into the
+  default branch. **Major** bumps are never auto-merged; they get a "left for a
+  human" comment.
 
 !!! warning "A `ci.yml` other workflows call must get its scopes from them"
     The job declares `contents: write` and `pull-requests: write`. If `ci.yml`
@@ -199,15 +200,13 @@ squash, and the merge-back is the one merge commit `main` takes.
 `/steer:setup sync` keeps the policy file and the protection in step as the
 plugin evolves.
 
-Because `ci` is a *required* check on `prod` and on the release branches, the
-shipped `ci.yml` must trigger on PRs targeting them as well as `main` - its
-`pull_request.branches` is `[main, prod, "release/**"]`, and its `types` include
-`edited`, so retargeting a PR re-runs `ci`. A repo whose `ci.yml` predates that
-(or was forked from it) sees the Release PR or a QA fix wait forever on a check
-that never reports; add the missing branches to the trigger to clear it. A
-trigger with no `branches:` filter already runs on every base branch and needs
-none: `/steer:setup sync` reports it wired and never adds a filter. On a PR
-into `prod`, `ci` also runs `ci:promotion`: the head must be `release/*` or
+`ci` is a *required* check on `prod` and on the release branches as well as
+`main`, and a PR into a batch or another work branch needs its result before
+review. So the shipped `ci.yml` has no `branches:` filter on `pull_request`: it
+runs on every base branch, and its `types` include `edited`, so retargeting a PR
+re-runs `ci`. A repo whose `ci.yml` still names branches there sees a PR into any
+other one wait forever on a check that never reports; `/steer:setup sync`
+proposes removing the filter and never adds one. On a PR into `prod`, `ci` also runs `ci:promotion`: the head must be `release/*` or
 `hotfix/*`, and a release must contain `prod`, so it never drops a hotfix or QA
 fix `prod` already ships.
 
