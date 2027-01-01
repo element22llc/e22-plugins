@@ -61,7 +61,9 @@ reports where those have drifted apart - fix the derived file, not the manifest.
 Two constraints worth knowing before the first `mise run ws:dev`: Compose `include:`
 **warns and takes one side** on a service-name collision instead of merging, so
 namespace service names inside each member; and every member's scaffold publishes
-the same default host ports, so give each a distinct base port in its own `.env`.
+its database through the same `POSTGRES_PORT`, so give each member a port variable
+and base of its own, such as `"${BILLING_POSTGRES_PORT:-5442}:5432"`, in its
+`compose.yaml` and `scripts/worktree-env.sh`. Its `.env` cannot separate them.
 Details: `/steer:reference polyrepo`.
 
 ## Working across the members

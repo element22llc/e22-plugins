@@ -47,6 +47,32 @@ def _settings(repo: Path, deny: list[str], allow: list[str] | None = None) -> No
     )
 
 
+PORT_CLASH = "cure for a port clash works under mise"
+
+
+@pytest.mark.parametrize(
+    ("name", "stale", "template"),
+    [
+        ("README.md", "Set a distinct `POSTGRES_PORT`", "README.md"),
+        (
+            "README.md",
+            "so give each a distinct base port in its own `.env`.",
+            "profiles/workspace/README.md",
+        ),
+        (".env.example", "# Override only when several products collide on 5432;", "env.example"),
+    ],
+)
+def test_port_clash_precondition(tmp_path, name, stale, template):
+    (tmp_path / name).write_text(f"intro\n{stale}\n", encoding="utf-8")
+    assert not _fires(_precondition(PORT_CLASH), tmp_path), "no worktree-env.sh: .env still works"
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts/worktree-env.sh").write_text("", encoding="utf-8")
+    assert _fires(_precondition(PORT_CLASH), tmp_path)
+    current = REPO_ROOT / "plugins/steer/templates/scaffold" / template
+    (tmp_path / name).write_bytes(current.read_bytes())
+    assert not _fires(_precondition(PORT_CLASH), tmp_path)
+
+
 LAST_UPDATED = "`contract.md` drops the template's `Last updated` line"
 TEMPLATE_CONTRACT = REPO_ROOT / "plugins/steer/templates/spec/feature-contract.md"
 
@@ -404,6 +430,33 @@ def _out(cmd: str, repo: Path) -> list[str]:
     return out.stdout.split()
 
 
+HOTFIX_CUT = "`ci:changelog` checks a hotfix's cut"
+TEMPLATE_CI_CHANGELOG = TEMPLATE_SCAFFOLD / "scripts/ci-changelog.sh"
+
+
+def _changelog_script(repo: Path, text: str) -> None:
+    (repo / "scripts").mkdir(exist_ok=True)
+    (repo / "scripts/ci-changelog.sh").write_text(text, encoding="utf-8")
+
+
+def test_hotfix_cut_precondition_names_each_missing_block(tmp_path):
+    current = TEMPLATE_CI_CHANGELOG.read_text(encoding="utf-8")
+    old = "printf 'ci:changelog - promotion to prod; fragments were checked on main.\\n'\n"
+    _changelog_script(tmp_path, old)
+    assert _out(_precondition(HOTFIX_CUT), tmp_path) == ["hotfix", "dependabot"]
+    _changelog_script(tmp_path, current.replace("merged Dependabot", ""))
+    assert _out(_precondition(HOTFIX_CUT), tmp_path) == ["dependabot"]
+
+
+def test_hotfix_cut_precondition_is_silent_on_the_current_template(tmp_path):
+    _changelog_script(tmp_path, TEMPLATE_CI_CHANGELOG.read_text(encoding="utf-8"))
+    assert _out(_precondition(HOTFIX_CUT), tmp_path) == []
+
+
+def test_hotfix_cut_precondition_without_the_script(tmp_path):
+    assert _out(_precondition(HOTFIX_CUT), tmp_path) == []
+
+
 UNREAD_DEPENDENCIES = "scans the dependency files Trivy passes over"
 
 
@@ -425,6 +478,41 @@ def test_unread_dependencies_precondition_is_silent_on_the_current_template(tmp_
     (tmp_path / "scripts").mkdir()
     (tmp_path / "scripts/ci-security.sh").write_bytes(TEMPLATE_CI_SECURITY.read_bytes())
     assert _out(_precondition(UNREAD_DEPENDENCIES), tmp_path) == []
+
+
+ANY_BASE = "CI runs on a PR into any branch"
+WORKFLOWS = REPO_ROOT / "plugins/steer/templates/github/workflows"
+
+
+def _ci_repo(repo: Path, ci: str, changelog: str) -> None:
+    (repo / ".github/workflows").mkdir(parents=True)
+    (repo / ".github/workflows/ci.yml").write_text(ci, encoding="utf-8")
+    (repo / "scripts").mkdir()
+    (repo / "scripts/ci-changelog.sh").write_text(changelog, encoding="utf-8")
+
+
+def test_any_base_precondition_fires_on_the_filtered_workflow(tmp_path):
+    ci = (
+        "on:\n  pull_request:\n    # why\n    branches: [main, prod]\n    types: [opened]\n"
+        "  push:\n    branches: [main]\njobs:\n  ci:\n    name: ci\n"
+        "  dependabot-auto-merge:\n    if: github.event_name == 'pull_request'\n"
+    )
+    _ci_repo(tmp_path, ci, 'case "${STEER_CI_BASE_REF:-}" in\nrelease/*)\n\t;;\nesac\n')
+    assert _out(_precondition(ANY_BASE), tmp_path) == ["trigger", "auto-merge", "batch"]
+
+
+@pytest.mark.parametrize("workflow", ["ci.yml", "ci-workspace.yml"])
+def test_any_base_precondition_is_silent_on_the_current_templates(tmp_path, workflow):
+    _ci_repo(
+        tmp_path,
+        (WORKFLOWS / workflow).read_text(encoding="utf-8"),
+        (TEMPLATE_SCAFFOLD / "scripts/ci-changelog.sh").read_text(encoding="utf-8"),
+    )
+    assert _out(_precondition(ANY_BASE), tmp_path) == []
+
+
+def test_any_base_precondition_without_the_files(tmp_path):
+    assert _out(_precondition(ANY_BASE), tmp_path) == []
 
 
 def test_semgrep_uvx_precondition_fires_on_the_v7_24_script_and_tool(tmp_path):

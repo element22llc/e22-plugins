@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 from pathlib import Path
 
@@ -150,6 +151,16 @@ def test_pinned_offset_file_overrides_the_hash(linked: Path) -> None:
     _pin(linked, "130")
     assert _port(linked) == 5432 + 130
     assert _port(linked, STEER_WORKTREE_OFFSET="40") == 5432 + 40
+
+
+def test_the_readme_command_moves_a_primary_checkouts_ports(linked: Path) -> None:
+    primary = linked.parent / "shop"
+    readme = (SCRIPTS.parent / "README.md").read_text(encoding="utf-8")
+    command = re.search(r"`(echo 10 > [^`]+)`", readme)
+    assert command, "the README names no command for a port clash"
+    assert _port(primary) == 5432
+    subprocess.run(["sh", "-c", command.group(1)], cwd=primary, check=True)
+    assert _port(primary) == 5432 + 10
 
 
 def test_pinned_offset_stays_out_of_sibling_worktrees(linked: Path) -> None:

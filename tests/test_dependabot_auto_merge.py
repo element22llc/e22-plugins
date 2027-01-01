@@ -174,6 +174,7 @@ def test_job_runs_after_ci_scoped_to_dependabot_with_its_own_write_scopes():
     assert job["needs"] == "ci"
     for guard in (
         "github.event_name == 'pull_request'",
+        "github.base_ref == github.event.repository.default_branch",
         "github.event.pull_request.user.login == 'dependabot[bot]'",
         "github.actor == 'dependabot[bot]'",
     ):

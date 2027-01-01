@@ -569,8 +569,10 @@ is metadata driving the version bump and grouping, and is not rendered.
   `docs/`, `.github/`, test directories, colocated test files (`*.test.ts`,
   `*.spec.tsx`, `test_*.py`, ...), and Markdown anywhere - are exempt;
   `scripts/ci-changelog.sh` is the authoritative list. A Dependabot PR is exempt
-  too: it cannot carry a fragment, and auto-merge refuses a commit that is not
-  Dependabot's.
+  too, and so is the push its merge makes: it cannot carry a fragment, and
+  auto-merge refuses a commit that is not Dependabot's. A `hotfix/*` PR into
+  `prod` needs more than a fragment: it fails until it carries its own cut,
+  because merging it is the release.
 
 ### Changelog vs. the other two logs
 
@@ -616,9 +618,11 @@ committed `compose.yaml`, so local matches deployed:
   on the second `docker compose up` (`Bind for 0.0.0.0:5432 failed: port is
   already allocated`). Bind through an env var with the canonical port as the
   default - `"${POSTGRES_PORT:-5432}:5432"` - and list that var in `.env.example`.
-  A dev hitting a collision then sets `POSTGRES_PORT=5433` in their git-ignored
-  `.env` (Compose reads it automatically) and mirrors it in `DATABASE_URL`; the
-  container-internal port and every other service are untouched. The
+  A dev hitting a collision then moves the checkout's ports together: `echo 10 >
+  "$(git rev-parse --git-dir)/steer-worktree-offset"` adds 10 to each, and to the
+  one in `DATABASE_URL`, from the next `mise run`. Setting the port in `.env` does
+  not: `scripts/worktree-env.sh` exports its own, and Compose prefers the
+  environment to `.env`. Container-internal ports never move. The
   scaffold `compose.yaml` already does this for Postgres - keep the
   pattern when you add Redis, MinIO, or any other service. (Container, network,
   and volume *names* don't need this - Compose namespaces them per project
@@ -670,7 +674,8 @@ need the precautions below to keep it that way.
   with `Refs #N`, never `Closes`. The docs do not say which base a unit's PR
   targets, so check the first one. The unit PRs are siblings (rule
   `45-delivery`). The single `batch/<slug>` -> default PR closes the umbrella
-  and carries the changelog fragment.
+  and carries the changelog fragment; `ci` runs on the unit PRs too, without
+  asking them for one.
 - **`/steward`** watches your own open PR from the session you type it in, for up
   to 7 days: it works on failing checks, merge conflicts and review comments,
   and pushes the fixes. It fits after `/steer:work` has opened the PR. Only the

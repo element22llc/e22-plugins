@@ -98,9 +98,10 @@ uv run <your-dev-command>
 
 > Local config vars are documented in [`.env.example`](./.env.example) - copy it
 > to a git-ignored `.env` and fill in real values. Running several products
-> at once and hitting `port is already allocated`? Set a distinct `POSTGRES_PORT`
-> (e.g. `5433`) in `.env` and mirror it in `DATABASE_URL`; Compose picks it up
-> automatically.
+> at once and hitting `port is already allocated`? Move this checkout's ports
+> together: `echo 10 > "$(git rev-parse --git-dir)/steer-worktree-offset"` adds
+> 10 to each, in `DATABASE_URL` too. A port set in `.env` changes nothing under
+> `mise run`, where `scripts/worktree-env.sh` sets its own.
 
 > On **Windows**, run all of the above inside WSL2 - see [Windows: develop in WSL](#windows-develop-in-wsl).
 
