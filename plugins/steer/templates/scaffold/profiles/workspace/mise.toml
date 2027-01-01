@@ -28,6 +28,7 @@ python = "latest"
 uv = "latest"
 github-cli = "latest"
 "aqua:koalaman/shellcheck" = "latest"
+"aqua:zizmorcore/zizmor" = "latest"
 "aqua:rhysd/actionlint" = "latest"
 # No pnpm/biome/ruff: linters belong to the member that owns the code.
 
@@ -81,7 +82,7 @@ depends = ["ws:docker:up"]
 # Verification tiers: the same scripts/ci-*.sh stages as the core scaffold, under ws: names,
 # run by .github/workflows/ci.yml. Only the spine-host stages - code checks belong to members.
 [tasks."ws:ci:hygiene"]
-description = "Hygiene: mise task graph, actionlint, actions lockfile, shellcheck, version-pin policy"
+description = "Hygiene: mise task graph, actionlint, zizmor, actions lockfile, shellcheck, version-pin policy"
 run = "sh scripts/ci-hygiene.sh"
 
 [tasks."ws:ci:spec"]

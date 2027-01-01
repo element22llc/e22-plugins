@@ -1,5 +1,6 @@
 #!/usr/bin/env sh
-# steer - stack-agnostic CI hygiene: mise task graph, workflow lint, actions lockfile, shell lint, version-pin policy.
+# steer - stack-agnostic CI hygiene: mise task graph, workflow lint and security, actions lockfile, shell lint,
+# version-pin policy.
 # Runs in every repo regardless of stack. Invoked by `mise run ci:hygiene`.
 set -eu
 
@@ -33,6 +34,12 @@ steer_ci_endgroup
 if [ -d .github/workflows ]; then
 	steer_ci_group 'actionlint'
 	actionlint -color
+	steer_ci_endgroup
+
+	# actionlint checks syntax, not who can run what: a pull_request_target job that runs the PR's
+	# own code passes it. Offline, so the verdict is the same with and without CI's GH_TOKEN.
+	steer_ci_group 'zizmor (workflow security, high)'
+	zizmor --no-online-audits --min-severity high .github
 	steer_ci_endgroup
 fi
 

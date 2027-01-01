@@ -514,6 +514,33 @@ def test_relock_precondition_without_a_lock(tmp_path):
     assert _out(_precondition(RELOCK), tmp_path) == []
 
 
+ZIZMOR = "fails on a high-severity workflow flaw"
+TEMPLATE_CI_HYGIENE = REPO_ROOT / "plugins/steer/templates/scaffold/scripts/ci-hygiene.sh"
+TEMPLATE_CLAUDE_YML = REPO_ROOT / "plugins/steer/templates/github/workflows/claude.yml"
+
+
+def _hygiene_repo(repo: Path, hygiene: str, claude: str) -> Path:
+    (repo / "scripts").mkdir()
+    (repo / "scripts/ci-hygiene.sh").write_text(hygiene, encoding="utf-8")
+    (repo / ".github/workflows").mkdir(parents=True)
+    (repo / ".github/workflows/claude.yml").write_text(claude, encoding="utf-8")
+    return repo
+
+
+def test_zizmor_precondition_fires_on_the_older_script_and_workflow(tmp_path):
+    repo = _hygiene_repo(tmp_path, "actionlint -color\n", "on:\n  issue_comment:\n    types: [x]\n")
+    assert _out(_precondition(ZIZMOR), repo) == ["script", "claude"]
+
+
+def test_zizmor_precondition_is_silent_on_the_current_templates(tmp_path):
+    repo = _hygiene_repo(tmp_path, TEMPLATE_CI_HYGIENE.read_text(), TEMPLATE_CLAUDE_YML.read_text())
+    assert _out(_precondition(ZIZMOR), repo) == []
+
+
+def test_zizmor_precondition_without_the_files(tmp_path):
+    assert _out(_precondition(ZIZMOR), tmp_path) == []
+
+
 DEPENDABOT = "Dependabot groups security updates, and docker covers `apps/*`"
 UNGROUPED = "version: 2\nupdates:\n  - package-ecosystem: npm\n    directory: /\n"
 DOCKER_AT_ROOT = (

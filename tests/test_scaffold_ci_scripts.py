@@ -28,6 +28,7 @@ STUBBED = (
     "uvx",
     "mise",
     "actionlint",
+    "zizmor",
     "shellcheck",
     "trivy",
     "semgrep",
@@ -750,6 +751,7 @@ def test_hygiene_lints_workflows_tracked_shell_and_version_pins(repo: Repo) -> N
     r = repo.run("ci-hygiene.sh")
     assert r.code == 0
     assert "actionlint -color" in r.calls
+    assert "zizmor --no-online-audits --min-severity high .github" in r.calls
     assert "scan ." in r.calls
     [lint] = [c for c in r.calls if c.startswith("shellcheck")]
     assert "bin/tracked.sh" in lint
@@ -759,6 +761,12 @@ def test_hygiene_lints_workflows_tracked_shell_and_version_pins(repo: Repo) -> N
 @pytest.mark.parametrize("tool", ["mise", "shellcheck"])
 def test_hygiene_fails_when_a_check_fails(repo: Repo, tool: str) -> None:
     repo.write("a.sh")
+    assert repo.run("ci-hygiene.sh", STUB_FAIL=tool).code != 0
+
+
+@pytest.mark.parametrize("tool", ["actionlint", "zizmor"])
+def test_hygiene_fails_on_a_workflow_finding(repo: Repo, tool: str) -> None:
+    repo.write(".github/workflows/ci.yml")
     assert repo.run("ci-hygiene.sh", STUB_FAIL=tool).code != 0
 
 

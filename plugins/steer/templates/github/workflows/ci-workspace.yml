@@ -42,7 +42,7 @@ jobs:
           install: true
           cache: true
 
-      - name: Hygiene (actionlint, actions lockfile, shellcheck, version-pin policy)
+      - name: Hygiene (actionlint, zizmor, actions lockfile, shellcheck, version-pin policy)
         env:
           GH_TOKEN: ${{ github.token }}
           STEER_CI_ACTIONS_LOCK: verify
