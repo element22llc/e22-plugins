@@ -52,7 +52,7 @@ assumed. Then act on `state`:
 | `state` | What to do |
 |---|---|
 | `unreadable` | A read the release depends on failed (`detail`). **Stop** and report it; never treat it as "nothing open". |
-| `gate-not-pr` | **Stop.** `gate=github-environment`: the gate is a deployment-environment reviewer, not a PR - say which environment protects prod if the repo declares one, and that approving a deployment is the human's own action. `gate=manual`: read out the pending fragments so the human knows what they are about to ship, and name the deploy command only if the repo documents one. `gate=none`: this repo declares no production; if that is wrong the fix is one line in `policy/delivery.yml`, not a flag here. |
+| `gate-not-pr` | **Stop.** `gate=github-environment`: the gate is a deployment-environment reviewer, not a PR - say which environment protects prod if the repo declares one, and that approving a deployment is the human's own action. `gate=manual`: read out the pending fragments so the human knows what they are about to ship, and name the deploy command only if the repo documents one. Under either, no cut marks what shipped: once the human says it is out, ask which `approved` features users now see and set those to `live` in a spec PR. `gate=none`: this repo declares no production; if that is wrong the fix is one line in `policy/delivery.yml`, not a flag here. |
 | `no-prod-branch` | **Stop.** The branch-based gate was declared but never adopted: a dev creates it (`git branch prod main && git push -u origin prod`) and runs `/steer:setup protect`. Do not create it yourself - an unprotected `prod` is a gate that looks real and is not. |
 | `prod-unprotected` | Say the Release PR would merge without an approval and recommend `/steer:setup protect`. Continue only if a dev says so - a PO running `promote` asks one; record who did - by running `plan` again with `--allow-unprotected`, and the cut with it too. |
 | `release-in-qa` | That release (`pr`, `branch`) is in QA: no new cut. Refresh its body - write `promote.sh body origin/<branch>` to a file, then `gh pr edit <pr> --body-file <file>` - report it and **stop**. `contains_prod=no` -> a hotfix reached prod since: name the open `merge-back/*` PR into the release branch for a dev to merge. `main` still lists the fragments this release consumed until its merge-back lands. |
@@ -82,6 +82,13 @@ and at `base` - what ships is what was shown:
 - **The diff:** `git log --oneline origin/prod..<base>` and `git diff --stat
   origin/prod..<base>`.
 - **The version:** `version`, its `bump` and the `bump_reason` the plan gave.
+- **What goes live:** the features in `live`, by title - `approved`, and their
+  tracker issue closed as completed. The cut sets their `Status:` to `live`. What
+  it gets wrong, a human names and a PR into the release branch corrects after the
+  cut: a feature that ships hidden goes back to `approved` (later releases leave
+  it, and the PR that shows it to users sets `live`); one left out although users
+  now get it - another tracker, or an issue still open - becomes `live`. Then run
+  `promote` again, which refreshes the Release PR's body.
 
 **The bump is the plan's.** The highest pending kind sets it (`Breaking`
 major, `Added`/`Changed` minor, the rest patch); a `!` or `BREAKING CHANGE:`
@@ -131,12 +138,12 @@ sh "${CLAUDE_PLUGIN_ROOT}/scripts/promote.sh" cut --base <base>
 Pass the plan's `base`, plus `--bump <level>`, `--no-version` or
 `--allow-unprotected` where Step 1 or 2 called for one. It re-runs the plan at
 that commit and stops on any state Step 1 stops on. Otherwise it cuts
-(`changie batch`, `changie merge`) in a temporary worktree, so your checkout
-and branch never move; pushes the cut as the first commit of `release/vX.Y.Z`
-by refspec, so a refused push leaves nothing behind; and opens the Release PR
-into `prod` with a body it writes - the entries, why this version, the
-commits, the QA rules, and that merging deploys production. Do not rewrite
-that body.
+(`changie batch`, `changie merge`, the `live` statuses) in a temporary worktree,
+so your checkout and branch never move; pushes the cut as the first commit of
+`release/vX.Y.Z` by refspec, so a refused push leaves nothing behind; and opens
+the Release PR into `prod` with a body it writes - the entries, why this version,
+the features it marks live, the commits, the QA rules, and that merging deploys
+production. Do not rewrite that body.
 
 | It ends with | Then |
 |---|---|
@@ -186,10 +193,10 @@ tip and comments a link on the merged PR; a dev opens that PR and merges it with
 **Create a merge commit**, never squash - a squashed merge-back leaves prod out
 of `main`, and the next Release PR fails `ci:promotion`. That PR is also what
 brings the cut to `main` - `CHANGELOG.md`, `.changes/vX.Y.Z.md`, the consumed
-fragments gone - so until it merges, `promote` refuses the next release
-(`not-merged-back`). A conflict is resolved on the merge-back branch by merging
-`main` into it, never on `prod`. No `merge-back.yml` installed -> push the
-branch by hand (Step 1, `not-merged-back`). GitHub deletes
+fragments gone, the released features `live` - so until it merges, `promote`
+refuses the next release (`not-merged-back`). A conflict is resolved on the
+merge-back branch by merging `main` into it, never on `prod`. No `merge-back.yml`
+installed -> push the branch by hand (Step 1, `not-merged-back`). GitHub deletes
 the merged release branch (`delete_branch_on_merge`, applied by `/steer:setup
 protect`); with that setting off, name the merged `release/*` branches for a
 human to delete - `promote` never deletes a branch.

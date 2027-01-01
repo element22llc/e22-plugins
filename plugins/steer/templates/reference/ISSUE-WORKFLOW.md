@@ -254,7 +254,7 @@ It applies to the **feature path only** - `bug`, `task`, `finding`, and
 | `ready-for-dev` | `draft` or `approved` | intent written, contract authored/ready; approval may still be pending |
 | `in-progress` | `draft` or `approved` - unchanged | building; **progress is the issue's**, not the spec's |
 | `validate` | `draft` or `approved` - unchanged | PR **opened**; a `draft` intent shows as *PO acceptance -> Not yet* on it |
-| `done` | `approved` -> `live` **only on release** | the PO approved before the merge; accepted close is not a release, `live` needs the release event |
+| `done` | `approved` -> `live` **only on release** | the PO approved before the merge; accepted close is not a release, `live` is written by the release's cut (`ENUMS.md`) |
 | `blocked` | _(unchanged)_ | orthogonal hold |
 | `cancelled` | _(none)_ | not delivered; no satisfied `Status:` |
 

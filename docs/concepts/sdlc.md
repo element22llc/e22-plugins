@@ -100,7 +100,10 @@ draft -> approved -> live
 
 `approved` is the owner's sign-off on **intent**, not a technical guarantee - the
 build is vetted by a human dev at PR review (the Verify gate). `live` means
-released to users, which an accepted close (`done`) does not imply. A feature
+released to users, which an accepted close (`done`) does not imply: the cut
+commit of a [release](deployment.md#promotion) sets it on each approved feature
+whose issue is `done`, and the Release PR's merge makes it true. Where the cut
+cannot tell, or there is none, a human says which features users see. A feature
 `/steer:setup adopt` finds already released is written `live` directly, as-built,
 with no `approved` step. See
 [Spec approval](../workflows/spec.md#approval-evidence) for why an `approved`
