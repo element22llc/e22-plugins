@@ -3,9 +3,9 @@ name: version-policy-refresh
 # Keeps policy/versions.yml EOL floors honest against upstream end-of-life WITHOUT
 # making enforcement depend on the network. This is the ONLY job that consults
 # endoflife.date: it raises any floor that has fallen behind to the lowest cycle
-# still supported upstream and opens a PR with the change. Enforcement (the
-# interactive hook + scan-version-pins.sh) reads only the static policy file and
-# never runs this.
+# still supported upstream, refreshes the dates in policy/eol.yml, and opens a PR
+# with the change. Enforcement (the interactive hook + scan-version-pins.sh) reads
+# only the static policy files and never runs this.
 #
 # The floors are an EOL backstop, not a version chooser - what to actually pin
 # (current stable) is decided live, in-session, per the versioning rule. So the
@@ -54,12 +54,16 @@ jobs:
           [ "${rc}" = "2" ] && exit 1
           exit 0
 
+      # After the floors: a cycle below its floor carries no date.
+      - name: Refresh the end-of-life dates
+        run: python3 scripts/refresh_eol_dates.py
+
       - name: Detect changes
         id: changed
         run: |
           if git diff --quiet -- \
-            plugins/steer/policy/versions.yml \
-            plugins/steer/templates/scaffold/policy/versions.yml; then
+            plugins/steer/policy \
+            plugins/steer/templates/scaffold/policy; then
             echo "changed=0" >> "$GITHUB_OUTPUT"
           else
             echo "changed=1" >> "$GITHUB_OUTPUT"
@@ -87,11 +91,11 @@ jobs:
               rest = rest.replace("minimum_supported", "").strip()
               ver = rest.split("(")[0].strip().replace(" ", "")  # "X -> Y"
               parts.append(f"{prod.strip()} {ver}")
-          summary = ", ".join(parts) if parts else "EOL floors raised"
+          summary = ", ".join(parts) if parts else "no floor moved, only dates"
 
           body = (
-              "- **Changed:** version-pin policy floors raised to track upstream "
-              "end-of-life (automated by `version-policy-refresh.yml`): "
+              "- **Changed:** version-pin floors and end-of-life dates refreshed to "
+              "track upstream (automated by `version-policy-refresh.yml`): "
               f"{summary}. EOL floors only - what to pin (current stable) is still "
               "chosen live per the versioning rule; this just stops dead majors."
           )
@@ -128,22 +132,22 @@ jobs:
           # the diff is always "main + this bump" - a force push is intentional.
           git checkout -B "${branch}"
           git add \
-            plugins/steer/policy/versions.yml \
-            plugins/steer/templates/scaffold/policy/versions.yml \
+            plugins/steer/policy \
+            plugins/steer/templates/scaffold/policy \
             .changes/unreleased
-          git commit -m "chore(version-policy): raise EOL floors to track upstream"
+          git commit -m "chore(version-policy): track upstream end-of-life"
           git push --force origin "${branch}"
           body="$(printf '%s\n\n%s\n' \
-            "Automated by \`version-policy-refresh.yml\`. The version-pin policy floors below fell behind upstream end-of-life and were raised to the lowest cycle still supported upstream. These are **EOL floors**, not version recommendations - what to pin (current stable) is still decided live per the versioning rule. Review before merge; CI does not auto-run on token-opened PRs (close+reopen or push to trigger it)." \
+            "Automated by \`version-policy-refresh.yml\`. Each version-pin floor listed below fell behind upstream end-of-life and was raised to the lowest cycle still supported upstream; with none listed, only the dates in \`policy/eol.yml\`, which the CI scanner warns from, have moved. These are **EOL floors**, not version recommendations - what to pin (current stable) is still decided live per the versioning rule. Review before merge; CI does not auto-run on token-opened PRs (close+reopen or push to trigger it)." \
             "${REPORT}")"
           existing="$(gh pr list --head "${branch}" --state open --json number --jq '.[0].number' 2>/dev/null)"
           if [ -n "${existing}" ]; then
             gh pr edit "${existing}" --body "${body}"
           else
             gh pr create --base main --head "${branch}" \
-              --title "chore(version-policy): raise EOL floors to track upstream" \
+              --title "chore(version-policy): track upstream end-of-life" \
               --body "${body}" --label "maintenance" 2>/dev/null \
               || gh pr create --base main --head "${branch}" \
-                --title "chore(version-policy): raise EOL floors to track upstream" \
+                --title "chore(version-policy): track upstream end-of-life" \
                 --body "${body}"
           fi

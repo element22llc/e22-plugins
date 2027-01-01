@@ -61,21 +61,28 @@ It is enforced in two places against that one file:
 
 For common images (`postgres:`, `node:`, `python:`, `redis:`, `valkey:`, `nginx:`,
 `mysql:`, `mariadb:`, `mongo:`), a pin **below the floor or in the denied list is
-denied**; anything at or above the floor is allowed silently. There is **no
-advisory "behind the target" tier** - what to pin is the live rule's job, not the
-floor's, so the file never carries a `recommended` value that could silently rot.
+denied**; anything at or above the floor is allowed. The CI scanner also **warns**
+on an allowed pin whose upstream end of life is past or within six months, from
+the dates in `policy/eol.yml`. It never fails on one: a verdict that depends on
+today's date must not turn an unchanged commit red. A tag floating on the newest
+major (`redis:8`) draws no warning. There is **no advisory "behind the target"
+tier** - what to pin is the live rule's job, not the floor's, so neither file
+carries a `recommended` value that could silently rot.
 
 - **The plugin default floor is refreshed upstream, not your copy.** A scheduled
   workflow in the plugin repo is the *only* thing that consults endoflife.date:
   weekly it raises any plugin-default floor that has fallen behind to the lowest
-  cycle still supported upstream, through a **human-reviewed PR**. Enforcement
-  never makes that call. A repo's own `policy/versions.yml` takes precedence over
-  the plugin default and is seeded once, so it moves only when the product raises
-  it in a reviewed change. A floor may be deliberately *stricter* than upstream
-  EOL - the refresh only ever raises, never lowers.
+  cycle still supported upstream, and refreshes `policy/eol.yml`, through a
+  **human-reviewed PR**. Enforcement never makes that call. A repo's own
+  `policy/versions.yml` takes precedence over the plugin default and is seeded
+  once, so it moves only when the product raises it in a reviewed change. A floor
+  may be deliberately *stricter* than upstream EOL - the refresh only ever raises,
+  never lowers. `policy/eol.yml` holds facts, not choices: `/steer:setup sync`
+  replaces it, so never edit it.
 - **Deliberate older pins are allowed** (deploy-target/RDS parity, Node LTS
   policy): append `# steer:allow-pin <reason>` (legacy alias:
-  `# pin-ok: <reason>`) on the same line as the pin; enforcement then passes it.
+  `# pin-ok: <reason>`) on the same line as the pin; enforcement then passes it,
+  without a warning.
   The reason names what the pin waits for (`RDS is on 16 until the Q3 upgrade`),
   and it is the whole record - a pin is one line to bump, so it takes no ADR.
 - **Major-only tags float the minor** - `postgres:18` only compares the major;
