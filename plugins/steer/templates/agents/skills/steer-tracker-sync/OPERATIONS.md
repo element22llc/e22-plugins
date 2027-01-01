@@ -111,33 +111,36 @@ is no less bounded by it.
   afterwards.
 
 - **`update-state #N`** - the guarded write of everything steer owns in the issue
-  body: the **`steer:managed` block**, and the **`steer:state` marker** when the
-  call moves the lifecycle. One op, because both are the same read-modify-write
-  against the same body - follow the concurrency-safe protocol in
-  `ISSUE-SCHEMA.md` (re-fetch before write, stop on a second concurrent change,
-  fail closed on duplicate/malformed blocks or an empty or altered candidate),
-  and preserve every byte outside the block.
+  body: the **`steer:managed` block** and the **`steer:` markers** - `steer:state`
+  when the call moves the lifecycle, the others when steer first takes on an
+  issue a person filed or repairs an out-of-enum value. One op, because all of it
+  is the same read-modify-write against the same body - follow the
+  concurrency-safe protocol in `ISSUE-SCHEMA.md` (re-fetch before write, stop on a
+  second concurrent change, fail closed on duplicate/malformed blocks or an empty
+  or altered candidate), and preserve every byte outside the block. A body with
+  no block yet gets one **below** the person's text, which never changes
+  (`ISSUE-SCHEMA.md` -> Human-created issues).
 
   **GitHub arm:** on the `gh` path, never hand-roll the read-modify-write; run
   `sh "${STEER_PLUGIN_ROOT}/scripts/issue-body.sh" marker-set <n> <key> <value>`
   (one marker - `state`, and the `claim` / `link-delivery` markers too) or
-  `... managed-replace <n> <block-file>` (the block's contents), with `--repo`
-  for a tracker in another repo. Exit 3 is a fail-closed refusal and 4 a
-  concurrent-edit conflict: report either, never retry around it. The MCP arm
-  builds its candidate with `--in <body-file>`, which prints it and writes
-  nothing.
+  `... managed-replace <n> <block-file>` (the block's contents; it adds the block
+  when the body has none), with `--repo` for a tracker in another repo. Exit 3 is
+  a fail-closed refusal and 4 a concurrent-edit conflict: report either, never
+  retry around it. The MCP arm builds its candidate with `--in <body-file>`,
+  which prints it and writes nothing.
 
   **No helper on disk** (a host that ships only the skills): the one case that
   builds the candidate by hand, under the protocol above. Fetch the body and
-  change only the block or the one marker line. Refuse an empty read, an empty
-  candidate, a body without exactly one well-formed block (on a block
-  replace), and a new block that carries managed markers itself; compare the
-  candidate with the fetched body outside the block and the markers, and
-  refuse on any difference. Re-fetch just before the write: if the
-  body changed, rebuild once, and stop as a conflict if it changes again.
-  Write it (`issue_write`, else `gh issue edit --body-file`), re-fetch, and
-  report a conflict if the result is not your candidate. Say in the result
-  that the helper was absent.
+  change only the block or the one marker line; a body with no managed marker
+  gets the block appended below it. Refuse an empty read, an empty candidate, a
+  malformed or second block (on a block replace), and a new block that carries
+  managed markers itself; compare the candidate with the fetched body outside
+  the block and the markers, and refuse on any difference. Re-fetch just before
+  the write: if the body changed, rebuild once, and stop as a conflict if it
+  changes again. Write it (`issue_write`, else `gh issue edit --body-file`),
+  re-fetch, and report a conflict if the result is not your candidate. Say in
+  the result that the helper was absent.
 
   A call that moves `steer:state` honors the **authority table** in
   `ISSUE-WORKFLOW.md` - perform only where permitted; a progress rewrite that

@@ -9,9 +9,10 @@
 #   sh "${CLAUDE_PLUGIN_ROOT}/scripts/issue-body.sh" [--repo owner/repo] [--dry-run] managed-replace <n> <block-file>
 #   sh "${CLAUDE_PLUGIN_ROOT}/scripts/issue-body.sh" --in <body-file> <op> - <args>
 #   marker-set sets or adds one `<!-- steer:<key>=<value> -->`; managed-replace
-#   swaps the contents between the managed markers for <block-file>. --dry-run
-#   prints the candidate and writes nothing; --in transforms a local body (the
-#   MCP arm) and prints the candidate.
+#   swaps the contents between the managed markers for <block-file>, or adds the
+#   block below a body that has none (a person's issue). --dry-run prints the
+#   candidate and writes nothing; --in transforms a local body (the MCP arm) and
+#   prints the candidate.
 #
 # EXIT  0 written or already current | 2 usage | 3 refused (fail closed) |
 #       4 concurrent-edit conflict | 5 gh failed
@@ -83,8 +84,8 @@ fetch() { # <out>
 	fi
 }
 
-# Exactly one start/end pair in order for managed-replace; at most one for
-# marker-set. Anything else is a schema conflict for a human.
+# Exactly one start/end pair in order for a replace; at most one for marker-set.
+# Anything else is a schema conflict for a human.
 check_blocks() { # <body> <min-pairs>
 	awk -v min="$2" '
 		{
@@ -125,9 +126,21 @@ strip() { # <body> -> stdout
 build() { # <orig> <cand>
 	[ -s "$1" ] || die 3 "refused: the read returned an empty body (indistinguishable from a failed read)"
 	if [ "${OP}" = managed-replace ]; then
-		check_blocks "$1" 1 || die 3 "refused: body needs exactly one well-formed steer:managed block"
 		[ -s "${BLOCK}" ] || die 3 "refused: empty managed block"
 		grep -q '<!-- steer:managed:' "${BLOCK}" && die 3 "refused: block file carries managed markers"
+		if ! grep -q '<!-- steer:managed:' "$1"; then
+			{
+				cat "$1"
+				[ "$(eol "$1")" = 1 ] || printf '\n'
+				printf '\n<!-- steer:managed:start -->\n'
+				cat "${BLOCK}"
+				[ "$(eol "${BLOCK}")" = 1 ] || printf '\n'
+				printf '<!-- steer:managed:end -->\n'
+			} >"$2"
+			head -c "$(($(wc -c <"$1")))" "$2" | cmp -s - "$1" || die 3 "refused: candidate changes the body above the new block"
+			return
+		fi
+		check_blocks "$1" 1 || die 3 "refused: body needs exactly one well-formed steer:managed block"
 		BF="${BLOCK}" awk '
 			function emit(s) { if (started) printf "\n"; printf "%s", s; started = 1 }
 			index($0, "<!-- steer:managed:start -->") {

@@ -108,6 +108,32 @@ seed '<!-- steer:state=inbox -->\ntext'
 ib marker-set 7 state exploring
 assert_eq "no trailing newline: kept that way" "$(tail -c 1 "${GHS}/body")" t
 
+# A person's issue has no markers and no block. The first touch reproduces the schema's own fixture.
+FIX="${PLUGIN}/templates/reference/fixtures/managed-block/human-form-normalization"
+seed ''
+cp "${FIX}.input.md" "${GHS}/body"
+for m in schema=2 kind=bug state=inbox source=human dedupe-key=export:csv:duplicate-header; do
+	ib marker-set 7 "${m%%=*}" "${m#*=}"
+	assert_rc "person's issue: marker ${m%%=*}" "${rc}" 0
+done
+sed -n '/^<!-- steer:managed:start -->$/,/^<!-- steer:managed:end -->$/{//!p;}' "${FIX}.expected.md" >"${WORK}/first"
+ib managed-replace 7 "${WORK}/first"
+assert_rc "person's issue: the block is added" "${rc}" 0
+cmp -s "${GHS}/body" "${FIX}.expected.md" && ok || bad "person's issue: matches the fixture ($(diff "${FIX}.expected.md" "${GHS}/body" | head -5))"
+ib managed-replace 7 "${WORK}/first"
+assert_rc "person's issue: the second write replaces it" "${rc}" 0
+assert_eq "person's issue: still one block" "$(grep -c 'steer:managed:start' "${GHS}/body")" 1
+
+seed 'Web text\r\nlast line'
+ib managed-replace 7 "${WORK}/block"
+assert_rc "person's issue: no final newline" "${rc}" 0
+head -c "$(($(wc -c <"${WORK}/orig")))" "${GHS}/body" | cmp -s - "${WORK}/orig" && ok || bad "person's issue: their bytes are intact"
+assert_eq "person's issue: the block starts on its own line" "$(tail -n 5 "${GHS}/body")" "
+<!-- steer:managed:start -->
+## Problem
+new text
+<!-- steer:managed:end -->"
+
 # Fail closed: each refusal exits 3 and leaves the body untouched.
 seed "${BODY}"
 : >"${WORK}/empty"
@@ -132,9 +158,10 @@ seed '<!-- steer:kind=bug -->\n<!-- steer:managed:end -->\nx\n<!-- steer:managed
 ib managed-replace 7 "${WORK}/block"
 assert_rc "refuse: end before start" "${rc}" 3
 
-seed '<!-- steer:kind=bug -->\nno block\n'
+seed '<!-- steer:kind=bug -->\ntext\n<!-- steer:managed:start -->\nx\n'
 ib managed-replace 7 "${WORK}/block"
-assert_rc "refuse: no managed block" "${rc}" 3
+assert_rc "refuse: a block that never closes" "${rc}" 3
+unchanged "refuse: a block that never closes"
 
 seed '<!-- steer:kind=bug -->\n<!-- steer:kind=task -->\n'
 ib marker-set 7 kind feature
