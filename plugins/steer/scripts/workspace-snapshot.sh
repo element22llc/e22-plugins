@@ -29,7 +29,7 @@
 #   --items prints the items behind those counts for the mod's pane, one
 #   tab-separated record per line - also a machine format, keep it stable:
 #     F <feature-id> <status>
-#     Q <feature-id | vision> <Q-id> <status> <impact> <required_before> <title>
+#     Q <feature-id | vision | productionization> <Q-id> <status> <impact> <required_before> <title>
 #     A <adr-number> <title>                      (Proposed ADRs only)
 #     C <issue> <branch>                          (work claims whose branch still exists)
 #
@@ -87,10 +87,13 @@ if [ "${BRIEF}" -eq 1 ] || [ "${ITEMS}" -eq 1 ]; then
 			"$(printf '%s' "${_fstatus:-unknown}" | awk '{ print tolower($1) }')"
 	done
 	_questions=0
-	for _qf in "${ROOT}"/spec/vision.md "${ROOT}"/spec/features/*/intent.md; do
+	for _qf in "${ROOT}"/spec/vision.md "${ROOT}"/spec/features/*/intent.md "${ROOT}"/spec/PRODUCTIONIZATION.md; do
 		[ -f "${_qf}" ] || continue
 		_scope=vision
-		case "${_qf}" in */intent.md) _scope="$(basename "$(dirname "${_qf}")")" ;; esac
+		case "${_qf}" in
+		*/intent.md) _scope="$(basename "$(dirname "${_qf}")")" ;;
+		*/PRODUCTIONIZATION.md) _scope=productionization ;;
+		esac
 		_qrecs="$(steer_questions_parse "${_qf}" |
 			awk -F '\t' -v OFS='\t' -v s="${_scope}" \
 				'$1 == "Q" && ($4 == "open" || $4 == "investigating") { print "Q", s, $2, $4, $5, $6, $10 }')"
@@ -196,7 +199,7 @@ done
 # --- open questions (detail, placeholder seeds excluded) ---------------------
 printf '\n### Open questions (### Q-NNN entries; template placeholders excluded)\n'
 _qfound=0
-for _qf in "${ROOT}"/spec/vision.md "${ROOT}"/spec/features/*/intent.md; do
+for _qf in "${ROOT}"/spec/vision.md "${ROOT}"/spec/features/*/intent.md "${ROOT}"/spec/PRODUCTIONIZATION.md; do
 	[ -f "${_qf}" ] || continue
 	_qout="$(awk '
 		/^### Q-/ {

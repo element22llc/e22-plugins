@@ -144,6 +144,21 @@ def test_last_updated_precondition_runs_under_zsh(tmp_path):
     assert out.stdout.strip() == "spec/features/refunds/contract.md:4"
 
 
+PROMOTE_ISSUES = "`promote.yml` may read issues"
+
+
+def test_promote_issues_precondition(tmp_path):
+    assert not _fires(_precondition(PROMOTE_ISSUES), tmp_path), "the workflow is opt-in"
+    installed = tmp_path / ".github/workflows/promote.yml"
+    installed.parent.mkdir(parents=True)
+    current = (REPO_ROOT / "plugins/steer/templates/github/workflows/promote.yml").read_text()
+    lines = [line for line in current.splitlines() if "STEER_ISSUES_TOKEN" not in line]
+    installed.write_text("\n".join(lines), encoding="utf-8")
+    assert _fires(_precondition(PROMOTE_ISSUES), tmp_path)
+    installed.write_text(current, encoding="utf-8")
+    assert not _fires(_precondition(PROMOTE_ISSUES), tmp_path)
+
+
 WIDE_ENV_DENY = "retires the wide `Bash(git add*.env*)` deny"
 
 

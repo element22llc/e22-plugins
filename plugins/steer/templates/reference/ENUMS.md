@@ -83,7 +83,12 @@ feature is `live`). When it is absent the hook falls back to the line's
 `intent-approval, contract-approval, implementation, non-prod-validation, production-release`
 
 `/steer:spec approve` is blocked only by a `blocking` question with
-`required_before: intent-approval`; later gates block their own transitions.
+`required_before: intent-approval`; later gates block their own transitions. At
+the release every gate has come, so `/steer:work promote` stops on any `blocking`
+question still unresolved on a feature it ships, and on a `production-release`
+one in the product's own files (`vision.md`, `PRODUCTIONIZATION.md`). It warns
+where it cannot tell whether a feature ships, and in a polyrepo member, whose
+specs are in the workspace.
 
 ## `issue_kind` - the work shape (the `steer:kind` marker, not a label)
 

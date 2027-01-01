@@ -81,6 +81,16 @@ assert_has "snapshot --items: claim record" "${out}" "^C${_tab}42${_tab}issue/42
 printf '%s' "${out}" | grep -q 'Q-999' && bad "snapshot --items: placeholder question must be excluded" || ok
 printf '%s' "${out}" | grep -q "^A${_tab}[23]${_tab}" && bad "snapshot --items: only Proposed ADRs listed" || ok
 printf '%s' "${out}" | grep -q '=' && bad "snapshot --items: must not print the brief counts" || ok
+# The productionization brief is part of the sweep: the release stops on its questions.
+printf '# P\n\n## Open questions\n\n### Q-002 - Which region?\n- status: open\n- impact: blocking\n- required_before: production-release\n' \
+	>"${WS1}/spec/PRODUCTIONIZATION.md"
+run_sh "${SNAP}" --items "${WS1}"
+assert_has "snapshot --items: productionization question listed" "${out}" "^Q${_tab}productionization${_tab}Q-002${_tab}open"
+run_sh "${SNAP}" --brief "${WS1}"
+assert_has "snapshot --brief: productionization question counted" "${out}" "^questions=2$"
+run_sh "${SNAP}" "${WS1}"
+assert_has "snapshot: productionization question detailed" "${out}" "^- spec/PRODUCTIONIZATION.md$"
+rm -f "${WS1}/spec/PRODUCTIONIZATION.md"
 # Legacy marker shapes: no list dash, a `#` ref, no branch line (title, then file name).
 printf 'issue: #715\nbranch: issue/715-bot\n' >"${WS1}/spec/.work/issue_715-bot.md"
 printf 'issue: 29\ntitle: docs: fold PR 6\n' >"${WS1}/spec/.work/issue_29-fold"
