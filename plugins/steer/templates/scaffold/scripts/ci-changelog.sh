@@ -77,11 +77,18 @@ if [ -f .changie.yaml ] && [ -n "$(find .changes/unreleased -name '*.yaml' 2>/de
 	fi
 fi
 
-# Promotion carries changes already gated on their way into main, and the cut
-# on its branch consumed their fragments - there is nothing left to add.
+# Promotion carries changes already gated on their way into main, and the cut on its branch
+# consumed their fragments. A hotfix never went through main, so it must bring its own cut.
+# An installed ci.yml passes this step no head ref, but the runner sets GITHUB_HEAD_REF.
+hotfix=''
 if [ "${STEER_CI_EVENT:-}" = pull_request ] && [ "${STEER_CI_BASE_REF:-}" = prod ]; then
-	printf 'ci:changelog - promotion to prod; fragments were checked on main.\n'
-	exit 0
+	case "${STEER_CI_HEAD_REF:-${GITHUB_HEAD_REF:-}}" in
+	hotfix/?*) hotfix=yes ;;
+	*)
+		printf 'ci:changelog - promotion to prod; fragments were checked on main.\n'
+		exit 0
+		;;
+	esac
 fi
 
 # A QA fix into a release branch repairs work this release's entries already describe.
@@ -109,6 +116,13 @@ fi
 
 if [ ! -f .changie.yaml ]; then
 	steer_ci_notice 'No .changie.yaml - repo has no changelog yet. Run /steer:setup sync to install it.'
+	exit 0
+fi
+
+# Merged by a person, that bump comes back as a push with no PR author, so its commits' author decides.
+if [ "${STEER_CI_EVENT:-}" = push ] &&
+	[ "$(git log --no-merges --format=%an "${base}..HEAD" | sort -u)" = 'dependabot[bot]' ]; then
+	printf 'ci:changelog - merged Dependabot dependency bump; no fragment required.\n'
 	exit 0
 fi
 
@@ -144,6 +158,11 @@ EOF
 if [ -z "${shipping}" ]; then
 	printf 'ci:changelog - no shipping paths changed; no fragment required.\n'
 	exit 0
+fi
+
+if [ -n "${hotfix}" ]; then
+	steer_ci_error "A hotfix into prod ships on merge, so it carries its own release. Add the fragment (\`mise run changelog:new\`), then run \`changie batch patch && changie merge\` on this branch and commit the result. Changed:$(printf '%s' "${shipping}" | cut -c1-300)"
+	exit 1
 fi
 
 added="$(git -c core.quotePath=false diff --diff-filter=A --name-only "${base}...HEAD" -- '.changes/unreleased/*.yaml' 2>/dev/null ||

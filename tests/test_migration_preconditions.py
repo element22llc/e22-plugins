@@ -389,6 +389,33 @@ def _out(cmd: str, repo: Path) -> list[str]:
     return out.stdout.split()
 
 
+HOTFIX_CUT = "`ci:changelog` checks a hotfix's cut"
+TEMPLATE_CI_CHANGELOG = TEMPLATE_SCAFFOLD / "scripts/ci-changelog.sh"
+
+
+def _changelog_script(repo: Path, text: str) -> None:
+    (repo / "scripts").mkdir(exist_ok=True)
+    (repo / "scripts/ci-changelog.sh").write_text(text, encoding="utf-8")
+
+
+def test_hotfix_cut_precondition_names_each_missing_block(tmp_path):
+    current = TEMPLATE_CI_CHANGELOG.read_text(encoding="utf-8")
+    old = "printf 'ci:changelog - promotion to prod; fragments were checked on main.\\n'\n"
+    _changelog_script(tmp_path, old)
+    assert _out(_precondition(HOTFIX_CUT), tmp_path) == ["hotfix", "dependabot"]
+    _changelog_script(tmp_path, current.replace("merged Dependabot", ""))
+    assert _out(_precondition(HOTFIX_CUT), tmp_path) == ["dependabot"]
+
+
+def test_hotfix_cut_precondition_is_silent_on_the_current_template(tmp_path):
+    _changelog_script(tmp_path, TEMPLATE_CI_CHANGELOG.read_text(encoding="utf-8"))
+    assert _out(_precondition(HOTFIX_CUT), tmp_path) == []
+
+
+def test_hotfix_cut_precondition_without_the_script(tmp_path):
+    assert _out(_precondition(HOTFIX_CUT), tmp_path) == []
+
+
 UNREAD_DEPENDENCIES = "scans the dependency files Trivy passes over"
 
 

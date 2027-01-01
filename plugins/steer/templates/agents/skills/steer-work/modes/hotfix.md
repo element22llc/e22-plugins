@@ -57,7 +57,8 @@ What changes versus the normal flow:
 - **The PR carries its own patch release.** Add the fragment (kind `Fixed` or
   `Security`), then cut it on the branch so merging ships a version:
   `changie batch patch && changie merge`. Under `prod-branch-pr` the merge of
-  this PR is the production gate, so the cut cannot wait for `promote`.
+  this PR is the production gate, so the cut cannot wait for `promote`, and
+  `ci:changelog` fails the PR until it is there.
 - **Issue after-the-fact.** Don't block the fix on find-or-create. File or backfill
   the issue as soon as practical and reference it from the PR/commit - the hook
   won't nag a `hotfix/` branch, but the issue is still required by the follow-up.
