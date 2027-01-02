@@ -287,10 +287,13 @@ given - `/steer:work review #12` for one PR) and does the reviewer's legwork in 
    are asked, so a session that ends first loses nothing - only in a repo that
    git-ignores that directory, as the scaffold does; elsewhere nothing is
    stored and your posted reviews are the only memory.
-4. **Five buckets** - *Ready* (no high or medium finding; low ones do not move
-   it), *Changes* (any high or medium finding), *Look* (High-risk, drift-flagged,
+4. **Six buckets** - *Ready* (CI green, no high or medium finding; low ones do
+   not move it), *Waiting* (the same, but CI is still running: review it again
+   once it ends, which reuses the card), *Changes* (any high or medium finding),
+   *Look* (High-risk, drift-flagged,
    built on an intent its PO has not approved yet, a diff that could not be
-   downloaded whole, or a draft, red or conflicting PR you named: never batch-approved, and
+   downloaded whole, no CI check on its head, or a draft, red or conflicting PR
+   you named: never batch-approved, and
    it wins over *Changes* when both fit), *Reviewed* (your review is already
    posted at this head) and *Blocked* (draft, red CI or conflicting and not
    named by you, or another reviewer's change request standing at this head). Two exemptions keep a PR out of *Look*, decided by
@@ -327,6 +330,11 @@ The approval is yours: nothing is pre-selected, an ambient "ok" approves
 nothing, and an unattended loop never approves. **It never merges** - but a PR
 with auto-merge armed is tagged `auto-merge` in the batch, because approving it
 merges it once its checks pass.
+
+The queue holds only the PRs that asked for your review. So when a ready PR has
+no reviewer requested, `finish` ends by asking its author who should review it,
+and requests that person. It never picks one, and it does not ask in a repo
+where nobody else can review.
 
 `review --mine` is the author's side - your own queued PRs, which GitHub will
 not let you approve. It asks you any reviewer note left unanswered on a

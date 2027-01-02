@@ -42,8 +42,9 @@ says `CLOSED` or `MERGED`. Then, empty queue -> say so and stop.
 
 Compute per PR, from Step 1's JSON (plus one stack lookup for a stacked PR):
 
-- **CI** - green, running, red, or none, from `statusCheckRollup`. A draft's
-  skipped checks are not green (`NEXT-ACTION.md`).
+- **CI** - red once a check failed, running while one has not finished, green,
+  or none when no check ran on this head; from `statusCheckRollup`, fresh every
+  run. A draft's skipped checks are not green (`NEXT-ACTION.md`).
 - **Mergeable** - `CONFLICTING` is a blocker for the author, not a review
   finding.
 - **Stacked** - `baseRefName` is another work branch (rule 45). Order a stack
@@ -319,8 +320,9 @@ blocking fact prints it on its line.
 | Bucket | Holds | Batch-approvable |
 |---|---|---|
 | **Ready** | CI green, Trivial or Behavioral (or High-risk with `pins only`), tests + contract in place, no high or medium finding (low ones do not move it), no script fact, no drift flag (or only derived ones, `drift clean`), no PO approval pending | yes |
+| **Waiting** | CI still running on a PR that is `Ready` in every other respect | not yet - its card is kept, so a `review` once CI ends costs no second read |
 | **Changes** | any high or medium finding or script fact, on a PR that is not `Look` (one that fits both is `Look`, its findings on its card) | no - post as a review |
-| **Look** | High-risk without `pins only`, a checked drift flag without `drift clean`, an implied drift box left unticked with a note saying why, PO approval pending (Step 2: its PO approves the intent first), a diff that could not be read (Step 3), or a blocking fact on a PR the human named | no - line-by-line review |
+| **Look** | High-risk without `pins only`, a checked drift flag without `drift clean`, an implied drift box left unticked with a note saying why, PO approval pending (Step 2: its PO approves the intent first), a diff that could not be read (Step 3), CI none (its line says `no check ran on this head`), or a blocking fact on a PR the human named | no - line-by-line review |
 | **Reviewed** | your own `APPROVED` or `CHANGES_REQUESTED` review is already posted at the current head | no - shown with that verdict, tagged `re-requested` when your login is in `reviewRequests` (your review was requested again since) |
 | **Blocked** | a blocking fact (draft, red CI, conflicting) on a PR the human did not name, or another reviewer's steer change request standing at this head | no - the author's move |
 
@@ -375,9 +377,9 @@ whole list.
 not how you report.** Each `Look` PR gets one message: its full card, findings
 ranked across every file, its script facts, design questions, and a suggested
 verdict - `approve` only when no high or medium finding, script fact or
-blocking fact stands. Where only a blocking fact does, suggest approving once
-it clears, and say that its fix may add commits an approval given now has not
-read. Then ask for one
+blocking fact stands and its CI is not running. Where only a blocking fact or a
+running CI does, suggest approving once it clears, and say that its fix may add
+commits an approval given now has not read. Then ask for one
 decision on the whole PR: approve, request changes (the `Changes` body), or
 post the questions. Never split one PR into parts or wait for "next" between
 files; go deeper on one finding only when the human asks. An approval over a standing high or
@@ -420,6 +422,7 @@ Per `NEXT-ACTIONS.md`, from where the batch stopped:
 | A PR you approved still carries @<login>'s change request | Human decision required | That reviewer re-reviews it - `/steer:work review #<n>` in their session, a delta - or dismisses their review; never dismiss it for them |
 | Approved PRs now mergeable | Human decision required | The human merges them (no command) |
 | `Look` PRs remain | Human decision required | Review each line by line - `/steer:work review #<n>` |
+| `Waiting` PRs remain | Blocking now | Watch the oldest to conclusion - `gh pr checks <n> --watch`, then `/steer:work review #<n>` |
 | `Blocked` or `--mine` items remain | Blocking now | The one move Step 5 named for the oldest |
 | A `re-requested` `Reviewed` PR remains | Human decision required | Read the replies since your review, then ask for a re-review of it in so many words - `/steer:work review #<n>` |
 | Only untagged `Reviewed` PRs remain | Human decision required | Their authors act on your posted reviews (no command) |

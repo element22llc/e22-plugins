@@ -30,6 +30,7 @@ without redefining the subcommands in `SKILL.md`:
 | Ready PR, CI running | Blocking now | Watch to conclusion - `gh pr checks --watch` (detached: the harness `/loop` over `gh pr checks`) |
 | Ready PR, CI red | Blocking now | `/steer-work resume #N` - reproduce and fix locally until the local gates are green, then push once and re-watch |
 | PR open on a feature whose intent is still `draft` | Human decision required | The PO approves the intent before the merge - `/steer-spec approve <id>` (offers the gate prompt); the intent's `Status:`, not the PR's *PO acceptance* box, says when it is done |
+| Ready PR, CI green, nobody asked to review it | Human decision required | Its author names the reviewer - `finish` asks, then `gh pr edit <n> --add-reviewer <login>` |
 | Ready PR, CI green, awaiting review | Human decision required | A reviewer reviews the PR - several waiting: `/steer-work review` |
 | PR merged but issue still `validate` (stale) | Human decision required | **Propose** `done` once acceptance is confirmed - a merged PR is necessary, not sufficient (`/steer-work resume #N`) |
 | `queue` ended, issues blocked or set aside | Blocking now | The one move recorded for the first in run order - usually `/steer-work resume #N` |
