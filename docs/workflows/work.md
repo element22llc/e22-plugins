@@ -696,7 +696,9 @@ Claude Code's own delivery tools fit this flow. Merging stays human-gated, and
 - **A change that ships brings a changelog fragment** - `mise run
   changelog:new`, one file under `.changes/unreleased/`. `mise run ci` and the
   required check both fail without one (`ci:changelog`), and editing someone
-  else's pending fragment does not count - the gate wants a file *added*.
+  else's pending fragment does not count - the gate wants a file *added*. A
+  change to the tooling steer installs (`mise.toml`, its `policy/` and `scripts/`
+  files) needs none, so a `/steer:setup sync` PR passes without one.
   A pending fragment changie cannot read fails it too, and `promote` stops on one.
   `CHANGELOG.md` itself is generated at release and never hand-edited.
 - All tracker-metadata I/O routes through `/steer:tracker-sync`, and execution

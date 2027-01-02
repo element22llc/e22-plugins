@@ -23,6 +23,14 @@ is_exempt() {
 	*.test.[cm][jt]s | *.test.[jt]s | *.test.[jt]sx) return 0 ;;
 	*.spec.[cm][jt]s | *.spec.[jt]s | *.spec.[jt]sx) return 0 ;;
 	test_*.py | */test_*.py | *_test.py | conftest.py | */conftest.py) return 0 ;;
+	# The tooling steer installs and syncs, by name: a product's own scripts/ and policy/ may ship.
+	mise.toml | mise.lock | .changie.yaml | .gitignore | .gitattributes | .worktreeinclude | .agents/*) return 0 ;;
+	policy/versions.yml | policy/eol.yml | policy/branch-protection.yml | policy/delivery.yml) return 0 ;;
+	policy/org.yml | policy/automation.yml) return 0 ;;
+	scripts/ci-*.sh | scripts/changelog-new.mjs | scripts/docs-build.sh | scripts/docs-pdf.sh | scripts/docs-pdf/*) return 0 ;;
+	scripts/promote.sh | scripts/release-target.sh | scripts/merge-back.sh) return 0 ;;
+	scripts/scan-version-pins.sh | scripts/version-policy.sh | scripts/spec-questions.sh) return 0 ;;
+	scripts/worktree-env.sh | scripts/compose-port-check.sh | scripts/ws.sh) return 0 ;;
 	# Prose ships no behaviour, wherever it lives. A docs change that IS worth an
 	# entry can still have one - this only says it is never *required*.
 	*.md) return 0 ;;

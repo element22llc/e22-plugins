@@ -298,6 +298,28 @@ Name the file and say what to carry forward.
 
   **No history entry is earned.**
 
+### [Unreleased] - `ci:changelog` asks no fragment for the tooling steer installs
+
+- **What & why:** `scripts/ci-changelog.sh` counted `mise.toml`, `policy/` and the
+  scripts steer installs as shipped code. A `/steer:setup sync` PR that changed
+  nothing else failed the required check, and its only way through was an entry
+  about tooling in the product's own changelog. Those files are now exempt, by
+  name: a product's own `scripts/` and `policy/` files still count.
+- **Precondition:** prints a line -
+
+  ```sh
+  f=scripts/ci-changelog.sh
+  test -f "$f" && ! grep -q 'The tooling steer installs' "$f" && echo stale
+  ```
+
+  No output => already migrated, or the repo has no changelog gate => no-op.
+- **Action:** read-then-propose; show the diff and apply on a yes. In
+  `is_exempt`, in `scripts/ci-changelog.sh`, insert the template's `# The tooling
+  steer installs` comment and the arms under it directly after the arm that lists
+  `conftest.py`. Leave the product's own arms as they are. Apply it in the same PR
+  as the rest of this sync: the check then reads the new list. **No history entry
+  is earned.**
+
 ### v7.44.0 - `ci:hygiene` fails on a high-severity workflow flaw (zizmor)
 
 - **What & why:** actionlint checks a workflow's syntax, not who can make it run

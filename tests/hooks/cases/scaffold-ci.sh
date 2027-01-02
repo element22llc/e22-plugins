@@ -58,6 +58,20 @@ assert_eq "ci-changelog: a non-test *.spec.* file still needs one" "${rc}" "1"
 # changie loads only *.yaml: anything else is dropped at merge, so it never counts (#707).
 ci_changelog src/foo.ts .changes/unreleased/fixed-a.yaml
 assert_eq "ci-changelog: a .yaml fragment satisfies it" "${rc}" "0"
+# What steer installs needs no fragment: every scripts/ and policy/ row of the install map, by name.
+installed="$(sed -nE 's#^\| `[^`]*` \| `((scripts|policy)/[^`]*)` \|.*#\1#p' "${PLUGIN}/templates/scaffold/MANIFEST.md")"
+assert_eq "ci-changelog: the install map names files of both folders" \
+	"$(printf '%s\n' "${installed}" | grep -cE '^(scripts/(promote|ws)\.sh|policy/(org|delivery)\.yml)$')" "4"
+(cd "${CC}" && git checkout -q -B probe "$(git rev-list --max-parents=0 HEAD)" &&
+	for p in ${installed} policy/automation.yml mise.toml mise.lock .gitignore .gitattributes .worktreeinclude \
+		.agents/skills/steer-work/SKILL.md \
+		scripts/import-tenants.sh policy/pricing.yml apps/web/mise.toml compose.yaml; do
+		mkdir -p "$(dirname "$p")" && printf '# x\n' >>"$p"
+	done && git add -A && git -c user.name=t -c user.email=t@t commit -qm probe)
+out="$(cd "${CC}" && STEER_CI_BASE=probe~1 sh scripts/ci-changelog.sh 2>&1)"
+assert_eq "ci-changelog: beside all of them, only the product's own files need a fragment" \
+	"$(printf '%s\n' "${out}" | sed 's/^::error::.*Changed://' | tr '\n' ' ')" \
+	"apps/web/mise.toml compose.yaml policy/pricing.yml scripts/import-tenants.sh "
 # A hotfix merge-back carries the patch cut made on prod, which consumed its fragment.
 ci_changelog src/foo.ts .changes/v1.2.1.md
 assert_eq "ci-changelog: a merged-back release cut needs no new fragment" "${rc}" "0"

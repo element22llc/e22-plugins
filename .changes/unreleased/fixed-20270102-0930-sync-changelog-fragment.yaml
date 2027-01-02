@@ -1,0 +1,12 @@
+kind: Fixed
+time: 2027-01-02T09:30:00.000000-05:00
+custom:
+  Slug: sync-changelog-fragment
+body: |
+  - **Fixed: a `/steer:setup sync` PR passes `ci:changelog`.** The check counted
+    `mise.toml`, `policy/` and steer's own scripts as shipped code, so a PR that
+    only updated them failed for want of a changelog entry. It now exempts the
+    files steer installs, by name; a product's own scripts still count. Sync also
+    runs the check before it pushes, and writes an entry when the PR changes
+    something that does ship. A migration entry brings the list to installed
+    copies.
