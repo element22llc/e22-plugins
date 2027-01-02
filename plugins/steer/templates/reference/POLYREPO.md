@@ -132,8 +132,10 @@ never read as "nothing there".
   different repos within an org - 100 sub-issues per parent, 8 levels of nesting.
   `/steer:work issues` decomposition works across members unmodified.
 - **Projects v2 is already cross-repo**, so a roadmap spans a polyrepo for free.
-- **Milestones are per-repo.** Release grouping must move to a Project
-  iteration or single-select field; a milestone cannot span members.
+- **Milestones are per-repo**, and the release plan needs only one repo's: the
+  product's feature issues live in the workspace's tracker, so its milestones
+  group them. A sub-issue filed in a member takes no milestone and follows its
+  parent feature.
 - **Closing keywords cross repos only when qualified.** A bare `Closes #N` in a
   member PR names an issue in the member. Write `Closes owner/repo#N`: GitHub
   closes the workspace issue when the PR merges into the member's default

@@ -131,8 +131,9 @@ Two consequences worth knowing before adopting the topology:
   one-repo verdict never reads as product-wide.
 - **Some things do not cross the repo edge.** Sub-issues, Projects v2 and
   qualified closing keywords (`Closes owner/repo#N`) do; milestones and the
-  merge-time drift gates do not. `/steer:spec roadmap` moves the release axis
-  onto a Project field for that reason, and a member PR closes its workspace
+  merge-time drift gates do not. `/steer:spec roadmap` therefore groups releases
+  by the workspace repo's own milestones, where the product's feature issues live,
+  and a member PR closes its workspace
   issue with the qualified keyword, never a bare `#N`.
 
 Members are cloned **inside** the workspace and git-ignored there - ordinary
