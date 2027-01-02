@@ -1,0 +1,9 @@
+kind: Fixed
+time: 2027-01-02T10:50:00-05:00
+custom:
+  Slug: polyrepo-roadmap-milestones
+body: |
+  - **Fixed: `/steer:spec roadmap` can lay out a product split over several repos.**
+    It had to group releases by a GitHub Projects field, which steer's tracker
+    gateway never writes, so the plan could not be saved. It now uses the workspace
+    repo's own milestones, since the product's feature issues live there.
