@@ -54,6 +54,47 @@ steer_openspec_migration_pending() {
 		[ -d "${_r}/spec/app" ]
 }
 
+# steer_spine_missing <repo_root> - each required file the spine lacks, one per line,
+# relative to spec/. What /steer:sync brings back on a `damaged` spine.
+steer_spine_missing() {
+	_root="${1:-.}"
+	# A polyrepo member's product-level artifacts live in the workspace repo, not
+	# here; requiring them would report `damaged` by design. See
+	# STEER_SPINE_REQUIRED_MEMBER above.
+	if [ -f "${_root}/spec/PRODUCT.md" ]; then
+		_rest="${STEER_SPINE_REQUIRED_MEMBER}"
+	else
+		_rest="${STEER_SPINE_REQUIRED}"
+		# Action history: a DIRECTORY of immutable per-entry files (spec/history/).
+		# A repo bootstrapped before that shape still carries the single-file
+		# spec/HISTORY.md and is carried forward by the /steer:sync ledger entry
+		# (MIGRATIONS.md), so EITHER shape counts as present here - reporting
+		# `damaged` on every not-yet-migrated repo would fire the repair nudge for
+		# a spine that is structurally fine, just older. A migrated repo has both
+		# (the frozen archive alongside the directory), which also passes.
+		[ -d "${_root}/spec/history" ] || [ -f "${_root}/spec/HISTORY.md" ] ||
+			printf 'history/README.md\n'
+	fi
+	# Walk the space-separated list by parameter expansion rather than relying
+	# on word-splitting of an unquoted `${STEER_SPINE_REQUIRED}`. Field-splitting
+	# of unquoted variables is a POSIX-sh behaviour that zsh does NOT perform by
+	# default, so a plain `for _f in ${STEER_SPINE_REQUIRED}` iterates once with
+	# the whole string under zsh and misclassifies a managed repo as damaged.
+	# This helper is also sourced outside the hooks, by scripts/scan-spine-state.sh
+	# and scripts/workspace-snapshot.sh, so it must stay correct under whatever
+	# shell runs those - keep the expansion portable rather than relying on the
+	# hook runner's `sh`.
+	while [ -n "${_rest}" ]; do
+		_f="${_rest%% *}"
+		case "${_rest}" in
+		*' '*) _rest="${_rest#* }" ;;
+		*) _rest="" ;;
+		esac
+		[ -f "${_root}/spec/${_f}" ] || printf '%s\n' "${_f}"
+	done
+	return 0
+}
+
 # steer_spine_state <repo_root> - prints exactly one of:
 #   openspec       OpenSpec owns the spec artifacts; steer's two live under
 #                  openspec/steer/                          -> silent
@@ -93,44 +134,9 @@ steer_spine_state() {
 		printf 'foreign'
 		return 0
 	}
-	# Walk the space-separated list by parameter expansion rather than relying
-	# on word-splitting of an unquoted `${STEER_SPINE_REQUIRED}`. Field-splitting
-	# of unquoted variables is a POSIX-sh behaviour that zsh does NOT perform by
-	# default, so a plain `for _f in ${STEER_SPINE_REQUIRED}` iterates once with
-	# the whole string under zsh and misclassifies a managed repo as damaged.
-	# This helper is also sourced outside the hooks, by scripts/scan-spine-state.sh
-	# and scripts/workspace-snapshot.sh, so it must stay correct under whatever
-	# shell runs those - keep the expansion portable rather than relying on the
-	# hook runner's `sh`.
-	# A polyrepo member's product-level artifacts live in the workspace repo, not
-	# here; requiring them would report `damaged` by design. See
-	# STEER_SPINE_REQUIRED_MEMBER above.
-	if [ -f "${_root}/spec/PRODUCT.md" ]; then
-		_rest="${STEER_SPINE_REQUIRED_MEMBER}"
-	else
-		_rest="${STEER_SPINE_REQUIRED}"
-		# Action history: a DIRECTORY of immutable per-entry files (spec/history/).
-		# A repo bootstrapped before that shape still carries the single-file
-		# spec/HISTORY.md and is carried forward by the /steer:sync ledger entry
-		# (MIGRATIONS.md), so EITHER shape counts as present here - reporting
-		# `damaged` on every not-yet-migrated repo would fire the repair nudge for
-		# a spine that is structurally fine, just older. A migrated repo has both
-		# (the frozen archive alongside the directory), which also passes.
-		[ -d "${_root}/spec/history" ] || [ -f "${_root}/spec/HISTORY.md" ] || {
-			printf 'damaged'
-			return 0
-		}
-	fi
-	while [ -n "${_rest}" ]; do
-		_f="${_rest%% *}"
-		case "${_rest}" in
-		*' '*) _rest="${_rest#* }" ;;
-		*) _rest="" ;;
-		esac
-		[ -f "${_root}/spec/${_f}" ] || {
-			printf 'damaged'
-			return 0
-		}
-	done
+	[ -z "$(steer_spine_missing "${_root}")" ] || {
+		printf 'damaged'
+		return 0
+	}
 	printf 'managed'
 }

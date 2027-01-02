@@ -61,6 +61,10 @@ printf -- '- root: %s\n' "${ROOT}"
 if [ "${IN_WORKTREE}" = no ]; then
 	printf -- '- git: not inside a work tree (no .git in any ancestor)\n'
 fi
-printf -- '- spine: %s\n' "$(steer_spine_state "${ROOT}")"
+SPINE="$(steer_spine_state "${ROOT}")"
+printf -- '- spine: %s\n' "${SPINE}"
+if [ "${SPINE}" = damaged ]; then
+	printf -- '- missing:%s\n' "$(steer_spine_missing "${ROOT}" | sed 's|^| spec/|' | tr -d '\n')"
+fi
 printf -- '- polyrepo role: %s\n' "$(steer_polyrepo_role "${ROOT}" || printf 'none (single-repo product)')"
 printf -- '- tracker repo: %s\n' "$(steer_tracker_repo "${ROOT}" || printf 'none declared')"

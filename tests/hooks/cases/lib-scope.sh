@@ -276,6 +276,14 @@ SPINE_EMPTY="$(new_repo spine_empty)"
 mkdir -p "${SPINE_EMPTY}/spec"
 touch "${SPINE_EMPTY}/spec/.version"
 assert_eq "spine: stamped but empty -> damaged" "$(steer_spine_state "${SPINE_EMPTY}")" "damaged"
+# The scan names what sync has to bring back, and only then.
+SCAN_SPINE="${PLUGIN}/scripts/scan-spine-state.sh"
+assert_has "spine scan: names the one file missing" "$(sh "${SCAN_SPINE}" "${SPINE_BROKEN}")" '^- missing: spec/glossary.md$'
+assert_has "spine scan: names every file missing" "$(sh "${SCAN_SPINE}" "${SPINE_EMPTY}")" \
+	'^- missing: spec/history/README.md spec/vision.md spec/users.md spec/glossary.md spec/tracker.md$'
+for _ok in "${SPINE_WS}" "${SPINE_MEM}" "${SPINE_LEGACY}"; do
+	oq_ngrep "spine scan: nothing missing in ${_ok##*/}" '^- missing:' "$(sh "${SCAN_SPINE}" "${_ok}")"
+done
 
 # ----- steer_action_root / steer_git_c_target: act on the right repo (#396) -----
 # A nested work tree makes cwd the WRONG anchor: the upward walk stops at the

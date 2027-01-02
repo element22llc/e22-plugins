@@ -132,7 +132,7 @@ below give the detail.
 
 | Skill | Use when |
 | --- | --- |
-| `/steer:setup sync` | After a plugin release - apply migrations, reconcile spine + scaffold. Which migrations exist, and what each one rewrites, is in [Versioning the contract](../reference/repository-contract.md#versioning-the-contract). |
+| `/steer:setup sync` | After a plugin release - apply migrations, reconcile spine + scaffold - or to bring back a missing spine file: from git history when the repo once had it, else from its template, filled with you. Which migrations exist, and what each one rewrites, is in [Versioning the contract](../reference/repository-contract.md#versioning-the-contract). |
 | `/steer:audit` | Periodic read-only pass: `code` for whole-repo standards-conformance health, `spec` to diff the as-built `/spec` spine against its tracker specs, `all` for both. |
 | `/steer:next` | "What should I do next?" across the whole workspace. Read-only itself: it reconstructs, arbitrates, and names the one action that matters most. An issue someone else is assigned to or has claimed is reported with its holder and state, never recommended to start, resume or finish. When that action is unambiguous and non-gated it is then announced and **continued into** (rule `00-router`'s bounded auto-continue), handing over at the first step that writes; a close call, a gated step, or an action no command performs waits for you. |
 | `/steer:spec roadmap` | A `/steer:spec` mode. Generate a release-milestone timeline from the `/spec` spine (viewable as a GitHub Projects v2 roadmap). |

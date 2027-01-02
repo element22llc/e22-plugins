@@ -60,6 +60,23 @@ is visible rather than silent.
 
 ---
 
+**On a `damaged` spine, bring the missing files back first** - step 5 only adds
+to files that exist. Step 1's `scan-spine-state.sh` lists them on its
+`- missing:` line; under `--check`, report that line. For each file:
+
+- **The repo had it** - `git log -1 --diff-filter=D --format=%h -- spec/<file>`
+  prints the commit that deleted it. Propose `git checkout <commit>~1 --
+  spec/<file>`, never an empty template over content the repo once wrote; for
+  the action history, the whole `spec/history/` folder. Run the same check on
+  `spec/PRODUCT.md` before any other: a deleted one means this is a polyrepo
+  member, so restore that file alone - the others are the workspace's.
+- **It never had it** - create it from its template, as the scaffold
+  `MANIFEST.md` -> "Spec spine" maps them, and fill it by interviewing the dev
+  as `/steer-init` does
+  ([`INTERVIEW.md`](https://raw.githubusercontent.com/element22llc/e22-plugins/main/plugins/steer/skills/init/INTERVIEW.md) step 3).
+  Ask, don't invent: what they cannot answer goes to `vision.md` ->
+  `## Open questions`.
+
 5. **Reconcile the materialized templates (additive).** After structural
    migrations, run the standard **Template reconciliation** convention
    (`https://raw.githubusercontent.com/element22llc/e22-plugins/main/plugins/steer/templates/reference/SPEC-FRAMEWORK.md` -> "Template
