@@ -536,14 +536,24 @@ and **Repair**.
   path with every check green.
 
 ### release-publish - every release is a tag and a GitHub Release
-- **Files:** `.github/workflows/release.yml`
-- **Conditional:** always (GitHub-hosted repos)
-- **Wired-when:** the file exists. Presence-only: the product may adapt it.
-- **Repair:** create from `templates/github/workflows/release.yml`; propose.
-  Nothing to configure - it uses `GITHUB_TOKEN` and reads `policy/delivery.yml`.
+- **Files:** `.github/workflows/release.yml` and what its `docs-pdf` job runs:
+  the `docs:pdf` task in `mise.toml`, `scripts/docs-pdf.sh` and every file of
+  `scripts/docs-pdf/`.
+- **Conditional:** always (GitHub-hosted repos). A workspace has no technical
+  docs to render: there, only the workflow counts.
+- **Wired-when:** the workflow exists and, where it runs `mise run docs:pdf`,
+  mise defines that task and every file the scaffold's task calls is present. The
+  product may adapt the workflow, or render the PDF with a task of its own.
+- **Repair:** create what is missing, together; propose. The workflow comes from
+  `templates/github/workflows/release.yml`; except in a workspace, the
+  `[tasks."docs:pdf"]` and `[tasks."docs:pdf".tools]` tables from
+  `templates/scaffold/mise.toml`, and the script and its folder from
+  `templates/scaffold/scripts/`. Nothing to configure - the workflow uses
+  `GITHUB_TOKEN` and reads `policy/delivery.yml`.
 - **Verbatim:** no
 - **Why it matters:** without it a production release leaves no tag and no
-  Release, so nothing records which version is running or what it shipped.
+  Release, so nothing records which version is running or what it shipped. The
+  workflow without the task publishes a Release with no technical docs PDF.
 
 ### promotion-gate - only release/* and hotfix/* reach prod, dropping nothing
 - **Files:** `scripts/ci-promotion.sh`, the `ci:promotion` task in `mise.toml`

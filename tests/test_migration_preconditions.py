@@ -430,6 +430,26 @@ def _out(cmd: str, repo: Path) -> list[str]:
     return out.stdout.split()
 
 
+NO_PDF_TASK = "a release run stays green in a repo with no `docs:pdf` task"
+
+
+def test_no_pdf_task_precondition(tmp_path):
+    cmd = _precondition(NO_PDF_TASK)
+    assert not _fires(cmd, tmp_path)
+    installed = tmp_path / ".github/workflows/release.yml"
+    installed.parent.mkdir(parents=True)
+    text = (REPO_ROOT / "plugins/steer/templates/github/workflows/release.yml").read_text("utf-8")
+    installed.write_text(text, encoding="utf-8")
+    assert not _fires(cmd, tmp_path)
+    guard = text[
+        text.index("          if ! mise tasks info") : text.index('          STEER_PDF_VERSION="')
+    ]
+    installed.write_text(text.replace(guard, ""), encoding="utf-8")
+    assert _fires(cmd, tmp_path)
+    installed.write_text(text[: text.index("  docs-pdf:\n")], encoding="utf-8")
+    assert not _fires(cmd, tmp_path)
+
+
 HOTFIX_CUT = "`ci:changelog` checks a hotfix's cut"
 TEMPLATE_CI_CHANGELOG = TEMPLATE_SCAFFOLD / "scripts/ci-changelog.sh"
 

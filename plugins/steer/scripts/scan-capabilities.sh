@@ -617,11 +617,28 @@ else
 fi
 
 # --- release-publish - every release is a tag and a GitHub Release ---
+# Its docs-pdf job runs the `docs:pdf` task. A repo may define its own; the scaffold's
+# needs every file it calls. A workspace has no technical docs to render.
 F=".github/workflows/release.yml"
-if exists "$F"; then
-	emit "release-publish" "present-wired" "$F"
+DP="scripts/docs-pdf.sh"
+rp_files="$F,mise.toml,$DP,scripts/docs-pdf/"
+rp_gap() {
+	has "$F" 'mise run docs:pdf' && ! exists "spec/workspace.yml" || return 1
+	dg_task "docs:pdf" || return 0
+	printf '%s\n' "$dg_defs" | while IFS= read -r _d; do cat "$ROOT/$_d" 2>/dev/null; done |
+		grep -q 'scripts/docs-pdf\.sh' || return 1
+	_sc="$PLUGIN/templates/scaffold/"
+	for _a in "$_sc$DP" "$_sc"scripts/docs-pdf/*; do
+		exists "${_a#"$_sc"}" || return 0
+	done
+	return 1
+}
+if ! exists "$F"; then
+	emit "release-publish" "absent" "$rp_files"
+elif rp_gap; then
+	emit "release-publish" "mis-wired" "$rp_files"
 else
-	emit "release-publish" "absent" "$F"
+	emit "release-publish" "present-wired" "$rp_files"
 fi
 
 # --- the release flow - n/a unless production is a reviewed PR into prod ---

@@ -97,6 +97,10 @@ jobs:
           MISE_GITHUB_TOKEN: ${{ github.token }} # mise does not read GH_TOKEN
           TAG: ${{ needs.release.outputs.tag }}
         run: |
+          if ! mise tasks info docs:pdf >/dev/null 2>&1; then
+            echo "::notice::This repo has no docs:pdf task; ${TAG} carries no technical docs PDF."
+            exit 0
+          fi
           STEER_PDF_VERSION="$TAG" mise run docs:pdf production
           cp build/technical-docs.pdf "technical-docs-${TAG}.pdf"
           gh release upload "$TAG" "technical-docs-${TAG}.pdf" --clobber

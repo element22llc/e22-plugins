@@ -191,6 +191,26 @@ Name the file and say what to carry forward.
 
   **No history entry is earned.**
 
+### [Unreleased] - a release run stays green in a repo with no `docs:pdf` task
+
+- **What & why:** the `docs-pdf` job of `release.yml` runs `mise run docs:pdf`,
+  which a workspace does not define, and which a repo that got the workflow from
+  a sync may not have either. There, every release run ended red although the
+  Release was published. The job now says that there is no PDF, and passes. Where
+  the repo should have the task, the `release-publish` capability installs it.
+- **Precondition:** prints a line -
+
+  ```sh
+  f=.github/workflows/release.yml
+  grep -q 'mise run docs:pdf' "$f" 2>/dev/null && ! grep -q 'mise tasks info docs:pdf' "$f" && echo stale
+  ```
+
+  No output => already migrated, or the workflow renders no PDF => no-op.
+- **Action:** read-then-propose; show the diff and apply on a yes. In
+  `.github/workflows/release.yml`, insert the template's `if ! mise tasks info
+  docs:pdf` block, through its `fi`, directly above the line that runs `mise run
+  docs:pdf production`. **No history entry is earned.**
+
 ### [Unreleased] - `ci:changelog` checks a hotfix's cut and passes a merged Dependabot bump
 
 - **What & why:** `scripts/ci-changelog.sh` passed every PR into `prod`, so a
