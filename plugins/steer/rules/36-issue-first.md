@@ -31,8 +31,8 @@ headings, hidden markers).
   defect someone can reach, a security or data risk, or work a named issue,
   intent or plan depends on. Anything else is done in this change when small
   and part of it, or dropped - the PR says which; never parked as a note, never
-  silent scope creep. The issue's `steer:state` reflects reality - work in
-  progress is `validate`, never `done`.
+  silent scope creep. The issue's `steer:state` reflects reality - an open PR
+  is `validate`, never `done`.
 - **The End-of-session checklist gains one item:** does the active issue reflect
   progress, blockers and validation, and does the PR reference it with the
   right closing relation?

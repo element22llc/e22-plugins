@@ -25,6 +25,9 @@ stateDiagram-v2
     cancelled --> [*]
 ```
 
+An issue is `in-progress` from the moment it is claimed and `validate` once its
+PR opens. An open PR never makes it `done`.
+
 ## Which skill drives each phase
 
 | Phase | Skill |
