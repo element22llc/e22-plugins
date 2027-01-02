@@ -20,6 +20,7 @@ parenthetical is the shared safety-precedence level (NEXT-ACTIONS.md section 2).
 | Intent `draft`, drafted but not PO-approved | Human decision required (L3) | PO approves - answerable in-session via `/steer-spec` |
 | PR open, awaiting review / in `validate` | Human decision required (L3) | A draft held by reviewer notes: its author answers them - `/steer-work finish #N` asks them, then readies it, on your own issue only; a ready one is the reviewer's (no command - its review is **never** promptable) |
 | Someone else's issue (SKILL.md -> Work claims), at any state | Not a candidate - reported in the state summary with its holder and state | - (never a `/steer-work` command; its PR still classifies below, command-less) |
+| Proposed ADR or `draft` intent the snapshot marks `(rejected)` | Not a candidate - its decider said no; reported in the state summary with the reason its `> Rejected:` line gives | - |
 | Issue you claimed, mid-lifecycle (`in-progress` + branch), not yet at a PR | Blocking now - next transition (L4) | `/steer-work resume #N` |
 | PR merged but your issue still `validate` (stale tracker) | Human decision required (L3) - `validate -> done` is propose-only, and a merged PR is necessary but not sufficient | `/steer-work resume #N` proposes `done` once acceptance is confirmed |
 | Spine bootstrapped, next lifecycle step ready (e.g. open a PR) | Blocking now - next transition (L4) | owning skill |

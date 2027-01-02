@@ -184,7 +184,9 @@ field is omitted (capability degradation in `ISSUE-WORKFLOW.md`).
 `Proposed, Accepted, Superseded, Deprecated`
 
 A `Proposed` ADR is a *Human decision required* next action (awaiting its
-Deciders). (See `SPEC-FRAMEWORK.md` -> Architecture Decision Records.)
+Deciders), unless its header carries a `> Rejected:` line: they said no, and
+nothing waits on them until it is revised. (See `SPEC-FRAMEWORK.md` ->
+Architecture Decision Records.)
 
 ## `next_action` - the `## Recommended next actions` categories
 

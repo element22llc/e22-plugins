@@ -214,7 +214,10 @@ open questions that survive approval. When clarify's fresh-reader pass ran in
 this session, it also shows the reader's *What this proposes* paraphrase and
 what the pass corrected; when the pass was skipped for want of a subagent tool,
 it says so. A direct `approve` does not re-read an intent drafted earlier. `Decide later` leaves the intent `draft`
-untouched; `Reject` records the reason in `intent.md`. Never pre-select
+untouched; `Reject` leaves it `draft` too and adds one header line, `> Rejected:
+<YYYY-MM-DD> by @<po-handle> - <reason>`, so `/steer:next` stops offering it.
+An intent whose criteria or scope are then revised is a new proposal: remove the
+line, and offer the approval again. Never pre-select
 `Approve`, and never read ambient agreement as approval.
 
 **Order matters: preconditions first, prompt second.** If the blocking-question
@@ -231,7 +234,7 @@ you may not record their approval for them.
    human-facing mirror) with the `Approval comment/link:`. When the approval was
    given in-session rather than in an offline review, say so in the
    `Approval comment/link:` so the channel is part of the record.
-2. Flip `> Status:` to `approved`. If `## Open questions` still holds the
+2. Flip `> Status:` to `approved`, and remove a `> Rejected:` line. If `## Open questions` still holds the
    scaffold's **unfilled seed** - the `### Q-001 - [Anything ambiguous ...]`
    block marked `<!-- steer:placeholder -->` - delete it, heading through its
    `_Resolution:_` line: past `draft` it is no longer an example, anything that

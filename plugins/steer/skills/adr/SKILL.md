@@ -162,10 +162,12 @@ states what grounding verified, what it corrected, and what it could not check.
 
 - **Approve** -> run `accept <n>` (below), then continue into whatever the ADR was
   blocking, in the same pass.
-- **Reject** -> keep `Status: Proposed`, record the reason and who declined in the
-  ADR's Context (or supersede it later). Never delete a rejected ADR, or
+- **Reject** -> keep `Status: Proposed` and add one header line, `> Rejected:
+  <YYYY-MM-DD> by @<handle> - <reason>`: `/steer:next` and the workspace
+  snapshot read it, and stop offering this ADR. Never delete a rejected ADR, or
   renumber one already on the default branch; don't immediately re-draft the
-  same proposal and re-ask.
+  same proposal and re-ask. A Decision revised later is a new proposal: remove
+  the line, then ask again.
 - **Decide later** -> leave every field untouched. `/steer:next` keeps surfacing it
   as *Human decision required*.
 
@@ -191,7 +193,7 @@ Refuse (report the current state, write nothing) when the ADR is `Superseded` or
 
 On a clean acceptance, in one pass:
 
-1. Flip `> Status:` to `Accepted`.
+1. Flip `> Status:` to `Accepted`, and remove a `> Rejected:` line.
 2. Stamp `> Ratified by: @<handle>`, `> Ratified at: <YYYY-MM-DD>`, and
    `> Ratified via: in-session` (or `offline-review` when the decision came from a
    review outside the session).
@@ -259,6 +261,7 @@ is `Proposed`, so the next step is a human decision - but it is now an
 | No option chosen - no ADR written | Human decision required | Work the options out in the issue or `## Open questions`; `/steer:spec adr` once one is chosen |
 | ADR drafted, `Status: Proposed`, Decider in the session | Human decision required | Answer the ratification prompt - on Approve, `/steer:spec adr accept <n>` |
 | `Proposed`, Decider is someone else | Human decision required | The named Deciders ratify or reject (no command) |
+| Rejected | Complete | `No action is currently required.` - unless work waits on the choice: pick another option and revise this ADR (`/steer:spec adr`) |
 | ADR accepted, superseded ADR's issues deferred at `accept` step 5 | Recommended | `/steer:work issues reconcile --all` proposes them again |
 | Accepted, and it was blocking work | Blocking now - next transition | Continue the work it gated (`/steer:work`, `/steer:spec`) |
 | Accepted, no follow-up | Complete | `No action is currently required.` |

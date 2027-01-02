@@ -124,10 +124,18 @@ Plus **one** `/spec/history/` entry - a ratified decision is a notable event, on
 of the cases rule `30-spec` -> Living documentation still requires an entry for (what / why / who
 asked / refs). One entry, not one per field.
 
-On `Reject`, record the reason where a future reader will find it: for an ADR,
-the ADR itself (it stays a point-in-time record - **never** delete or renumber
-it; supersede instead); for an intent, the feature's `intent.md`. A rejected
-proposal that vanishes leaves the next session to re-propose it.
+On `Reject`, the status does not move. Add one line to the header of the record
+itself - the ADR (it stays a point-in-time record - **never** delete or renumber
+it; supersede instead), or the feature's `intent.md`:
+
+```markdown
+> Rejected: <YYYY-MM-DD> by @<handle> - <reason>
+```
+
+A rejected proposal that vanishes leaves the next session to re-propose it, and
+one without the line is offered again at every session: `/steer:next` and the
+workspace snapshot skip a record only while it stands. Revising the proposal
+makes it a new one, so that change removes the line; so does an approval.
 
 ---
 

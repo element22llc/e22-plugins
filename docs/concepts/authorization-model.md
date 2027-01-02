@@ -388,7 +388,9 @@ the fix never varies: wrap the reads in a bundled script and grant that.
     (`in-session` vs `offline-review`), plus one `/spec/history/` entry - so
     self-ratification, which is legitimate in a solo repo, stays auditable.
     `Decide later` leaves every field untouched, so the artifact stays
-    `Proposed`/`draft` exactly as before.
+    `Proposed`/`draft` exactly as before. `Reject` keeps that status and adds one
+    `> Rejected:` line with who, when and why: the artifact is not offered again
+    until someone revises it.
 
     **Merge, deploy, applying infrastructure, real secrets, and protected-branch
     pushes are never promptable** - asking does not authorize them. Editing `/infra`
