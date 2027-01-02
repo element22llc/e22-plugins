@@ -16,9 +16,10 @@ parenthetical is the shared safety-precedence level (NEXT-ACTIONS.md section 2).
 | Committed secret / destructive-risk exposure observed | Blocking now (L1) | Rotate & invalidate; then `/security-review` (no command rotates it) |
 | Live, deployed feature actively exposing data / breaching users / losing integrity | Urgent live-system remediation (L1) | Remediate the live system now; then `/security-review` (no command remediates it) |
 | Open `impact: blocking` question gating its `required_before` gate | Blocking now (L2) | `/steer:spec questions` |
+| Your own open PR its author must act on: CI red, `CONFLICTING`, or changes requested on its current head | Blocking now (L2) - a failed gate you can clear | `/steer:work resume #N`, the issue it closes, else the PR's own number |
 | Proposed ADR awaiting ratification | Human decision required (L3) | The Deciders ratify/reject - answerable in-session via `/steer:spec adr` |
 | Intent `draft`, drafted but not PO-approved | Human decision required (L3) | PO approves - answerable in-session via `/steer:spec` |
-| PR open, awaiting review / in `validate` | Human decision required (L3) | A draft held by reviewer notes: its author answers them - `/steer:work finish #N` asks them, then readies it, on your own issue only; a ready one is the reviewer's (no command - its review is **never** promptable) |
+| PR open, awaiting review / in `validate`, nothing for its author to fix | Human decision required (L3) | A draft held by reviewer notes: its author answers them - `/steer:work finish #N` asks them, then readies it, on your own issue only; a ready one is the reviewer's (no command - its review is **never** promptable) |
 | Someone else's issue (SKILL.md -> Work claims), at any state | Not a candidate - reported in the state summary with its holder and state | - (never a `/steer:work` command; its PR still classifies below, command-less) |
 | Issue you claimed, mid-lifecycle (`in-progress` + branch), not yet at a PR | Blocking now - next transition (L4) | `/steer:work resume #N` |
 | PR merged but your issue still `validate` (stale tracker) | Human decision required (L3) - `validate -> done` is propose-only, and a merged PR is necessary but not sufficient | `/steer:work resume #N` proposes `done` once acceptance is confirmed |
@@ -33,5 +34,5 @@ When the same state could plausibly fit two categories, the **derivation rule**
 decides: a question's `impact:` and `required_before:` separate *Blocking now*
 from the release-timing categories, and the feature's `Status` (live vs not)
 chooses between *Required before initial production* and *Required before next
-production release*; an unmerged PR is *Human decision required*, never
-*Complete*.
+production release*; an unmerged PR is *Human decision required*, or *Blocking
+now* when it is yours to fix, never *Complete*.

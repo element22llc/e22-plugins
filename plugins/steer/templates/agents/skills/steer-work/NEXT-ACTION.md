@@ -28,7 +28,7 @@ without redefining the subcommands in `SKILL.md`:
 | Draft PR open, in `validate`, held by an open high or medium finding, an acceptance criterion nothing checked or a question awaiting its owner | Human decision required | Name the hold: `/steer-work resume #N` for the finding or the criterion, the owner for the question - never ready it |
 | Draft PR open, issue `in-progress`, handed over (`--handoff`) | Human decision required | Whoever takes over works the PR's *Handed over - not verified* list - `/steer-work finish #N` runs the full loops |
 | Ready PR, CI running | Blocking now | Watch to conclusion - `gh pr checks --watch` (detached: the harness `/loop` over `gh pr checks`) |
-| Ready PR, CI red | Blocking now | `/steer-work resume #N` - reproduce and fix locally until the local gates are green, then push once and re-watch |
+| Ready PR, CI red, conflicting or sent back with changes requested | Blocking now | `/steer-work resume #N` - reproduce and fix locally until the local gates are green, then push once and re-watch |
 | PR open on a feature whose intent is still `draft` | Human decision required | The PO approves the intent before the merge - `/steer-spec approve <id>` (offers the gate prompt); the intent's `Status:`, not the PR's *PO acceptance* box, says when it is done |
 | Ready PR, CI green, awaiting review | Human decision required | A reviewer reviews the PR - several waiting: `/steer-work review` |
 | PR merged but issue still `validate` (stale) | Human decision required | **Propose** `done` once acceptance is confirmed - a merged PR is necessary, not sufficient (`/steer-work resume #N`) |

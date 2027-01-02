@@ -52,7 +52,8 @@ cr_run 'GH_STUB_OUT=12\n15\n'
 assert_has "changes-requested: answers in the async JSON shape" "${out}" \
 	'^{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"[^"]*"}}$'
 assert_eq "changes-requested: one line of output" "$(printf '%s\n' "${out}" | grep -c .)" "1"
-assert_has "changes-requested: names /steer:work drive" "${out}" '/steer:work drive'
+assert_has "changes-requested: names /steer:work drive for all of them" "${out}" '/steer:work drive` for all'
+assert_has "changes-requested: names resume for one of them" "${out}" '/steer:work resume #<number>` for one'
 assert_has "changes-requested: counts the PRs" "${out}" 'has 2 open PR(s)'
 assert_has "changes-requested: numbers the PRs" "${out}" '#12 #15\.'
 assert_has "changes-requested: gh ran in the repo root" "$(cat "${CR_LOG}")" "^${CR_REPO}|"

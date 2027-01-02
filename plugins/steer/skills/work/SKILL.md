@@ -191,7 +191,7 @@ modes**; they differ only in the branch/PR ceremony.
 | Subcommand | What it does |
 |---|---|
 | **`start #N`** | Validate and **claim** the issue, branch + work marker (pr-flow), load linked specs, implement. |
-| **`resume #N`** | Rebuild context from the issue, recorded branch/PR and tree; continue from the real lifecycle state. |
+| **`resume #N`** | Rebuild context from the issue, branch/PR and tree; continue from the real state. `#N` may be a PR. |
 | **`status #N`** | **Read-only** execution state - claimant, branch, PR, blockers, validation. Mutates nothing. |
 | **`finish #N`** | Validate, code gate (non-Trivial), commit, push, PR (**ready** only on a clean gate - notes its author answered in-session count - CI watched; else a **draft**), -> `validate`, **stop**. Never `done` because a PR opened, never on a *skipped* `ci`. `--handoff`: one pass, a draft, no CI watch. |
 | **`queue #A #B ...`** | Several independent issues, one fresh worker each running `start` -> `finish`; ends at PRs. Automatic for two or more. -> [`modes/queue.md`](${CLAUDE_PLUGIN_ROOT}/skills/work/modes/queue.md) |
