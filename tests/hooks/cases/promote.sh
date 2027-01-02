@@ -356,6 +356,36 @@ assert_has "plan: the reason names the cap" "$(f bump_reason)" "below 1.0.0"
 plan --bump major
 assert_eq "plan: --bump major asks for 1.0.0" "$(f version) $(f bump_reason)" "1.0.0 chosen at the cut"
 
+# Features: approved and delivered goes live with the release; still building, or never approved, stays.
+# `hidden` is set back during QA, `adopted` was live before any release.
+feature() { # <id> <status> <issue>
+	mkdir -p "${R}/spec/features/$1"
+	printf '# %s feature\n\n> Status: %s\n> Tracker: #%s\n\n## Notes\n\n> Status: approved\n' "$1" "$2" "$3" >"${R}/spec/features/$1/intent.md"
+}
+mkdir -p "${R}/spec"
+printf 'system: github\n' >"${R}/spec/tracker.md"
+feature exports approved 12
+feature building approved 13
+feature unapproved draft 14
+feature unread approved 15
+feature adopted live 16
+mkdir -p "${R}/spec/features/hidden"
+printf '# hidden feature\n\n> Status: Approved\n> Tracker: #12\n' >"${R}/spec/features/hidden/intent.md"
+land "docs: specs"
+gh_set issue-12 1700000000
+gh_set issue-13 0
+gh_set issue-14 1700000000
+plan
+assert_eq "plan: names what goes live" "$(f state) $(f live)" "ready exports hidden"
+assert_eq "plan: a feature whose issue it cannot read stays approved, aloud" "$(f warning)" "cannot tell whether this release ships unread; left at approved"
+printf 'system: jira\n' >"${R}/spec/tracker.md"
+land "docs: another tracker"
+plan
+assert_eq "plan: on another tracker it names every feature it cannot judge" "$(f live)/$(f warning)" \
+	"/cannot tell whether this release ships building exports hidden unread; left at approved"
+printf 'system: github\n' >"${R}/spec/tracker.md"
+land "docs: back to github"
+
 # cut: the refused push leaves nothing behind.
 BASE="$(tip)"
 printf '#!/bin/sh\nwhile read -r _ _ ref; do case "${ref}" in refs/heads/release/*) echo "Required status check \\"ci\\" is expected." >&2; exit 1 ;; esac; done\n' >"${O}/hooks/pre-receive"
@@ -377,11 +407,18 @@ assert_eq "cut: the release branch is one commit on the pinned base" "$(git -C "
 assert_eq "cut: that commit is the changelog cut" \
 	"$(git -C "${O}" ls-tree -r --name-only release/v1.0.0 .changes CHANGELOG.md | tr '\n' ' ')" \
 	".changes/header.tpl.md .changes/unreleased/.gitkeep .changes/v1.0.0.md CHANGELOG.md "
+spec_status() { git -C "${O}" show "$1:spec/features/$2/intent.md" | sed -n 's/^> Status: //p' | tr '\n' ' '; }
+assert_eq "cut: marks the features it ships live, header only" "$(spec_status release/v1.0.0 exports)$(spec_status release/v1.0.0 hidden)" "live approved live "
+assert_eq "cut: leaves the others" "$(spec_status release/v1.0.0 building)$(spec_status release/v1.0.0 unapproved)$(spec_status release/v1.0.0 unread)" \
+	"approved approved draft approved approved approved "
+assert_eq "cut: the default branch learns it at the merge-back" "$(spec_status main exports)" "approved approved "
 assert_eq "cut: its message records the bump" "$(git -C "${O}" log -1 --format=%b release/v1.0.0)" "Bump: major, chosen at the cut"
 assert_has "cut: the PR goes into prod from the release branch" "$(cat "${GH}/created")" "create --base prod --head release/v1.0.0 --title Release v1.0.0"
 BODY="$(cat "${GH}/body")"
 assert_has "body: carries the entries, wraps joined" "${BODY}" "Fixed: login-null-pointer.\*\* Wrapped onto a second line."
 assert_has "body: says why the version" "${BODY}" "Version bump: major, chosen at the cut."
+live_section() { printf '%s' "$1" | sed -n '/^### Features marked live/,/^### Commits/s/^- //p' | tr '\n' ';'; }
+assert_eq "body: names what this cut marked live, and nothing that was" "$(live_section "${BODY}")" 'exports feature (`exports`);hidden feature (`hidden`);'
 assert_has "body: lists the commits" "${BODY}" "feat!: drop the legacy flag"
 assert_has "body: names the held environment" "${BODY}" 'The `non-prod` environment now runs `release/v1.0.0`'
 assert_has "body: says the merge deploys production" "${BODY}" "Merging this PR deploys production"
@@ -403,6 +440,13 @@ gh_set prod-prs "21 release/v1.0.0"
 plan
 assert_eq "plan: an open Release PR is in QA" "$(f state) $(f pr) $(f contains_prod)" "release-in-qa 21 yes"
 rm -f "${GH}/prod-prs"
+g switch -q --detach origin/release/v1.0.0
+g checkout -q origin/main -- spec/features/hidden/intent.md
+g commit -qam "docs: exports ships, hidden stays behind its flag"
+g push -q origin HEAD:release/v1.0.0
+g switch -q main
+g fetch -q origin
+assert_eq "body: drops a feature set back on the release branch" "$(live_section "$(p body origin/release/v1.0.0)")" 'exports feature (`exports`);'
 
 # After the merge: prod must come back to main before the next release.
 g fetch -q origin
@@ -420,6 +464,7 @@ g merge -q --no-ff --no-edit prod
 g push -q origin main
 plan
 assert_eq "plan: a merged-back release leaves nothing to promote" "$(f state) $(f fragments)" "nothing-to-promote 0"
+assert_eq "merge-back: brings live to the default branch" "$(spec_status main exports)" "live approved "
 cut --base "$(tip)"
 assert_eq "cut: nothing to promote is not a failure" "${rc} $(f state)" "0 nothing-to-promote"
 
@@ -429,6 +474,13 @@ printf 'fix3\n' >>"${R}/src/app.ts"
 land "fix: stop the search timing out"
 plan
 assert_eq "plan: a patch after 1.0.0" "$(f version) $(f bump)" "1.0.1 patch"
+assert_eq "plan: a feature goes live once, and one set back by hand stays back" "$(f live)" ""
+feature exports draft 12
+land "docs: exports grows, so its scope is approved again"
+feature exports approved 12
+land "docs: approved"
+plan
+assert_eq "plan: a feature sent back through draft goes live again" "$(f live)" "exports"
 printf 'api\n' >>"${R}/src/app.ts"
 land "refactor: rename the vendor field" "BREAKING CHANGE: vendorId is now vendor_id."
 plan

@@ -59,8 +59,9 @@ These apply to **every** mode, for the whole run.
   **Authorization & confirmation** block + authority table in `ISSUE-WORKFLOW.md`.
   This skill does not restate them.
 - **No code, no spec rewrites beyond pointers + materialized intent.** The spec
-  edits this skill drives are the materialized `intent.md` (via `/steer:spec`) and
-  `> Tracker:` / `tracker:` pointer lines. It never edits `/apps`, `/packages`,
+  edits this skill drives are the materialized `intent.md` (via `/steer:spec`),
+  `> Tracker:` / `tracker:` pointer lines, and `Status: live` on a release a human
+  confirmed in `reconcile --all`. It never edits `/apps`, `/packages`,
   or `contract.md` behavior. **Execution from an issue - claim, branch,
   implement, test, open the PR, transition - belongs to `/steer:work`**, not here.
 

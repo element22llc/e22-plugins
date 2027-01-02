@@ -31,8 +31,8 @@ Sweep the spine + tracker and report every disagreement:
   and the inverse: a `resolved` `Q-NNN` whose issue is still open (propose
   close `completed` -> `done`) - unless that issue is the `> Tracker:` of a
   `Proposed` ADR, which keeps it open until `adr accept` closes it;
-- **ADR-linked**, **contract-less**, **delivered-but-open** and **idle** issues
-  (each below);
+- **released-but-`approved`** intents, and **ADR-linked**, **contract-less**,
+  **delivered-but-open** and **idle** issues (each below);
 - and, in a polyrepo, **the member trackers** (below).
 
 **Delivery state is never reconciled - there is nothing to reconcile.** A feature's
@@ -40,9 +40,19 @@ progress lives only in its issue `steer:state`; the spec's `Status:` holds produ
 state (`draft`/`approved`/`live`) and does not mirror it, so a merged PR, a close,
 or a reopen cannot leave a stale `Status`. Do not compare `Status:` against
 `in-progress`/`validate`/`done` and do not "fix" a spec that reads `approved` while
-its issue reads `done` - that pairing is correct (see the crosswalk in
-`ISSUE-WORKFLOW.md`). The only spec-side state worth checking is the pair above:
-`live` without a terminal issue, and an `approved` feature with no tracker ref.
+its issue reads `done` - that pairing is correct until the release (see the
+crosswalk in `ISSUE-WORKFLOW.md`). The spec-side states worth checking are `live`
+without a terminal issue, an `approved` feature with no tracker ref, and the one
+below.
+
+**Released but still `approved`.** Under `production_gate: prod-branch-pr` the
+release writes `live` itself (`/steer-work promote`), so `approved` + `done` only
+means *not released yet*, or shipped hidden. Nothing writes it in a polyrepo
+workspace, whatever its own gate says (the members release), or under another
+gate: list the `approved` intents whose issue is `done`, ask which ones users can
+already see, and propose `Status: live` for those alone, in one spec PR. A single
+repo under `production_gate: none` releases nothing - propose nothing. Never
+infer a release from the close.
 
 **ADR-linked issues - a decision that moved while its issues did not.** For
 every ADR under `spec/decisions/` on the default branch, read its status and

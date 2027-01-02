@@ -93,10 +93,12 @@ flowchart LR
   versions this way): a `Breaking` fragment cuts a major, `Added` or `Changed`
   a minor, anything else a patch, and a `!` or `BREAKING CHANGE:` commit since
   `prod` raises the bump to major. Below `1.0.0` a breaking change is cut as a
-  minor. The cut is the first commit on the release branch, so a
-  release is one PR: nothing goes to `main` up front. The merge-back brings the
-  cut to `main` afterwards - until then `main` still lists the fragments the
-  release consumed, and `promote` refuses the next release. See
+  minor. The same commit sets `Status: live` on each approved feature whose
+  tracker issue is closed as completed, and the Release PR lists them for its
+  approvers. The cut is the first commit on the release branch, so a release is
+  one PR: nothing goes to `main` up front. The merge-back brings the cut to
+  `main` afterwards - until then `main` still lists the fragments the release
+  consumed, and `promote` refuses the next release. See
   [Repository contract](../reference/repository-contract.md#what-a-managed-repo-carries).
 - **Every release is tagged and published automatically.** When a new version
   reaches `prod` - a promotion or a hotfix - the scaffold's `release.yml`

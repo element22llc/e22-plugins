@@ -59,9 +59,9 @@ Compute per PR, from Step 1's JSON (plus one stack lookup for a stacked PR):
 - **PO approval pending** - the `body` ticks *PO acceptance -> Not yet* and
   names an intent: read that intent's `Status:` on the PR head and on the base
   (`gh api 'repos/{owner}/{repo}/contents/<path>?ref=<ref>' -q .content |
-  base64 -d`). Pending while neither reads `approved`; the checkbox only points
-  at the intent, so a later approval clears it without a PR edit. Recompute it
-  every run, a recalled card included.
+  base64 -d`). Pending while neither reads `approved` or `live`; the checkbox
+  only points at the intent, so a later approval clears it without a PR edit.
+  Recompute it every run, a recalled card included.
 
 A draft, red or conflicting PR has a **blocking fact**: draft, its failing
 checks by name, or the conflict. Read it from Step 1's JSON every run, never

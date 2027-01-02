@@ -18,7 +18,14 @@ matching enum below (CI enforces this too).
 A materialized intent starts at **`draft`** (`/steer:work issues materialize`
 never approves). Only **`/steer:spec approve`** flips it to **`approved`**.
 **`live`** means released to users - a fact no issue state implies, since `done`
-is an accepted close, not a release. The one other path is adoption:
+is an accepted close, not a release. **The release writes it**: `/steer:work
+promote` marks, in the release's cut commit, each `approved` feature whose GitHub
+issue is closed as completed, so it reaches production when the Release PR merges,
+and `main` at the merge-back. Where the cut cannot tell (another tracker) or there
+is none (another production gate), `promote` asks which features users see and a
+PR sets the line; for a polyrepo workspace, `/steer:work issues reconcile --all`
+proposes it. A feature a human sets straight back from `live` to `approved` ships
+hidden, and later releases leave it. The one other path is adoption:
 `/steer:setup adopt` writes a feature already released before adoption as `live`
 directly, `Approved by: as-built`, with no `approved` step.
 

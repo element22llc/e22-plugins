@@ -303,6 +303,41 @@ open_questions() { # stops on those; warns about one on a feature that may or ma
 	fi
 }
 
+features_at() { # <rev> <status> -> the features whose intent header says so there, sorted
+	git -c core.quotePath=false grep -liE "^> *Status:[[:space:]]*$2" "$1" -- ':(glob)spec/features/*/intent.md' 2>/dev/null |
+		while IFS= read -r f; do
+			git show "${f}" >"${tmp}/intent.md"
+			f="${f%/intent.md}"
+			case "$(header "${tmp}/intent.md" Status | tr '[:upper:]' '[:lower:]')" in "$2"*) printf '%s\n' "${f##*/}" ;; esac
+		done | sort
+}
+
+# A step straight from live back to approved is a human saying the feature ships hidden, and a human
+# says when it shows. One that went back through draft is being approved again.
+ships_hidden() { # <intent path>
+	back="$(git log -1 --full-history --format=%H -G'^> *Status:[[:space:]]*live' "${base}" -- "$1")"
+	[ -n "${back}" ] && git show "${back}:$1" >"${tmp}/back.md" 2>/dev/null || return 1
+	case "$(header "${tmp}/back.md" Status)" in [Aa]pproved*) ;; *) return 1 ;; esac
+}
+
+# What the release puts in users' hands, and cut marks live: a feature the PO approved whose issue
+# says it is delivered.
+going_live() {
+	ids=''
+	unsure=''
+	for id in $(features_at "${base}" approved); do
+		f="spec/features/${id}/intent.md"
+		! ships_hidden "${f}" || continue
+		git show "${base}:${f}" >"${tmp}/spec.md"
+		case "$(delivered "${tmp}/spec.md")" in
+		yes) ids="${ids}${ids:+ }${id}" ;;
+		unknown) unsure="${unsure}${unsure:+ }${id}" ;;
+		esac
+	done
+	[ -z "${ids}" ] || emit live "${ids}"
+	[ -z "${unsure}" ] || emit warning "cannot tell whether this release ships ${unsure}; left at approved"
+}
+
 plan() {
 	pr=''
 	branch=''
@@ -489,6 +524,7 @@ plan() {
 	emit bump "${level}"
 	emit bump_reason "${reason}"
 	emit branch "release/v${version#v}"
+	going_live
 	stop ready
 }
 
@@ -510,6 +546,14 @@ body() { # <release-ref> -> the Release PR body
 		cut="$(git log -1 --diff-filter=A --format=%H "${ref}" -- "${file}")"
 		line="$(git log -1 --format=%b "${cut}" | sed -n 's/^Bump: //p' | head -n 1)"
 		[ -z "${line}" ] || printf '\nVersion bump: %s.\n' "${line}"
+		features_at "${cut}^" approved >"${tmp}/before"
+		features_at "${ref}" live | comm -12 "${tmp}/before" - >"${tmp}/live"
+		if [ -s "${tmp}/live" ]; then
+			printf '\n### Features marked live\n\nApproved features whose spec says `live` once this merges.\n\n'
+			while IFS= read -r id; do
+				printf -- '- %s (`%s`)\n' "$(git show "${ref}:spec/features/${id}/intent.md" | sed -n 's/^# *//p' | head -n 1)" "${id}"
+			done <"${tmp}/live"
+		fi
 	else
 		printf 'This promotion carries no changelog version: nothing in it changes what a user sees.\n'
 	fi
@@ -600,6 +644,11 @@ cut() {
 		version_file_path="${wt}/.changes/v${version}.md"
 		[ -f "${version_file_path}" ] || [ -f "${wt}/.changes/${version}.md" ] ||
 			unreadable "changie cut a version other than ${version}"
+		for id in $(val live); do
+			intent="${wt}/spec/features/${id}/intent.md"
+			awk '!done && /^> *Status:/ { sub(/:[[:space:]]*[A-Za-z]+/, ": live"); done = 1 } { print }' "${intent}" >"${tmp}/intent"
+			cat "${tmp}/intent" >"${intent}"
+		done
 		git -C "${wt}" add -A
 		git -C "${wt}" -c core.hooksPath=/dev/null commit --quiet \
 			-m "chore(release): v${version}" -m "Bump: $(val bump), $(val bump_reason)"

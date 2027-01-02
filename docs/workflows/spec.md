@@ -72,7 +72,7 @@ transition has a named owner.
     through the build, so an `approved` feature may be unstarted, mid-build,
     or merged, and a `draft` one may already be mid-build (approval gates the
     merge, not the build) - only its tracker issue (`in-progress` -> `validate` -> `done`) says
-    which. `Status:` advances again only at the release, to `live`. Treat an
+    which. `Status:` advances again only at the release, whose cut sets `live`. Treat an
     `approved` spec as a vetted target, not a vetted build. In
     [solo-trunk mode](../concepts/authorization-model.md) there is no separate dev
     PR gate, so that assurance rests on whoever commits to trunk - read `approved`
