@@ -227,7 +227,7 @@ is visible rather than silent.
    | line-ending-normalization | .gitattributes | absent | create from scaffold (proposed, needs a yes); future writes only, no renormalize |
    | changelog-fragments | .changie.yaml, .changes/unreleased/ | absent | create from scaffold (proposed); an existing hand-written CHANGELOG.md is renamed to CHANGELOG-archive.md, never parsed |
    | security-gate | .github/workflows/ci.yml, mise.toml, scripts/ci-security.sh | absent | create from scaffold (proposed); report what it finds - fix or waive is the reviewer's call |
-   | release-publish | .github/workflows/release.yml | absent | create from scaffold (proposed) |
+   | release-publish | .github/workflows/release.yml, mise.toml, scripts/docs-pdf... | mis-wired | add the docs:pdf task and its files (proposed) |
    | github-issue-forms | .github/ISSUE_TEMPLATE/* | n/a | none (tracker != github) |
    | coverage-floor | vitest.config.ts:92 | found | remove, or say why it stays in a comment above it (dev decides; sync never edits it) |
    ```

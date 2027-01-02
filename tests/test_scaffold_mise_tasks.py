@@ -186,6 +186,41 @@ def test_docs_pdf_task_is_the_same_in_the_infra_profile() -> None:
     assert all(v[0].isdigit() for v in core["tasks"]["docs:pdf"]["tools"].values())
 
 
+@pytest.mark.parametrize("has_task", [True, False])
+def test_a_release_attaches_the_pdf_only_where_the_repo_has_the_task(
+    tmp_path: Path, has_task: bool
+) -> None:
+    import yaml
+
+    job = yaml.safe_load((_WORKFLOWS / "release.yml").read_text(encoding="utf-8"))["jobs"]
+    step = next(s for s in job["docs-pdf"]["steps"] if "mise run docs:pdf" in s.get("run", ""))
+    stubs = {
+        "mise": f'echo "mise $*" >>calls\n[ "$1" = run ] && mkdir -p build && '
+        f">build/technical-docs.pdf && exit 0\nexit {0 if has_task else 1}\n",
+        "gh": 'echo "gh $*" >>calls\n',
+    }
+    (tmp_path / "bin").mkdir()
+    for name, body in stubs.items():
+        (tmp_path / "bin" / name).write_text(f"#!/bin/sh\n{body}", encoding="utf-8")
+        (tmp_path / "bin" / name).chmod(0o755)
+    proc = subprocess.run(
+        ["bash", "-e", "-c", step["run"]],
+        cwd=tmp_path,
+        env={"PATH": f"{tmp_path / 'bin'}:/usr/bin:/bin", "TAG": "v1.2.0"},
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 0, proc.stderr
+    calls = (tmp_path / "calls").read_text(encoding="utf-8").splitlines()
+    assert calls[0] == "mise tasks info docs:pdf"
+    attached = [
+        "mise run docs:pdf production",
+        "gh release upload v1.2.0 technical-docs-v1.2.0.pdf --clobber",
+    ]
+    assert calls[1:] == (attached if has_task else [])
+    assert ("::notice::" in proc.stdout) is not has_task
+
+
 def test_docs_pdf_rejects_an_unknown_edition(tmp_path: Path) -> None:
     script = SCAFFOLD / "scripts" / "docs-pdf.sh"
     proc = subprocess.run(

@@ -1,0 +1,12 @@
+kind: Fixed
+time: 2027-01-02T09:20:00.000000-05:00
+custom:
+  Slug: release-publish-docs-pdf
+body: |
+  - **Fixed: a repo that gets `release.yml` from a sync no longer has a red run
+    behind every release.** The workflow renders the technical docs PDF with
+    `mise run docs:pdf`, and sync installed the workflow without that task. The
+    `release-publish` capability now installs the task and its files too, and
+    reports a repo that has the workflow alone as `mis-wired`. Where there is no
+    such task, as in a workspace, the job says so and passes. A migration entry
+    brings that to installed copies.
