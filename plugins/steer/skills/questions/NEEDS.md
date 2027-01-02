@@ -73,8 +73,11 @@ durable question, aged, tracked and closed like any other.
      belongs to one feature; `spec/vision.md` for product-level and
      cross-feature gaps (access, tooling and environment asks usually land
      here).
-   - **Id.** The next free `Q-NNN` in that file - after the highest number any
-     heading there uses, placeholders included.
+   - **Id.** The first question in a file that still holds the scaffold's
+     unfilled seed (marked `<!-- steer:placeholder -->`) replaces that block and
+     takes its id. Every other one takes the next free `Q-NNN`, after the highest
+     number any heading there uses. Never leave a seed beside a real question:
+     `ci:spec` fails it.
    - **Provenance.** A gap raised from an issue sets `tracker:` to that ref;
      other gaps cite their evidence (the file / field) in the question body.
    - **Never a secret.** An `access` question asks the client to **grant or

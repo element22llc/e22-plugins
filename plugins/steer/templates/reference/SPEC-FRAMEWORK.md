@@ -90,6 +90,10 @@ path), **never a secret value** - the answer is committed under
 `spec/sources/`. `/steer:spec questions needs` raises `access` / `tooling` /
 `decision` questions from repo signals before a wave of work.
 
+The templates ship one example block marked `<!-- steer:placeholder -->`. The
+first real question in a file **replaces** it and takes its id; a seed left
+beside a real question fails `ci:spec`.
+
 IDs are stable per feature (`Q-001`, `Q-002`, ...) and never reused. When a
 question is promoted to an issue, the issue carries the same ID via
 `<!-- steer:question-id=Q-001 -->` (see [`ISSUE-SCHEMA.md`](ISSUE-SCHEMA.md)); the
