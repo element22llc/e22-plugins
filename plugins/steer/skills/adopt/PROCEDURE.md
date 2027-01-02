@@ -276,6 +276,12 @@ adoption branch.
 **This is where the scaffold bundle gets read - not earlier.** Phases 1-9 need
 none of it, and reading it up front is the front-loading the guardrails forbid.
 
+**Settle `policy/delivery.yml` before the rest** (MANIFEST -> "Settle
+`policy/delivery.yml` first"), from what this repo does: Phase 5 asked whether
+the app is deployed, and the deploy workflow, the hosting config and the remote's
+branches say how. The seeded file declares a `prod` branch; in a repo without
+one, no release is ever published.
+
 The plugin carries the full repo scaffold at
 `${CLAUDE_PLUGIN_ROOT}/templates/scaffold/` - read its `MANIFEST.md` and bring in
 the files this repo lacks: `mise.toml` + the standard `[tasks]` (`dev:setup`,

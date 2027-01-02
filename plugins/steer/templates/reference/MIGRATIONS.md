@@ -155,6 +155,28 @@ Name the file and say what to carry forward.
   In a workspace whose members still share `POSTGRES_PORT`, say so in the PR: the
   rename happens in each member's repo. **No history entry is earned.**
 
+### [Unreleased] - a repo that deploys nothing declares no `prod` gate
+
+- **What & why:** setup copied `production_gate: prod-branch-pr` into every repo.
+  A library, a CLI or a workspace deploys nothing and has no `prod` branch, so
+  `release.yml` waited for one: a version cut on the default branch was neither
+  tagged nor published, and only a notice in the run said so.
+- **Precondition:** prints a line -
+
+  ```sh
+  grep -Eq '^[[:space:]]*<!--[[:space:]]*steer:profile=(library|cli|workspace)[[:space:]]*-->' CLAUDE.md 2>/dev/null &&
+    grep -Eq '^production_gate:[[:space:]]*prod-branch-pr' policy/delivery.yml 2>/dev/null &&
+    ! git rev-parse --verify --quiet refs/remotes/origin/prod >/dev/null 2>&1 && echo stale
+  ```
+
+  No output => the file already says what the repo does => no-op.
+- **Action:** ask the dev whether this repo will have a production. On a yes,
+  change nothing. On a no, show the diff and apply it: the values of the
+  "deploy nothing" line in `templates/scaffold/MANIFEST.md` -> "Settle
+  `policy/delivery.yml` first", with the `# steer:allow-weaker` line above
+  `production_gate`. Tell the dev that a version cut before this change goes out
+  once they run the Release workflow by hand. **No history entry is earned.**
+
 ### [Unreleased] - CI runs on a PR into any branch
 
 - **What & why:** `ci.yml` ran only on PRs into `main`, `prod` and `release/**`

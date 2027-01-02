@@ -18,6 +18,31 @@ already-adopted repos (whole-file presence + wiring - the gap additive
 reconciliation can't reach). When a migration moves a capability file, update its
 path in both this map and that file in the same change.
 
+## Settle `policy/delivery.yml` first
+
+The release-flow rows below install on its `production_gate`, and `release.yml`
+publishes from `prod` under the seeded gate, from the default branch under any
+other. Copied unchanged into a repo that never has a `prod` branch, the file
+means no release is ever published. So write what the repo does before any other
+row. The first line that fits wins:
+
+1. It has a `prod` branch on the remote: keep the seeded gate.
+2. It deploys, and a GitHub environment with required reviewers guards
+   production: `production_gate: github-environment`, `release_hold: none`.
+3. It deploys any other way: ask the dev what merging deploys, and who approves
+   production.
+4. It is a `library`, `cli` or `workspace`, or is meant to deploy nothing:
+   `environments: []`, `deploy_on_merge: none`, `production_gate: none`,
+   `release_hold: none`, `review_apps: false`, `observability: []`.
+5. It is an `app`, `service` or `infra` repo that deploys nothing yet: keep the
+   seeded gate. `/steer:work promote` has a dev create `prod` for the first
+   release.
+
+No error tracker in the config or `.env.example` -> `observability: []`. A gate
+of `none` or `manual` takes the `# steer:allow-weaker` line the file's header
+describes, so an audit reads it as decided. Say which values you wrote and from
+what, so the dev corrects one line instead of re-deriving the file.
+
 ## Install map - Layer 0 (Core)
 
 **Core is profile-agnostic - every profile installs it, except where a row says
