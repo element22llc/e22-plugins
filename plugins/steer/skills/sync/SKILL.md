@@ -263,7 +263,10 @@ nothing is branched, written, or PR'd. Use it to see what a full sync would do.
    `FROM -> TARGET`, which migrations applied, which templates reconciled, which
    capability gaps repaired - why, who asked, refs) - in a member, to the
    workspace's ledger per `/steer:reference polyrepo`; the member's own durable record
-   is its `/spec/.version` stamp. Commit on `feat/sync`, then
+   is its `/spec/.version` stamp. Commit on `feat/sync`. Where the repo has the
+   task, run `STEER_CI_BASE="$BASE" mise run ci:changelog`: steer's own files need
+   no fragment, and a file it still names (`compose.yaml`, a `Dockerfile`) gets
+   one, saying what changes for whoever runs the product. Then
    push and open the PR
    **against `BASE`** (the branch captured in step 1) without asking, announcing
    it (Commit autonomy) - the dev's merge review of that PR is the gate. The PR base

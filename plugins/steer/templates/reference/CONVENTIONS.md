@@ -568,7 +568,8 @@ is metadata driving the version bump and grouping, and is not rendered.
   fragment is one changie cannot read (malformed YAML, an unknown `kind`), and
   names the file: the release would stop on it. Paths that ship nothing - `spec/`,
   `docs/`, `.github/`, test directories, colocated test files (`*.test.ts`,
-  `*.spec.tsx`, `test_*.py`, ...), and Markdown anywhere - are exempt;
+  `*.spec.tsx`, `test_*.py`, ...), Markdown anywhere, and the tooling steer
+  installs (`mise.toml`, its `policy/` files, its `scripts/`) - are exempt;
   `scripts/ci-changelog.sh` is the authoritative list. A Dependabot PR is exempt
   too, and so is the push its merge makes: it cannot carry a fragment, and
   auto-merge refuses a commit that is not Dependabot's. A `hotfix/*` PR into

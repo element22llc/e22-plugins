@@ -457,6 +457,23 @@ def test_hotfix_cut_precondition_without_the_script(tmp_path):
     assert _out(_precondition(HOTFIX_CUT), tmp_path) == []
 
 
+STEER_TOOLING = "asks no fragment for the tooling steer installs"
+
+
+def test_steer_tooling_precondition(tmp_path):
+    cmd = _precondition(STEER_TOOLING)
+    assert not _fires(cmd, tmp_path)
+    script = tmp_path / "scripts/ci-changelog.sh"
+    script.parent.mkdir()
+    template = REPO_ROOT / "plugins/steer/templates/scaffold/scripts/ci-changelog.sh"
+    text = template.read_text(encoding="utf-8")
+    script.write_text(text, encoding="utf-8")
+    assert not _fires(cmd, tmp_path)
+    start = text.index("\t# The tooling steer installs")
+    script.write_text(text[:start] + text[text.index("\t# Prose ships") :], encoding="utf-8")
+    assert _fires(cmd, tmp_path)
+
+
 UNREAD_DEPENDENCIES = "scans the dependency files Trivy passes over"
 
 
