@@ -74,6 +74,16 @@ pqscan "${PQ_CORE}" "${PQ_NODE}"
 assert_eq "prereqs: node-only repo -> uv still checked" "$(pqstatus "${out}" uv)" "unmanaged"
 assert_eq "prereqs: node-only repo -> pyright n/a" "$(pqstatus "${out}" pyright-langserver)" "n/a"
 assert_eq "prereqs: node-only repo -> ts language server checked" "$(pqstatus "${out}" typescript-language-server)" "missing"
+# A monorepo with its Python app under apps/ needs the Python tools too.
+PQ_MONO="${WORK}/pq-mono"
+mkdir -p "${PQ_MONO}/apps/api" "${WORK}/pq-gitbin"
+ln -s "$(command -v git)" "${WORK}/pq-gitbin/git"
+printf '{}\n' >"${PQ_MONO}/package.json"
+printf '[project]\n' >"${PQ_MONO}/apps/api/pyproject.toml"
+git -C "${PQ_MONO}" init -q && git -C "${PQ_MONO}" add -A
+pqscan "${WORK}/pq-gitbin:${PQ_CORE}" "${PQ_MONO}"
+assert_eq "prereqs: python app under apps/ -> pyright checked" "$(pqstatus "${out}" pyright-langserver)" "missing"
+assert_eq "prereqs: python app under apps/ -> ts language server checked" "$(pqstatus "${out}" typescript-language-server)" "missing"
 
 # --- required tools + runtime classification against a controlled PATH ---
 # Nothing planted: git/mise missing; runtimes unmanaged (no mise to provide them).

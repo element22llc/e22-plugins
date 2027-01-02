@@ -214,6 +214,18 @@ printf '{}\n' >"${CR4}/biome.json"
 capscan "${CR4}"
 assert_eq "cap: node with biome -> present-wired" "$(capstatus "${out}" node-tooling)" "present-wired"
 mv "${CR4}/biome.json" "${CR4}/biome.jsonc"
+# The scan and CI decide "is this Python?" alike, at any depth.
+for _at in none . api apps/api services/billing/api; do
+	CR4N="${WORK}/cap4-$(printf '%s' "${_at}" | tr './' '__')"
+	mkdir -p "${CR4N}/${_at}"
+	git -C "${CR4N}" init -q
+	[ "${_at}" = none ] || printf '[project]\n' >"${CR4N}/${_at}/pyproject.toml"
+	git -C "${CR4N}" add -A
+	_ci="$(cd "${CR4N}" && . "${PLUGIN}/templates/scaffold/scripts/ci-lib.sh" && steer_ci_has_python && printf python || printf none)"
+	capscan "${CR4N}"
+	assert_eq "cap: pyproject.toml at ${_at} -> the stack CI sees" "$(capstatus "${out}" stack)" "${_ci}"
+done
+assert_eq "cap: an app two folders down is Python for CI" "${_ci}" "python"
 capscan "${CR4}"
 assert_eq "cap: node with biome.jsonc -> present-wired" "$(capstatus "${out}" node-tooling)" "present-wired"
 assert_has "cap: node-tooling names the biome.jsonc it found" "${out}" "biome.jsonc,configs/tsconfig.base.json"
