@@ -54,11 +54,17 @@ What changes versus the normal flow:
 
   Any other gate deploys from the default branch: branch and target it as
   `start` does, and say in the PR that unreleased work on it ships too.
-- **The PR carries its own patch release.** Add the fragment (kind `Fixed` or
-  `Security`), then cut it on the branch so merging ships a version:
-  `changie batch patch && changie merge`. Under `prod-branch-pr` the merge of
-  this PR is the production gate, so the cut cannot wait for `promote`, and
-  `ci:changelog` fails the PR until it is there.
+- **The PR carries its own release.** Add the fragment (kind `Fixed` or
+  `Security`), then cut it on the branch so merging ships a version. The bump
+  follows what the branch ships:
+  - **Cut from `prod`** - this fix alone: `changie batch patch && changie
+    merge`. Under `prod-branch-pr` the merge of this PR is the production gate,
+    so the cut cannot wait for `promote`, and `ci:changelog` fails the PR until
+    it is there.
+  - **Cut from the default branch** - every fragment pending there too, and a
+    feature or a breaking change is never published as a patch: `changie batch
+    auto && changie merge`. Below `1.0.0`, with a `Breaking` fragment pending,
+    `changie batch minor` instead. Name the other entries in the PR.
 - **Issue after-the-fact.** Don't block the fix on find-or-create. File or backfill
   the issue as soon as practical and reference it from the PR/commit - the hook
   won't nag a `hotfix/` branch, but the issue is still required by the follow-up.

@@ -1,0 +1,11 @@
+kind: Fixed
+time: 2027-01-02T09:20:00-05:00
+custom:
+  Slug: hotfix-cut-off-main
+body: |
+  - **Fixed: a hotfix cut from the default branch gets the version its content
+    asks for.** Where production does not deploy from a `prod` branch, a hotfix
+    also ships the unreleased work on the default branch, but
+    `/steer:work --hotfix` always cut a patch: a pending feature or breaking
+    change went out as `1.4.3`. It now uses `changie batch auto` there. A hotfix
+    cut from `prod` still ships the fix alone, as a patch.

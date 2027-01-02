@@ -183,7 +183,10 @@ cut from it would ship that work too. So the hotfix path runs beside `prod`:
   on. Merging the merge-back into the release branch starts the run that counts.
 
 When `production_gate` is not `prod-branch-pr`, production deploys from the
-default branch, so the hotfix branches from and targets it like any change.
+default branch, so the hotfix branches from and targets it like any change. It
+then ships the unreleased work on that branch too, and its version says so: the
+cut takes the bump the pending fragments ask for (`changie batch auto`), not
+always a patch.
 
 !!! note "This is the graduated end-state, not the solo-trunk start"
     A pre-MVP [solo-trunk](authorization-model.md) repo has no PR wall yet - it
