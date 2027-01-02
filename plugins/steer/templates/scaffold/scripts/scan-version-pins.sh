@@ -2,7 +2,8 @@
 # steer - CI version-pin scanner: fails on literal `<product>:<version>` pins that violate policy/versions.yml,
 # and warns on one whose upstream end of life (policy/eol.yml) is past or within six months.
 # Usage: scan-version-pins.sh [repo-root]   Exit: 0 clean, 1 denied pin, 2 config error (no/empty policy)
-# Suppress a deliberate pin with `# steer:allow-pin <reason>` (legacy `# pin-ok: <reason>`); the reason is the record.
+# Suppress a deliberate pin with `# steer:allow-pin <reason>` (legacy `# pin-ok: <reason>`) on its line, or alone on
+# the line above where a trailing comment is a syntax error (a Dockerfile FROM); the reason is the record.
 # Rationale: /steer:reference conventions -> "Enforcement: the version-pin floor".
 
 ROOT="${1:-.}"
@@ -64,12 +65,20 @@ eol_warning() {
 PRODUCTS='postgres|node|python|redis|valkey|nginx|mysql|mariadb|mongo'
 PAT="(${PRODUCTS}):[0-9]+(\.[0-9]+)?"
 
+marked() { # <file> <line-number>
+	awk -v n="$2" '
+    /steer:allow-pin|pin-ok/ && (NR == n || (NR == n - 1 && /^[ \t]*#/)) { found = 1 }
+    NR == n { exit }
+    END { exit !found }
+  ' "$1"
+}
+
 scan_file() {
 	_f="$1"
 	grep -nE "${PAT}" "${_f}" 2>/dev/null | while IFS= read -r _m; do
 		_ln="${_m%%:*}"
 		_line="${_m#*:}"
-		printf '%s' "${_line}" | grep -qE '(steer:allow-pin|pin-ok)' && continue
+		marked "${_f}" "${_ln}" && continue
 		for _pin in $(printf '%s' "${_line}" | grep -oE "${PAT}" | sort -u); do
 			_verdict="$(steer_policy_verdict "${POLICY}" "${_pin%%:*}" "${_pin#*:}")"
 			case "${_verdict}" in
@@ -151,7 +160,7 @@ if [ -n "${VIOLATIONS}" ]; then
 	printf 'Version-pin policy violations (source: %s):\n\n' "${POLICY}" >&2
 	printf '%s\n\n' "${VIOLATIONS}" >&2
 	# shellcheck disable=SC2016  # backticks here are literal markdown in the message, not command substitution
-	printf 'Bump to a supported major, or annotate a deliberate pin with `# steer:allow-pin <reason>` saying what it waits for.\n' >&2
+	printf 'Bump to a supported major, or annotate a deliberate pin with `# steer:allow-pin <reason>` saying what it waits for, on its line (a Dockerfile FROM: on the line above).\n' >&2
 	exit 1
 fi
 

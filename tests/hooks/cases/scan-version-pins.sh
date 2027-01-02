@@ -27,8 +27,19 @@ printf 'services:\n  db:\n    image: %s # steer:allow-pin vendor LTS\n' "$(pin p
 scan "${SD}"
 assert_rc "scan: suppressed pin -> exit 0" "${rc}" 0
 
-printf 'FROM %s\n' "$(pin node 22)" >"${SD}/Dockerfile"
+# Docker rejects a comment after FROM, so the marker may stand alone on the line above - for that pin only.
 rm -f "${SD}/compose.yaml"
+printf '# steer:allow-pin vendor LTS\nFROM %s\n' "$(pin node 18)" >"${SD}/Dockerfile"
+scan "${SD}"
+assert_rc "scan: marker alone on the line above a FROM -> exit 0" "${rc}" 0
+printf '# steer:allow-pin vendor LTS\nFROM %s AS a\nFROM %s AS b\n' "$(pin node 18)" "$(pin node 18)" >"${SD}/Dockerfile"
+scan "${SD}"
+assert_rc "scan: it does not excuse the pin after that" "${rc}" 1
+printf 'ARG A=%s # pin-ok: old\nFROM %s\n' "$(pin node 18)" "$(pin node 18)" >"${SD}/Dockerfile"
+scan "${SD}"
+assert_rc "scan: a trailing marker covers its own line only" "${rc}" 1
+
+printf 'FROM %s\n' "$(pin node 22)" >"${SD}/Dockerfile"
 scan "${SD}"
 assert_rc "scan: supported pin -> exit 0" "${rc}" 0
 

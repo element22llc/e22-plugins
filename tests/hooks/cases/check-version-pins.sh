@@ -63,6 +63,14 @@ assert_deny "version-pins: allow-pin on a different line does not suppress deny"
 out="$(run_hook check-version-pins.sh "$(json_write /tmp sML2 compose.yaml "image: $(pin postgres 11) # steer:allow-pin legacy\nimage: $(pin postgres 11)")")"
 assert_deny "version-pins: one annotated occurrence does not exempt the others" "${out}"
 
+# Docker rejects a comment after FROM, so the marker may stand alone on the line above - for that pin only.
+out="$(run_hook check-version-pins.sh "$(json_write /tmp s1 Dockerfile "# steer:allow-pin vendor LTS\nFROM $(pin node 18)")")"
+assert_empty "version-pins: marker alone on the line above a FROM" "${out}"
+out="$(run_hook check-version-pins.sh "$(json_write /tmp s1 Dockerfile "# steer:allow-pin vendor LTS\nFROM $(pin node 18) AS a\nFROM $(pin node 18) AS b")")"
+assert_deny "version-pins: it does not excuse the pin after that" "${out}"
+out="$(run_hook check-version-pins.sh "$(json_write /tmp s1 Dockerfile "FROM $(pin node 18)")")"
+assert_has "version-pins: the deny says where a FROM takes the marker" "${out}" "alone on the line above"
+
 out="$(run_hook check-version-pins.sh "$(json_write /tmp s1 NOTES.md "we used $(pin postgres 11) once")")"
 assert_empty "version-pins: docs exempt" "${out}"
 

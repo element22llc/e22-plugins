@@ -29,7 +29,8 @@
 # these fields differently: see steer_copilot_patch in lib/json.sh.
 #
 # Bypass a deliberate old/denied pin: append `# steer:allow-pin <reason>` (legacy:
-# `# pin-ok: <reason>`) on the same line; the reason is the record (versioning policy).
+# `# pin-ok: <reason>`) on the same line, or put it alone on the line above where a trailing
+# comment is a syntax error (a Dockerfile FROM); the reason is the record (versioning policy).
 #
 # POSIX sh; no jq, no network. Fail-open on any ambiguity - never break a session.
 
@@ -44,9 +45,12 @@ steer_have_jq || : # cache the probe in this shell, not per $(...) read
 DENY=""
 
 check_write() { # <path> <introduced content>
-	# A justification marker exempts its own line only, as in the CI scanner
-	# (scan-version-pins.sh): one annotated occurrence must not excuse the others.
-	PINS="$(printf '%s' "$2" | grep -vE '(steer:allow-pin|pin-ok)' |
+	# A justification marker exempts its own line, or the next one when it is a comment
+	# line, as in the CI scanner (scan-version-pins.sh): it must not excuse the others.
+	PINS="$(printf '%s\n' "$2" | awk '
+		/steer:allow-pin|pin-ok/ { above = /^[ \t]*#/; next }
+		!above
+		{ above = 0 }' |
 		grep -Eo '(postgres|node|python|redis|valkey|nginx|mysql|mariadb|mongo):[0-9]+(\.[0-9]+)?' | sort -u)"
 	[ -n "${PINS}" ] || return 0
 
@@ -99,7 +103,7 @@ if [ -n "${DENY}" ]; then
 	# verdict text is policy-derived + a numeric pin today, so this is hardening
 	# against malformed JSON if that prose ever gains a quote, not a live bug.
 	SAFE_DENY="$(steer_json_safe "${DENY}")"
-	REASON="Version-pin policy violation - ${SAFE_DENY}source: policy/versions.yml (version policy). Bump to a supported version. Org standard (/steer:reference conventions): default to current stable, do not trust training-data memory. If the older pin is deliberate (deploy-target parity, vendor LTS), append ' # steer:allow-pin <reason>' on the same line, the reason saying what the pin waits for, then retry."
+	REASON="Version-pin policy violation - ${SAFE_DENY}source: policy/versions.yml (version policy). Bump to a supported version. Org standard (/steer:reference conventions): default to current stable, do not trust training-data memory. If the older pin is deliberate (deploy-target parity, vendor LTS), append ' # steer:allow-pin <reason>' on the same line - for a Dockerfile FROM, which takes no trailing comment, put it alone on the line above, in the same edit - the reason saying what the pin waits for, then retry."
 	printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "${REASON}"
 	exit 0
 fi
