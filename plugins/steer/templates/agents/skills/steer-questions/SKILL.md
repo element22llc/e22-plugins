@@ -129,7 +129,9 @@ heading's `git blame` date) against those thresholds. Wherever a step below says
    It prints each block whole, up to the next heading - a pending answer
    (step 6) sits below the fields - so **don't read each owning
    file wholesale**. **In scope** are `status: open` and `status: investigating`;
-   skip anything already `resolved` / `deferred` / `cancelled`, and skip any
+   skip anything already `resolved` / `deferred` / `cancelled` - **except a
+   blocking question that stopped a release**: `/steer-work promote` names it
+   (`question-open`), and it is in scope even when `deferred`. Skip any
    block still marked `<!-- steer:placeholder -->` (an unfilled scaffold seed -
    `check-open-questions.sh` ignores it for the same reason).
 
@@ -220,7 +222,9 @@ heading's `git blame` date) against those thresholds. Wherever a step below says
    trigger) so it reads as a deliberate decision, not neglect - tracked, not
    rotting. `deferred` also drops it out of the next sweep and out of the
    SessionStart count, which is the point: a deferral you must re-triage every
-   session is not a decision.
+   session is not a decision. It never releases a question that stopped
+   `/steer-work promote`: only an answer does, or its owner making it
+   `impact: non-blocking`.
 
 8. **Never guess a decision.** A human-decision the human can't answer stays
    open, unchanged - don't invent it. (Grounding a *code-fact* in the code is

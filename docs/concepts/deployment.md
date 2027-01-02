@@ -72,7 +72,8 @@ flowchart LR
   of passing for "nothing open". It also stops while a **blocking question** is
   unanswered on a feature the release ships, or on the product itself with
   `required_before: production-release`: the owner answers it or says it no
-  longer blocks. A feature ships once its GitHub issue is closed as completed;
+  longer blocks. Deferring it is not an answer, and `/steer:spec questions` takes
+  up a deferred one that stopped a release. A feature ships once its GitHub issue is closed as completed;
   where `plan` cannot tell (the issue is open or unreadable, another tracker, a
   polyrepo member), it warns instead. Where the opt-in `promote.yml` is
   installed, `promote` has it cut under a GitHub App, so whoever asked for the

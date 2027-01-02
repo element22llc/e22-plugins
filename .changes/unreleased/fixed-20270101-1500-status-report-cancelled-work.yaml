@@ -1,9 +1,0 @@
-kind: Fixed
-time: 2027-01-01T15:00:00.000000-05:00
-custom:
-  Slug: status-report-cancelled-work
-body: |
-  - **Fixed: `/steer:status` no longer reports cancelled work as shipped.** The
-    client report listed every issue closed in the period, so one closed as not
-    planned or as a duplicate read as delivered, and a milestone's progress
-    counted it as done. Both now count only issues closed as completed.
