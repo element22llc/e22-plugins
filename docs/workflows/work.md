@@ -563,7 +563,20 @@ beside it are left as they are.
 - A new file left untyped anyway is named under the PR's *Notes for the
   reviewer*: `Typing: untyped - <why>`.
 
-## Closing refs across repositories
+## Closing refs
+
+GitHub acts on `Closes #N` only in a PR into the default branch. On any other
+base it ignores the keyword and the issue stays open, so `finish` writes what
+fits the base:
+
+| The PR's base | Closing ref | What closes the issue |
+| --- | --- | --- |
+| Default branch | `Closes #N` | GitHub, on merge |
+| A stack parent | `Closes #N` | GitHub, when the PR was retargeted to the default branch before its merge - read it back after |
+| `batch/<slug>` | `Refs #N` | The batch PR into the default branch, which lists `Closes #N` for each issue |
+| `prod` (a hotfix), `release/*` (a QA fix) | `Refs #N` | `/steer:tracker-sync close`, once the fix is accepted |
+
+### Across repositories
 
 A bare `Closes #N` names an issue in the PR's own repository. If
 `/spec/tracker.md` declares a `repository:` other than the repo the code lives in -

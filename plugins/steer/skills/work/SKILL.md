@@ -249,26 +249,24 @@ Left untyped, the PR's *Notes for the reviewer* say `Typing: untyped - <why>`.
 
 No flag changes the subcommands or moves the merge and deploy gates.
 
-## Closing ref - check the tracker repo first
+## Closing ref - check the tracker repo and the base first
 
-A bare `Closes #N` names an issue in the PR's own repo; a tracker in another
-repo needs `Closes owner/repo#N`, or the issue silently stays open - and,
-because this skill treats the merged PR as transition evidence, unadvanced.
+A bare `Closes #N` names an issue in the PR's own repo, and GitHub acts on it
+only in a PR into the default branch. Miss either and the issue silently stays
+open and, the merged PR being this skill's transition evidence, unadvanced.
 
-- **No `repository:` declared in `/spec/tracker.md`, or the value is absent / a
-  placeholder / unreadable** -> write `Closes #N`. Nothing further to do.
-- **A `repository:` is declared** -> resolve both sides and compare before
-  writing any closing ref:
-  [`CLOSING-REF.md`](${CLAUDE_PLUGIN_ROOT}/skills/work/CLOSING-REF.md).
+- **No `repository:` declared in `/spec/tracker.md`, or an absent / placeholder /
+  unreadable value** -> `Closes #N`.
+- **A `repository:` is declared** -> resolve both sides and compare first:
+  [`CLOSING-REF.md`](${CLAUDE_PLUGIN_ROOT}/skills/work/CLOSING-REF.md). Divert to
+  `Closes owner/repo#N` **only on positive proof of a mismatch**.
+- **The PR's base is `batch/<slug>`, `prod` or `release/*`** -> `Refs #N`; the
+  same file says what closes the issue.
 
-Divert **only on positive proof of a mismatch**.
-
-In a **polyrepo member** the mismatch is structural, not incidental: the tracker
-is the workspace's, so a member PR closes its issue only through the qualified
-`Closes owner/repo#N` - write it every time, confirm the close after merge, and
-land the spec update
-(the owning `contract.md`) as its own change in the **workspace** repo - those two
-PRs cannot be atomic (`/steer:reference polyrepo`).
+In a **polyrepo member** the mismatch is structural: the tracker is the
+workspace's. Write `Closes owner/repo#N` every time, confirm the close after
+merge, and land the spec update (the owning `contract.md`) as its own PR in the
+**workspace** repo (`/steer:reference polyrepo`).
 
 ## Completion semantics
 

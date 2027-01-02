@@ -1,9 +1,27 @@
-# `/steer:work` - closing ref when the tracker lives in another repo
+# `/steer:work` - closing ref for another repo or another base branch
 
 Read this file at `finish` (or before writing any trunk-commit trailer in
-solo-trunk) **only if** `/spec/tracker.md` declares a `repository:`. When it
-does not, or the value is absent/placeholder/unreadable, the answer is plain
+solo-trunk) **only if** `/spec/tracker.md` declares a `repository:`, or the PR
+targets a branch other than the default one. Otherwise, or when that value is
+absent/placeholder/unreadable, the answer is plain
 `Closes #N` - the overwhelmingly common path - and there is nothing to check.
+
+## The PR targets another branch
+
+GitHub reads a closing keyword only on a PR into the default branch. On any
+other base it links nothing, and the merge leaves the issue open with no
+warning. What to write depends on how the work reaches the default branch:
+
+| The PR's base | Closing ref | What closes the issue |
+| --- | --- | --- |
+| `batch/<slug>` | `Refs #N` | The `batch/<slug>` -> default PR: its body carries one `Closes #N` per issue its unit PRs name. Whoever opens it lists them, from `gh pr list --base batch/<slug> --state merged --json number,body` |
+| `prod` (a hotfix), `release/*` (a QA fix) | `Refs #N` | `/steer:tracker-sync close`, once the fix is merged and accepted - for a hotfix, once its mandatory follow-up is done |
+| A stack parent | `Closes #N` | GitHub, once the PR was retargeted to the default branch before its merge: read the issue back after, and close it with `/steer:tracker-sync close` if it is still open |
+
+A tracker in another repo qualifies the number in every row (`Refs
+owner/repo#N`).
+
+## The tracker lives in another repo
 
 A bare `#N` always means an issue in the repo the PR is in. When
 `/spec/tracker.md` declares a different repository, `Closes #N` points at the
