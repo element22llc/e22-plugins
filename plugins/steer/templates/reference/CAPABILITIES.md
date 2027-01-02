@@ -29,8 +29,9 @@ informational fingerprints, `stack` (`node | python | polyglot | none`) and
 the entries below** (the hook test suite asserts every id the script emits is
 documented here, exempting the `stack`/`profile` fingerprints). This doc owns the
 repair semantics + conditionality the script can't decide. A repair that writes
-under `.github/workflows/` locks it in the same change (scaffold `MANIFEST.md` ->
-"Lock every workflow you install or change").
+under `.github/workflows/` locks it in the same change, and names the repo's
+default branch in its `push:` trigger (scaffold `MANIFEST.md` -> "Lock every
+workflow you install or change" and "Name the default branch").
 
 **Profile and capability conditionality.** Capabilities are conditioned on the
 `stack` fingerprint, not on `profile` - and `stack=none` already does the right

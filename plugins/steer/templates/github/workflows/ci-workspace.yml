@@ -9,6 +9,7 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   push:
+    # A trigger takes no expression: setup writes the repo's default branch here.
     branches: [main]
 
 permissions:

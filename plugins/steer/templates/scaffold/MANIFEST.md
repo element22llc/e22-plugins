@@ -202,6 +202,13 @@ coding agent), even though its install path is listed below for when you do.
 The release button `../github/workflows/promote.yml` is opt-in the same way:
 install it only when the team asks for it and has the GitHub App it needs.
 
+**Name the default branch.** A trigger takes no expression, so `ci.yml`,
+`ci-workspace.yml` and `release.yml` name `main` in their `push:` trigger. Where
+the repo's default branch has another name (`gh repo view --json
+defaultBranchRef --jq .defaultBranchRef.name`), write it there in place of
+`main`, or a push to it runs no CI and publishes no release. The rest of each
+workflow reads the name from GitHub.
+
 **Lock every workflow you install or change.** The shipped workflows reference
 actions by exact `vX.Y.Z` tag. The commit each tag runs is recorded in
 `.github/workflows/actions.lock`, which the repo generates: it is never shipped
