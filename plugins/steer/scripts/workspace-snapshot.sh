@@ -28,9 +28,9 @@
 #   is empty when CLAUDE.md declares no main product language.
 #   --items prints the items behind those counts for the mod's pane, one
 #   tab-separated record per line - also a machine format, keep it stable:
-#     F <feature-id> <status>
+#     F <feature-id> <status>                   (`rejected` for a draft its PO declined)
 #     Q <feature-id | vision | productionization> <Q-id> <status> <impact> <required_before> <title>
-#     A <adr-number> <title>                      (Proposed ADRs only)
+#     A <adr-number> <title>                      (Proposed ADRs only, minus rejected ones)
 #     C <issue> <branch>                          (work claims whose branch still exists)
 #
 # CONSTRAINTS (per repo CLAUDE.md): POSIX sh, no jq.
@@ -60,6 +60,11 @@ steer_claim_gone() { # <branch: value>
 	[ "$(git -C "${ROOT}" for-each-ref --format='%(upstream:track)' "refs/heads/${_cb}")" = '[gone]' ]
 }
 
+# A declined proposal keeps its status and gains a `> Rejected: <date> ...` header line.
+steer_rejected() { # <file>
+	sed '/^## /q' "$1" | grep -qE '^(> *|- \*\*)Rejected:(\*\*)? *[0-9]'
+}
+
 BRIEF=0
 ITEMS=0
 case "${1:-}" in
@@ -82,6 +87,7 @@ if [ "${BRIEF}" -eq 1 ] || [ "${ITEMS}" -eq 1 ]; then
 		[ -f "${_intent}" ] || continue
 		_features=$((_features + 1))
 		_fstatus="$(sed -n 's/^> *Status: *//p' "${_intent}" | head -1)"
+		steer_rejected "${_intent}" && _fstatus=rejected
 		printf '%s' "${_fstatus}" | grep -qi '^draft' && _drafts=$((_drafts + 1))
 		[ "${ITEMS}" -eq 1 ] && printf 'F\t%s\t%s\n' "$(basename "$(dirname "${_intent}")")" \
 			"$(printf '%s' "${_fstatus:-unknown}" | awk '{ print tolower($1) }')"
@@ -107,6 +113,7 @@ if [ "${BRIEF}" -eq 1 ] || [ "${ITEMS}" -eq 1 ]; then
 		[ -f "${_adr}" ] || continue
 		sed -n -e 's/^- \*\*Status:\*\* *//p' -e 's/^> *Status: *//p' "${_adr}" | head -1 |
 			grep -qi '^proposed[^|]*$' || continue
+		steer_rejected "${_adr}" && continue
 		_proposed=$((_proposed + 1))
 		[ "${ITEMS}" -eq 1 ] && printf 'A\t%s\t%s\n' \
 			"$(basename "${_adr}" | sed 's/^0*\([0-9][0-9]*\).*/\1/')" \
@@ -188,6 +195,7 @@ for _intent in "${ROOT}"/spec/features/*/intent.md; do
 	_found=1
 	_id="$(basename "$(dirname "${_intent}")")"
 	_status="$(sed -n 's/^> *Status: *//p' "${_intent}" | head -1)"
+	steer_rejected "${_intent}" && _status="${_status:-unknown} (rejected)"
 	_contract="no"
 	[ -f "$(dirname "${_intent}")/contract.md" ] && _contract="yes"
 	_qn="$(grep -c '^### Q-' "${_intent}" 2>/dev/null || :)"
@@ -243,6 +251,7 @@ for _adr in "${STEER_DECISIONS_DIR}"/[0-9]*.md; do
 	case "${_dstatus}" in
 	*"|"*) _dstatus='unresolved-template' ;;
 	esac
+	steer_rejected "${_adr}" && _dstatus="${_dstatus:-unknown} (rejected)"
 	printf -- '- %s: %s\n' "$(basename "${_adr}")" "${_dstatus:-unknown}"
 done
 [ "${_dfound}" -eq 1 ] || printf -- '- none\n'

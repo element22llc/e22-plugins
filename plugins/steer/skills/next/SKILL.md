@@ -180,7 +180,8 @@ fall back to sweeping the dimensions manually as specified below.
   `- **Status:** Proposed`. An `Accepted` ADR also carries `> Ratified by:` /
   `> Ratified at:` / `> Ratified via:`; an ADR still showing the template's whole
   `Proposed | Accepted | ...` enum was never filled in - report that, don't read it
-  as `Proposed`.
+  as `Proposed`. A `> Rejected:` line, on an ADR or an intent, means its decider
+  said no: it awaits nobody.
 - **Tracker issues** - read `spec/tracker.md` `system:`. If `github`, query issue
   lifecycle state via `/steer:tracker-sync` (MCP-first, `gh` fallback): the
   `<!-- steer:state=... -->` marker

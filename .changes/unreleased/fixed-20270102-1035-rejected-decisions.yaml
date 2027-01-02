@@ -1,0 +1,11 @@
+kind: Fixed
+time: 2027-01-02T10:35:00-05:00
+custom:
+  Slug: rejected-decisions
+body: |
+  - **Fixed: a decision you rejected is no longer offered at every session.** A
+    rejected ADR stayed `Proposed` and a rejected intent stayed `draft`, so
+    `/steer:next` and the status band kept asking about them. Reject now adds a
+    `> Rejected:` line to the record, with who, when and why, and both skip it
+    until someone revises the proposal. For one you rejected before this release,
+    add the line by hand: `> Rejected: <YYYY-MM-DD> by @<handle> - <reason>`.

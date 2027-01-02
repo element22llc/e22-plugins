@@ -69,6 +69,29 @@ assert_has "snapshot --brief: declared advisory mode" "${out}" "^mode=advisory$"
 printf '%s' "${out}" | grep -q '^##' && bad "snapshot --brief: must not print the Markdown report" || ok
 rm -rf "${WS1}/.claude"
 
+# (a2b) a declined ADR or intent keeps its status, and is no longer offered.
+WSR="$(new_repo wsRejected)"
+managed_spine "${WSR}"
+mkdir -p "${WSR}/spec/decisions" "${WSR}/spec/features/returns" "${WSR}/spec/features/refunds"
+printf '# Queue\n\n> Status: Proposed\n> Rejected: 2027-01-02 by @dev - too costly to run\n\n## Context\n' >"${WSR}/spec/decisions/0001-queue.md"
+printf '# Cache\n\n- **Status:** Proposed\n- **Rejected:** 2027-01-02 by @dev - not needed\n' >"${WSR}/spec/decisions/0002-cache.md"
+printf '# Store\n\n> Status: Proposed\n\n## Context\n\n> Rejected: 2026 was the last plan\n' >"${WSR}/spec/decisions/0003-store.md"
+printf '> Status: draft\n> Rejected: 2027-01-02 by @po - wrong scope\n' >"${WSR}/spec/features/returns/intent.md"
+printf '> Status: draft\n' >"${WSR}/spec/features/refunds/intent.md"
+run_sh "${SNAP}" "${WSR}"
+assert_has "snapshot: rejected ADR marked" "${out}" "0001-queue.md: Proposed (rejected)$"
+assert_has "snapshot: rejected ADR marked, list-item header" "${out}" "0002-cache.md: Proposed (rejected)$"
+assert_has "snapshot: a quote in the body is not a rejection" "${out}" "0003-store.md: Proposed$"
+assert_has "snapshot: rejected intent marked" "${out}" "returns: status=draft (rejected) "
+assert_has "snapshot: pending intent not marked" "${out}" "refunds: status=draft contract="
+run_sh "${SNAP}" --brief "${WSR}"
+assert_has "snapshot --brief: rejected ADRs not counted as waiting" "${out}" "^proposed_adrs=1$"
+assert_has "snapshot --brief: rejected intent not counted as a draft" "${out}" "^drafts=1$"
+run_sh "${SNAP}" --items "${WSR}"
+assert_has "snapshot --items: pending ADR listed" "${out}" "^A$(printf '\t')3$(printf '\t')Store$"
+assert_has "snapshot --items: rejected intent is no draft to shape" "${out}" "^F$(printf '\t')returns$(printf '\t')rejected$"
+printf '%s' "${out}" | grep -q "^A$(printf '\t')[12]$(printf '\t')" && bad "snapshot --items: rejected ADR still offered" || ok
+
 # (a3) --items: the records behind those counts, for the mod's pane.
 _tab="$(printf '\t')"
 run_sh "${SNAP}" --items "${WS1}"

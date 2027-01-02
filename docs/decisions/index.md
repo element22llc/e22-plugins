@@ -80,7 +80,9 @@ of `Proposed -> Accepted`, which stamps `> Ratified by:` / `> Ratified at:` /
 `> Ratified via:` (`in-session` or `offline-review`) and writes one
 `/spec/history/` entry file. A Decider ratifying an ADR drafted in an earlier
 session invokes `accept <n>` directly. `Decide later` changes nothing, so an undecided ADR is
-never worse off. Self-ratification is legitimate - in a solo repo the author and
+never worse off. On Reject the ADR stays `Proposed` and gains a `> Rejected:`
+line saying who, when and why: `/steer:next` and the status band stop offering it
+until someone revises it. Self-ratification is legitimate - in a solo repo the author and
 decider are the same person, and the channel stamp is what keeps it auditable.
 See rule `61-gates` and `/steer:reference gates`.
 

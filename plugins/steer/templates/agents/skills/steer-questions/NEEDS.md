@@ -41,7 +41,7 @@ durable question, aged, tracked and closed like any other.
    |---|---|---|
    | `clarification` | spec `Q-NNN`, `status: open` / `investigating` | already a question - **listed, never duplicated** |
    | `decision` | issue labelled `needs:product-decision` with no `steer:question-id` | the issue ref |
-   | `decision` | ADR `Status: Proposed` whose `Deciders:` names someone outside the dev team | the ADR path |
+   | `decision` | ADR `Status: Proposed`, with no `> Rejected:` line, whose `Deciders:` names someone outside the dev team | the ADR path |
    | `access` | `policy/delivery.yml` names a non-`none` `deploy_on_merge` / `production_gate` but nothing records the deploy target (no ADR, no `infra/` target) | the field |
    | `access` | rule `60-high-risk` "the declared store" has no declared store yet (`policy/org.yml` not `e22` and no ADR naming one) while code or `.env.example` reads secrets | the env names + the missing declaration |
    | `access` | `spec/tracker.md` `owners:` has a blank role, or the tracker is unreachable for lack of access | the field / the failed read |
