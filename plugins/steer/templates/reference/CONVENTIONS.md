@@ -556,7 +556,8 @@ is metadata driving the version bump and grouping, and is not rendered.
   `release/vX.Y.Z` branch, and a production hotfix cuts `changie batch patch` in
   its own PR. Either way the cut reaches `main` through the merge-back, so
   between a release's cut and its merge-back `main` still lists the fragments
-  that release consumed. A repo that cut date versions
+  that release consumed. Where production deploys from the default branch, a
+  hotfix ships every fragment pending there, so it is cut like any release. A repo that cut date versions
   (`2026.9.15`) before keeps going from its last one - it is valid semver, so
   `auto` bumps it like any other.
 - **Publishing is automatic.** `.github/workflows/release.yml` tags `vX.Y.Z`
