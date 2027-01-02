@@ -54,7 +54,7 @@ assumed. Then act on `state`:
 | `unreadable` | A read the release depends on failed (`detail`). **Stop** and report it; never treat it as "nothing open". |
 | `gate-not-pr` | **Stop.** `gate=github-environment`: the gate is a deployment-environment reviewer, not a PR - say which environment protects prod if the repo declares one, and that approving a deployment is the human's own action. `gate=manual`: read out the pending fragments so the human knows what they are about to ship, and name the deploy command only if the repo documents one. Under either, no cut marks what shipped: once the human says it is out, ask which `approved` features users now see and set those to `live` in a spec PR. `gate=none`: this repo declares no production; if that is wrong the fix is one line in `policy/delivery.yml`, not a flag here. |
 | `no-prod-branch` | **Stop.** The branch-based gate was declared but never adopted: a dev creates it (`git branch prod main && git push -u origin prod`) and runs `/steer:setup protect`. Do not create it yourself - an unprotected `prod` is a gate that looks real and is not. |
-| `prod-unprotected` | Say the Release PR would merge without an approval and recommend `/steer:setup protect`. Continue only if a dev says so - a PO running `promote` asks one; record who did - by running `plan` again with `--allow-unprotected`, and the cut with it too. |
+| `prod-unprotected` | Say prod does not ask for the review its policy declares, so the Release PR could merge with none, and recommend `/steer:setup protect`. Continue only if a dev says so - a PO running `promote` asks one; record who did - by running `plan` again with `--allow-unprotected`, and the cut with it too. |
 | `release-in-qa` | That release (`pr`, `branch`) is in QA: no new cut. Refresh its body - write `promote.sh body origin/<branch>` to a file, then `gh pr edit <pr> --body-file <file>` - report it and **stop**. `contains_prod=no` -> a hotfix reached prod since: name the open `merge-back/*` PR into the release branch for a dev to merge. `main` still lists the fragments this release consumed until its merge-back lands. |
 | `several-releases-open` | **Stop** and list them (`detail`): one release at a time, and which one stays is a human's call. |
 | `default-pr-open` | A PR from the default branch into `prod` is open (`pr`). **Stop** and ask to close it before a snapshot replaces it; close it (`gh pr close`) only on a yes. |
@@ -129,7 +129,7 @@ pusher out of the approvers either way.
 
 `workflow=no`, or `--allow-unprotected`: cut here (the plan's `next=` names
 the right command either way), and say in the handoff that whoever asked for it
-cannot approve it.
+cannot approve it. Under `profile: solo` nobody has to: skip that line.
 
 ```sh
 sh "${CLAUDE_PLUGIN_ROOT}/scripts/promote.sh" cut --base <base>
@@ -184,6 +184,8 @@ Say this once, in the handoff, so the team knows the rules of the window:
   until prod is merged back into the release branch.
 - **Who approves the Release PR**: a member of the PO team **and** a member of
   the dev team (the `prod` ruleset, `/steer:setup protect`); never its author.
+  Under `profile: solo` (`policy/branch-protection.yml`) no approval exists to
+  wait for: the one dev reads the PR, then merges it.
 
 ## Step 5 - after the merge
 

@@ -44,6 +44,7 @@ api)
 		get rules 2
 		;;
 	*/protection)
+		[ ! -e "${GH_DIR}/classic" ] || exec cat "${GH_DIR}/classic"
 		printf 'Branch not protected\n' >&2
 		exit 1
 		;;
@@ -300,12 +301,36 @@ OUT="$(p plan)"
 assert_eq "plan: a failed PR list exits 2" "$?" "2"
 assert_eq "plan: a failed PR list is unreadable, never 'none open'" "$(f state) $(f cut)" "unreadable no"
 rm -f "${GH}/fail-list"
-gh_set rules 0
+gh_set rules none
 plan
-assert_eq "plan: prod with no required review stops" "$(f state)" "prod-unprotected"
+assert_eq "plan: prod with no PR rule stops" "$(f state) $(f prod_review)" "prod-unprotected none"
 plan --allow-unprotected
 assert_eq "plan: --allow-unprotected plans past it" "$(f state) $(f prod_review)" "ready none"
+gh_set rules 0
+plan
+assert_eq "plan: so does a PR rule that asks for no approval" "$(f state) $(f prod_review)" "prod-unprotected pr-only"
+gh_set classic 1
+plan
+assert_eq "plan: unless classic protection asks for one" "$(f state) $(f prod_review)" "ready required"
+rm -f "${GH}/classic"
+
+# One dev: /steer:setup protect applies the PR rule with no approval, since nobody else could give it.
+printf 'schema: 8\nprofile: solo # one dev\n' >"${R}/policy/branch-protection.yml"
+land "chore: the solo profile"
+plan
+assert_eq "plan: solo ships with no approval" "$(f state) $(f cut)" "ready yes"
+assert_has "plan: and says so" "$(f warning)" "no approval is required on the Release PR (profile: solo)"
+assert_has "body: solo asks nobody to approve" "$(p body origin/main)" 'No approval is required (`profile: solo`)'
+gh_set prod-prs "8 release/v0.0.1"
+plan
+assert_eq "plan: a solo release in QA waits for no approver" "$(f next)" "PR #8 is the release in QA: once it is tested, read it and merge it"
+rm -f "${GH}/prod-prs"
+gh_set rules none
+plan
+assert_eq "plan: solo still needs the PR rule" "$(f state)" "prod-unprotected"
 rm -f "${GH}/rules"
+g rm -q policy/branch-protection.yml
+land "chore: back to the team profile"
 : >"${GH}/fail-rules"
 plan
 assert_eq "plan: unreadable protection still plans" "$(f state) $(f prod_review)" "ready unknown"

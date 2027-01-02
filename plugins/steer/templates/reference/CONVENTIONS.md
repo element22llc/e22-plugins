@@ -1047,9 +1047,11 @@ why in the file (Policy deviations, below).
   - **who approves** - a PR into `main`, a QA fix and a merge-back PR: one dev.
     A Release PR or hotfix PR into `prod`: a PO team member **and** a dev team
     member (a repository ruleset, 2 approvals, last-push approval, no bypass;
-    both teams need Write). An author never approves their own PR. After the
-    merge, automation deploys, tags and publishes, and GitHub deletes the
-    release branch (`delete_branch_on_merge`).
+    both teams need Write). An author never approves their own PR, so a one-dev
+    repo runs `profile: solo`: every PR needs a green `ci` and no approval, a
+    Release PR included. After the merge, automation deploys, tags and
+    publishes, and GitHub deletes the release branch
+    (`delete_branch_on_merge`).
   - **Why a branch, not an environment approval?** GitHub's native
     deployment-environment "required reviewers" gate is Enterprise-only for
     private repos; a protected `prod` branch (required PR review, no direct push,
