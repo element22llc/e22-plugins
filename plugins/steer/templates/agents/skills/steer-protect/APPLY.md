@@ -109,6 +109,15 @@ When rules are drifted, absent or `legacy`:
    (`solo` or `team`) - for `solo`, that entry is the record of the choice:
    `solo` is the policy's own one-person profile, not a weaker per-repo policy,
    so no separate ADR is needed.
+6. **Land the files you wrote** - the `profile:` line (step 0), the `CLAUDE.md`
+   section and the history entry (step 5). The wall is up, or the mode is over,
+   so they go through a PR, never to `main`: switch to a branch off the default
+   branch (`chore/protect-pr-flow`), commit those files alone, push, and open the
+   PR without asking (Commit autonomy). It is a Trivial change, with no issue.
+   Say what waits on its merge: until then the default branch still declares the
+   old mode or profile, so another clone is told to push to trunk and refused,
+   and the next `verify` reads the old profile. A member's graduation entry is a
+   PR of its own in the workspace repo. Nothing written, nothing to land.
 
 **Ruleset write refused (`403` or `422`):** classic protection stays exactly as
 it was - propose no delete for that branch until a write succeeds, and say it

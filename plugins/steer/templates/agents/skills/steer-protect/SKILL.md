@@ -47,7 +47,7 @@ change anything about the local session and cannot prevent a local commit or pus
 carries `<!-- steer:delivery-mode=solo-trunk -->` runs with `main` intentionally
 unprotected (Commit autonomy). Running `apply` here **is** the graduation: it
 raises the PR wall and ends trunk mode, and records it locally - the
-`CLAUDE.md` marker flip and a `/spec/history/` entry (`APPLY.md` step 5).
+`CLAUDE.md` marker flip and a `/spec/history/` entry, in a PR (`APPLY.md` steps 5-6).
 
 **A one-person repo graduates with the `solo` profile.** GitHub will not let a
 PR's author approve it, so the policy's default 1-approval rule would leave a
@@ -285,14 +285,15 @@ confirmation.
 
 ## Notes
 
-- This skill never opens PRs, never pushes, never runs `gh auth login`. On a yes it
+- This skill never merges and never runs `gh auth login`. On a yes it
   changes repo **settings** via `gh api`; `apply --solo` / `--team` sets
   `profile:` in the repo's own `policy/branch-protection.yml` (`APPLY.md` step
   0); and - when the apply ends solo-trunk mode - it writes the two local files
   that record the graduation: the `CLAUDE.md` `## Delivery mode` section (prose
   + the `steer:delivery-mode` marker the hooks read) and `/spec/history/`.
-  `waive` writes the same two files (`WAIVE.md`). Nothing else. `verify`
-  writes nothing at all.
+  `waive` writes the same two files (`WAIVE.md`). Nothing else. `apply` lands
+  what it wrote as its own PR (`APPLY.md` step 6), `waive` as a trunk commit.
+  `verify` writes nothing at all.
 - **Polyrepo: one run protects one repo.** A product spanning several repos needs
   protection on the workspace **and every member**, and this skill only ever
   governs the repo it runs in. So when `spec/workspace.yml` or `spec/PRODUCT.md`

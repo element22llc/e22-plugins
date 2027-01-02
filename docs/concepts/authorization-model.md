@@ -149,7 +149,9 @@ moves a repo between the two and reconciles the marker.
     second contributor joins. A dev who is still alone graduates with
     `/steer:setup protect apply --solo`: the policy's `solo` profile keeps the PR and the
     `ci` check required but needs no approval, since an author cannot approve their
-    own PR and would otherwise be locked out of merging. Once any of those signals is *visible locally* (a deploy
+    own PR and would otherwise be locked out of merging. Either way `protect` then opens a
+    PR with the local record - the `CLAUDE.md` marker, the chosen profile and a
+    `/spec/history/` entry - and `main` declares the PR flow once it merges. Once any of those signals is *visible locally* (a deploy
     workflow, an `infra/` tree, a `prod` branch), the trunk-push gate
     (`check-bash-actions.sh`) stops silent trunk pushes - the first `git push`
     each session surfaces for a human yes (repeats carry a non-blocking
