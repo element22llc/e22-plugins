@@ -97,7 +97,9 @@ exists() { [ -e "$ROOT/$1" ]; }
 _node=false
 _py=false
 { [ -f "$ROOT/package.json" ] || [ -f "$ROOT/pnpm-workspace.yaml" ]; } && _node=true
-{ [ -f "$ROOT/pyproject.toml" ] || ls "$ROOT"/*/pyproject.toml >/dev/null 2>&1; } && _py=true
+# The last test is CI's own (steer_ci_has_python): an app under apps/ counts here too.
+{ [ -f "$ROOT/pyproject.toml" ] || ls "$ROOT"/*/pyproject.toml >/dev/null 2>&1 ||
+	git -C "$ROOT" ls-files '*/pyproject.toml' 2>/dev/null | grep -q .; } && _py=true
 if $_node && $_py; then
 	stack=polyglot
 elif $_node; then
