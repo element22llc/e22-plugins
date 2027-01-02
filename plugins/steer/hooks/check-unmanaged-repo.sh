@@ -22,7 +22,7 @@
 #   as inject-standards.sh / check-open-questions.sh). SILENT once the spine is
 #   `managed` - a complete, version-stamped spine (spec/.version + spine files) -
 #   so an initialized or adopted repo gets zero noise. Merely creating /spec is
-#   NOT enough: a `foreign` spec/ (no marker) gets a softer adopt offer and a
+#   NOT enough: a `foreign` spec/ (no marker) gets a softer setup offer and a
 #   `damaged` one gets a repair notice, so the message SWAPS rather than clears
 #   until the spine is complete. Presents the bootstrap routes (PO-guided build, developer init, or
 #   adopt) rather than guessing greenfield-vs-adopt from code volume (a brittle
@@ -103,13 +103,15 @@ if [ "${STATE}" = "openspec-setup" ]; then
 fi
 
 # A spec/ exists but carries no ownership marker - do not assume it is managed. Offer
-# adoption once, softly, rather than the full greenfield bootstrap.
+# setup once, softly, rather than the full greenfield bootstrap. Name the front door,
+# not one path: this is also the state /steer:spec lite mode leaves, with no code yet.
 if [ "${STATE}" = "foreign" ]; then
 	printf '<!-- steer: spec/ without spec-spine marker -->\n'
 	printf '**This repo has a `spec/` directory but no spec-spine marker (`spec/.version`).** '
 	printf 'The org standards are loaded, but this is not a recognized spec spine. If this repo '
-	printf 'should be standards-managed, run **`/steer:setup adopt`** to reconstruct the spine '
-	printf 'from the code; otherwise ignore this notice.\n'
+	printf 'should be standards-managed, run **`/steer:setup`**: it takes the `init` path while '
+	printf 'there is little or no code yet, keeping the specs already drafted, or `adopt` to '
+	printf 'reconstruct the spine from existing code. Otherwise ignore this notice.\n'
 	exit 0
 fi
 

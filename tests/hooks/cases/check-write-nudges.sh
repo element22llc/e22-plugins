@@ -67,6 +67,7 @@ R5="$(new_repo repoE)"
 mkdir -p "${R5}/spec"
 out="$(run_hook check-write-nudges.sh "$(json_write "${R5}" sE src/app.ts 'x')")"
 assert_ctx "spec-before-code: bare spec/ without .version still nudges" "${out}"
+assert_has "spec-before-code: bare spec/ names init for a repo with no code" "${out}" "the init path with little or no code"
 
 # Complete, version-stamped spine -> managed -> silent.
 R5b="$(new_repo repoEok)"
