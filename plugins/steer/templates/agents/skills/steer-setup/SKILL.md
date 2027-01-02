@@ -89,7 +89,7 @@ the spine state *means* - see "Polyrepo" below - so read both lines before routi
 
 | Detected state | Meaning | Route to |
 | --- | --- | --- |
-| `unmanaged` + little/no app code | brand-new repo, building from scratch | **`/steer-init`** (greenfield, Path B) |
+| `foreign` / `unmanaged` + little/no app code | brand-new repo, or one that holds only specs so far (`/steer-spec` drafts them before any setup) | **`/steer-init`** (greenfield, Path B) |
 | `foreign` / `unmanaged` + substantial existing code | a "vibe-coded" app to reverse-engineer | **`/steer-adopt`** |
 | unresolved template placeholders present (`@github-handle`, bracketed fill-in markers) | legacy template fork | **`/steer-init`** (Path A) |
 | `damaged` | spine stamped but files missing | **`/steer-sync`** (repair) |
@@ -106,7 +106,7 @@ this door is the **bundled scaffold** (mise, compose, CI, PR template) and
 steer's `openspec/steer/tracker.md` (rule 33 names the rest, each created on
 first use). Lay it down directly; it is one file, not a bootstrap.
 
-The `unmanaged`-with-code vs `unmanaged`-greenfield call is the one judgment the
+With code or greenfield, for `foreign` and `unmanaged` alike, is the one judgment the
 state helper can't make alone: check for app code (a populated `apps/`/`src/`,
 `package.json` with real deps, etc.). If genuinely ambiguous, ask **one** question
 ("Is there existing code to reverse-engineer, or are we starting fresh?") then route.

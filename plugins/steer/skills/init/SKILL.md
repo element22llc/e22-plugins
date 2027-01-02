@@ -110,7 +110,9 @@ exists, setup already ran - confirm and move on, don't re-propose it.
 
 ## Path B - plugin-driven bootstrap (default)
 
-The repo has no `/spec` spine, and you are starting a new product here. The
+The repo has no `/spec` spine, and you are starting a new product here. A `spec/`
+with no `spec/.version` is not one: keep every file in it (`/steer:spec` drafts
+features there before any setup) and add the spine around them. The
 goal: stand up the full repo scaffolding + spec spine from the plugin's
 bundled scaffold, then proceed spec-first - so feature code is never written
 ahead of its intent/contract. Work on a `feat/*` branch, commit the bootstrap
@@ -130,7 +132,7 @@ files already in the folder belong to the bootstrap PR. With no `origin` at all,
 make the same commit and say that the push and the PR wait for the dev to create
 the repo. Solo trunk mode skips this.
 
-1. **Confirm the mode.** Verify there's no `/spec`, and that this is genuinely
+1. **Confirm the mode.** Verify there's no `spec/.version`, and that this is genuinely
    greenfield (you're writing the code from scratch), not reverse-engineering
    a pre-existing app - that would be `/steer:adopt`. If a design export/URL, a Design System Artifact or
    screenshots are the input, read them via `/steer:reference design-sources` first (never

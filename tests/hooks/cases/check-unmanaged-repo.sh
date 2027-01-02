@@ -22,6 +22,16 @@ oq_grep "unmanaged: nudge offers spec-only lite mode" 'lite mode' "${out}"
 oq_grep "unmanaged: lite mode names /steer:spec" '/steer:spec' "${out}"
 oq_grep "unmanaged: code still requires bootstrap" 'CODE' "${out}"
 
+# Specs drafted in lite mode, no code and no stamp -> the front door, which can
+# pick `init`; `adopt` alone would look for code that is not there.
+UM1B="$(new_repo unmanaged1b)"
+mkdir -p "${UM1B}/spec/features/export"
+printf '# Export\n' >"${UM1B}/spec/features/export/intent.md"
+out="$(run_hook check-unmanaged-repo.sh "$(session_json "${UM1B}" um1b)")"
+oq_grep "unmanaged: unstamped spec/ gets the front door" 'run \*\*`/steer:setup`\*\*' "${out}"
+oq_grep "unmanaged: unstamped spec/ with no code can take init" '`init` path' "${out}"
+oq_grep "unmanaged: unstamped spec/ with code can take adopt" '`adopt` to reconstruct' "${out}"
+
 # Managed spine -> silent (the notice clears itself once /spec exists).
 UM2="$(new_repo unmanaged2)"
 managed_spine "${UM2}"

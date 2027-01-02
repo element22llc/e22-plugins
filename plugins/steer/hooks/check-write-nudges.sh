@@ -150,7 +150,7 @@ if [ "${STATE}" != "managed" ]; then
 		# foreign spec/ vs a damaged spine call for different first moves.
 		case "${STATE}" in
 		foreign)
-			SPINE_NOTE="a spec/ directory exists but has no spec-spine marker (spec/.version) - if this repo should be standards-managed, run /steer:setup adopt to reverse-engineer the spine from the code; otherwise this is not an spec spine"
+			SPINE_NOTE="a spec/ directory exists but has no spec-spine marker (spec/.version) - if this repo should be standards-managed, run /steer:setup (the init path with little or no code yet, the adopt path to reverse-engineer existing code); otherwise this is not an spec spine"
 			;;
 		damaged)
 			SPINE_NOTE="this repo has an incomplete spec spine (spec/.version is present but spine files are missing) - run /steer:setup sync to repair it"

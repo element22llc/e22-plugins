@@ -333,7 +333,7 @@ variants**, because one fixture cannot serve every ask:
 | `openspec` | sync | an OpenSpec spine, no `spec/.version` | OpenSpec owns the spine, so a stamped spine would contradict the state under test and an unspecified tree would route to adopt. |
 
 **Silence is the contract for `managed`.** A `foreign` spine (a `spec/` with no
-`spec/.version`) makes `check-unmanaged-repo.sh` inject an adopt offer into every
+`spec/.version`) makes `check-unmanaged-repo.sh` inject a setup offer into every
 run, and template gaps make `check-template-drift.sh` inject a reconciliation
 notice - both then compete with the ask for the answer, and the case measures the
 fixture instead of the routing. That was a real bug: before the variants existed,

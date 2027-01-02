@@ -1,0 +1,11 @@
+kind: Fixed
+time: 2027-01-02T09:30:00-05:00
+custom:
+  Slug: unstamped-spec-folder-to-init
+body: |
+  - **Fixed: a repo that holds only specs is set up, not "adopted".** Thinking a
+    feature through with `/steer:spec` before any setup leaves a `spec/` folder
+    with no steer marker. The session notice and the write reminder then sent
+    that repo to `/steer:setup adopt`, which rebuilds the spec from code that
+    does not exist yet. They now name `/steer:setup`, which takes the `init` path
+    there and keeps the drafted features.
