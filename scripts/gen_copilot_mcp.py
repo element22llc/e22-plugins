@@ -66,7 +66,7 @@ _PLACEHOLDER = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_.]*)\}")
 HEADER_COMMENT = [
     "// Generated from the steer plugin's MCP config: the MCP servers Claude Code gets,",
     "// mirrored for Copilot in VS Code. You own this copy: merge it additively and",
-    "// drop servers you do not use; /steer:sync never rewrites .vscode/.",
+    "// drop servers you do not use; /steer:setup sync never rewrites .vscode/.",
     "// Plugin repo: regenerate with `mise run gen:copilot`.",
 ]
 
