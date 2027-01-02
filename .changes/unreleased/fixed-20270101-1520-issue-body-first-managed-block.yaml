@@ -1,0 +1,13 @@
+kind: Fixed
+time: 2027-01-01T15:20:00.000000-05:00
+custom:
+  Slug: issue-body-first-managed-block
+body: |
+  - **Fixed: steer can write its progress block on an issue a person filed.**
+    Such an issue has no `steer:managed` block, and the helper that writes the
+    body refused it, so the block was never added and every later progress
+    write failed too. The helper now adds the first block below the person's
+    text, which it keeps byte for byte. A malformed or second block is still
+    refused. The tracker gateway also says that it writes every `steer:` marker,
+    not only the state, and repairing an invalid source or kind now refreshes
+    the label or Issue Type that derives from it.

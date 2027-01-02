@@ -706,6 +706,8 @@ Claude Code's own delivery tools fit this flow. Merging stays human-gated, and
   so `link-delivery` records the PR in pr-flow and the closing trunk commit in
   solo-trunk. Every body write is a guarded read-modify-write that fails
   closed: an empty candidate, or one that changes anything outside the managed
-  block and the markers, is refused, never written. On the `gh` path the
-  bundled `scripts/issue-body.sh` (`marker-set`, `managed-replace`) performs it
-  byte for byte, so no agent hand-rolls the rewrite in shell.
+  block and the markers, is refused, never written. An issue a person filed has
+  no managed block: the first write adds one below their text, which stays as
+  they wrote it. On the `gh` path the bundled `scripts/issue-body.sh`
+  (`marker-set`, `managed-replace`) performs it byte for byte, so no agent
+  hand-rolls the rewrite in shell.

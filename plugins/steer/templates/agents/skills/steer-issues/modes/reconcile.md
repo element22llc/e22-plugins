@@ -80,8 +80,9 @@ label rather than treating it as drift.
 **Out-of-enum marker values** - a `steer:source`, `steer:state` or `steer:kind`
 value outside its enum (`ENUMS.md`). Propose the replacement only when the
 issue's own content settles it, and apply it on a yes with `/steer-tracker-sync
-update-state`; otherwise list it for the human to choose. Never map a value by
-rule of thumb.
+update-state`, then refresh what derives from it: the `source:*` label (`label`)
+for a source, the Issue Type (`set-type`) for a kind. Otherwise list it for the
+human to choose. Never map a value by rule of thumb.
 
 **Delivered-but-open - a merged PR that never closed its issue.** The common
 cause is a PR with no closing keyword, or, in a polyrepo, a member PR whose bare
