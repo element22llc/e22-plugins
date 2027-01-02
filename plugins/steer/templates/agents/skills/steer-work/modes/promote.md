@@ -178,10 +178,11 @@ Say this once, in the handoff, so the team knows the rules of the window:
   held environment and dismisses the Release PR's approvals (stale-review
   dismissal on `prod`), so QA re-tests and the approvers look again.
 - **A hotfix during QA** reaches the release branch too: `merge-back.yml`
-  pushes a merge-back branch into it beside the one into `main`. The Release
-  PR's last green `ci` predates the hotfix, so **re-run its checks** (or merge
-  that merge-back, which re-runs them) before approving: `ci:promotion` fails it
-  until prod is merged back into the release branch.
+  pushes a merge-back branch into it beside the one into `main`. **A dev merges
+  that one before anyone approves the Release PR**, whose green `ci` predates the
+  hotfix: the merge is a push, so `ci:promotion` runs against the new `prod`.
+  Re-running the old checks proves nothing - GitHub repeats them on the merge
+  commit they first ran on, so they stay green with the hotfix missing.
 - **Who approves the Release PR**: a member of the PO team **and** a member of
   the dev team (the `prod` ruleset, `/steer-setup protect`); never its author.
 

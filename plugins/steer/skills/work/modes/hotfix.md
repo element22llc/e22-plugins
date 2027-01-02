@@ -87,8 +87,10 @@ What changes versus the normal flow:
 - **Mandatory follow-up.** Once the fire is out, restore traceability.
   First, when the fix went into `prod`, **merge prod back** the moment that PR
   merges - into `main`, and into the open `release/*` branch when a release is
-  in QA - or the next release ships without it (`ci:promotion` fails that
-  Release PR until it lands, once its checks re-run). `.github/workflows/merge-back.yml`
+  in QA - or the next release ships without it. The Release PR in QA does not
+  say so: its `ci` went green before the hotfix, and re-running it tests the same
+  old merge commit. Only the merge-back's push into the release branch makes
+  `ci:promotion` read the new `prod`. `.github/workflows/merge-back.yml`
   pushes a `merge-back/<pr>-to-<target>` branch at prod's tip and comments a
   link per target; a dev opens each PR and merges it with **Create a merge
   commit**, never squash. By hand (no workflow), per target:
