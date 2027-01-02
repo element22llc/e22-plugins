@@ -173,6 +173,10 @@ cut from it would ship that work too. So the hotfix path runs beside `prod`:
   PR - never a PR whose head is `prod`, where resolving a conflict would commit
   into production. `/steer:work promote` refuses to cut the next release, and
   `ci:promotion` fails its Release PR, while a hotfix is missing from it.
+- **A release already in QA gets its merge-back before its approvals.** Its `ci`
+  went green before the hotfix and does not turn red by itself. Re-running it
+  changes nothing: GitHub repeats the checks on the merge commit they first ran
+  on. Merging the merge-back into the release branch starts the run that counts.
 
 When `production_gate` is not `prod-branch-pr`, production deploys from the
 default branch, so the hotfix branches from and targets it like any change.
