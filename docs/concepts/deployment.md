@@ -132,6 +132,11 @@ flowchart LR
   GitHub Enterprise would otherwise provide. See
   [GitHub integration](../reference/github-integration.md#production-promotion-gate)
   for how that protection is configured.
+- **One dev, no approver.** GitHub never lets an author approve their own PR, so
+  under `profile: solo` in `policy/branch-protection.yml` a PR into `prod` needs
+  a green `ci` and no approval. `promote` warns that the dev's own read is the
+  only review, and goes on. It still stops where nothing requires a PR into
+  `prod` at all, and, under `profile: team`, where no approval is required.
 
 ### Who acts at each step
 

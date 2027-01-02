@@ -53,8 +53,12 @@ next_step() { # <state> -> what a human does about it, in one line
 	case "$1" in
 	gate-not-pr) printf 'production is not gated by a PR into prod here (production_gate: %s); that gate is a human step' "${gate}" ;;
 	no-prod-branch) printf 'a dev creates prod (git push origin origin/%s:refs/heads/prod) and runs /steer:setup protect' "${default}" ;;
-	prod-unprotected) printf 'a dev runs /steer:setup protect, so the Release PR needs an approval' ;;
-	release-in-qa) printf 'PR #%s is the release in QA: once it is tested, a PO and a dev approve and merge it' "${pr}" ;;
+	prod-unprotected) printf 'a dev runs /steer:setup protect: prod does not ask for the review its policy declares' ;;
+	release-in-qa)
+		who='a PO and a dev approve and merge it'
+		[ "${profile}" != solo ] || who='read it and merge it'
+		printf 'PR #%s is the release in QA: once it is tested, %s' "${pr}" "${who}"
+		;;
 	several-releases-open) printf 'close all but one Release PR into prod' ;;
 	default-pr-open) printf 'close PR #%s: a release is a release/* snapshot, never %s itself' "${pr}" "${default}" ;;
 	not-merged-back) printf 'a dev merges prod back into %s with a merge commit%s' "${default}" "${pr:+ (PR #${pr})}" ;;
@@ -101,8 +105,8 @@ default_branch() {
 	printf '%s\n' "${d:-main}"
 }
 
-policy() { # <field> -> its value in policy/delivery.yml at ${base}
-	git show "${base}:policy/delivery.yml" 2>/dev/null |
+policy() { # <field> [<file>] -> its value in policy/<file, else delivery>.yml at ${base}
+	git show "${base}:policy/${2:-delivery}.yml" 2>/dev/null |
 		sed -n "s/^$1:[[:space:]]*\([^[:space:]#]*\).*/\1/p" | head -n 1
 }
 
@@ -172,24 +176,32 @@ breaking_commit() { # -> "<sha> <subject>" of the first commit since prod that m
 	} | head -n 1
 }
 
-prod_review() { # -> required | none | unknown
+prod_review() { # -> required | pr-only (a PR, and no approval on it) | none | unknown
 	if ! n="$(gh api 'repos/{owner}/{repo}/rules/branches/prod' \
-		--jq '[.[] | select(.type == "pull_request") | .parameters.required_approving_review_count] | max // 0' 2>/dev/null)"; then
+		--jq '[.[] | select(.type == "pull_request") | .parameters.required_approving_review_count] | max // "none"' 2>/dev/null)"; then
 		printf unknown
 		return 0
 	fi
-	if [ "${n:-0}" -ge 1 ] 2>/dev/null; then
+	if [ "${n}" -ge 1 ] 2>/dev/null; then
 		printf required
 		return 0
 	fi
-	if n="$(gh api 'repos/{owner}/{repo}/branches/prod/protection' \
-		--jq '.required_pull_request_reviews.required_approving_review_count // 0' 2>"${tmp}/gh.err")"; then
-		if [ "${n:-0}" -ge 1 ] 2>/dev/null; then printf required; else printf none; fi
+	if classic="$(gh api 'repos/{owner}/{repo}/branches/prod/protection' \
+		--jq '.required_pull_request_reviews | if . then .required_approving_review_count // 0 else "none" end' 2>"${tmp}/gh.err")"; then
+		:
 	elif grep -q 'Branch not protected' "${tmp}/gh.err"; then
-		printf none
+		classic=none
 	else
 		# Only an admin can read classic protection: a refusal says nothing about the branch.
 		printf unknown
+		return 0
+	fi
+	if [ "${classic}" -ge 1 ] 2>/dev/null; then
+		printf required
+	elif [ "${n} ${classic}" = 'none none' ]; then
+		printf none
+	else
+		printf pr-only
 	fi
 }
 
@@ -358,6 +370,7 @@ plan() {
 	! git cat-file -e "${base}:.github/workflows/promote.yml" 2>/dev/null || workflow=yes
 	emit workflow "${workflow}"
 
+	profile="$(policy profile branch-protection)"
 	gate="$(policy production_gate)"
 	if [ -z "${gate}" ]; then
 		gate=prod-branch-pr
@@ -381,9 +394,12 @@ plan() {
 
 	review="$(prod_review)"
 	emit prod_review "${review}"
-	case "${review}" in
-	none) [ -n "${allow_unprotected}" ] || stop prod-unprotected ;;
-	unknown) emit warning "could not read whether prod requires a review; check /steer:setup protect verify" ;;
+	case "${review} ${profile}" in
+	required*) ;;
+	unknown*) emit warning "could not read whether prod requires a review; check /steer:setup protect verify" ;;
+	# What /steer:setup protect applies for one dev: GitHub lets no author approve their own PR.
+	'pr-only solo') emit warning "no approval is required on the Release PR (profile: solo); whoever merges it reads it first" ;;
+	*) [ -n "${allow_unprotected}" ] || stop prod-unprotected ;;
 	esac
 
 	if ! prs="$(gh pr list --base prod --state open --limit 100 --json number,headRefName \
@@ -568,8 +584,13 @@ body() { # <release-ref> -> the Release PR body
 	"" | none) ;;
 	*) printf -- '- The `%s` environment now runs `%s`, and the PO tests it there. Merges into `%s` keep landing and deploy once this PR closes.\n' "${hold}" "${branch}" "${default}" ;;
 	esac
-	printf -- '- A QA defect is fixed by a PR into `%s`: one dev approval, `ci` green, no changelog fragment. Merging it dismisses the approvals here.\n' "${branch}"
-	printf -- '- Approvals are what the `prod` ruleset requires - by default one member of the PO team and one of the dev team, never the author of this PR.\n'
+	if [ "$(policy profile branch-protection)" = solo ]; then
+		printf -- '- A QA defect is fixed by a PR into `%s`: `ci` green, no changelog fragment.\n' "${branch}"
+		printf -- '- No approval is required (`profile: solo`): whoever merges this PR reads it first.\n'
+	else
+		printf -- '- A QA defect is fixed by a PR into `%s`: one dev approval, `ci` green, no changelog fragment. Merging it dismisses the approvals here.\n' "${branch}"
+		printf -- '- Approvals are what the `prod` ruleset requires - by default one member of the PO team and one of the dev team, never the author of this PR.\n'
+	fi
 	printf '\n**Merging this PR deploys production.** That is a human decision.\n'
 }
 
