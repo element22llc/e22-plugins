@@ -123,8 +123,9 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   before the first push, unless the change is Trivial (rule
   `80-change-class`, the heavier class when arguable; a `--hotfix` never is).
   Its reviewers are fresh read-only subagents, never this context and never
-  `steer-reviewer` (no git); each reads `git diff origin/<default>...HEAD`
-  and scores it against the code-gate rubric in
+  `steer-reviewer` (no git); each reads `git diff origin/<base>...HEAD` -
+  `<base>` is the branch the PR targets, so on a stacked branch its parent, never
+  the parent's own changes - and scores it against the code-gate rubric in
   [`REVIEW-LOOP.md`](https://raw.githubusercontent.com/element22llc/e22-plugins/main/plugins/steer/templates/reference/REVIEW-LOOP.md) section 4,
   handed its absolute path to Read, and the path of the repo's own `REVIEW.md`
   (same section) where the default branch has one: write it out once with `git

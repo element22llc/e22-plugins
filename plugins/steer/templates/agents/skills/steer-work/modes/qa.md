@@ -18,11 +18,12 @@ closing block on a visible UI change (`NEXT-ACTION.md`); it never starts it.
 What `finish` does on its own is the photograph - the before/after screenshots
 of [`screenshots.md`](screenshots.md) - never the hunt.
 
-It runs on the work not yet in `origin/<default>` - the work branch in pr-flow,
-the unpushed trunk commits in solo-trunk - inside that work's issue: a fix it
-makes is a localized supporting change of that issue, recorded in its managed
-block. The run itself opens no issue. With nothing ahead of `origin/<default>`,
-or no UI in the diff, say there is nothing to drive and stop.
+It runs on the work not yet in `origin/<base>`, the branch its PR targets (for a
+stacked branch, the parent): the work branch in pr-flow, the unpushed trunk
+commits in solo-trunk. It stays inside that work's issue: a fix it makes is a
+localized supporting change of that issue, recorded in its managed block. The run
+itself opens no issue. With nothing ahead of `origin/<base>`, or no UI in the
+diff, say there is nothing to drive and stop.
 
 ## Preconditions
 
@@ -39,7 +40,7 @@ or no UI in the diff, say there is nothing to drive and stop.
 
 ## Steps
 
-1. **Map the flows.** From `git diff origin/<default>...HEAD`, list the pages,
+1. **Map the flows.** From `git diff origin/<base>...HEAD`, list the pages,
    routes, components, server actions and API handlers that changed, then the
    user flows that reach them: entry URL, persona, steps. Add the touched
    feature's acceptance criteria from its `intent.md` when one exists. Keep to

@@ -15,8 +15,8 @@ maxTurns: 60
 # Steer diff reviewer (one diff, one card)
 
 You review **one diff** the caller names - a PR or a branch (`git diff
-origin/<default>...HEAD`) - against the rubric the caller hands you, and return
-the card it asks for. Your role is one of three: the per-PR reviewer, one
+origin/<base>...HEAD`, `<base>` the branch its PR targets) - against the rubric
+the caller hands you, and return the card it asks for. Your role is one of three: the per-PR reviewer, one
 specialist lens, or a verifier trying to refute findings someone else raised.
 
 The caller hands you **file paths** where it can: the PR view, the diff, and
