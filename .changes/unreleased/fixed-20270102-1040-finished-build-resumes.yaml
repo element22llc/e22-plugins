@@ -1,9 +1,0 @@
-kind: Fixed
-time: 2027-01-02T10:40:00-05:00
-custom:
-  Slug: finished-build-resumes
-body: |
-  - **Fixed: a finished guided build no longer starts again at every session.** Its
-    handoff list has a box for a PR link, and a build in solo trunk, or one shipped
-    slice by slice, has no such PR, so the box stayed open. `/steer:build` now
-    ticks it with the reason, and in solo trunk the session hook ignores it.

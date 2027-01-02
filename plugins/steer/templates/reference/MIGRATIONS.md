@@ -108,7 +108,7 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
-### [Unreleased] - CI and releases run on the repo's own default branch
+### v7.44.1 - CI and releases run on the repo's own default branch
 
 - **What & why:** `ci.yml` and `release.yml` name `main` in their `push:` trigger,
   and the release script compared with that name too. In a repo whose default
@@ -140,7 +140,7 @@ Name the file and say what to carry forward.
 
   **No history entry is earned.**
 
-### [Unreleased] - `promote.yml` may read issues
+### v7.44.1 - `promote.yml` may read issues
 
 - **What & why:** `scripts/promote.sh` now stops a release on a blocking question
   left open on a feature it ships, and the feature's tracker issue says whether it
@@ -161,7 +161,7 @@ Name the file and say what to carry forward.
   comment on the Release PR now carries the warnings. **No history entry is
   earned.**
 
-### [Unreleased] - the README's cure for a port clash works under mise
+### v7.44.1 - the README's cure for a port clash works under mise
 
 - **What & why:** the README and `.env.example` told a developer whose ports
   clash with another product's to change `POSTGRES_PORT` in `.env`, and the
@@ -187,7 +187,7 @@ Name the file and say what to carry forward.
   In a workspace whose members still share `POSTGRES_PORT`, say so in the PR: the
   rename happens in each member's repo. **No history entry is earned.**
 
-### [Unreleased] - a repo that deploys nothing declares no `prod` gate
+### v7.44.1 - a repo that deploys nothing declares no `prod` gate
 
 - **What & why:** setup copied `production_gate: prod-branch-pr` into every repo.
   A library, a CLI or a workspace deploys nothing and has no `prod` branch, so
@@ -209,7 +209,7 @@ Name the file and say what to carry forward.
   `production_gate`. Tell the dev that a version cut before this change goes out
   once they run the Release workflow by hand. **No history entry is earned.**
 
-### [Unreleased] - CI runs on a PR into any branch
+### v7.44.1 - CI runs on a PR into any branch
 
 - **What & why:** `ci.yml` ran only on PRs into `main`, `prod` and `release/**`
   (`main` alone in a workspace). A PR into a `batch/<slug>` branch or another
@@ -245,7 +245,7 @@ Name the file and say what to carry forward.
 
   **No history entry is earned.**
 
-### [Unreleased] - a release run stays green in a repo with no `docs:pdf` task
+### v7.44.1 - a release run stays green in a repo with no `docs:pdf` task
 
 - **What & why:** the `docs-pdf` job of `release.yml` runs `mise run docs:pdf`,
   which a workspace does not define, and which a repo that got the workflow from
@@ -265,7 +265,7 @@ Name the file and say what to carry forward.
   docs:pdf` block, through its `fi`, directly above the line that runs `mise run
   docs:pdf production`. **No history entry is earned.**
 
-### [Unreleased] - `ci:changelog` checks a hotfix's cut and passes a merged Dependabot bump
+### v7.44.1 - `ci:changelog` checks a hotfix's cut and passes a merged Dependabot bump
 
 - **What & why:** `scripts/ci-changelog.sh` passed every PR into `prod`, so a
   hotfix that never ran `changie batch patch` merged green and shipped with no
@@ -298,7 +298,7 @@ Name the file and say what to carry forward.
 
   **No history entry is earned.**
 
-### [Unreleased] - an OpenSpec repo's docs build and spec check read `openspec/steer/`
+### v7.44.1 - an OpenSpec repo's docs build and spec check read `openspec/steer/`
 
 - **What & why:** an OpenSpec repo keeps the app guide, the ADRs and the tracker
   declaration under `openspec/steer/`, but the scaffold read them from `spec/`.
@@ -338,7 +338,7 @@ Name the file and say what to carry forward.
 
   **No history entry is earned.**
 
-### [Unreleased] - `ci:changelog` asks no fragment for the tooling steer installs
+### v7.44.1 - `ci:changelog` asks no fragment for the tooling steer installs
 
 - **What & why:** `scripts/ci-changelog.sh` counted `mise.toml`, `policy/` and the
   scripts steer installs as shipped code. A `/steer:setup sync` PR that changed

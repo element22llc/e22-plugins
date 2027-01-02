@@ -1,9 +1,0 @@
-kind: Fixed
-time: 2027-01-02T10:25:00-05:00
-custom:
-  Slug: split-a-large-bug
-body: |
-  - **Fixed: a large bug or task can be split the way `/steer:work` suggests.**
-    `start` sends any large change to `/steer:work issues decompose`, which took
-    only a feature with an intent and a ready contract. It now also splits a bug
-    or a task, from the issue's own acceptance criteria.

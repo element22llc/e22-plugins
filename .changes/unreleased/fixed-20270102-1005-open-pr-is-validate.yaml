@@ -1,9 +1,0 @@
-kind: Fixed
-time: 2027-01-02T10:05:00-05:00
-custom:
-  Slug: open-pr-is-validate
-body: |
-  - **Fixed: the issue-first rule gives work in progress the right state.** It
-    said such work is `validate`, while the state table moves an issue there only
-    when its PR opens: before that it is `in-progress`. The rule now says that an
-    open PR is `validate`, never `done`.

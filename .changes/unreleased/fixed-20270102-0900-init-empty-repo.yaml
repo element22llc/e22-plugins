@@ -1,9 +1,0 @@
-kind: Fixed
-time: 2027-01-02T09:00:00.000000-05:00
-custom:
-  Slug: init-empty-repo
-body: |
-  - **Fixed: `/steer:setup init` can open its PR in an empty repo.** It pushed the
-    bootstrap branch to a repo with no commit, so the PR had no base and GitHub
-    made that branch the default one. It now pushes one empty commit on the
-    default branch first. Files already in the folder still go through the PR.
