@@ -63,6 +63,6 @@ COUNT="$(printf '%s\n' "${LIST}" | grep -c .)"
 NUMBERS="$(printf '%s\n' "${LIST}" | head -n "${LISTED_MAX}" | sed 's/^/#/' | tr '\n' ' ')"
 NUMBERS="${NUMBERS% }"
 [ "${COUNT}" -gt "${LISTED_MAX}" ] && NUMBERS="${NUMBERS} ..."
-printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"The user has %s open PR(s) of their own in this repo with changes requested in review: %s. Mention it once, at the end of your next reply, and point to `/steer:work drive`, which works through review feedback on their open PRs."}}\n' \
+printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"The user has %s open PR(s) of their own in this repo with changes requested in review: %s. Mention it once, at the end of your next reply, and point to `/steer:work resume #<number>` for one of them, or `/steer:work drive` for all."}}\n' \
 	"${COUNT}" "${NUMBERS}"
 exit 0

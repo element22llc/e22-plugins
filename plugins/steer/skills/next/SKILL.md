@@ -157,9 +157,9 @@ plus per-candidate field reads, minimal output, never one call per issue when
 a single filtered query answers it. If the helper is unavailable or errors,
 fall back to sweeping the dimensions manually as specified below.
 
-- **Git / branch / PR** - current branch (`feat/*`, `fix/*`, `main`), open PRs and
-  their review state, CI status, and merge status (`git`, `gh pr`/`gh run` -
-  read-only). Note a `main` checkout with no active branch.
+- **Git / branch / PR** - current branch (`feat/*`, `fix/*`, `main`), open PRs,
+  which of them are yours, and their review state, CI status, and merge status
+  (`git`, `gh pr`/`gh run` - read-only). Note a `main` checkout with no active branch.
 - **Spec features** - for each `spec/features/<id>/intent.md`, read the
   frontmatter `> Status: draft | approved | live`, and whether `contract.md` exists
   where behavior demands one. `Status:` is product state only: an `approved`

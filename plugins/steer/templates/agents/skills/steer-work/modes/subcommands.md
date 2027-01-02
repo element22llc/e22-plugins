@@ -7,6 +7,17 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
 
 ## Subcommands (distinct, idempotent)
 
+**`resume` and `finish` also take a PR number**, so a PR of yours that was sent
+back has a way in whether or not it has an issue. `gh pr view <N> --json
+headRefName,title,body,closingIssuesReferences` answers only for a PR. One that
+closes an issue, or whose branch names one (`issue/<n>-...`, `hotfix/<n>-...`),
+is that issue: carry on with its number. Any other is its own work record (rule
+`36-issue-first`): fetch and switch to its branch, take the intent from its title
+and body, and skip every step that reads or writes an issue or a work marker.
+When it was sent back - changes requested, red CI, a conflict - its reviews,
+inline comments and failing checks are the work: address each point, or answer
+why not.
+
 - **`start #N`** - resolve + validate the issue (actionable? readiness met for
   its kind per `ISSUE-WORKFLOW.md`?); detect a conflicting claim or branch;
   **claim** it (`claim` - self-assign the invoking GitHub user + set

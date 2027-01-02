@@ -44,7 +44,7 @@ as `SKILL.md` -> Authorization describes, nothing beyond it.
 Three reads, nothing else:
 
 ```sh
-gh pr list --author @me --state open --json number,title,isDraft,headRefName,headRefOid,reviewDecision,reviews,mergeable,statusCheckRollup,url
+gh pr list --author @me --state open --json number,title,isDraft,headRefName,headRefOid,reviewDecision,reviews,mergeable,statusCheckRollup,closingIssuesReferences,url
 gh pr list --search "is:open review-requested:@me" --json number,title,isDraft,headRefOid,url
 ```
 
@@ -66,14 +66,15 @@ takes it over's - in an attended run, ask its unanswered reviewer notes as `revi
 - a PR whose branch is checked out in another worktree (`git worktree list`) -
   another session holds it (`SKILL.md` -> Concurrency & claims);
 - a PR a worker already tried at its current head: this session sent one, or
-  the issue's managed block records `drive: stuck at <sha>`. A head that has
+  the issue's managed block - a comment, on a PR with no issue - records
+  `drive: stuck at <sha>`. A head that has
   not moved means another try would repeat the last one; it waits for a human.
 
-For each actionable PR whose branch names its issue (`issue/<n>-...` or a
-`Closes #N` in the body), spawn one fresh worker as `queue` Step 2 describes,
-running `/steer-work resume #N` in a worktree on the PR's branch, with this
-addition to its brief: read the feedback with `gh pr view <n> --json
-reviews,comments` and the inline threads (`gh api
+For each actionable PR, spawn one fresh worker as `queue` Step 2 describes,
+running `/steer-work resume #N` in a worktree on the PR's branch - `#N` is the
+issue its branch names or it closes, else the PR itself (`subcommands.md`) -
+with this addition to its brief: read the feedback with
+`gh pr view <n> --json reviews,comments` and the inline threads (`gh api
 repos/{owner}/{repo}/pulls/<n>/comments`; where that read is refused, work from
 the reviews and say so), address each point or answer why not, run one
 code-gate round on those commits as `finish` ends a round that answers a
@@ -84,8 +85,8 @@ never resolves a thread, dismisses a review or force-pushes. On a ready PR, a
 worker that stops short on its budget pushes
 only commits whose local gates are green, once, never a WIP checkpoint, and its
 comment lists the points still open. A worker that pushes nothing records `drive: stuck at <sha>` and
-its one reason in the issue's managed block. A PR with no issue link is
-reported, not worked.
+its one reason in the issue's managed block, or as a comment on a PR with no
+issue.
 
 ## Step 2 - PRs waiting on your review
 
