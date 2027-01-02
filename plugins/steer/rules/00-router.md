@@ -35,10 +35,10 @@ the owning skill, using the skill listing, and **invoke it yourself**.
 - **Auto-continue, bounded** - when a skill finishes, continue into its single
   best next action only if non-gated; a gated step is announced, then waits.
 - **Routing moves navigation, never authority.** The human gates are unchanged:
-  issue creation beyond an explicit "fix / add / implement" ask, ADR
-  ratification, and merge / deploy / real secrets. Pushing a branch and opening
-  a PR are **not** gates. A gate whose decider is present is answered
-  in-session.
+  issue creation beyond an explicit "fix / add / implement" ask or a follow-up
+  that meets Issue-first's bar, ADR ratification, and merge / deploy / real
+  secrets. Pushing a branch and opening a PR are **not** gates. A gate whose
+  decider is present is answered in-session.
 - **Bootstrap precedence** - on a repo with no `/spec` spine, bootstrap is the
   **first move, announced up front**: a developer or ambiguous feature intent ->
   **`/steer:setup`**; a non-technical owner's idea -> **`/steer:build`**; a

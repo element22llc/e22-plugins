@@ -18,7 +18,7 @@ For the full per-command catalog (including internal helpers), see the
     line instead. The
     `/steer:*` forms below are the explicit way to invoke a workflow - handy when
     you already know the one you want - not something you must memorize. Decision gates (creating an issue beyond an explicit fix / add /
-    implement ask, approving a spec, merging, deploying) still pause for a human regardless of how the skill was
+    implement ask or a follow-up that meets the issue-first bar, approving a spec, merging, deploying) still pause for a human regardless of how the skill was
     reached - pushing the branch and opening the PR are autonomous.
 
     Announcing the route and *running* it are the same step: a reply that names
