@@ -11,5 +11,7 @@ body: |
     lists them under "Features marked live" for its approvers. Features shipped by
     earlier releases are marked by the next one. A feature that ships hidden is set
     back to `approved` on the release branch, and later releases leave it. Where the
-    cut cannot tell (another tracker) or there is none (another production gate),
-    `promote` asks which features users see.
+    cut cannot tell (another tracker), it warns and leaves the feature `approved`.
+    Where there is no such cut (another production gate), `promote` asks which
+    features users see, and `/steer:work issues reconcile --all` does too, which is
+    how a product split over several repos gets them marked.

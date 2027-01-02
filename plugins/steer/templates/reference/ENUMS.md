@@ -21,9 +21,10 @@ never approves). Only **`/steer:spec approve`** flips it to **`approved`**.
 is an accepted close, not a release. **The release writes it**: `/steer:work
 promote` marks, in the release's cut commit, each `approved` feature whose GitHub
 issue is closed as completed, so it reaches production when the Release PR merges,
-and `main` at the merge-back. Where the cut cannot tell (another tracker) or there
-is none (another production gate), `promote` asks which features users see and a
-PR sets the line; for a polyrepo workspace, `/steer:work issues reconcile --all`
+and `main` at the merge-back. Where the cut cannot tell (another tracker), it
+warns and leaves the feature `approved`, and a human names the ones users see;
+where there is none (another production gate), `promote` asks. Either way a PR
+sets the line. For a polyrepo workspace, `/steer:work issues reconcile --all`
 proposes it. A feature a human sets straight back from `live` to `approved` ships
 hidden, and later releases leave it. The one other path is adoption:
 `/steer:setup adopt` writes a feature already released before adoption as `live`

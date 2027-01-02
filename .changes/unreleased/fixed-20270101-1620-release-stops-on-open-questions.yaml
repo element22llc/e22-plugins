@@ -8,7 +8,9 @@ body: |
     never read the open questions. `promote.sh plan` now stops with
     `state=question-open` on a blocking question left open on a feature the release
     ships, or held for production in `vision.md` or `PRODUCTIONIZATION.md`. Its
-    owner answers it, or makes it non-blocking, through a PR. A feature ships when
+    owner answers it, or makes it non-blocking, through a PR; deferring it does not
+    count, and `/steer:spec questions` takes up a deferred one that stopped a
+    release. A feature ships when
     its GitHub issue is closed as completed; where the plan cannot tell, it warns,
     and `promote.yml` puts the warning on the Release PR. A repo with such questions
     stops at its next release until they are settled. `cut` also stops now on any

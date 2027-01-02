@@ -8,6 +8,7 @@ body: |
     scaffold read them from `spec/`. The Node image build stopped on a missing
     folder, the PDF left out the runbooks and the ADRs, `ci:spec` never checked
     the guide, the advisory spec-drift check warned on every behavior change, and
-    `ci:changelog` asked for an entry on a PR that only proposes a change. Each
-    now reads the folder the repo uses, and `/steer:setup sync` updates repos
-    already set up.
+    `ci:changelog` asked for an entry on a PR that only proposes a change. The
+    checks and the PDF now find the folder the repo uses. The image build and the
+    help site name it on one line each, which the templates now say to change.
+    `/steer:setup sync` updates all of them in repos already set up.
