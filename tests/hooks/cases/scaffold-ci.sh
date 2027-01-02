@@ -139,6 +139,8 @@ assert_eq "ci-changelog: an unreachable push base fails open" "$?" "0"
 # exempt-path match; a Dependabot PR is exempt (auto-merge refuses a human commit).
 ci_changelog "spec/sources/$(printf 'r\303\251sum\303\251').pdf" "docs/$(printf '\303\251t\303\251').md"
 assert_eq "ci-changelog: exempt paths with accented names need no fragment" "${rc}" "0"
+ci_changelog openspec/changes/add-export/.openspec.yaml openspec/changes/add-export/proposal.md
+assert_eq "ci-changelog: an OpenSpec change proposal needs no fragment" "${rc}" "0"
 ci_changelog package.json
 assert_eq "ci-changelog: a dependency bump by a human still needs one" "${rc}" "1"
 (cd "${CC}" && STEER_CI_BASE=probe~1 STEER_CI_PR_AUTHOR='dependabot[bot]' STEER_CI_ACTOR='dependabot[bot]' sh scripts/ci-changelog.sh >/dev/null 2>&1)

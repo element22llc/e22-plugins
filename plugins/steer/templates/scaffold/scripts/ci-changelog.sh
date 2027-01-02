@@ -15,7 +15,7 @@ HERE="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 # Paths that ship nothing. Matched against each changed path with `case`.
 is_exempt() {
 	case "$1" in
-	spec/* | docs/* | .github/* | .claude/* | .vscode/* | .changes/*) return 0 ;;
+	spec/* | openspec/* | docs/* | .github/* | .claude/* | .vscode/* | .changes/*) return 0 ;;
 	tests/* | test/* | */tests/* | */test/*) return 0 ;;
 	__tests__/* | */__tests__/* | __snapshots__/* | */__snapshots__/*) return 0 ;;
 	# Colocated tests. Extensions are listed, not `*.spec.*`, so a shipping

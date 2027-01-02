@@ -893,6 +893,26 @@ def test_spec_ignores_ids_in_comments_runbooks_and_entities(repo: Repo) -> None:
     assert r.code == 0, r.out
 
 
+def test_spec_checks_only_the_guide_of_an_openspec_repo(repo: Repo) -> None:
+    _guide_repo(repo, '"PROJ-123"')
+    (repo.root / "spec/.version").unlink()
+    (repo.root / "spec/tracker.md").rename(repo.root / "tracker.md")
+    (repo.root / "openspec/steer/app").mkdir(parents=True)
+    (repo.root / "tracker.md").rename(repo.root / "openspec/steer/tracker.md")
+    page = "openspec/steer/app/workflows/sign-in.md"
+    repo.write(page, "# Sign in\n\nShipped PROJ-214, [home](../README.md).\n[far](../../x.md)\n")
+    repo.write("openspec/steer/app/runbooks/README.md", "# Runbooks\n\nADR-0004, PROJ-1.\n")
+    r = repo.run("ci-spec.sh")
+    assert r.code == 1
+    assert f"{page}:3: names a tracker ref" in r.out
+    assert f"{page}:4: links to ../../x.md, outside the published help" in r.out
+    assert r.out.count("::error::") == 3
+    repo.write(page, "# Sign in\n\n[home](../README.md)\n")
+    r = repo.run("ci-spec.sh")
+    assert r.code == 0, r.out
+    assert "the app guide passes across 1 page(s)" in r.out
+
+
 def test_spec_fails_on_links_out_of_the_published_guide(repo: Repo) -> None:
     _guide_repo(repo)
     repo.write(

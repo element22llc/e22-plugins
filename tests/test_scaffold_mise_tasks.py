@@ -8,6 +8,7 @@ Anything that needs those belongs in a script the task invokes.
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import tomllib
@@ -219,6 +220,29 @@ def test_a_release_attaches_the_pdf_only_where_the_repo_has_the_task(
     ]
     assert calls[1:] == (attached if has_task else [])
     assert ("::notice::" in proc.stdout) is not has_task
+
+
+@pytest.mark.parametrize("docs", ["spec", "openspec/steer"])
+def test_docs_pdf_reads_the_runbooks_and_adrs_where_the_repo_keeps_them(
+    docs: str, tmp_path: Path
+) -> None:
+    repo, stubs = tmp_path / "repo", tmp_path / "bin"
+    wanted = [
+        f"{docs}/app/runbooks/README.md",
+        f"{docs}/app/runbooks/rollback.md",
+        f"{docs}/decisions/0001-stack.md",
+    ]
+    for name in wanted:
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text("# Page\n", encoding="utf-8")
+    stubs.mkdir()
+    (stubs / "pandoc").write_text("#!/bin/sh\n", encoding="utf-8")
+    (stubs / "pandoc").chmod(0o755)
+    env = {**os.environ, "PATH": f"{stubs}{os.pathsep}{os.environ['PATH']}"}
+    script = SCAFFOLD / "scripts" / "docs-pdf.sh"
+    subprocess.run(["sh", str(script)], cwd=repo, env=env, check=True, capture_output=True)
+    text = (repo / "build/docs-pdf/docs.md").read_text(encoding="utf-8")
+    assert re.findall(r'source="([^"]+)"', text) == wanted
 
 
 def test_docs_pdf_rejects_an_unknown_edition(tmp_path: Path) -> None:

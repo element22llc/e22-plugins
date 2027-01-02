@@ -322,6 +322,11 @@ learnings log, so steer keeps all four - on an OpenSpec repo, under
 | App guide | `spec/app/` | `openspec/steer/app/` |
 | Learnings | `spec/learnings/` | `openspec/steer/learnings/` |
 
+The scaffold follows the same folders: the technical docs PDF and `ci:spec` find
+them on their own, and `zensical.toml` and the Dockerfile's docs stage name the
+guide's folder when they are installed. An OpenSpec repo has no open-question
+contract, so `ci:spec` checks only the app guide there.
+
 The `steer/` segment is deliberate: `openspec/` is written by a third-party CLI
 (`openspec update` regenerates `openspec/AGENTS.md` wholesale; `archive`
 relocates whole change directories), so a flat `openspec/decisions/` would be one

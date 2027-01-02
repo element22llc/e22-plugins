@@ -298,6 +298,46 @@ Name the file and say what to carry forward.
 
   **No history entry is earned.**
 
+### [Unreleased] - an OpenSpec repo's docs build and spec check read `openspec/steer/`
+
+- **What & why:** an OpenSpec repo keeps the app guide, the ADRs and the tracker
+  declaration under `openspec/steer/`, but the scaffold read them from `spec/`.
+  The image build stopped on `COPY spec/app`, `docs:build` had no pages, the
+  technical PDF left out the runbooks and the ADRs, `ci:spec` never checked the
+  guide, and the advisory `spec-drift` step warned on every behavior change. And
+  `ci:changelog` asked for an entry on a PR that only proposes a change, because
+  of its `.openspec.yaml`. Repos with a `spec/` spine are unaffected.
+- **Precondition:** each file to change prints its name -
+
+  ```sh
+  if [ -d openspec/steer ]; then
+    grep -l '^docs_dir = "spec/app"' zensical.toml 2>/dev/null
+    find Dockerfile apps -name Dockerfile -exec grep -l '^COPY spec/app ' {} + 2>/dev/null
+    for f in scripts/ci-spec.sh scripts/docs-pdf.sh; do
+      grep -q 'spec/app' "$f" 2>/dev/null && ! grep -q 'openspec/steer' "$f" && echo "$f"
+    done
+    f=scripts/ci-changelog.sh
+    test -f "$f" && ! grep -qF 'openspec/*' "$f" && echo "$f"
+    grep -qF '^spec/features/' .github/workflows/ci.yml 2>/dev/null &&
+      ! grep -qF '^openspec/' .github/workflows/ci.yml && echo .github/workflows/ci.yml
+  fi
+  ```
+
+  No output => already migrated, or not an OpenSpec repo => no-op.
+- **Action:** read-then-propose; show the diff. Change only the files printed.
+  - `zensical.toml`: `docs_dir = "openspec/steer/app"`.
+  - Each `Dockerfile`: `COPY openspec/steer/app openspec/steer/app`.
+  - `scripts/ci-spec.sh`, `scripts/docs-pdf.sh`: take the scaffold's file, and
+    carry the repo's own edits forward.
+  - `scripts/ci-changelog.sh`: add `openspec/*` to the first arm of `is_exempt`,
+    beside `spec/*`.
+  - `.github/workflows/ci.yml`: in the `spec-drift` step, take the template's
+    `spec=` filter and its message.
+  - Run `sh scripts/ci-spec.sh` and say in the PR what it finds: it reads the
+    guide's pages for the first time.
+
+  **No history entry is earned.**
+
 ### [Unreleased] - `ci:changelog` asks no fragment for the tooling steer installs
 
 - **What & why:** `scripts/ci-changelog.sh` counted `mise.toml`, `policy/` and the

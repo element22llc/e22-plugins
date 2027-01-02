@@ -19,17 +19,21 @@ out=build/technical-docs.pdf
 rm -rf "${work}"
 mkdir -p "${work}"
 
+# An OpenSpec repo keeps the runbooks and the ADRs here.
+docs=spec
+[ ! -d openspec/steer ] || docs=openspec/steer
+
 # The reading order. Each name is load-bearing (ARCHITECTURE-DIAGRAMS.md); a missing one is skipped.
 set -- ARCHITECTURE.md spec/design/architecture-diagram.md
 if [ -f spec/design/infrastructure.svg ]; then
 	printf '# Infrastructure topology\n\n![](../../spec/design/infrastructure.svg)\n' >"${work}/infrastructure.md"
 	set -- "$@" "${work}/infrastructure.md"
 fi
-set -- "$@" infra/README.md spec/app/runbooks/README.md
-for f in spec/app/runbooks/*.md; do
-	[ "${f}" = spec/app/runbooks/README.md ] || set -- "$@" "${f}"
+set -- "$@" infra/README.md "${docs}/app/runbooks/README.md"
+for f in "${docs}"/app/runbooks/*.md; do
+	[ "${f}" = "${docs}/app/runbooks/README.md" ] || set -- "$@" "${f}"
 done
-for f in spec/decisions/*.md; do
+for f in "${docs}"/decisions/*.md; do
 	set -- "$@" "${f}"
 done
 

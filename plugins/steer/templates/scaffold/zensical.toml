@@ -2,7 +2,7 @@
 # Rationale: /steer:reference traceability, section 4 -> "Publishing the help".
 [project]
 site_name = "[Product Name] help"
-docs_dir = "spec/app"
+docs_dir = "spec/app" # an OpenSpec repo: "openspec/steer/app"
 site_dir = "build/help"
 use_directory_urls = false # the app serves each page as a plain file from public/help/
 exclude_docs = """
