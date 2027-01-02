@@ -58,7 +58,7 @@ next_step() { # <state> -> what a human does about it, in one line
 	several-releases-open) printf 'close all but one Release PR into prod' ;;
 	default-pr-open) printf 'close PR #%s: a release is a release/* snapshot, never %s itself' "${pr}" "${default}" ;;
 	not-merged-back) printf 'a dev merges prod back into %s with a merge commit%s' "${default}" "${pr:+ (PR #${pr})}" ;;
-	abandoned-release) printf 'a dev decides what becomes of the release branch that never reached prod; it may hold QA fixes' ;;
+	abandoned-release) printf 'a dev decides what becomes of the release branch that never reached prod%s; it may hold QA fixes' "${pr:+ (its PR #${pr} is closed)}" ;;
 	old-cut-pr-open) printf 'a dev merges or closes PR #%s, a changelog cut from the old two-PR flow' "${pr}" ;;
 	default-red) printf 'fix ci on %s, then promote again' "${default}" ;;
 	question-open) printf 'the owner of each question answers it, or says it no longer blocks, through a PR into %s; then promote again' "${default}" ;;
@@ -191,6 +191,18 @@ prod_review() { # -> required | none | unknown
 		# Only an admin can read classic protection: a refusal says nothing about the branch.
 		printf unknown
 	fi
+}
+
+# The branch must still hold what that PR closed on: a branch deleted and cut again is a new release.
+closed_pr() { # <release branch> -> its newest closed or squashed PR into prod, if any; fails when it cannot tell
+	gh pr list --base prod --head "$1" --state closed --limit 100 --json number,headRefOid \
+		--jq '.[] | "\(.number) \(.headRefOid)"' >"${tmp}/closed" 2>/dev/null || return 1
+	while read -r n oid; do
+		if git merge-base --is-ancestor "${oid}" "origin/$1" 2>/dev/null; then
+			printf '%s' "${n}"
+			return 0
+		fi
+	done <"${tmp}/closed"
 }
 
 ci_state() { # -> green | red | pending | unknown, for the `ci` check on ${base}
@@ -429,12 +441,15 @@ plan() {
 	if [ -n "${left}" ]; then
 		unopened=''
 		for b in ${left}; do
-			if git merge-base --is-ancestor "origin/${default}" "${b}"; then
-				unopened="${unopened}${unopened:+ }${b#origin/}"
-			else
-				emit branch "${b#origin/}"
+			b="${b#origin/}"
+			closed="$(closed_pr "${b}")" || unreadable "cannot list the closed PRs from ${b} into prod (gh pr list failed)"
+			# The names cut gives and ci:promotion admits: no other branch is promote's to open.
+			if [ -n "${closed}" ] || ! printf '%s\n' "${b}" | grep -Eq '^release/(v[0-9]+\.[0-9]+\.[0-9]+|[0-9a-f]{7,40})$'; then
+				[ -z "${closed}" ] || emit pr "${closed}"
+				emit branch "${b}"
 				stop abandoned-release
 			fi
+			unopened="${unopened}${unopened:+ }${b}"
 		done
 		case "${unopened}" in
 		*' '*)
@@ -443,6 +458,7 @@ plan() {
 			;;
 		esac
 		emit branch "${unopened}"
+		[ "${bump}" = auto ] || emit warning "${unopened} is already cut, so --bump ${bump} changes nothing"
 		stop release-unopened
 	fi
 

@@ -22,6 +22,10 @@ pr)
 	list)
 		[ ! -e "${GH_DIR}/fail-list" ] || exit 1
 		case " $* " in
+		*" --state closed "*)
+			[ ! -e "${GH_DIR}/fail-closed" ] || exit 1
+			get closed-prs ''
+			;;
 		*" --base prod "*) get prod-prs '' ;;
 		*) get main-prs '' ;;
 		esac
@@ -428,7 +432,25 @@ assert_eq "cut: no worktree is left behind" "$(g worktree list | wc -l | tr -d '
 # A pushed branch whose PR never opened is resumed, not cut again.
 plan
 assert_eq "plan: a pushed release with no PR is unopened" "$(f state) $(f branch)" "release-unopened release/v1.0.0"
+plan --bump minor
+assert_eq "plan: a bump comes too late for it, and plan says so" "$(f state) $(f warning)" \
+	"release-unopened release/v1.0.0 is already cut, so --bump minor changes nothing"
 CUT1="$(git -C "${O}" rev-parse release/v1.0.0)"
+# A Release PR someone closed is a decision, and the default branch has not moved here.
+gh_set closed-prs "20 ${CUT1}
+"
+plan --bump minor
+assert_eq "plan: a release whose PR was closed is abandoned" "$(f state) $(f branch) $(f pr)" "abandoned-release release/v1.0.0 20"
+cut --base "${BASE}" --bump minor
+assert_eq "cut: never reopens it at the old version" "${rc} $(f state)" "1 abandoned-release"
+gh_set closed-prs "20 $(g commit-tree -p "${BASE}" -m "an earlier cut" "${BASE}^{tree}")
+"
+plan
+assert_eq "plan: a PR closed on an earlier cut of that name is not this one's" "$(f state)" "release-unopened"
+: >"${GH}/fail-closed"
+plan
+assert_eq "plan: closed PRs it cannot list stop it" "$(f state) $(f cut)" "unreadable no"
+rm -f "${GH}/fail-closed" "${GH}/closed-prs"
 : >"${GH}/fail-create"
 cut --base "${BASE}"
 assert_eq "cut: a PR that cannot open exits 2 and stays resumable" "${rc} $(f state)" "2 release-unopened"
@@ -508,11 +530,15 @@ land "chore: drop the spec"
 cut --base "$(tip)"
 assert_eq "cut: snapshots the commit that added it" "${rc} $(git -C "${O}" rev-parse release/v2.0.0)" "0 ${OLD_CUT}"
 
-# The default branch moved past a release with no PR: a dev's call.
+# The default branch moving on abandons nothing: only a closed PR does, or a branch promote never cut.
 plan
-assert_eq "plan: a release main has moved past is abandoned" "$(f state) $(f branch)" "abandoned-release release/v2.0.0"
+assert_eq "plan: a release main has moved past still waits for its PR" "$(f state) $(f branch)" "release-unopened release/v2.0.0"
+g push -q origin main:refs/heads/release/2.x
+plan
+assert_eq "plan: a release branch promote did not name is a dev's call" "$(f state) $(f branch)" "abandoned-release release/2.x"
 cut --base "$(tip)"
 assert_eq "cut: never cuts beside an abandoned release" "${rc} $(f state)" "1 abandoned-release"
+g push -q origin --delete release/2.x
 
 # dispatch: promote.yml cuts, so the App authors the Release PR and the dispatcher may approve it.
 mkdir -p "${R}/.github/workflows"
