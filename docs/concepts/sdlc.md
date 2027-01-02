@@ -185,7 +185,9 @@ graduate (and voids a waiver), but no hook can see it, so that one is caught on 
 steer is **advisory in the local session** - it proposes, surfaces, and flags, but
 the hard gates are human. These are never auto-crossed by routing:
 
-- Creating an issue beyond an explicit capture/implement request
+- Creating an issue beyond an explicit capture/implement request, or a
+  follow-up found during the work that meets the
+  [issue-first bar](lifecycle.md#issue-first)
 - Ratifying an ADR (it stays *Proposed* until a human ratifies), approving a
   feature intent, and signing off a `--reviewed` plan or a High-risk plan that
   is hard to reverse - answerable in-session, never by Claude alone

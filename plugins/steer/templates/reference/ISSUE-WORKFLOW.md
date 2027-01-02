@@ -102,6 +102,11 @@ normative copy.
   is steer's stance; the **host** can still gate the underlying `gh issue create` -
   see the host-gate fallback in principle 3. Never read a host block as "no
   issue was wanted".
+- **A follow-up found during authorized work -> no confirmation when it meets
+  the bar.** The bar is rule `36-issue-first`'s: a defect someone can reach, a
+  security or data risk, or work a named issue, intent or plan depends on. Below
+  it nothing is filed - the work is done here or dropped, and the PR says which.
+  An unattended run and a `drive` worker file none: they name it for a human.
 - **Bulk publish of audit / drift / adoption findings -> one batch confirmation.**
   Filing many issues from one report (`publish-audit` / `publish-drift` /
   `publish-adoption`) takes a single confirmation for the whole batch, then
