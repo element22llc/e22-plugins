@@ -23,6 +23,9 @@
 - [ ] `PRODUCTIONIZATION.md` written - stubs, provisional high-risk choices, and what the dev must harden
 - [ ] PR proposed/opened: [link]
 
+(Solo trunk, or slices shipped one by one through `/steer:work`: there is no such
+PR, so tick the box with `none - <why>`.)
+
 ## Notes / blockers
 
 - [Work in flight, awaiting PO answers, known gaps]
