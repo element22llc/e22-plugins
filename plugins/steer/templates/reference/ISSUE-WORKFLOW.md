@@ -155,6 +155,11 @@ normative copy.
    `/steer:tracker-sync close` if it did not. The same-repo case is unchanged:
    `Closes #N`, auto-closed on merge.
 
+   **Only a PR into the default branch closes an issue.** GitHub ignores the
+   keyword on any other base. A PR into `batch/<slug>`, `prod` or `release/*`
+   says `Refs #N`: the batch PR into the default branch carries the `Closes`
+   lines, and the other two are closed by hand once accepted.
+
 ## State model (base = `steer:state` marker)
 
 The **base source of truth is the `steer:state` issue-body marker**. The
