@@ -133,7 +133,7 @@ you are running; do not read the others.**
 | `triage [#N\|--all]` | Dedup, label, fill field gaps, route | [`backlog.md`](modes/backlog.md) |
 | `board [--all]` | Read-only ranked, relationship-aware backlog view | [`backlog.md`](modes/backlog.md) |
 | `bootstrap-labels` | Idempotently reconcile the label taxonomy | [`backlog.md`](modes/backlog.md) |
-| `decompose #N` | Feature -> implementation sub-issues (contract-gated) | [`hierarchy.md`](modes/hierarchy.md) |
+| `decompose #N` | Feature -> implementation sub-issues (contract-gated); a large bug or task -> slices | [`hierarchy.md`](modes/hierarchy.md) |
 | `epic` | The tier above features: group features under one parent | [`hierarchy.md`](modes/hierarchy.md) |
 | `status [#N\|feature-id]` | Unified read-only issue + spec + readiness view | [`hierarchy.md`](modes/hierarchy.md) |
 | `reconcile` | Verify issue <-> spec pointers and lifecycle consistency; `--all` also sweeps stale issues, member trackers included | [`reconcile.md`](modes/reconcile.md) |
