@@ -90,7 +90,7 @@ Mirror `/steer:status feature <id>` and `/steer:spec roadmap`: **`/spec` and the
 canonical**. The report is a **snapshot** of what they already say - it goes stale
 the moment the spine or tracker changes; regenerate to refresh.
 
-- **Never fabricate.** Render only real, sourced values - closed-issue counts,
+- **Never fabricate.** Render only real, sourced values - completed-issue counts,
   milestone completion, open-question counts, feature `Status:` lines. A missing
   or untracked source shows as *"not tracked"* or *"no items this period"*, never
   an invented number, date, or status.
@@ -125,11 +125,14 @@ the moment the spine or tracker changes; regenerate to refresh.
 ## Shipped = completed work, not commits
 
 The client cares about **what got done**, in their language. Source "shipped" from
-**closed issues + milestone completion**, grouped by feature - the work/decision
-layer, per `${CLAUDE_PLUGIN_ROOT}/templates/reference/ISSUE-WORKFLOW.md`. Do **not**
-source it from `git log` or merged PRs: commit/PR detail is dev-facing noise for
-this audience, and no mutating `git` verb is pre-approved here in any case. If a repo tracks work
-outside issues, say the report covers tracked issues only - don't guess at the rest.
+**issues closed as completed + milestone completion**, grouped by feature - the
+work/decision layer, per
+`${CLAUDE_PLUGIN_ROOT}/templates/reference/ISSUE-WORKFLOW.md`. An issue closed
+for any other reason (not planned, duplicate) was cancelled, not delivered: it
+counts nowhere in the report. Do **not** source it from `git log` or merged PRs:
+commit/PR detail is dev-facing noise for this audience, and no mutating `git`
+verb is pre-approved here in any case. If a repo tracks work outside issues, say
+the report covers tracked issues only - don't guess at the rest.
 
 ## First, every run
 
@@ -171,10 +174,12 @@ covers.
 
 Ask `/steer:tracker-sync` for the tracker reads; read `/spec` directly for the rest.
 
-- **Shipped this period** - issues **closed within the window**
-  (`/steer:tracker-sync` reads closed issues; the `gh` path filters
-  `closed:>=<start>`), grouped by feature, in plain language. Include **milestone
-  completion** (closed vs total) as a progress meter per active milestone.
+- **Shipped this period** - issues **closed as completed within the window**
+  (`/steer:tracker-sync` reads closed issues with their close reason; the `gh`
+  path filters `closed:>=<start> reason:completed`), grouped by feature, in plain
+  language. Include **milestone completion** as a progress meter per active
+  milestone: completed vs completed plus open, counted from its issues - the
+  milestone's own closed count includes cancelled ones.
 - **In progress** - open issues whose **`steer:state` marker** reads `in-progress` or
   `validate`, grouped by feature. The marker is the lifecycle source of truth - read it
   from the issue body, **never** a label: per
