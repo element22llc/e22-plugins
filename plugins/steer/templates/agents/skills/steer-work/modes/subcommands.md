@@ -432,9 +432,12 @@ branch naming, concurrency rules, and the recommended-next-actions block stay in
   `finish` opened or readied, and a push to one already ready, starts CI: watch
   that run to conclusion (`gh pr checks --watch`) - after `gh pr ready`, wait
   until `gh pr checks` lists the new run's checks as pending, since the draft's
-  skipped ones show first - and treat a
-  `skipped` check as a red flag, never a pass - it reads as green to `gh pr
-  checks`. The first push of
+  skipped ones show first. What decides is each check the base branch requires -
+  `ci`, unless the repo added one - and it must read `pass`: a `skipping` `ci`
+  ran nothing, though `gh pr checks` counts it as green. Any other job holds
+  nothing: `docs-pdf` and `dependabot-auto-merge` read `skipping` on every PR a
+  person opens, and a failed `advisory` is reported, not waited on. The first
+  push of
   the new `issue/<n>` branch sets the upstream - `git push -u origin <branch>` -
   or it fails with `no upstream branch`; later pushes are a plain `git push`. **In solo-trunk,
   there is no PR: commit straight to `main` with a `Closes #N` trailer (see

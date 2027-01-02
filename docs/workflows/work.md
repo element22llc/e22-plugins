@@ -683,11 +683,14 @@ Claude Code's own delivery tools fit this flow. Merging stays human-gated, and
   clean, or its only notes are defaults it took on cheap-to-reverse choices
   or ones you answered in the session, when it opens it
   ready and watches its CI (a `--hotfix` always opens it ready, a `--handoff`
-  always as a draft); a draft's CI runs once the author marks it ready. Every run after that - a ready PR's, a trunk push's - is watched to
-  green and a red build fixed before the work counts as done - the skill pre-approves `git push` /
+  always as a draft); a draft's CI runs once the author marks it ready. Every
+  run after that - a ready PR's, a trunk push's - is watched to green and a red
+  build fixed before the work counts as done. Only the checks the base branch
+  requires decide - `ci`, unless the repo added one - and a *skipped* `ci` is not
+  green. The workflow's other jobs hold nothing, such as `docs-pdf`, which is
+  skipped on every PR. The skill pre-approves `git push` /
   `gh pr create|edit|ready` plus read-only CI status (`gh pr checks`, `gh run
-  view`, `gh run watch`) for this; the merge
-  step stays gated. If you have stepped away, the in-turn watch blocks the turn;
+  view`, `gh run watch`) for this; the merge step stays gated. If you have stepped away, the in-turn watch blocks the turn;
   re-enter monitoring via the harness `/loop` over `gh pr checks` or a
   background watch (steer ships no background poller). Merge and deploy remain a human's call.
 - **A change that ships brings a changelog fragment** - `mise run

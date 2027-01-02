@@ -117,8 +117,9 @@ exists to avoid.
 ## Step 3 - verify each card, do not trust it
 
 - **pr-flow** - `gh pr list --head <branch> --json number,isDraft,baseRefName,url`:
-  the PR exists and targets the default branch; a ready one (`isDraft`
-  false) also has its checks green and none skipped (`gh pr checks <n>`). Through the
+  the PR exists and targets the default branch; on a ready one (`isDraft`
+  false) `ci` also reads `pass` in `gh pr checks <n>`, not `skipping`. A job that
+  is not required holds nothing (`subcommands.md` -> `finish`). Through the
   gateway, the issue is in `validate` with its PR linked.
 - **solo-trunk** - the closing commit is on `origin/<default>`.
 - **A partial card** - pr-flow: its PR is a draft by design; verify it exists
