@@ -117,9 +117,13 @@ orient() {
 	# Signal = spec/BUILD-STATUS.md whose Handoff gate still has an unchecked box
 	# (`- [ ]`). A handed-off build (every box `- [x]`) carries no `- [ ]` line, so it
 	# falls through to the generic orientation below - the flow stops nagging once
-	# the dev has taken over. Fail-soft: an unreadable status file -> generic nudge.
+	# the dev has taken over. Solo trunk has no handoff PR, so that box never counts
+	# there. Fail-soft: an unreadable status file -> generic nudge.
 	BUILD_STATUS="${ROOT}/spec/BUILD-STATUS.md"
-	if [ -f "${BUILD_STATUS}" ] && grep -q '^- \[ \]' "${BUILD_STATUS}" 2>/dev/null; then
+	OPEN_BOXES="$(grep '^- \[ \]' "${BUILD_STATUS}" 2>/dev/null)"
+	[ -n "${OPEN_BOXES}" ] && [ "$(steer_delivery_mode "${ROOT}")" = solo-trunk ] &&
+		OPEN_BOXES="$(printf '%s\n' "${OPEN_BOXES}" | grep -v '^- \[ \] PR proposed/opened')"
+	if [ -n "${OPEN_BOXES}" ]; then
 		printf '<!-- steer: in-progress PO build -->\n'
 		printf 'An **in-progress PO build** lives here (`spec/BUILD-STATUS.md` has an open '
 		printf 'handoff gate). **Resume the guided build now via `/steer:build`**: read '

@@ -93,3 +93,7 @@ real secrets). Steps 5-6 (scaffold, build feature by feature) are in
       readiness in `/spec/BUILD-STATUS.md`. The dev review at graduation is the
       gate - the standards floor (tests, contracts, Definition of Done) already
       held through the build.
+
+    **Close the gate.** While any box in `/spec/BUILD-STATUS.md` is open, every
+    new session resumes this build. Tick its PR box with the v0 PR's link; in solo
+    trunk, `none - solo trunk`; in governed mode, `none - shipped slice by slice`.

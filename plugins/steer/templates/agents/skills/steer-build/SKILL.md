@@ -83,8 +83,10 @@ Splice in only the genuinely-new `##` sections and checklist items it reports
 (unchecked), preserving everything already filled in; never re-add a placeholder the
 dev replaced. Full rules - the plugin-wide *Template reconciliation* convention:
 `https://raw.githubusercontent.com/element22llc/e22-plugins/main/plugins/steer/templates/reference/SPEC-FRAMEWORK.md` -> "Template
-reconciliation". Then read the `intent.md` statuses and continue from the recorded
-step - don't restart the interview or re-ask settled questions. This makes new
+reconciliation". When the PR box is the only open one and this build has no
+handoff PR (solo trunk, or governed mode), it is finished: tick the box as
+`HANDOFF.md` -> Close the gate says, and go on with what the user asked.
+Otherwise read the `intent.md` statuses and continue from the recorded step - don't restart the interview or re-ask settled questions. This makes new
 flow-state gates self-healing on the next `/steer-build` run.
 
 ## PO-mode guardrails

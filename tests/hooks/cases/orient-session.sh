@@ -32,6 +32,18 @@ out="$(run_hook orient-session.sh "$(session_json "${OR1C}" or1c)")"
 oq_grep "orient: handed-off build falls back to orientation" 'need to know skill names' "${out}"
 oq_ngrep "orient: handed-off build does not nag resume" 'Resume the guided build' "${out}"
 
+# Solo trunk has no handoff PR: that box alone never resumes the build, another one does.
+OR1D="$(new_repo orient1d)"
+managed_spine "${OR1D}"
+printf '<!-- steer:delivery-mode=solo-trunk -->\n' >"${OR1D}/CLAUDE.md"
+printf '# Build status\n\n## Handoff gate\n\n- [x] Brief written\n- [ ] PR proposed/opened: [link]\n' >"${OR1D}/spec/BUILD-STATUS.md"
+out="$(run_hook orient-session.sh "$(session_json "${OR1D}" or1d)")"
+oq_grep "orient: solo-trunk build with only the PR box open is finished" 'need to know skill names' "${out}"
+oq_ngrep "orient: solo-trunk build does not wait for a PR" 'Resume the guided build' "${out}"
+printf '# Build status\n\n## Handoff gate\n\n- [ ] Brief written\n- [ ] PR proposed/opened: [link]\n' >"${OR1D}/spec/BUILD-STATUS.md"
+out="$(run_hook orient-session.sh "$(session_json "${OR1D}" or1d2)")"
+oq_grep "orient: solo-trunk build with work left still resumes" 'Resume the guided build' "${out}"
+
 # Polyrepo topology note - role-specific, ADDITIVE to the generic orientation,
 # and completely absent in a single-repo product (the zero-cost guarantee).
 OR1W="$(new_repo orient1w)"

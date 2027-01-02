@@ -55,6 +55,8 @@ If a session is interrupted, you don't have to remember anything: as long as a
 hook steers the next session straight back into `/steer:build`, resuming from
 where you left off. (Running `/steer:build` yourself works too.) The flow stops
 resuming once the build is handed off - every box in its handoff gate checked.
+A build with no handoff PR (solo trunk, or slices shipped one by one through
+`/steer:work`) closes that box with the reason instead of a link.
 
 !!! tip "Work on the spec before building"
     At any point you can ask to *"work on what this should do first"* - Claude
