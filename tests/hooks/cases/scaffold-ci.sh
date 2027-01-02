@@ -90,6 +90,24 @@ assert_eq "ci-changelog: PR base from the checked-out origin branch, no fetch" "
 # Promotion: the cut already consumed the fragments, so main -> prod adds none.
 (cd "${CC}" && STEER_CI_EVENT=pull_request STEER_CI_BASE_REF=prod STEER_CI_BASE_SHA="${base_sha}" sh scripts/ci-changelog.sh >/dev/null 2>&1)
 assert_eq "ci-changelog: a promotion PR to prod needs no new fragment" "$?" "0"
+# A hotfix never went through main, so into prod it brings its own cut.
+hotfix_pr() { # -> out, rc of the gate on the probe commit as a hotfix PR into prod
+	out="$(cd "${CC}" && STEER_CI_EVENT=pull_request STEER_CI_BASE_REF=prod STEER_CI_BASE_SHA="${base_sha}" GITHUB_HEAD_REF=hotfix/7-crash sh scripts/ci-changelog.sh 2>&1)"
+	rc=$?
+}
+ci_changelog src/hot.ts
+hotfix_pr
+assert_eq "ci-changelog: a hotfix into prod with no release cut fails" "${rc}" "1"
+assert_has "ci-changelog: and says how to cut it" "${out}" "changie batch patch && changie merge"
+ci_changelog src/hot.ts .changes/unreleased/fixed-hot.yaml
+hotfix_pr
+assert_eq "ci-changelog: a hotfix whose fragment is not cut fails" "${rc}" "1"
+ci_changelog src/hot.ts .changes/v1.0.1.md
+hotfix_pr
+assert_eq "ci-changelog: a hotfix carrying its cut passes" "${rc}" "0"
+ci_changelog docs/runbook.md
+hotfix_pr
+assert_eq "ci-changelog: a hotfix that ships nothing needs no cut" "${rc}" "0"
 # A force-push leaves `before` unreachable: fail open, never exit 128.
 (cd "${CC}" && STEER_CI_EVENT=push STEER_CI_BEFORE=1111111111111111111111111111111111111111 sh scripts/ci-changelog.sh >/dev/null 2>&1)
 assert_eq "ci-changelog: an unreachable push base fails open" "$?" "0"
@@ -104,6 +122,22 @@ assert_eq "ci-changelog: a dependency bump by a human still needs one" "${rc}" "
 assert_eq "ci-changelog: a Dependabot PR needs no fragment" "$?" "0"
 (cd "${CC}" && STEER_CI_BASE=probe~1 STEER_CI_PR_AUTHOR='dependabot[bot]' STEER_CI_ACTOR=someone sh scripts/ci-changelog.sh >/dev/null 2>&1)
 assert_eq "ci-changelog: a human push onto a Dependabot PR still needs one" "$?" "1"
+
+# Merged by a person, the bump is a push with no PR author: a merge commit, or a squash that keeps its author.
+pushed() { # -> rc of the gate on a push that moved the branch from base_sha to HEAD
+	(cd "${CC}" && STEER_CI_EVENT=push STEER_CI_BEFORE="${base_sha}" STEER_CI_ACTOR=someone sh scripts/ci-changelog.sh >/dev/null 2>&1)
+	rc=$?
+}
+(cd "${CC}" && git checkout -q -B bump "${base_sha}" && : >package.json && git add -A &&
+	git -c user.name='dependabot[bot]' -c user.email=d@d commit -qm bump)
+pushed
+assert_eq "ci-changelog: a squash-merged Dependabot bump passes on main" "${rc}" "0"
+(cd "${CC}" && git checkout -q -B trunk "${base_sha}" && git -c user.name=t -c user.email=t@t merge -q --no-ff --no-edit bump)
+pushed
+assert_eq "ci-changelog: a Dependabot bump merged by merge commit passes on main" "${rc}" "0"
+(cd "${CC}" && mkdir -p src && : >src/own.ts && git add -A && git -c user.name=t -c user.email=t@t commit -qm own)
+pushed
+assert_eq "ci-changelog: a person's commit pushed with the bump still needs one" "${rc}" "1"
 
 # A pending fragment changie cannot read fails the gate and is named (#1161).
 CF="${WORK}/cifragment"
