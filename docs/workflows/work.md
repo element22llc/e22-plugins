@@ -331,8 +331,9 @@ merges it once its checks pass.
 `review --mine` is the author's side - your own queued PRs, which GitHub will
 not let you approve. It asks you any reviewer note left unanswered on a
 finished draft, then marks it ready, routes red or conflicting
-ones to `resume`, retargets an independent stacked PR onto the default branch
-(a native stack is reported to you instead - leaving one is a restructuring),
+ones to `resume`, rebases an independent stacked PR onto the default branch and
+retargets it (you run the forced push, which the settings steer installs deny to
+Claude; a native stack is reported to you instead - leaving one is a restructuring),
 and asks you who should review an unassigned one.
 
 ## Debugging - `/steer:work debug`
@@ -437,8 +438,9 @@ Nobody is asked, and it never starts `qa`.
 - **The images live on a hidden ref**, `refs/steer-assets/<branch>`, which is
   not a branch and which a default clone never fetches, linked as `github.com`
   blob URLs pinned to a commit SHA, which render in a private repo's PR body.
-  The ref is kept as review evidence; `git push origin --delete
-  refs/steer-assets/<branch>` prunes it.
+  The ref is kept as review evidence; you can prune it with `git push origin
+  --delete refs/steer-assets/<branch>`, which the settings steer installs deny
+  to Claude.
 - **It never holds the PR.** With no Docker, no browser driver or a stack that
   will not boot, the section reads ``Screenshots: not captured - `<command>`:
   <what it printed>`` and the push goes ahead; the next `finish` that can

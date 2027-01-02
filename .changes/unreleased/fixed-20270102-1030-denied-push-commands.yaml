@@ -1,0 +1,9 @@
+kind: Fixed
+time: 2027-01-02T10:30:00-05:00
+custom:
+  Slug: denied-push-commands
+body: |
+  - **Fixed: `/steer:work` no longer runs two pushes that the repo's settings
+    refuse.** `review --mine` force-pushed a rebased branch, and the screenshots
+    guide deleted an image ref. The settings steer installs deny Claude both, so
+    each step stopped there. Both now hand you the one command to run.
