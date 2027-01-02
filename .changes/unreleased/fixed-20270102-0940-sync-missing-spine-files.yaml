@@ -1,0 +1,11 @@
+kind: Fixed
+time: 2027-01-02T09:40:00-05:00
+custom:
+  Slug: sync-missing-spine-files
+body: |
+  - **Fixed: `/steer:setup sync` brings back a missing spec file.** A repo
+    without `vision.md`, `users.md`, `glossary.md`, `tracker.md` or its history
+    was sent to `sync` for repair, but `sync` only added to files that exist, so
+    the same notice came back every session. It now restores a deleted file from
+    git history, and creates one that never existed from its template, asking you
+    for the content.
