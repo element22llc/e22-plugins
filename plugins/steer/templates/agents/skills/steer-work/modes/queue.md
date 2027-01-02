@@ -116,7 +116,7 @@ exists to avoid.
 
 ## Step 3 - verify each card, do not trust it
 
-- **pr-flow** - `gh pr list --head <branch> --json number,isDraft,baseRefName,url`:
+- **pr-flow** - `gh pr list --head <branch> --json number,isDraft,baseRefName,reviewRequests,url`:
   the PR exists and targets the default branch; on a ready one (`isDraft`
   false) `ci` also reads `pass` in `gh pr checks <n>`, not `skipping`. A job that
   is not required holds nothing (`subcommands.md` -> `finish`). Through the
@@ -164,4 +164,6 @@ The issues are independent branches, so one failure does not stop the next.
 
 One table, in run order: issue, outcome (`ready #n`, `draft #n`, `set aside`, `blocked`),
 and the one fact that matters - a set-aside reason, an open high finding, a
-blocker. Then the next-actions block (`NEXT-ACTION.md`).
+blocker. Then the next-actions block (`NEXT-ACTION.md`). When ready PRs have no
+reviewer requested, end with one question for all of them - who should review? -
+as `subcommands.md` -> Reviewer does for one.

@@ -419,6 +419,15 @@ why not.
   stays a draft: its author reads it and marks it ready, which starts CI
   (`ready_for_review`) and makes that run theirs. A later `finish` that comes
   back clean readies its draft.
+  **Reviewer.** A ready PR nobody was asked to review is in no one's queue:
+  `/steer:work review` lists only the PRs that asked for you. When `gh pr view
+  <n> --json reviewRequests,reviews` shows neither a request nor a review, end
+  the report, after the CI watch, with one question to the author (Ask the
+  author, above, says when they are here): who should review it? Run `gh pr
+  edit <n> --add-reviewer <login>` on the answer; never pick one yourself. Skip
+  the question once it was answered in this conversation, or when `gh repo view
+  --json assignableUsers` lists only the author. With no author to ask, report
+  `no reviewer requested`.
   **Auto-merge.** A Trivial PR (rule `80-change-class`) you just opened ready
   or readied gets `sh "${CLAUDE_PLUGIN_ROOT}/scripts/auto-merge.sh" arm <n>`,
   so the approval it still needs merges it once its checks pass. On `armed`,

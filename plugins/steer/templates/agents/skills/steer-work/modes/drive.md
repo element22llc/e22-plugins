@@ -122,9 +122,9 @@ waiting. Stop the cycle on `queue`'s whole-run stop conditions.
 
 Report one table - item, what happened (`fixed #n`, `ready #n`, `draft #n`,
 `carded`, `set aside`, `blocked`), the one fact that matters - then the review
-cards' buckets, then everything waiting on a human: merges, approvals, gate
-questions, set-aside scoping. **End with exactly one status line**, the line a
-stop check reads:
+cards' buckets, then everything waiting on a human: merges, approvals, ready
+PRs with no reviewer requested, gate questions, set-aside scoping. **End with
+exactly one status line**, the line a stop check reads:
 
 - `Drive: idle` - this cycle started no worker, and every remaining item waits
   on a human or on CI (carding the review queue does not count as work: the
