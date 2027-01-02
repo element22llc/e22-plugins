@@ -619,9 +619,11 @@ committed `compose.yaml`, so local matches deployed:
   on the second `docker compose up` (`Bind for 0.0.0.0:5432 failed: port is
   already allocated`). Bind through an env var with the canonical port as the
   default - `"${POSTGRES_PORT:-5432}:5432"` - and list that var in `.env.example`.
-  A dev hitting a collision then sets `POSTGRES_PORT=5433` in their git-ignored
-  `.env` (Compose reads it automatically) and mirrors it in `DATABASE_URL`; the
-  container-internal port and every other service are untouched. The
+  A dev hitting a collision then moves the checkout's ports together: `echo 10 >
+  "$(git rev-parse --git-dir)/steer-worktree-offset"` adds 10 to each, and to the
+  one in `DATABASE_URL`, from the next `mise run`. Setting the port in `.env` does
+  not: `scripts/worktree-env.sh` exports its own, and Compose prefers the
+  environment to `.env`. Container-internal ports never move. The
   scaffold `compose.yaml` already does this for Postgres - keep the
   pattern when you add Redis, MinIO, or any other service. (Container, network,
   and volume *names* don't need this - Compose namespaces them per project

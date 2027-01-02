@@ -170,7 +170,9 @@ the org stack defaults in rule `10-stack`:
   when two draw the same one (rule `47-worktree-services`), instead of editing
   shared files. `docker:up` names the collision. To pin it for good, write the
   offset to `steer-worktree-offset` in the worktree's git dir
-  (`git rev-parse --git-dir`); the variable wins over the file.
+  (`git rev-parse --git-dir`); the variable wins over the file. Both work in a
+  primary checkout too, when two products want the same port. A port set in
+  `.env` does not: `scripts/worktree-env.sh` overrides it under `mise run`.
 - **`STEER_CLAUDE_CODE_VERSION`** (in this marketplace repo's `mise.toml` - a
   maintainer setting, not a consumer one) - the pinned Claude Code version the
   required CI job installs, for reproducible `claude plugin validate --strict`.

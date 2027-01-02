@@ -269,14 +269,18 @@ get right:
 side, so two members that both ship a service called `postgres` give you one
 database and a warning, not two. Namespace service, volume and network names in
 each *member's* compose file. Host ports are a separate problem the topology does
-not solve: every member's scaffold publishes `${POSTGRES_PORT:-5432}`, so give
-each member a distinct base port in its own `.env`. Container/volume/network names
-do not clash between a member's worktrees or across members - mise sources
-`scripts/worktree-env.sh`, which sets `COMPOSE_PROJECT_NAME` to the repo's
-directory name for a primary checkout and `<repo>-<worktree>` inside a linked
-worktree. Two *primary* checkouts sharing a directory name (two products each
-with a member called `backend`) still share one Compose project: clone them under
-distinct names, or set `COMPOSE_PROJECT_NAME` in one repo's `.env`. The repo prefix is load-bearing
+not solve: every member's scaffold publishes `${POSTGRES_PORT:-5432}`, and one
+environment reaches every included file, so members sharing that variable get the
+same port whatever their own `.env` says. Name it after the member and give it its
+own base: `"${BILLING_POSTGRES_PORT:-5442}:5432"` in the member's `compose.yaml`,
+the same name and base in its `scripts/worktree-env.sh`.
+
+Container/volume/network names do not clash between a member's worktrees or across
+members - mise sources `scripts/worktree-env.sh`, which sets
+`COMPOSE_PROJECT_NAME` to the repo's directory name for a primary checkout and
+`<repo>-<worktree>` inside a linked worktree. Two *primary* checkouts sharing a
+directory name (two products each with a member called `backend`) still share one
+Compose project: clone them under distinct names. The repo prefix is load-bearing
 here and not in a single-repo product: a polyrepo runs the same feature branch in
 several members at once, so a name taken from the worktree basename alone put
 `memberA`'s `feat-x` and `memberB`'s `feat-x` in the *same* Compose project - and

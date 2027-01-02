@@ -1,0 +1,13 @@
+kind: Fixed
+time: 2027-01-01T16:00:00.000000-05:00
+custom:
+  Slug: port-clash-docs
+body: |
+  - **Fixed: the documented cure for a port clash now works.** The scaffold README,
+    `.env.example` and the conventions said to change `POSTGRES_PORT` in `.env`,
+    which does nothing under `mise run`, where `scripts/worktree-env.sh` exports its
+    own value. They now give the one-line command that moves a checkout's ports,
+    `DATABASE_URL` included. In a workspace, each member needs its own port
+    variable, because one environment reaches every included compose file. The
+    advice to set `COMPOSE_PROJECT_NAME` in `.env` is gone for the same reason.
+    `/steer:setup sync` proposes the new text to existing repos.

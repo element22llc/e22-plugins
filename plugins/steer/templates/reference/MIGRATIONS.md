@@ -108,6 +108,32 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
+### [Unreleased] - the README's cure for a port clash works under mise
+
+- **What & why:** the README and `.env.example` told a developer whose ports
+  clash with another product's to change `POSTGRES_PORT` in `.env`, and the
+  workspace README to give each member a base port there. `scripts/worktree-env.sh`
+  exports its own value under `mise run`, and Compose prefers the environment to
+  `.env`, so nothing moved. The texts now name what does: the offset file in a
+  checkout's git dir, and a port variable per member.
+- **Precondition:** prints each stale line -
+
+  ```sh
+  test -f scripts/worktree-env.sh && grep -nF \
+    -e 'Set a distinct `POSTGRES_PORT`' \
+    -e 'give each a distinct base port in its own `.env`' \
+    -e 'Override only when several products collide on 5432' \
+    README.md .env.example 2>/dev/null
+  ```
+
+  No output => already migrated, or the team rewrote the lines => no-op.
+- **Action:** read-then-propose; show the diff and apply on a yes. Replace only
+  the sentence or comment each printed line belongs to, copying the new text from
+  `templates/scaffold/README.md`, `templates/scaffold/env.example` (installed as
+  `.env.example`) or, in a workspace, `templates/scaffold/profiles/workspace/README.md`.
+  In a workspace whose members still share `POSTGRES_PORT`, say so in the PR: the
+  rename happens in each member's repo. **No history entry is earned.**
+
 ### [Unreleased] - CI runs on a PR into any branch
 
 - **What & why:** `ci.yml` ran only on PRs into `main`, `prod` and `release/**`
