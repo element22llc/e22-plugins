@@ -35,7 +35,9 @@ GitHub-templates section maps the Issue Forms, workflows, PR template, and the
 full generated Copilot/VS Code surface - `copilot-instructions.md`,
 `agents/*.agent.md` (custom agents), and
 `instructions/*.instructions.md` (path-scoped standards) - into `.github/`;
-the opt-in `copilot-setup-steps.yml` is **not** auto-installed; then run
+the opt-in `copilot-setup-steps.yml` is **not** auto-installed; where the default
+branch is not `main`, name it in each `push:` trigger - MANIFEST -> "Name the
+default branch"; then run
 `sh "${CLAUDE_PLUGIN_ROOT}/scripts/lock-workflows.sh"` and commit `.github/workflows/actions.lock` with them, or leave the
 workflows out when it fails - MANIFEST -> "Lock every workflow you install or
 change"), copy

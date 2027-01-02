@@ -280,7 +280,8 @@ The plugin carries the full repo scaffold at
 `https://github.com/element22llc/e22-plugins/tree/main/plugins/steer/templates/scaffold/` - read its `MANIFEST.md` and bring in
 the files this repo lacks: `mise.toml` + the standard `[tasks]` (`dev:setup`,
 `docker:up/down`, `db:migrate`, `db:seed`), `compose.yaml`, CI under
-`.github/workflows/` (locked by `sh "${STEER_PLUGIN_ROOT}/scripts/lock-workflows.sh"`, the lockfile
+`.github/workflows/` (each `push:` trigger naming this repo's default branch -
+MANIFEST -> "Name the default branch"; locked by `sh "${STEER_PLUGIN_ROOT}/scripts/lock-workflows.sh"`, the lockfile
 committed with them, or left out when it fails - MANIFEST -> "Lock every workflow
 you install or change"), the PR template (drift-gate + living-docs checklists),
 `REVIEW.md` (review calibration for Claude and Copilot code review; team-owned),

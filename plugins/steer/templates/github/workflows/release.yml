@@ -5,6 +5,7 @@ name: Release
 
 on:
   push:
+    # A trigger takes no expression: setup writes the repo's default branch for `main`.
     branches: [main, prod]
     paths: [".changes/*.md"]
   workflow_dispatch:
@@ -34,10 +35,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.ref_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           SHA: ${{ github.sha }}
         run: |
-          gate="$(sed -n 's/^production_gate:[[:space:]]*//p' policy/delivery.yml 2>/dev/null || true)"
-          release_branch=main
+          gate="$(sed -n 's/^production_gate:[[:space:]]*\([^[:space:]#]*\).*/\1/p' policy/delivery.yml 2>/dev/null || true)"
+          release_branch="$DEFAULT_BRANCH"
           [ "${gate:-prod-branch-pr}" = prod-branch-pr ] && release_branch=prod
           if [ "$BRANCH" != "$release_branch" ]; then
             echo "::notice::Releases publish from ${release_branch} (production_gate: ${gate:-prod-branch-pr}); nothing to do on ${BRANCH}."

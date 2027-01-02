@@ -108,6 +108,38 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
+### [Unreleased] - CI and releases run on the repo's own default branch
+
+- **What & why:** `ci.yml` and `release.yml` name `main` in their `push:` trigger,
+  and the release script compared with that name too. In a repo whose default
+  branch is called something else, a push to it ran no CI and published no
+  release. A trigger takes no expression, so each repo writes its own name there;
+  the script now reads it from the event. The same line of the script also took a
+  comment after `production_gate:` for part of the value.
+- **Precondition:** any check prints a line -
+
+  ```sh
+  w=.github/workflows
+  d="$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)"
+  d="${d#origin/}"
+  [ -n "$d" ] && for f in "$w/ci.yml" "$w/release.yml"; do
+    test -f "$f" && awk -v d="$d" '/^  [a-z_]+:/ { p = ($1 == "push:") }
+      p && /^    branches: *\[/ && !index($0, d) { print FILENAME }' "$f"
+  done
+  grep -q 'release_branch=main$' "$w/release.yml" 2>/dev/null && echo script
+  ```
+
+  No output => already migrated, or neither file => no-op. An unset `origin/HEAD`
+  hides the first check: run `git remote set-head origin -a` before it.
+- **Action:** read-then-propose; show the diff and apply on a yes.
+  - a file name: in that file's `push:` trigger, replace `main` with the repo's
+    default branch. Leave the other branches it lists.
+  - `script`: in `.github/workflows/release.yml`, take the publish step's
+    `DEFAULT_BRANCH` env and its `gate=` and `release_branch=` lines from
+    `templates/github/workflows/release.yml`.
+
+  **No history entry is earned.**
+
 ### [Unreleased] - `promote.yml` may read issues
 
 - **What & why:** `scripts/promote.sh` now stops a release on a blocking question

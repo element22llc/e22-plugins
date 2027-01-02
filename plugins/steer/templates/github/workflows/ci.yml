@@ -8,6 +8,7 @@ on:
     # the defaults, restated because naming `types` at all replaces them.
     types: [opened, synchronize, reopened, ready_for_review, edited]
   push:
+    # A trigger takes no expression: setup writes the repo's default branch here.
     branches: [main]
   # Adding `workflow_call`? Every caller job must grant `contents: write` + `pull-requests: write`
   # (dependabot-auto-merge's scopes): GitHub checks them at startup, before the job's `if`, and

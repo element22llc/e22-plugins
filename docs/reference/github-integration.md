@@ -210,6 +210,12 @@ proposes removing the filter and never adds one. On a PR into `prod`, `ci` also 
 `hotfix/*`, and a release must contain `prod`, so it never drops a hotfix or QA
 fix `prod` already ships.
 
+The `push:` triggers of `ci.yml` and `release.yml` name the repo's default
+branch. GitHub takes no expression there, so `/steer:setup` writes the real name
+where it is not `main`, and `/steer:setup sync` corrects a repo that still has
+`main`: until then a push to its default branch runs no CI and publishes no
+release.
+
 After a release or hotfix PR merges, the scaffold's `merge-back.yml` pushes
 `merge-back/<pr>-to-main` at prod's tip and comments a link; a dev opens the PR
 and merges it with **Create a merge commit**. It does not

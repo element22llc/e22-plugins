@@ -480,6 +480,44 @@ def test_unread_dependencies_precondition_is_silent_on_the_current_template(tmp_
     assert _out(_precondition(UNREAD_DEPENDENCIES), tmp_path) == []
 
 
+OWN_DEFAULT_BRANCH = "CI and releases run on the repo's own default branch"
+WORKFLOWS = REPO_ROOT / "plugins/steer/templates/github/workflows"
+
+
+@pytest.mark.parametrize(
+    ("default", "named", "script", "expected"),
+    [
+        ("main", "main", "$DEFAULT_BRANCH", []),
+        ("main", "main", "main", ["script"]),
+        ("trunk", "main", "$DEFAULT_BRANCH", ["ci.yml", "release.yml"]),
+        ("trunk", "trunk", "$DEFAULT_BRANCH", []),
+        ("trunk", "main", "main", ["ci.yml", "release.yml", "script"]),
+        (None, "main", "$DEFAULT_BRANCH", []),
+    ],
+)
+def test_own_default_branch_precondition(tmp_path, default, named, script, expected):
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    if default:
+        ref = f"refs/remotes/origin/{default}"
+        subprocess.run(
+            ["git", "symbolic-ref", "refs/remotes/origin/HEAD", ref], cwd=tmp_path, check=True
+        )
+    installed = tmp_path / ".github/workflows"
+    installed.mkdir(parents=True)
+    for name in ("ci.yml", "release.yml"):
+        text = (WORKFLOWS / name).read_text(encoding="utf-8")
+        text = text.replace("branches: [main", f"branches: [{named}")
+        text = text.replace('release_branch="$DEFAULT_BRANCH"', f"release_branch={script}")
+        (installed / name).write_text(text, encoding="utf-8")
+    out = subprocess.run(
+        ["sh", "-c", _precondition(OWN_DEFAULT_BRANCH)],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+    ).stdout.split()
+    assert [Path(line).name for line in out] == expected
+
+
 ANY_BASE = "CI runs on a PR into any branch"
 WORKFLOWS = REPO_ROOT / "plugins/steer/templates/github/workflows"
 
