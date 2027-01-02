@@ -59,14 +59,14 @@ assumed. Then act on `state`:
 | `several-releases-open` | **Stop** and list them (`detail`): one release at a time, and which one stays is a human's call. |
 | `default-pr-open` | A PR from the default branch into `prod` is open (`pr`). **Stop** and ask to close it before a snapshot replaces it; close it (`gh pr close`) only on a yes. |
 | `not-merged-back` | Prod holds commits `main` lacks (`detail`): a release cut now would ship without a hotfix or a QA fix. **Stop.** `pr` -> name that merge-back PR for a dev to merge with **Create a merge commit**. No `pr` -> push one at prod's tip (`git push origin origin/prod:refs/heads/merge-back/<short-sha>-to-main`) and open its PR into the default branch. |
-| `abandoned-release` | A `release/*` branch that never reached `prod` is on origin with no PR (`branch`, or several in `detail`) and the default branch has moved past it. **Stop** and report it: it may hold QA fixes that exist nowhere else, so what becomes of it is a dev's call - **never force-push or delete it**, never cut beside it. One that was squashed into `prod` is listed too - say so, a dev deletes it. |
+| `abandoned-release` | A `release/*` branch that never reached `prod` is on origin with no open PR: its PR was closed (`pr`), its name is not one `promote` gives (`branch` alone), or there are several (`detail`). **Stop** and report it: it may hold QA fixes that exist nowhere else, so what becomes of it is a dev's call - reopen its PR, or delete the branch so the next run cuts a fresh release. **Never force-push or delete it** yourself, never cut beside it. One whose PR was squashed into `prod` is listed too - say so, a dev deletes it. |
 | `old-cut-pr-open` | A `chore/release-*` changelog-cut PR from the old two-PR flow is open (`pr`). **Stop** and ask a dev: merge it, and the next plan reports `version-already-cut`; or close it, and the next plan cuts on the release branch. Never both. |
 | `default-red` | `ci` failed on `base`. A red default branch is not promotable: report it and **stop**. |
 | `question-open` | A blocking question is unanswered on a feature this release ships, or on the product itself and held for production (`detail` names file, id, status and owner; `deferred` is not an answer). **Stop**: show each one and offer `/steer:spec questions`. Its owner answers it, or says it no longer blocks (`impact: non-blocking`), in a PR into the default branch; then run `plan` again. No flag skips it. |
 | `nothing-to-promote` | Prod already has everything. Say so. |
 | `fragment-unreadable` | `changie` cannot read a pending fragment (`detail` names each file and why), so no bump can cut it. **Stop.** Offer to fix the named files through a PR into the default branch, then run `plan` again once it merges - never `--bump`, never a fix on a release branch. |
 | `bump-undetermined` | `changie` could not pick a bump (`detail`) - the repo's `.changie.yaml` kinds carry no `auto:` level. Read the pending fragments, choose `major`, `minor` or `patch`, say why, and run `plan` again with `--bump <level>`. |
-| `release-unopened` | A release branch is pushed with no PR (`branch`): an earlier cut stopped after its push. Step 3 opens the PR from it; nothing is cut again. |
+| `release-unopened` | A release branch is pushed and never had a PR (`branch`): an earlier cut stopped after its push. Step 3 opens the PR from it, whatever merged into the default branch since; nothing is cut again, so a `--bump` changes nothing. |
 | `version-already-cut` | `version` was cut on the default branch the old way or by hand (`cut_commit`). Step 2, then Step 3 snapshots that commit without cutting again - say which commit. |
 | `no-version` | Commits to ship and no pending fragment. Say so plainly rather than inventing an entry: either the merged work changes nothing a user sees (Step 3 with `--no-version`, a `release/<short-sha>` branch, no tag) or fragments were missed (the fix is to add them through a PR, not here). |
 | `ready` | Step 2. |
@@ -95,8 +95,9 @@ major, `Added`/`Changed` minor, the rest patch); a `!` or `BREAKING CHANGE:`
 commit since prod raises it to major; below `1.0.0` a breaking change stays a
 minor. Override it with `--bump <level>` only for a reason you state: a
 fragment whose prose describes a break its kind missed (`major`, or `minor`
-below `1.0.0`), or a dev who asks for `1.0.0` (`major`). Settle it now - a release cut at the wrong version leaves a
-`release/vX.Y.Z` branch the next run reports as abandoned.
+below `1.0.0`), or a dev who asks for `1.0.0` (`major`). Settle it now: closing
+the PR of a release cut at the wrong version leaves its `release/vX.Y.Z` branch,
+which the next run reports as abandoned until a dev deletes it.
 
 ## Step 3 - cut the release branch and open the Release PR
 

@@ -74,6 +74,11 @@ flowchart LR
   installed, `promote` has it cut under a GitHub App, so whoever asked for the
   release can approve it; a PR's author never can. Prod receives exactly what QA
   tested while `main` keeps taking merges. **Never push directly to `prod`.**
+- **A Release PR someone closes is not opened again.** Its branch stays on origin
+  and may hold QA fixes, so `promote` stops on it and names the closed PR: a dev
+  reopens that PR, or deletes the branch and promotes again, which cuts a fresh
+  release. A release branch whose PR never opened, because the cut stopped after
+  its push, is picked up where it was, even if `main` has moved since.
 - **While the Release PR is open, non-prod runs the release branch**, and the
   PO tests it there for as long as QA needs. Merges into `main` continue but deploy only once the Release PR closes. The
   environment held is `policy/delivery.yml`'s `release_hold` (default
