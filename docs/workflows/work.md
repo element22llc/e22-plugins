@@ -402,7 +402,8 @@ issue-first apply to it unchanged.
 ## Browser QA - `/steer:work qa`
 
 Tests cover the code; `qa` clicks through what the diff changed before the
-reviewer has to. On the work not yet in `origin/<default>` - the work branch, or
+reviewer has to. On the work not yet in the branch its PR targets (the parent,
+for a stacked branch) - the work branch, or
 the unpushed trunk commits in solo-trunk - with the app on a fresh local stack:
 
 1. **Map the flows** the diff reaches - changed pages, routes, components and

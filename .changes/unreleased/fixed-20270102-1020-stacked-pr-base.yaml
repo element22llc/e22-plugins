@@ -1,0 +1,9 @@
+kind: Fixed
+time: 2027-01-02T10:20:00-05:00
+custom:
+  Slug: stacked-pr-base
+body: |
+  - **Fixed: on a stacked branch, `/steer:work` checks only that branch's own
+    changes.** The code gate, `qa` and the before/after screenshots compared with
+    the default branch, so they also read, tested and photographed the parent PR's
+    changes. They now compare with the branch the PR targets.

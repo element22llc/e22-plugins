@@ -49,7 +49,8 @@ reason.
 
 ## Steps
 
-1. **Pick the screens.** From `git diff origin/<default>...HEAD`: each screen
+1. **Pick the screens.** From `git diff origin/<base>...HEAD`, `<base>` being the
+   branch the PR targets (a stacked branch's parent included): each screen
    the diff changes, with its entry URL, the persona that reaches it and the
    state that shows the change. `qa` takes the changed screens of the flows it
    drove. At `finish`, at most six - the ones the diff changes most - and name
@@ -62,8 +63,8 @@ reason.
 3. **Boot both sides, each from a fresh seed.** Every path below carries
    `<slug>`, the branch name with slashes as underscores: workers share one
    scratchpad, and a worktree's directory name is its compose project's.
-   - **Before:** `git fetch origin <default>`, then `git worktree add --detach
-     <scratchpad>/<slug>-before origin/<default>`. Copy the files
+   - **Before:** `git fetch origin <base>`, then `git worktree add --detach
+     <scratchpad>/<slug>-before origin/<base>`. Copy the files
      `.worktreeinclude` lists from the primary checkout, since a hand-made
      worktree gets none - only git-ignored regular files inside the checkout,
      never an absolute path, a `..` path or a symlink. Run `mise trust -C
