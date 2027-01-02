@@ -1,9 +1,8 @@
 name: CI
 
 on:
+  # No `branches:` filter: a PR into prod, a release, a batch or another work branch needs `ci` too.
   pull_request:
-    # `prod` and `release/**` too: `ci` is required on the release/* -> prod PR and on a QA fix into a release branch.
-    branches: [main, prod, "release/**"]
     # `ready_for_review` starts CI on a PR opened as a draft; `edited` re-runs it when a PR is
     # retargeted, so a run against main never stands in for ci:promotion. The other three are
     # the defaults, restated because naming `types` at all replaces them.
@@ -337,7 +336,8 @@ jobs:
     # writer can move either one alone, so both must be Dependabot and the merge step re-checks
     # every commit. zizmor's bot-conditions flags `github.actor` as spoofable on its own; here it
     # only narrows the author guard. This is `on: pull_request`, never `pull_request_target`.
-    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]' # zizmor: ignore[bot-conditions]
+    # Default branch only: another base may have no protection to hold the merge.
+    if: github.event_name == 'pull_request' && github.base_ref == github.event.repository.default_branch && github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]' # zizmor: ignore[bot-conditions]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     # A Dependabot-triggered run gets exactly these scopes. No checkout: no PR code runs here.

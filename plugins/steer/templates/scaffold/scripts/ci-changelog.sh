@@ -99,6 +99,12 @@ release/*)
 		exit 0
 	}
 	;;
+batch/*)
+	[ "${STEER_CI_EVENT:-}" = pull_request ] && {
+		printf 'ci:changelog - PR into %s; that branch brings the fragment in its own PR.\n' "${STEER_CI_BASE_REF}"
+		exit 0
+	}
+	;;
 esac
 
 # A Dependabot bump adds no fragment and cannot take one: dependabot-auto-merge

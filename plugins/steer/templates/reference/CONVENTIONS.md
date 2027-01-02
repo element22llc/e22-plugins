@@ -672,7 +672,8 @@ need the precautions below to keep it that way.
   with `Refs #N`, never `Closes`. The docs do not say which base a unit's PR
   targets, so check the first one. The unit PRs are siblings (rule
   `45-delivery`). The single `batch/<slug>` -> default PR closes the umbrella
-  and carries the changelog fragment.
+  and carries the changelog fragment; `ci` runs on the unit PRs too, without
+  asking them for one.
 - **`/steward`** watches your own open PR from the session you type it in, for up
   to 7 days: it works on failing checks, merge conflicts and review comments,
   and pushes the fixes. It fits after `/steer:work` has opened the PR. Only the

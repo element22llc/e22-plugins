@@ -87,6 +87,15 @@ assert_has "ci-changelog: and warns with the checkout fix" "${out}" "::warning::
 	STEER_CI_EVENT=pull_request STEER_CI_BASE_REF=main sh scripts/ci-changelog.sh >/dev/null 2>&1)
 assert_eq "ci-changelog: PR base from the checked-out origin branch, no fetch" "$?" "1"
 (cd "${CC}" && git update-ref -d refs/remotes/origin/main)
+# CI runs on every base: a batch's unit PRs leave the fragment to the batch PR, a stacked PR brings its own.
+pr_into() { # <base-ref> -> rc of the gate on a PR shipping src/pr.ts into it
+	(cd "${CC}" && STEER_CI_EVENT=pull_request STEER_CI_BASE_REF="$1" STEER_CI_BASE_SHA="${base_sha}" sh scripts/ci-changelog.sh >/dev/null 2>&1)
+	rc=$?
+}
+pr_into batch/fixes
+assert_eq "ci-changelog: a unit PR into a batch branch needs no fragment" "${rc}" "0"
+pr_into issue/12-parent
+assert_eq "ci-changelog: a stacked PR needs its own fragment" "${rc}" "1"
 # Promotion: the cut already consumed the fragments, so main -> prod adds none.
 (cd "${CC}" && STEER_CI_EVENT=pull_request STEER_CI_BASE_REF=prod STEER_CI_BASE_SHA="${base_sha}" sh scripts/ci-changelog.sh >/dev/null 2>&1)
 assert_eq "ci-changelog: a promotion PR to prod needs no new fragment" "$?" "0"
