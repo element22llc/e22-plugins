@@ -6,9 +6,10 @@ coupling rules, and the `## Recommended next actions` contract stay in
 
 ## `decompose #N`
 
-Create implementation sub-issues from a parent feature.
+Create implementation sub-issues from a parent feature, or split a large bug or
+task into slices that each ship on their own.
 
-**Preconditions:** the feature's `intent.md` exists - `Status: draft` is
+**Preconditions, for a feature:** its `intent.md` exists - `Status: draft` is
 enough, approval gates the merge (rule `30-spec`) - and
 its **contract readiness is `ready`** - the mechanically-derived signal in
 `SPEC-FRAMEWORK.md` (Contract readiness), which already folds in "a populated
@@ -19,6 +20,16 @@ at the **same** derivation is deliberate: they can never disagree.
 Use native GitHub parent/sub-issue links when available; else fall back to
 `Parent: #N` + `<!-- steer:parent-issue=N -->` and a generated checklist in the
 parent. Each child uses the `technical-task` body.
+
+**A bug, task or finding has no spec gate** (`ISSUE-WORKFLOW.md` -> State model):
+it splits once it meets its own readiness rule there. Cut the slices from the
+issue's acceptance criteria, each criterion in exactly one slice; a bug's
+regression test goes with the slice that fixes the defect. Each child uses the
+`generic-task` body at `steer:state=ready-for-dev`, linked to the parent as
+above, its `dedupe-key` the parent's plus the slice. An issue with no criteria
+to split gets them first (`triage`), never a guessed split. The parent takes no
+PR of its own: once every child is closed and its criteria hold, propose `done`
+for it, as for any other issue.
 
 **If `#N` is `kind=epic`**, this is the wrong tier - redirect to
 `/steer-issues epic` (an epic groups *features*; it has no `contract.md` to

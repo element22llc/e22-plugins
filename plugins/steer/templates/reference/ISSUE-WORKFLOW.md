@@ -141,7 +141,8 @@ normative copy.
 5. **Technical shaping** - `/steer:spec` authors the feature's
    `contract.md` where behavior demands it; large features become a
    parent feature issue with implementation sub-issues
-   (`/steer:work issues decompose #N`).
+   (`/steer:work issues decompose #N`). A large bug or task splits the same way,
+   from its own acceptance criteria and with no spec gate.
 6. **Implementation & product validation** - PRs use closing refs
    (`Closes #131`, `Refs #123`, `Spec: ...`). The parent closes only after
    **product** validation, not merely because the last code PR merged.
