@@ -403,10 +403,10 @@ ones that are yours:
   over.
 - **CI red or conflicting** - `/steer-work resume #<issue>` fixes it on its
   branch.
-- **Stacked, independent** - rebase onto the default branch and retarget
-  (`gh pr edit <n> --base <default>`), one PR per run. Force-push as `git push
-  --force-with-lease origin <branch>`: the flag ahead of `origin` keeps it out
-  of this skill's `git push origin *` grant, so it asks. A **native** stack is
+- **Stacked, independent** - rebase onto the default branch, have the human push
+  it, then retarget (`gh pr edit <n> --base <default>`), one PR per run. That
+  push is forced, which the scaffold's settings deny you: give them
+  `! git push --force-with-lease origin <branch>` to run here. A **native** stack is
   not retargeted: report it to the human, since leaving one is a restructuring
   (`gh stack modify` or unstacking).
 - **No reviewer requested** - ask the human who, then `gh pr edit <n>

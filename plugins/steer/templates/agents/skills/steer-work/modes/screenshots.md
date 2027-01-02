@@ -91,7 +91,8 @@ reason.
    after a prune until GitHub garbage-collects it, so skip or crop any screen
    showing a key, a token (a URL bar, a magic-link toast), an email or other
    personal data. Seeded data only, never a stack wired to a real service. A
-   leaked image is a leaked secret: delete the ref and rotate the secret.
+   leaked image is a leaked secret: have the human delete the ref (Gotchas) and
+   rotate the secret.
 6. **Host them:**
    `sh "${STEER_PLUGIN_ROOT}/scripts/pr-assets.sh" <repo-url> <branch> <scratchpad>/<slug>-shots/*.png`.
    `<repo-url>` is the repo `origin` points at, from `gh repo view --json url
@@ -131,9 +132,10 @@ capture is now possible captures in full and replaces the line.
 
 ## Gotchas
 
-- **The images outlive the branch.** The ref is kept as review evidence; prune
-  one with `git push origin --delete refs/steer-assets/<branch>`, which breaks
-  that PR's images once GitHub garbage-collects the commit.
+- **The images outlive the branch.** The ref is kept as review evidence. Only the
+  human can prune one, since the scaffold's settings deny you a remote delete:
+  give them `! git push origin --delete refs/steer-assets/<branch>` to run here.
+  It breaks that PR's images once GitHub garbage-collects the commit.
 - **`<repo-url>` names the repo the helper pushes to.** From a fork that is the
   fork, not the PR's base repo; a mismatch links a SHA the URL's repo lacks.
 - **A before/after pair shows a look, not a working flow.** Never record an
