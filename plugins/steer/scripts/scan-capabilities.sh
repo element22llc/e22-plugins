@@ -585,13 +585,14 @@ else
 fi
 
 # --- question-gate - the open-question contract enforced in CI ---
-# n/a without a spine: there is no contract to check. The parser copy must be
+# n/a without a spine: there is no contract to check. In an OpenSpec repo the
+# script still checks the app guide. The parser copy must be
 # byte-identical to hooks/lib/questions.sh, or CI and the session hook disagree
 # on what counts as a question.
 QS="scripts/ci-spec.sh"
 QP="scripts/spec-questions.sh"
 qg_files=".github/workflows/ci.yml,mise.toml,$QS,$QP"
-if ! exists "spec/.version"; then
+if ! exists "spec/.version" && ! exists "openspec/steer/app"; then
 	emit "question-gate" "n/a" "$qg_files"
 elif ! exists "$QS" && ! reaches "ci:spec"; then
 	emit "question-gate" "absent" "$qg_files"

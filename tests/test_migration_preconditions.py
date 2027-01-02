@@ -1145,3 +1145,41 @@ def test_ledger_walkers_run_preconditions_under_sh(path):
     text = " ".join((REPO_ROOT / path).read_text(encoding="utf-8").split())
     assert "precondition under POSIX `sh`" in text or "precondition runs under POSIX `sh`" in text
     assert "sh <<'EOF'" in text
+
+
+OPENSPEC_DOCS = "docs build and spec check read `openspec/steer/`"
+# file -> (the template it comes from, the line that reads spec/ before this entry)
+OPENSPEC_FILES = {
+    "zensical.toml": ("scaffold/zensical.toml", 'docs_dir = "spec/app"'),
+    "apps/web/Dockerfile": ("docker/Dockerfile.node", "COPY spec/app spec/app"),
+    "scripts/ci-spec.sh": ("scaffold/scripts/ci-spec.sh", "if [ -d spec/app ]; then"),
+    "scripts/docs-pdf.sh": ("scaffold/scripts/docs-pdf.sh", "for f in spec/app/runbooks/*.md; do"),
+    "scripts/ci-changelog.sh": ("scaffold/scripts/ci-changelog.sh", "spec/* | docs/*) return 0"),
+    ".github/workflows/ci.yml": ("github/workflows/ci.yml", "| grep -E '^spec/features/.+/'"),
+}
+
+
+def test_openspec_docs_precondition_names_the_files_that_read_spec(tmp_path):
+    for name, (_, old_line) in OPENSPEC_FILES.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(old_line + "\n", encoding="utf-8")
+    assert _out(_precondition(OPENSPEC_DOCS), tmp_path) == []
+    (tmp_path / "openspec/steer").mkdir(parents=True)
+    assert sorted(_out(_precondition(OPENSPEC_DOCS), tmp_path)) == sorted(OPENSPEC_FILES)
+
+
+def test_openspec_docs_precondition_on_the_current_templates(tmp_path):
+    (tmp_path / "openspec/steer").mkdir(parents=True)
+    for name, (source, _) in OPENSPEC_FILES.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(REPO_ROOT / "plugins/steer/templates" / source, tmp_path / name)
+    # These two name one folder and are adapted at install; the others cover both layouts.
+    adapted = {
+        "zensical.toml": ('docs_dir = "spec/app"', 'docs_dir = "openspec/steer/app"'),
+        "apps/web/Dockerfile": ("spec/app spec/app", "openspec/steer/app openspec/steer/app"),
+    }
+    assert _out(_precondition(OPENSPEC_DOCS), tmp_path) == list(adapted)
+    for name, (old, new) in adapted.items():
+        text = (tmp_path / name).read_text(encoding="utf-8")
+        (tmp_path / name).write_text(text.replace(old, new), encoding="utf-8")
+    assert _out(_precondition(OPENSPEC_DOCS), tmp_path) == []

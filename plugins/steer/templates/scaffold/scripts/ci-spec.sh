@@ -13,6 +13,7 @@
 # The first two are what `/steer:setup sync` converts and removes.
 # In the app guide's published pages (spec/app/ minus runbooks/) it fails on an
 # internal id or a link out of the published tree, and warns on template text.
+# An OpenSpec repo has no open-question contract; its guide is in openspec/steer/app/.
 set -eu
 
 HERE="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
@@ -32,14 +33,22 @@ STEER_SPEC_CLEARED='approved=intent-approval live=production-release implemented
 # The optional `kind:` vocabulary - enums.registry `question_kind`, CI-checked the same way.
 STEER_SPEC_KINDS='clarification decision access tooling'
 
-if [ ! -f spec/.version ]; then
+docs=spec
+[ ! -d openspec/steer ] || docs=openspec/steer
+app="${docs}/app"
+tracker="${docs}/tracker.md"
+
+set --
+if [ -f spec/.version ]; then
+	set -- spec/vision.md spec/features/*/intent.md spec/PRODUCTIONIZATION.md
+elif [ "${docs}" = spec ]; then
 	steer_ci_notice 'No spec/.version - this repo has no steer spec spine, so there is no open-question contract to check.'
 	exit 0
 fi
 
 failed=0
 checked=0
-for f in spec/vision.md spec/features/*/intent.md spec/PRODUCTIONIZATION.md; do
+for f in "$@"; do
 	[ -f "${f}" ] || continue
 	checked=$((checked + 1))
 	problems="$(steer_questions_parse "${f}" | awk -F '\t' -v f="${f}" \
@@ -82,20 +91,20 @@ fi
 
 app_failed=0
 app_pages=0
-if [ -d spec/app ]; then
+if [ -d "${app}" ]; then
 	ref_fmt=''
-	if [ -f spec/tracker.md ]; then
+	if [ -f "${tracker}" ]; then
 		ref_fmt="$(awk '/^reference_format:/ {
       sub(/^reference_format:[ \t]*/, ""); q = substr($0, 1, 1)
       if (q == "\"" || q == "\047") { v = substr($0, 2); sub(q ".*", "", v) } else if (q != "#") v = $1
-      print v; exit }' spec/tracker.md)"
+      print v; exit }' "${tracker}")"
 	fi
 	# Kebab-case page names (TRACEABILITY.md section 4), so word splitting is safe.
 	# shellcheck disable=SC2046
-	set -- $(find spec/app -path spec/app/runbooks -prune -o -type f -name '*.md' -print | LC_ALL=C sort)
+	set -- $(find "${app}" -path "${app}/runbooks" -prune -o -type f -name '*.md' -print | LC_ALL=C sort)
 	app_pages=$#
 	if [ "$#" -gt 0 ]; then
-		app_out="$(awk -v reffmt="${ref_fmt}" '
+		app_out="$(awk -v reffmt="${ref_fmt}" -v app="${app}" '
       function err(msg) { printf "E\t%s:%d: %s\n", FILENAME, FNR, msg }
       function link(t,    n, p, i, dep, r) {
         sub(/^</, "", t); sub(/>$/, "", t); sub(/#.*/, "", t); sub(/\?.*/, "", t)
@@ -105,7 +114,7 @@ if [ -d spec/app ]; then
         for (i = 1; i <= n; i++) {
           if (p[i] == "" || p[i] == ".") continue
           if (p[i] == "..") {
-            if (dep == 0) { err("links to " t ", outside the published help - link inside spec/app/, or drop the link"); return }
+            if (dep == 0) { err("links to " t ", outside the published help - link inside " app "/, or drop the link"); return }
             dep--; continue
           }
           r[++dep] = p[i]
@@ -119,7 +128,7 @@ if [ -d spec/app ]; then
           if (pre == "#") ghre = "[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[0-9]+"
         }
       }
-      FNR == 1 { incom = 0; infence = 0; rel = FILENAME; sub(/^spec\/app\//, "", rel); nd = split(rel, d, "/") - 1 }
+      FNR == 1 { incom = 0; infence = 0; rel = substr(FILENAME, length(app) + 2); nd = split(rel, d, "/") - 1 }
       index($0, "steer:placeholder") && !(FILENAME in ph) { ph[FILENAME] = FNR; order[++nph] = FILENAME }
       {
         line = $0; vis = ""

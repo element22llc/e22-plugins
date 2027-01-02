@@ -67,6 +67,14 @@ assert_eq "cap: question-gate mis-wired on a drifted parser" "$(capstatus "${out
 cp "${PLUGIN}/hooks/lib/questions.sh" "${CRQ}/scripts/spec-questions.sh"
 capscan "${CRQ}"
 assert_eq "cap: question-gate present-wired" "$(capstatus "${out}" question-gate)" "present-wired"
+# An OpenSpec repo has no stamp; the same script checks its app guide.
+CRO="${WORK}/capQgOpenspec"
+mkdir -p "${CRO}/openspec/specs"
+capscan "${CRO}"
+assert_eq "cap: question-gate n/a in an OpenSpec repo with no guide" "$(capstatus "${out}" question-gate)" "n/a"
+mkdir -p "${CRO}/openspec/steer/app"
+capscan "${CRO}"
+assert_eq "cap: question-gate absent in an OpenSpec repo with a guide" "$(capstatus "${out}" question-gate)" "absent"
 
 # dependency-automation: wired by ci.yml's job; the retired standalone workflow is mis-wired.
 CRD="${WORK}/capDep"

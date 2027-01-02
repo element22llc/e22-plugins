@@ -314,8 +314,9 @@ and **Repair**.
 ### question-gate - the open-question contract enforced in CI
 - **Files:** `scripts/ci-spec.sh`, `scripts/spec-questions.sh`, the `ci:spec` task
   in `mise.toml`, and its step in `.github/workflows/ci.yml`
-- **Conditional:** the repo has a spine (`spec/.version`); without one there is
-  no contract to check, so it is `n/a`.
+- **Conditional:** the repo has a spine (`spec/.version`), or is an OpenSpec repo
+  with an app guide (`openspec/steer/app/`), whose published pages the same
+  script checks; with neither it is `n/a`.
 - **Wired-when:** `ci.yml`, or a repo script it calls, runs `mise run ci:spec` (or
   `scripts/ci-spec.sh`), mise defines `ci:spec` (inside the `ci` task's `depends`;
   `ws:ci:spec` in a workspace), `scripts/ci-spec.sh` is present, and

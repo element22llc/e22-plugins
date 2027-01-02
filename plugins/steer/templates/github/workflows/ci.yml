@@ -236,14 +236,14 @@ jobs:
           # Date-prefixed entries only (not the dir's README). The legacy single-file path lives ONLY in the
           # regex - naming it in prose breaks the migration ledger's grep of this file.
           spec=$(printf '%s\n' "$changed" \
-            | grep -E '^spec/features/.+/(contract|intent)\.md$|^spec/history/[0-9][^/]*\.md$|^spec/HISTORY\.md$' \
+            | grep -E '^spec/features/.+/(contract|intent)\.md$|^spec/history/[0-9][^/]*\.md$|^spec/HISTORY\.md$|^openspec/(specs|changes)/.+\.md$' \
             || true)
           if [ -n "$behavior" ] && [ -z "$spec" ]; then
             {
               echo "## Spec drift (advisory)"
               echo
               echo "Behavior changed but no \`spec/features/<id>/contract.md\`, \`intent.md\`,"
-              echo "or a \`spec/history/\` entry was written in this change. Update the spec in the"
+              echo "\`spec/history/\` entry or \`openspec/\` change was written here. Update the spec in the"
               echo "same change, or confirm via the PR template's **Spec sync** checkbox that"
               echo "there is no behavior change."
               echo
