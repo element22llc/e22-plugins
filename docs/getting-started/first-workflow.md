@@ -32,6 +32,8 @@ Run [`/steer:setup`](../workflows/index.md) - it detects whether this is a
 brand-new repo or an existing app and routes accordingly (to `/steer:setup init` or
 [`/steer:setup adopt`](../workflows/adopt.md)). Either way you end up with a `/spec`
 spine and the bundled scaffold (CI, `mise.toml`, `compose.yaml`, PR template).
+An empty GitHub repo first gets one empty commit on its default branch, so the
+bootstrap PR has a branch to merge into.
 
 The bootstrap PR is the **bootstrap gate** - it brings the repo under the
 standards and opens spec-first work on `main`. It is *not* productionization:

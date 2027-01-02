@@ -83,7 +83,8 @@ Never clobber working code or overwrite a value the dev already filled in.
 Never commit secrets - `.env`/`.env.local` stay git-ignored, names documented in
 `.env.example`. Pause for the dev only on an unmade decision or an edit that
 would overwrite filled-in content; commits, the push and the PR follow Commit
-autonomy. Don't commit to `main` (except in solo trunk mode - see step 1).
+autonomy. Don't commit to `main`, except in solo trunk mode (step 1) or for the
+empty first commit of an empty repo (Path B).
 
 ## Path A - legacy template fork
 
@@ -113,6 +114,17 @@ as coherent units, and push + open the PR when it's coherent (Commit autonomy -
 **the merge review waits for the dev**). (In
 **solo trunk mode** - offered in step 1 when one person is both PO and dev -
 commit the bootstrap directly to `main` and skip the bootstrap PR; see step 7.)
+
+**An empty repo needs a base before the `feat/*` branch.** When
+`git ls-remote --heads origin` prints nothing, the PR has nothing to merge into,
+and GitHub makes the first branch pushed its default - the bootstrap branch. So
+push the default branch first (`git push -u origin HEAD`): as it is when it has
+commits, else with one empty commit (`git switch -c main` if `HEAD` names another
+unborn branch the dev did not choose, then `git commit --allow-empty -m "chore:
+initial commit"`). No review precedes that push, so nothing else goes in it:
+files already in the folder belong to the bootstrap PR. With no `origin` at all,
+make the same commit and say that the push and the PR wait for the dev to create
+the repo. Solo trunk mode skips this.
 
 1. **Confirm the mode.** Verify there's no `/spec`, and that this is genuinely
    greenfield (you're writing the code from scratch), not reverse-engineering
