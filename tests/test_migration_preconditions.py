@@ -73,6 +73,37 @@ def test_port_clash_precondition(tmp_path, name, stale, template):
     assert not _fires(_precondition(PORT_CLASH), tmp_path)
 
 
+NO_PRODUCTION = "a repo that deploys nothing declares no `prod` gate"
+
+
+@pytest.mark.parametrize(
+    ("profile", "gate", "prod_branch", "fires"),
+    [
+        ("library", "prod-branch-pr", False, True),
+        ("cli", "prod-branch-pr   # seeded", False, True),
+        ("workspace", "prod-branch-pr", False, True),
+        ("library", "prod-branch-pr", True, False),
+        ("library", "none", False, False),
+        ("app", "prod-branch-pr", False, False),
+        ("infra", "prod-branch-pr", False, False),
+    ],
+)
+def test_no_production_precondition(tmp_path, profile, gate, prod_branch, fires):
+    git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+    subprocess.run([*git, "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "x"], cwd=tmp_path, check=True)
+    if prod_branch:
+        subprocess.run(
+            [*git, "update-ref", "refs/remotes/origin/prod", "HEAD"], cwd=tmp_path, check=True
+        )
+    (tmp_path / "CLAUDE.md").write_text(
+        f"## Profile\n\n<!-- steer:profile={profile} -->\n", encoding="utf-8"
+    )
+    (tmp_path / "policy").mkdir()
+    (tmp_path / "policy/delivery.yml").write_text(f"production_gate: {gate}\n", encoding="utf-8")
+    assert _fires(_precondition(NO_PRODUCTION), tmp_path) is fires
+
+
 LAST_UPDATED = "`contract.md` drops the template's `Last updated` line"
 TEMPLATE_CONTRACT = REPO_ROOT / "plugins/steer/templates/spec/feature-contract.md"
 

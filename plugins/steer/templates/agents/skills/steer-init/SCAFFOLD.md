@@ -23,6 +23,12 @@ product-level files here manufactures the split-brain spine
 cannot tell which role this repo plays, say so and stop rather than write them
 locally. Everything else in this step is unchanged.
 
+**Settle `policy/delivery.yml` before the rest** (MANIFEST -> "Settle
+`policy/delivery.yml` first"). The profile from step 1 decides its values, and
+other rows install on its `production_gate`: a `library` or a `cli` that keeps
+the seeded gate waits for a `prod` branch it never has, so its releases are
+never published.
+
 **Instantiate the bundled scaffold - core plus the profile's extras.** Everything
 lives in the plugin - no external template repo to fetch. Read
 `https://raw.githubusercontent.com/element22llc/e22-plugins/main/plugins/steer/templates/scaffold/MANIFEST.md` and follow its

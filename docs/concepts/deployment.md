@@ -9,7 +9,11 @@ branch is expected at all, and enforces the branch side at the server edge via
 `policy/branch-protection.yml`.
 
 What the rest of this page describes is the **org default** that file is seeded
-with - branch-driven promotion on AWS - and why it has that shape. A repo that
+with - branch-driven promotion on AWS - and why it has that shape.
+`/steer:setup` fills the file in from what the repo does: a library, a CLI or a
+repo that deploys nothing gets `production_gate: none`, so its releases are
+published from the default branch. A new app keeps the `prod` gate and gets its
+`prod` branch at the first release. A repo that
 delivers elsewhere, or nowhere, edits the file; a gate *weaker* than this
 default says who decided it, when, why and until when on a
 `# steer:allow-weaker` comment line above the value. Merge and deploy stay human decisions in every model.
