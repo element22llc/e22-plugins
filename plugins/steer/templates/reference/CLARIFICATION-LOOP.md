@@ -72,10 +72,11 @@ _(type your answer here)_
   are unique only *within* a feature, so a whole-spine bundle can contain two
   different `Q-017`s; the bracketed feature id disambiguates them and makes the
   key spine-unique.
-- **Product-level questions** - from `vision.md`, `PRODUCTIONIZATION.md`, or a
-  legacy `SPEC-QUESTIONS.md` (see the v1.25.0 entry in
-  [`MIGRATIONS.md`](MIGRATIONS.md)) - have no feature home: scope them
-  **`[product]`**.
+- **Questions with no feature home** take their file's key, since each file
+  numbers its own: **`[product]`** for `vision.md` and a legacy
+  `SPEC-QUESTIONS.md` (see the v1.25.0 entry in
+  [`MIGRATIONS.md`](MIGRATIONS.md)), **`[productionization]`** for
+  `PRODUCTIONIZATION.md`.
 - **Both parts are plain heading text**, so the key survives any document
   round-trip (a PO pasting the Markdown into Word and sending back a `.docx`),
   unlike an HTML comment. The `<!-- steer:q feature= id= source= -->` comment
@@ -114,10 +115,13 @@ _(type your answer here)_
 ### Key matching - valid, stale, and unknown keys
 
 - A **valid key** is a pair that matches a currently-**open** question: locate
-  `Q-NNN` *in the named feature* (`[product]` -> `vision.md` /
-  `PRODUCTIONIZATION.md` / a legacy `SPEC-QUESTIONS.md`). Always match the
-  **pair**, never the bare `Q-NNN` - ids restart per feature, so a bare `Q-017`
-  is ambiguous across a whole-spine bundle.
+  `Q-NNN` *in the named feature* (`[product]` -> `vision.md` / a legacy
+  `SPEC-QUESTIONS.md`; `[productionization]` -> `PRODUCTIONIZATION.md`). Always
+  match the **pair**, never the bare `Q-NNN` - ids restart per feature, so a bare
+  `Q-017` is ambiguous across a whole-spine bundle.
+- **A `[product]` key from an older bundle** may name a `PRODUCTIONIZATION.md`
+  question: both files used it. The question text in the heading says which one it
+  is; when it fits neither, the key is unknown (below).
 - A pair match maps **directly** - an exact key match, not a semantic guess -
   so it is high-confidence and bypasses fuzzy semantic matching entirely.
 - A **stale or unknown key** - one that matches no currently-open question

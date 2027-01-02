@@ -40,7 +40,7 @@ def _span(text: str, prefix: str) -> str:
 
 LEARNINGS = _span(SUBCOMMANDS, "if [ -d spec/learnings ]").replace("<terms>", "auth|login")
 TRANSCRIPT = _span(SUBCOMMANDS, 'find "${CLAUDE_CONFIG_DIR').replace("<id>", "abc")
-GATHER = re.search(r"```sh\n(.*?'\^### Q-'.*?)```", QUESTIONS, re.S).group(1)
+GATHER = re.search(r"```sh\n(.*?/\^### Q-/.*?)```", QUESTIONS, re.S).group(1)
 
 
 def _run(shell: str, cmd: str, cwd: Path, env: dict[str, str] | None = None):
@@ -101,12 +101,13 @@ def test_transcript_lookup_defaults_to_home_claude(tmp_path, shell):
 Q_BLOCK = "## Open questions\n\n### Q-001 - {}\n- status: open\n"
 
 
+@pytest.mark.parametrize("name", ["vision.md", "PRODUCTIONIZATION.md"])
 @pytest.mark.parametrize("shell", SHELLS)
-def test_gather_keeps_vision_questions_without_features(tmp_path, shell):
+def test_gather_keeps_product_questions_without_features(tmp_path, shell, name):
     (tmp_path / "spec").mkdir()
-    (tmp_path / "spec/vision.md").write_text(Q_BLOCK.format("pricing"), encoding="utf-8")
+    (tmp_path / "spec" / name).write_text(Q_BLOCK.format("pricing"), encoding="utf-8")
     out = _run(shell, GATHER, tmp_path)
-    assert "spec/vision.md:3:### Q-001 - pricing" in out.stdout
+    assert f"spec/{name}:3:### Q-001 - pricing" in out.stdout
     assert out.stderr == ""
 
 
@@ -119,3 +120,18 @@ def test_gather_reads_each_feature_intent(tmp_path, shell):
     out = _run(shell, GATHER, tmp_path)
     assert "spec/features/login/intent.md:3:### Q-001 - sso" in out.stdout
     assert "not-intent" not in out.stdout
+
+
+@pytest.mark.parametrize("shell", SHELLS)
+def test_gather_reads_a_question_to_the_next_heading(tmp_path, shell):
+    """`intake` leaves a pending answer below the fields, past any fixed line count."""
+    feature = tmp_path / "spec/features/login"
+    feature.mkdir(parents=True)
+    fields = "".join(f"- field-{n}: x\n" for n in range(9))
+    (feature / "intent.md").write_text(
+        Q_BLOCK.format("sso") + fields + "\n- pending answer\n\n## Scope\n\nnot a question\n",
+        encoding="utf-8",
+    )
+    out = _run(shell, GATHER, tmp_path)
+    assert "- pending answer" in out.stdout
+    assert "not a question" not in out.stdout

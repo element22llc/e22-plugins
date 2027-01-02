@@ -1,0 +1,11 @@
+kind: Fixed
+time: 2027-01-02T10:45:00-05:00
+custom:
+  Slug: question-sweep-gaps
+body: |
+  - **Fixed: the question sweep reads each question to its end, and never mixes two
+    files' questions.** `/steer:spec questions` read eight lines per question, so it
+    could miss an answer `intake` had left below the fields. And a questionnaire gave
+    the questions of `vision.md` and `PRODUCTIONIZATION.md` the same `[product]` key,
+    though each file numbers its own. The second file's are now
+    `[productionization]`, and a questionnaire already sent still comes back right.

@@ -178,7 +178,7 @@ step 6 (record) - replacing the git-diff (steps 3-4) with:
    empty/garbled/absent extraction stops here - handle it exactly as the
    "Edge cases" rows in `SKILL.md` direct.
 2. **Map** each unit inline against **(a)** every open `Q-NNN` across the
-   spine - reuse the exact grep `/steer:questions` step 2 uses; do not
+   spine - reuse the exact command `/steer:questions` step 2 uses; do not
    re-derive it - and **(b)** the feature list (each
    `spec/features/*/intent.md` / `contract.md` summary). A keyed unit maps
    deterministically per the reference's key-matching rules; for each

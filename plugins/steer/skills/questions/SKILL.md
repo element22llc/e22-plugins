@@ -105,14 +105,13 @@ heading's `git blame` date) against those thresholds. Wherever a step below says
    checkboxes:
 
    ```sh
-   grep -n -A8 '^### Q-' spec/vision.md spec/PRODUCTIONIZATION.md 2>/dev/null
-   find spec/features -mindepth 2 -maxdepth 2 -type f -name intent.md \
-     -exec grep -Hn -A8 '^### Q-' {} + 2>/dev/null
+   find spec -maxdepth 3 -type f \( -path spec/vision.md -o -path spec/PRODUCTIONIZATION.md -o -path 'spec/features/*/intent.md' \) \
+     -exec awk '/^(#|##|###) / { q = /^### Q-/ } q { print FILENAME ":" FNR ":" $0 }' {} + 2>/dev/null
    ```
 
-   The `-A8` window carries the whole field block - **don't read each owning
-   file wholesale**; open just the specific `## Open questions` section when a
-   block needs more. **In scope** are `status: open` and `status: investigating`;
+   It prints each block whole, up to the next heading - a pending answer
+   (step 6) sits below the fields - so **don't read each owning
+   file wholesale**. **In scope** are `status: open` and `status: investigating`;
    skip anything already `resolved` / `deferred` / `cancelled`, and skip any
    block still marked `<!-- steer:placeholder -->` (an unfilled scaffold seed -
    `check-open-questions.sh` ignores it for the same reason).

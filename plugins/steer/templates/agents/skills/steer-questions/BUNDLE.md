@@ -36,7 +36,7 @@ at all - gathering uses read-only `Glob` / `Read` / `Grep` only.
 
 2. **Gather.** Collect the **same open questions the default flow's
    step-2 sweep (`SKILL.md` -> "Steps") identifies** - using the read-only `Grep`/`Read`
-   tools only (step 2's `grep` commands are an illustration; reproduce their
+   tools only (step 2's command is an illustration; reproduce its
    result without running shell). Read each `### Q-NNN` block's **structured
    fields** - `status`, `impact`, `owner`, `kind` - not just its heading, and honour the
    same scope: `status: open|investigating`, no `steer:placeholder` seeds, and
@@ -77,7 +77,8 @@ at all - gathering uses read-only `Glob` / `Read` / `Grep` only.
    byline, a one-paragraph lead telling the PO to type under each **Answer:**
    line, write "yes" to accept a recommendation, leave the heading lines alone,
    and say when they are done), then one kind group per call. Each question is
-   a flat **`## [<feature-id>] Q-NNN - <question>`** heading with its tags,
+   a flat **`## [<feature-id>] Q-NNN - <question>`** heading (`[product]` for
+   `vision.md`, `[productionization]` for `PRODUCTIONIZATION.md`) with its tags,
    then its context, verbatim from the spec, as `>` paragraphs separated by a
    blank `>` line, then an empty `**Answer:**` line. Order by **`kind:`** -
    `access`, `tooling`, `decision`, then `clarification` - and within each
