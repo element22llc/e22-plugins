@@ -50,6 +50,10 @@ api)
 	*/check-runs\?check_name=ci) get ci success ;;
 	esac
 	;;
+issue)
+	printf '%s token=%s\n' "$3 $4 $5" "${GH_TOKEN:-}" >>"${GH_DIR}/issues-read"
+	cat "${GH_DIR}/issue-$3"
+	;;
 workflow)
 	printf '%s\n' "$*" >>"${GH_DIR}/dispatched"
 	[ ! -e "${GH_DIR}/fail-dispatch" ] || exit 1
@@ -157,6 +161,138 @@ plan --bump patch
 assert_eq "plan: and --bump settles it" "$(f state)" "ready"
 cp "${S}/changie.yaml" "${R}/.changie.yaml"
 land "chore: restore the auto levels"
+
+# A blocking question stops the release that ships its feature, and only that one. The issue says what
+# ships: the stub answers with the epoch it closed as completed, 0, or `pr` for a pull request.
+INTENT=spec/features/exports/intent.md
+spec() { # <file> <header lines> <Q status> <impact> <required_before>
+	mkdir -p "${R}/$(dirname "$1")"
+	printf '# T\n\n%s\n\n## Open questions\n\n### Q-009 - Which retention applies?\n\n- status: %s\n- impact: %s\n- owner: security\n- required_before: %s\n' \
+		"$2" "$3" "$4" "$5" >"${R}/$1"
+	land "docs: spec"
+}
+exports() { spec "${INTENT}" "> Status: ${1}
+> Tracker: ${2}
+> Approved by: @po" "$3" "$4" "$5"; }
+MAYBE='^ready a blocking question is open on a feature not known to be delivered'
+mkdir -p "${R}/spec"
+printf -- '---\nsystem: github   # the tracker\nrepository: "o/tracker"\n---\n' >"${R}/spec/tracker.md"
+exports approved '#12' open blocking production-release
+gh_set issue-12 0
+plan
+assert_has "plan: a question on a feature whose issue is open only warns" "$(f state) $(f warning)" "${MAYBE}"
+assert_has "plan: and the warning names it" "$(f warning)" "${INTENT} Q-009 (open, owner security) Which retention applies?;"
+gh_set issue-12 1700000000
+plan
+assert_eq "plan: a question on a feature it ships stops it" "$(f state) $(f cut)" "question-open no"
+assert_eq "plan: it names the file, the question and its owner" "$(f detail)" "${INTENT} Q-009 (open, owner security) Which retention applies?;"
+assert_has "plan: and who settles it" "$(f next)" "the owner of each question answers it"
+assert_has "plan: a bare ref is read in the declared tracker repo" "$(tail -n 1 "${GH}/issues-read")" "^12 --repo o/tracker token=$"
+cut --base "$(tip)"
+assert_eq "cut: an unanswered question is never released" "${rc} $(f state)" "1 question-open"
+OUT="$(STEER_ISSUES_TOKEN=wf GH_TOKEN=app p plan)"
+assert_eq "plan: issues are read with the token that may" "$(tail -n 1 "${GH}/issues-read")" "12 --repo o/tracker token=wf"
+SHIPPED="$(tip)"
+printf 'later\n' >>"${R}/src/app.ts"
+land "chore: work after the base"
+gh_set issue-12 9999999999
+plan --base "${SHIPPED}"
+assert_has "plan: an issue closed after the base may not be in this release" "$(f state) $(f warning)" "${MAYBE}"
+rm -f "${GH}/issue-12"
+plan
+assert_has "plan: an unreadable issue warns, never stops" "$(f state) $(f warning)" "${MAYBE}"
+exports draft '#12' open blocking production-release
+plan
+assert_eq "plan: a draft not delivered is not in this release" "$(f state) $(f warning)" "ready "
+
+# The Tracker line as people write it.
+gh_set issue-12 1700000000
+gh_set issue-13 0
+gh_set issue-45 pr
+exports approved '#12 (import),
+>   #13 (export)' open blocking implementation
+plan
+assert_has "plan: a wrapped Tracker line is read whole" "$(f state) $(f warning)" "${MAYBE}"
+for line in '#12 (PR #45)' '#12 <!-- was #13 -->' 'https://github.com/o/r/issues/12'; do
+	exports approved "${line}" open blocking implementation
+	plan
+	assert_eq "plan: the feature's issue is found in '${line}'" "$(f state)" "question-open"
+done
+assert_has "plan: a URL ref names its own repo" "$(tail -n 1 "${GH}/issues-read")" "^12 --repo o/r "
+: >"${GH}/issues-read"
+exports approved 'none yet (see #12)' open blocking implementation
+plan
+assert_has "plan: 'none yet' names no issue, whatever follows" "$(f state) $(f warning)" "${MAYBE}"
+assert_eq "plan: and none is read" "$(cat "${GH}/issues-read")" ""
+printf 'system: jira\n' >"${R}/spec/tracker.md"
+exports approved 'PROJ-12' open blocking implementation
+plan
+assert_has "plan: another tracker cannot be asked, so it warns" "$(f state) $(f warning)" "${MAYBE}"
+
+for q in "deferred blocking implementation question-open" "resolved blocking production-release ready" "open non-blocking production-release ready"; do
+	# shellcheck disable=SC2086 # three fields and the expected state
+	set -- ${q}
+	exports live 'none yet' "$1" "$2" "$3"
+	plan
+	assert_eq "plan: a live feature with a $1 $2 question at $3" "$(f state) $(f warning)" "$4 "
+done
+
+# The product's own files hold only what names production.
+g rm -rq spec/features
+spec spec/vision.md '> Owner: @po' open blocking intent-approval
+plan
+assert_eq "plan: a product question stops only the gate it names" "$(f state)" "ready"
+spec spec/PRODUCTIONIZATION.md '> Lifecycle: active-adoption' open blocking production-release
+plan
+assert_eq "plan: the productionization brief counts too" "$(f state) $(f detail)" \
+	"question-open spec/PRODUCTIONIZATION.md Q-009 (open, owner security) Which retention applies?;"
+
+# A product repo runs its own copy, with the parser beside it. One it cannot use stops both verbs.
+copy() {
+	OUT="$(cd "${R}" && PATH="${WORK}/bin:${PATH}" STEER_DEFAULT_BRANCH=main sh "${WORK}/copy/promote.sh" "$@" 2>/dev/null)"
+	rc=$?
+}
+mkdir -p "${WORK}/copy"
+cp "${S}/scripts/promote.sh" "${S}/scripts/spec-questions.sh" "${WORK}/copy/"
+copy plan
+assert_eq "plan: a product repo's copy finds the parser beside it" "$(f state)" "question-open"
+rm "${WORK}/copy/spec-questions.sh"
+copy plan
+assert_has "plan: with no parser it stops" "${rc} $(f state) $(f detail)" "^2 unreadable the open questions: scripts/spec-questions.sh is missing"
+printf 'steer_questions_parse() { return 2; }\n' >"${WORK}/copy/spec-questions.sh"
+copy plan
+assert_eq "plan: a spec it cannot parse stops it" "${rc} $(f state) $(f detail)" "2 unreadable the open questions of spec/PRODUCTIONIZATION.md"
+copy cut --base "$(tip)"
+assert_eq "cut: what plan cannot read, cut never releases" "${rc} $(f state)" "2 unreadable"
+assert_eq "cut: and pushes nothing" "$(git -C "${O}" branch --list 'release/*')" ""
+spec spec/PRODUCTIONIZATION.md '> Lifecycle: superseded' open blocking production-release
+plan
+assert_eq "plan: a superseded brief is history" "$(f state)" "ready"
+cp "${S}/scripts/spec-questions.sh" "${WORK}/copy/spec-questions.sh"
+cat >>"${WORK}/copy/spec-questions.sh" <<'EOF'
+git() { case " $* " in *" ${FAIL_READ} "*) return 3 ;; *) command git "$@" ;; esac; }
+EOF
+for FAIL_READ in rev-list ls-tree\ -r; do
+	export FAIL_READ
+	copy cut --base "$(tip)"
+	assert_eq "cut: a failed git ${FAIL_READ} inside the plan stops it" "${rc} $(f state)" "3 "
+done
+assert_eq "cut: and still pushes nothing" "$(git -C "${O}" branch --list 'release/*')" ""
+g rm -rq spec
+
+ODD="$(printf 'caf\351')"
+spec "spec/features/$(printf '\303\251t\303\251')/intent.md" "> Status: live
+> Owner: ${ODD}" open blocking implementation
+OUT="$(LC_ALL=en_US.UTF-8 p plan)"
+assert_eq "plan: an accented folder and an odd byte hide no question" "$(f state)" "question-open"
+g rm -rq spec
+mkdir -p "${R}/spec"
+printf '# member\n' >"${R}/spec/PRODUCT.md"
+land "docs: a polyrepo member"
+plan
+assert_has "plan: a member says where its questions are" "$(f state) $(f warning)" "^ready this product's specs live in its workspace repo"
+g rm -rq spec
+land "chore: drop the spec"
 
 # A read that gates the cut fails closed; protection and ci only degrade to a warning.
 : >"${GH}/fail-list"
@@ -312,6 +448,11 @@ printf 'later\n' >>"${R}/src/app.ts"
 land "chore: later work"
 plan
 assert_eq "plan: a version already on main wins" "$(f state) $(f version) $(f cut_commit)" "version-already-cut 2.0.0 ${OLD_CUT}"
+spec "${INTENT}" '> Status: live' open blocking implementation
+plan
+assert_eq "plan: a question newer than that cut does not stop it" "$(f state)" "version-already-cut"
+g rm -rq spec
+land "chore: drop the spec"
 cut --base "$(tip)"
 assert_eq "cut: snapshots the commit that added it" "${rc} $(git -C "${O}" rev-parse release/v2.0.0)" "0 ${OLD_CUT}"
 

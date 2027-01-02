@@ -1,7 +1,7 @@
 import type { On } from 'claude-code'
 import { describe, expect, test } from 'claude-code/testing'
 
-import { bandText, languageCommand, parseBrief, parseItems } from '../register'
+import { bandText, languageCommand, parseBrief, parseItems, questionCommand } from '../register'
 
 const ran = (stdout: string) => ({
   value: { exitCode: 0, stdout, stderr: '', isStdoutTruncated: false, isStderrTruncated: false },
@@ -143,6 +143,14 @@ describe('parseItems', () => {
     expect(items.questions[1]?.before).toBe('')
     expect(items.adrs).toEqual([{ n: '7', title: '7. Use Better Auth' }])
     expect(items.claims).toEqual([{ issue: '42', branch: 'issue/42-checkout' }])
+  })
+
+  test('sends a product-level question to the sweep, a feature one to its spec', async () => {
+    const command = (scope: string) =>
+      questionCommand({ scope, id: 'Q-001', status: 'open', impact: '', before: '', title: '' })
+    expect(command('vision')).toBe('/steer:spec questions')
+    expect(command('productionization')).toBe('/steer:spec questions')
+    expect(command('checkout')).toBe('/steer:spec checkout')
   })
 })
 

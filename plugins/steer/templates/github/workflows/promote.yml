@@ -39,6 +39,7 @@ jobs:
       contents: read # fetches the branches the plan compares
       pull-requests: read # lists the open PRs into prod and the default branch
       checks: read # reads ci on the commit being promoted
+      issues: read # tells which features ship, by their tracker issue
     env:
       STEER_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       BUMP: ${{ inputs.bump }}
@@ -106,6 +107,7 @@ jobs:
         if: steps.plan.outputs.cut == 'yes'
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
+          STEER_ISSUES_TOKEN: ${{ github.token }}
           APP_SLUG: ${{ steps.app.outputs.app-slug }}
           BASE: ${{ steps.plan.outputs.base }}
           ACTOR: ${{ github.actor }}
@@ -128,4 +130,10 @@ jobs:
           } >>"$GITHUB_STEP_SUMMARY"
           [ "$rc" = 0 ] || exit "$rc"
           url="$(sed -n 's/^pr_url=//p' cut.txt)"
-          [ -z "$url" ] || gh pr comment "$url" --body "Cut by @${ACTOR} through the promote workflow: ${RUN_URL}"
+          [ -n "$url" ] || exit 0
+          # The approvers read the PR, not this run: what the cut could not tell goes there.
+          {
+            echo "Cut by @${ACTOR} through the promote workflow: ${RUN_URL}"
+            sed -n 's/^warning=/- Warning: /p' cut.txt
+          } >comment.md
+          gh pr comment "$url" --body-file comment.md

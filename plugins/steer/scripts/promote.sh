@@ -19,6 +19,18 @@
 # Exit: 0 done; 1 stopped on a state a human resolves; 2 a read or a tool failed, nothing was cut -
 # except state=release-unopened, where the release branch is pushed and only its PR failed.
 set -eu
+# Bytes, not characters: one odd byte in a spec would stop sed or awk halfway through it.
+LC_ALL=C
+export LC_ALL
+
+# The open-question parser sits beside this script in a product repo, under hooks/lib in the plugin.
+here="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
+for lib in "${here}/spec-questions.sh" "${here}/../hooks/lib/questions.sh"; do
+	[ -f "${lib}" ] || continue
+	# shellcheck source=/dev/null
+	. "${lib}"
+	break
+done
 
 emit() {
 	printf '%s=%s\n' "$1" "$2"
@@ -49,6 +61,7 @@ next_step() { # <state> -> what a human does about it, in one line
 	abandoned-release) printf 'a dev decides what becomes of the release branch that never reached prod; it may hold QA fixes' ;;
 	old-cut-pr-open) printf 'a dev merges or closes PR #%s, a changelog cut from the old two-PR flow' "${pr}" ;;
 	default-red) printf 'fix ci on %s, then promote again' "${default}" ;;
+	question-open) printf 'the owner of each question answers it, or says it no longer blocks, through a PR into %s; then promote again' "${default}" ;;
 	no-version) printf 'add the missing changelog fragments through a PR, or cut with --no-version if nothing a user sees ships' ;;
 	fragment-unreadable) printf 'fix %s through a PR into %s, then promote again' "${broken}" "${default}" ;;
 	bump-undetermined) printf 'choose the bump: --bump major, minor or patch' ;;
@@ -194,6 +207,102 @@ ci_state() { # -> green | red | pending | unknown, for the `ci` check on ${base}
 	esac
 }
 
+tracker() { # <field> -> its value in spec/tracker.md at ${at}
+	git show "${at}:spec/tracker.md" 2>/dev/null | sed -n "s/^$1:[[:space:]]*//p" | head -n 1 |
+		sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e 's/^"\(.*\)"$/\1/' -e '/^\[/d'
+}
+
+header() { # <spec file> <field> -> its value in the file's `> <field>: ` header, wrapped lines included
+	awk -v field="$2" '
+		on && (!/^>/ || /^> *[A-Z][A-Za-z ]*:/) { exit }
+		!on && $0 ~ ("^> *" field ":") { on = 1; sub(/^[^:]*:[[:space:]]*/, "") }
+		on { sub(/^>[[:space:]]*/, ""); print }' "$1"
+}
+
+issue_closed_at() { # <repo, empty for this one> <number> -> epoch it closed as completed, 0 if it did not, `pr` for a pull request
+	# promote.yml cuts with an App token that cannot read issues; the workflow's own token can.
+	GH_TOKEN="${STEER_ISSUES_TOKEN:-${GH_TOKEN:-}}" gh issue view "$2" ${1:+--repo "$1"} --json state,stateReason,closedAt,url \
+		--jq 'if (.url | test("/pull/[0-9]+$")) then "pr" elif .state == "CLOSED" and .stateReason == "COMPLETED" then (.closedAt | fromdateiso8601) else 0 end' \
+		2>/dev/null </dev/null
+}
+
+# A feature ships when every issue its intent names was closed as completed before ${default} moved
+# past ${at}: delivery lives on the issue, never in the spec. Only a GitHub tracker can be asked.
+delivered() { # <intent file> -> yes | no | none (it names no issue) | unknown
+	named="$(header "$1" Tracker | sed 's/<!--[^>]*-->//g')"
+	case "${named}" in
+	'' | [Nn]one*)
+		printf none
+		return 0
+		;;
+	esac
+	case "$(tracker system)" in
+	[Gg]it[Hh]ub) ;;
+	*)
+		printf unknown
+		return 0
+		;;
+	esac
+	moved="$(git log --first-parent --format=%ct "${at}..origin/${default}" | tail -n 1)"
+	said=unknown
+	for ref in $(printf '%s\n' "${named}" |
+		grep -oE '(github\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/issues/|([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)?#)[0-9]+'); do
+		repo="$(printf '%s' "${ref}" | sed -e 's/#[0-9]*$//' -e 's#^github\.com/##' -e 's#/issues/[0-9]*$##')"
+		closed="$(issue_closed_at "${repo:-$(tracker repository)}" "${ref##*[#/]}")" || closed=unread
+		case "${closed}" in
+		pr) continue ;;
+		0) said=no ;;
+		*[!0-9]* | '') said=unknown ;;
+		# Closed once ${default} had moved on: the work may not be in ${at}.
+		*) if [ "${closed}" -lt "${moved:-$((closed + 1))}" ]; then said=yes; else said=unknown; fi ;;
+		esac
+		[ "${said}" = yes ] || break
+	done
+	printf '%s' "${said}"
+}
+
+# The blocking questions a release of ${at} may not carry (ENUMS.md -> required_before): on a feature
+# it ships every gate has come; on the product's own files, only one held for production.
+open_questions() { # stops on those; warns about one on a feature that may or may not ship
+	: >"${tmp}/questions"
+	: >"${tmp}/maybe"
+	! git cat-file -e "${at}:spec/PRODUCT.md" 2>/dev/null ||
+		emit warning "this product's specs live in its workspace repo; look there for a blocking question on what this release ships"
+	git -c core.quotePath=false ls-tree -r --name-only "${at}" spec/ >"${tmp}/paths"
+	grep -E '^spec/(vision|PRODUCTIONIZATION)\.md$|^spec/features/[^/]+/intent\.md$' "${tmp}/paths" >"${tmp}/specs" || return 0
+	command -v steer_questions_parse >/dev/null 2>&1 ||
+		unreadable "the open questions: scripts/spec-questions.sh is missing (/steer:setup sync)"
+	while IFS= read -r f; do
+		git show "${at}:${f}" >"${tmp}/spec.md"
+		steer_questions_parse "${tmp}/spec.md" >"${tmp}/records" || unreadable "the open questions of ${f}"
+		feature="$(awk -F '\t' '$1 == "S" { print $2; exit }' "${tmp}/records")"
+		case "${f}" in
+		spec/features/*) only='' ;;
+		*)
+			only=production-release
+			case "$(header "${tmp}/spec.md" Lifecycle)" in superseded*) continue ;; esac
+			;;
+		esac
+		found="$(awk -F '\t' -v f="${f}" -v only="${only}" '
+			$1 == "Q" && $5 == "blocking" && $4 ~ /^(open|investigating|deferred)$/ && (only == "" || $6 == only) {
+				printf "%s %s (%s, owner %s) %s\n", f, $2, $4, $7, $10 }' "${tmp}/records")"
+		[ -n "${found}" ] || continue
+		ships=yes
+		[ -n "${only}" ] || [ "${feature}" = live ] || ships="$(delivered "${tmp}/spec.md")"
+		case "${ships} ${feature}" in
+		yes*) printf '%s\n' "${found}" >>"${tmp}/questions" ;;
+		*draft) ;;
+		*) printf '%s\n' "${found}" >>"${tmp}/maybe" ;;
+		esac
+	done <"${tmp}/specs"
+	[ ! -s "${tmp}/maybe" ] ||
+		emit warning "a blocking question is open on a feature not known to be delivered; if this release ships it, answer it first: $(tr '\n' ';' <"${tmp}/maybe")"
+	if [ -s "${tmp}/questions" ]; then
+		emit detail "$(tr '\n' ';' <"${tmp}/questions")"
+		stop question-open
+	fi
+}
+
 plan() {
 	pr=''
 	branch=''
@@ -318,21 +427,26 @@ plan() {
 
 	commits="$(git rev-list --count "origin/prod..${base}")"
 	emit commits "${commits}"
+	at="${base}"
 	cut_version="$(newest_version "${base}")"
 	if [ -n "${cut_version}" ] && ! version_file origin/prod "${cut_version}" >/dev/null; then
 		emit version "${cut_version}"
 		emit branch "release/v${cut_version}"
-		emit cut_commit "$(git log -1 --diff-filter=A --format=%H "${base}" -- "$(version_file "${base}" "${cut_version}")")"
+		at="$(git log -1 --diff-filter=A --format=%H "${base}" -- "$(version_file "${base}" "${cut_version}")")"
+		emit cut_commit "${at}"
+		open_questions
 		stop version-already-cut
 	fi
 
 	if [ "${fragments}" = 0 ]; then
 		# A merge-back leaves main one commit ahead of prod with nothing different to ship.
 		! git diff --quiet origin/prod "${base}" || stop nothing-to-promote
+		open_questions
 		emit branch "release/$(git rev-parse --short=7 "${base}")"
 		stop no-version
 	fi
 
+	open_questions
 	find_changie
 	mkdir -p "${tmp}/changes"
 	git archive "${base}" .changie.yaml .changes 2>/dev/null | tar -x -C "${tmp}/changes" 2>/dev/null ||
@@ -441,8 +555,14 @@ push_release() { # <commit> <branch>
 
 cut() {
 	[ -n "${base}" ] || usage
-	rc=0
-	(plan) >"${tmp}/plan" || rc=$?
+	# Not `(plan) || rc=$?`: there the shell ignores set -e, and a read that failed would pass.
+	set +e
+	(
+		set -e
+		plan
+	) >"${tmp}/plan"
+	rc=$?
+	set -e
 	val() { sed -n "s/^$1=//p" "${tmp}/plan" | head -n 1; }
 	state="$(val state)"
 	if [ "$(val cut)" != yes ]; then

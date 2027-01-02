@@ -108,6 +108,27 @@ Name the file and say what to carry forward.
 > release renames it, never a guessed number - **what & why**, a **precondition**
 > (apply only if true), and the **action**.
 
+### [Unreleased] - `promote.yml` may read issues
+
+- **What & why:** `scripts/promote.sh` now stops a release on a blocking question
+  left open on a feature it ships, and the feature's tracker issue says whether it
+  ships. The installed `promote.yml` grants no issue read, so in a private repo
+  the script can only warn that it cannot tell, and only in the run's summary.
+- **Precondition:** prints a line -
+
+  ```sh
+  f=.github/workflows/promote.yml
+  test -f "$f" && ! grep -q 'STEER_ISSUES_TOKEN' "$f" && echo stale
+  ```
+
+  No output => already migrated, or the workflow is not installed => no-op.
+- **Action:** read-then-propose; show the diff and apply on a yes. Copy three
+  things from `templates/github/workflows/promote.yml`: `issues: read` in the job's
+  `permissions:`; `STEER_ISSUES_TOKEN` in the `env:` of the step that cuts the
+  release, whose App token cannot read issues; and the end of that step, whose
+  comment on the Release PR now carries the warnings. **No history entry is
+  earned.**
+
 ### [Unreleased] - the README's cure for a port clash works under mise
 
 - **What & why:** the README and `.env.example` told a developer whose ports

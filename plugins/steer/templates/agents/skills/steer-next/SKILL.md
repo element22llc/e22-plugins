@@ -181,8 +181,8 @@ fall back to sweeping the dimensions manually as specified below.
   feature may be unstarted, mid-build, or merged-but-unreleased, so **take
   delivery progress from the feature's tracker issue** (`steer:state`) and never
   infer it from the spec.
-- **Open questions** - sweep every `intent.md` and `spec/vision.md`
-  `## Open questions` for `### Q-NNN` entries: `status:`,
+- **Open questions** - sweep every `intent.md`, `spec/vision.md` and
+  `spec/PRODUCTIONIZATION.md` `## Open questions` for `### Q-NNN` entries: `status:`,
   `impact: blocking | non-blocking`, `required_before:`
   (`intent-approval | contract-approval | implementation | non-prod-validation |
   production-release`), and `owner:`. The snapshot's `most urgent` line is the

@@ -44,8 +44,10 @@ exists -> stop: `/steer-setup sync` installs it.
 
 It fetches, changes nothing else, and prints `key=value` lines. `base` is the
 default-branch commit everything below is pinned to. Relay each `warning=`
-line. `gate_assumed=yes` -> say `policy/delivery.yml` declares no
-`production_gate` and `prod-branch-pr` was assumed. Then act on `state`:
+line. Where one names a blocking question, ask whether this release ships what
+it is about; if it does, treat it as `question-open`. `gate_assumed=yes` -> say
+`policy/delivery.yml` declares no `production_gate` and `prod-branch-pr` was
+assumed. Then act on `state`:
 
 | `state` | What to do |
 |---|---|
@@ -60,6 +62,7 @@ line. `gate_assumed=yes` -> say `policy/delivery.yml` declares no
 | `abandoned-release` | A `release/*` branch that never reached `prod` is on origin with no PR (`branch`, or several in `detail`) and the default branch has moved past it. **Stop** and report it: it may hold QA fixes that exist nowhere else, so what becomes of it is a dev's call - **never force-push or delete it**, never cut beside it. One that was squashed into `prod` is listed too - say so, a dev deletes it. |
 | `old-cut-pr-open` | A `chore/release-*` changelog-cut PR from the old two-PR flow is open (`pr`). **Stop** and ask a dev: merge it, and the next plan reports `version-already-cut`; or close it, and the next plan cuts on the release branch. Never both. |
 | `default-red` | `ci` failed on `base`. A red default branch is not promotable: report it and **stop**. |
+| `question-open` | A blocking question is unanswered on a feature this release ships, or on the product itself and held for production (`detail` names file, id, status and owner; `deferred` is not an answer). **Stop**: show each one and offer `/steer-spec questions`. Its owner answers it, or says it no longer blocks (`impact: non-blocking`), in a PR into the default branch; then run `plan` again. No flag skips it. |
 | `nothing-to-promote` | Prod already has everything. Say so. |
 | `fragment-unreadable` | `changie` cannot read a pending fragment (`detail` names each file and why), so no bump can cut it. **Stop.** Offer to fix the named files through a PR into the default branch, then run `plan` again once it merges - never `--bump`, never a fix on a release branch. |
 | `bump-undetermined` | `changie` could not pick a bump (`detail`) - the repo's `.changie.yaml` kinds carry no `auto:` level. Read the pending fragments, choose `major`, `minor` or `patch`, say why, and run `plan` again with `--bump <level>`. |
@@ -107,7 +110,7 @@ ends, run `plan` again - `release-in-qa` names the PR it opened.
 
 | It ends with | Then |
 |---|---|
-| `state=opened` | Report `pr_url` and `run_url`, then hand off (Step 4). |
+| `state=opened` | Report `pr_url` and `run_url`, relay the warnings in the workflow's comment on that PR (`gh pr view <pr> --comments`), then hand off (Step 4). |
 | `state=workflow-failed`, `failed_step=Require the GitHub App` | The workflow is installed and its App is not set up (`RELEASE_APP_CLIENT_ID`, `RELEASE_APP_PRIVATE_KEY`). **Stop** and say so: setting it up is the fix. Cut here instead only on the asker's explicit yes, after saying they then cannot approve the release - on a one-dev team, nobody can. |
 | `state=workflow-failed`, any other step | Report `run_url` and `failed_step`, and **stop**: its job summary says what the plan saw. Run `plan` again before anything else. |
 | `state=dispatched` | This `gh` prints no run link. Name the Actions tab, run `plan` again once the run ends, and act on its state. |
@@ -203,6 +206,7 @@ Per `NEXT-ACTIONS.md`, derived from the state the run stopped on:
 | `default-pr-open`, `several-releases-open` | Human decision required | Close what is in the way so one snapshot can be the release (no command) |
 | `not-merged-back` | Human decision required | A dev merges the open merge-back PR with **Create a merge commit** (no command) |
 | `default-red` | Blocking now | Fix the build before promoting |
+| `question-open` | Human decision required | The owner of each question in `detail` answers it or reclassifies it - `/steer-spec questions`, then `/steer-work promote` again |
 | `push-refused-ci` | Blocking now | `/steer-setup protect` (a dev), then `/steer-work promote` again |
 | `abandoned-release` | Human decision required | A dev decides what becomes of that branch and its QA fixes (no command) |
 | `old-cut-pr-open` | Human decision required | A dev merges it or closes it (no command), then `/steer-work promote` again |

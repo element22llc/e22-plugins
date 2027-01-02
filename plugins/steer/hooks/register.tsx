@@ -114,7 +114,7 @@ export function languageCommand(code: string, name: string): string {
 }
 
 export function questionCommand(q: Items['questions'][number]): string {
-  return q.scope === 'vision' ? '/steer:spec questions' : `/steer:spec ${q.scope}`
+  return q.scope === 'vision' || q.scope === 'productionization' ? '/steer:spec questions' : `/steer:spec ${q.scope}`
 }
 
 // cwd: the directory the script resolves its repo root from; absent, the
