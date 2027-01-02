@@ -41,7 +41,7 @@ def test_render_drops_github_pat_for_vscode_sign_in(tmp_path: Path):
     # and must NOT claim a refresh path - asserted here so it cannot regress to the
     # "do not edit by hand" / "refresh with /steer:sync" wording it carried before.
     assert "You own this copy" in out
-    assert "/steer:sync never rewrites .vscode/" in out
+    assert "/steer:setup sync never rewrites .vscode/" in out
     assert "do not edit by hand" not in out
     # VS Code's Copilot harness does not forward a server that needs a
     # ${input:...} prompt, so the PAT header is dropped and VS Code signs in to

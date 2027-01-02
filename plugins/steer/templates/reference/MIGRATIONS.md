@@ -1993,11 +1993,14 @@ Name the file and say what to carry forward.
 
   ```sh
   test -f .github/workflows/dependabot-auto-merge.yml && echo "standalone workflow present"
-  grep -nE '^(allow_auto_merge|actions_can_approve_pull_requests):' policy/branch-protection.yml 2>/dev/null
+  grep -n '^actions_can_approve_pull_requests:' policy/branch-protection.yml 2>/dev/null
+  grep -qE '^schema: *([89]|[1-9][0-9])' policy/branch-protection.yml 2>/dev/null ||
+    grep -n '^allow_auto_merge:' policy/branch-protection.yml 2>/dev/null
   ```
 
   No output => already migrated, or the repo never had the exception => no-op.
-  When this fires, skip the older entries that edit the standalone workflow
+  From schema 8 on, `allow_auto_merge` is a current key again (v7.37.0), so it
+  does not fire this entry. When this fires, skip the older entries that edit the standalone workflow
   (v6.4.0, v7.2.1, v7.3.0, and step 4 of the SHA-pinning entry): this one
   deletes the file they edit.
 - **Action:** read-then-propose; show the diff.
@@ -2012,7 +2015,8 @@ Name the file and say what to carry forward.
   - `policy/branch-protection.yml`: remove the `allow_auto_merge` and
     `actions_can_approve_pull_requests` keys and the comment block above them,
     put the template's `# Review-gate exception:` comment in their place, and
-    set `schema: 6` when the file says 4 or 5.
+    set `schema: 6` when the file says 4 or 5. At schema 8 or later keep
+    `allow_auto_merge` and its comment.
   - Name `/steer:setup protect` as the follow-up: it reports a live "Allow
     GitHub Actions to create and approve pull requests" as drift and turns it
     off on confirmation. The repo-wide "Allow auto-merge" setting is no longer
@@ -3183,7 +3187,8 @@ Name the file and say what to carry forward.
   applied, only the `ws:`-prefixed forms remain and re-running is a no-op:
 
   ```sh
-  grep -nE '^\[tasks\.(dev|"docker:(up|down|clean)")\]' mise.toml 2>/dev/null
+  grep -qE '^[[:space:]]*<!--[[:space:]]*steer:profile=workspace[[:space:]]*-->' CLAUDE.md 2>/dev/null &&
+    grep -nE '^\[tasks\.(dev|"docker:(up|down|clean)")\]' mise.toml 2>/dev/null
   ```
 
 - **Action:** read-then-propose an **in-file rename** in the workspace repo's root
@@ -3598,10 +3603,11 @@ Name the file and say what to carry forward.
   grep -rIE 'e22-standards|/e22-[a-z]|e22:(modes|state|source|kind|placeholder)' \
     --include='*.md' --include='*.yml' --include='*.yaml' --include='*.toml' \
     --include='*.json' . 2>/dev/null \
-    | grep -vE 'element22llc/e22-plugins|steer@e22-plugins|"e22-plugins"'
+    | grep -vE '^(\./)?\.agents/skills/|element22llc/e22-plugins|steer@e22-plugins|"e22-plugins"'
   ```
 
-  Empty output => already migrated (or a fresh post-2.0.0 repo) => no-op. The
+  Empty output => already migrated (or a fresh post-2.0.0 repo) => no-op.
+  `.agents/skills/` is generated and re-copied whole, so it is never rewritten. The
   `e22-standards` substring is *always* stale (the rebrand removed the name
   entirely), so it unambiguously flags the dead `e22-standards@e22-plugins` marker
   too - the marketplace exclusions match only the legitimate `steer@e22-plugins`,
