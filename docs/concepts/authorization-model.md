@@ -390,8 +390,9 @@ the fix never varies: wrap the reads in a bundled script and grant that.
     `Decide later` leaves every field untouched, so the artifact stays
     `Proposed`/`draft` exactly as before.
 
-    **Merge, deploy, real secrets, `/infra`, and protected-branch pushes are never
-    promptable** - asking does not authorize them. A merge review in particular
+    **Merge, deploy, applying infrastructure, real secrets, and protected-branch
+    pushes are never promptable** - asking does not authorize them. Editing `/infra`
+    code is different: it takes the dev's sign-off on the plan, then the PR. A merge review in particular
     cannot be an in-session "yes": the reviewer reads the diff on the PR, and that
     diff is not what a prompt showed. These gates became *answerable*, not
     *removable*. Full protocol: `/steer:reference gates`.

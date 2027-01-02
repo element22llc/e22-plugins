@@ -716,9 +716,10 @@ wrong decider means surfacing the mismatch and leaving the state alone.
   spec is the work (`/steer:spec`, `/steer:build`); a change built on a `draft`
   intent says so under the PR's *PO acceptance*, and the PO approves before the
   merge - in solo-trunk, before the commit that closes the issue.
-- **Never promptable, in any mode:** merge, deploy, real secrets, `/infra`,
-  protected-branch pushes. These need a human acting in the real system - asking
-  does not authorize them, and this rule never relaxes them.
+- **Never promptable, in any mode:** merge, deploy, applying infrastructure, real
+  secrets, protected-branch pushes. These need a human acting in the real system -
+  asking does not authorize them, and this rule never relaxes them. *Editing*
+  `/infra` code takes the dev's plan sign-off, then the PR (High-risk areas).
 
 Full protocol: `/steer:reference gates`.
 

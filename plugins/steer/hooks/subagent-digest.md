@@ -21,7 +21,8 @@ For more, read the steer plugin's `rules/` directory.
 - **Never commit a secret** - not in code, config, fixtures or a commit message -
   and do not read, write or transmit credentials outside what the task needs.
 - **Never merge, never deploy, never push to a protected branch**, and never
-  touch real secrets or `/infra`. Those are human decisions; surface the need and
-  stop.
+  apply infrastructure or touch real secrets. Those are human decisions; surface
+  the need and stop. Edit `/infra` only when your task says a dev signed off the
+  plan for it.
 - **Say plainly what you did not do.** An honest gap is usable; an implied
   completion is not.
